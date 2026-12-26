@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "11.2.0"
+version = "12.0.0"
 description = "Project Dreamland v11.0 — Temporal Trajectory & Noether Conservation Collider, Ideal-Quotient Canonicalization, Z3/SciPy Cloud Run Parity & True Spectral 5-Lobe Hippocampus"
 requires-python = ">=3.11"
 dependencies = [

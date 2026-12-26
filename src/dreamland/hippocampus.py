@@ -1542,6 +1542,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.embodied_v111_telemetry = dict(e111) if isinstance(e111, Mapping) else None
     a112 = getattr(proto, "acoustic_3d_v112_telemetry", None)
     clone.acoustic_3d_v112_telemetry = dict(a112) if isinstance(a112, Mapping) else None
+    p120 = getattr(proto, "pareto_v120_telemetry", None)
+    clone.pareto_v120_telemetry = dict(p120) if isinstance(p120, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1645,6 +1647,7 @@ class EpistemicHippocampusBridge:
         self.temporal_physics_v11_telemetry: dict[str, Any] | None = None
         self.embodied_v111_telemetry: dict[str, Any] | None = None
         self.acoustic_3d_v112_telemetry: dict[str, Any] | None = None
+        self.pareto_v120_telemetry: dict[str, Any] | None = None
         self.max_plan_id: int = 62
         self.max_mop_id: int = 64
         self.cortical_5_lobe_atlas: dict[str, Any] | None = None
@@ -2455,6 +2458,8 @@ class EpistemicHippocampusBridge:
                 static["embodied_v111_telemetry"] = dict(self.embodied_v111_telemetry)  # type: ignore[arg-type]
             if getattr(self, "acoustic_3d_v112_telemetry", None) is not None:
                 static["acoustic_3d_v112_telemetry"] = dict(self.acoustic_3d_v112_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "pareto_v120_telemetry", None) is not None:
+                static["pareto_v120_telemetry"] = dict(self.pareto_v120_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -2989,6 +2994,9 @@ def project_hippocampus_query_from_sidecars(
     raw_a112 = svd_core_doc.get("acoustic_3d_v112_telemetry")
     if isinstance(raw_a112, Mapping):
         result["acoustic_3d_v112_telemetry"] = dict(raw_a112)
+    raw_p120 = svd_core_doc.get("pareto_v120_telemetry")
+    if isinstance(raw_p120, Mapping):
+        result["pareto_v120_telemetry"] = dict(raw_p120)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(raw_atlas, Mapping):

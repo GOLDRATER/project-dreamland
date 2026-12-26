@@ -1087,10 +1087,34 @@ class CompositionalMCTSDiscoverer:
         time_col: str | None = None,
         discovery_mode: str = "AUTO",
     ) -> dict[str, Any]:
-        """Run blind zero-leakage MCTS discovery on an anonymous snapshot or trajectory table."""
+        """Run blind zero-leakage MCTS discovery on an anonymous snapshot, trajectory, or noisy Pareto table."""
         mode = str(discovery_mode or "AUTO").strip().upper()
-        if mode not in {"AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT"}:
+        if mode not in {"AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT", "PARETO_NOISY"}:
             raise ValueError(f"Unsupported discovery_mode: {discovery_mode!r}")
+
+        if mode == "PARETO_NOISY":
+            from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider
+
+            return ParetoNoisySensorCollider(max_support_size=self.max_support_size).discover_from_noisy_table(
+                dataset_id=dataset_id,
+                columns=columns,
+                rows=rows,
+                trajectory_id_col=trajectory_id_col,
+                time_col=time_col,
+            )
+
+        from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider, has_noisy_float_data
+
+        if has_noisy_float_data(columns=columns, rows=rows):
+            p_res = ParetoNoisySensorCollider(max_support_size=self.max_support_size).discover_from_noisy_table(
+                dataset_id=dataset_id,
+                columns=columns,
+                rows=rows,
+                trajectory_id_col=trajectory_id_col,
+                time_col=time_col,
+            )
+            p_res["pareto_cascade_triggered"] = True
+            return p_res
 
         use_trajectory = mode == "TRAJECTORY_INVARIANT" or (
             mode == "AUTO" and (bool(trajectory_id_col) or bool(time_col))
@@ -1099,7 +1123,7 @@ class CompositionalMCTSDiscoverer:
             from dreamland.trajectory_physics import TemporalTrajectoryDiscoverer
 
             traj_disc = TemporalTrajectoryDiscoverer(base_discoverer=self)
-            return traj_disc.discover_from_trajectories(
+            res_traj = traj_disc.discover_from_trajectories(
                 dataset_id=dataset_id,
                 columns=columns,
                 rows=rows,
@@ -1110,6 +1134,21 @@ class CompositionalMCTSDiscoverer:
                 max_results=max_results,
                 hippocampus_prior=hippocampus_prior,
             )
+            if res_traj.get("abstained"):
+                from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider, has_noisy_float_data
+
+                if has_noisy_float_data(columns=columns, rows=rows):
+                    p_res = ParetoNoisySensorCollider(max_support_size=self.max_support_size).discover_from_noisy_table(
+                        dataset_id=dataset_id,
+                        columns=columns,
+                        rows=rows,
+                        trajectory_id_col=trajectory_id_col,
+                        time_col=time_col,
+                    )
+                    if not p_res.get("abstained"):
+                        p_res["pareto_cascade_triggered"] = True
+                        return p_res
+            return res_traj
 
         col_names, frac_cols, n_rows = _normalize_tabular_columns(columns=columns, rows=rows)
         features, stats = self._expand_typed_feature_bank(
@@ -1129,6 +1168,22 @@ class CompositionalMCTSDiscoverer:
             max_results=max_results,
         )
         abstained = len(discovered) == 0
+        if abstained:
+            from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider, has_noisy_float_data
+
+            if has_noisy_float_data(columns=columns, rows=rows):
+                p_res = ParetoNoisySensorCollider(max_support_size=self.max_support_size).discover_from_noisy_table(
+                    dataset_id=dataset_id,
+                    columns=columns,
+                    rows=rows,
+                )
+                if not p_res.get("abstained"):
+                    p_res["pareto_cascade_triggered"] = True
+                    p_res["search_stats"] = stats
+                    p_res["equiv_pruned_count"] = int(stats["equiv_pruned_count"])
+                    p_res["ideal_quotient_pruned_count"] = int(stats.get("ideal_quotient_pruned_count", 0))
+                    return p_res
+
         out = {
             "ok": True,
             "dataset_id": str(dataset_id),

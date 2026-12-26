@@ -1634,3 +1634,151 @@ def test_dream_proof_kernel_u_simplex_and_structured_sandbox_rejection() -> None
     assert mcp_rej["ok"] is False
     assert mcp_rej["status"] == "REJECTED_SANDBOX_OR_SYNTAX"
 
+
+def _load_fixture_sidecars_pair() -> tuple[dict[str, Any], dict[str, Any]]:
+    rng = np.random.default_rng(20261207)
+    d_in, d_core, rank = 16, 2, 4
+    q_full, _ = np.linalg.qr(rng.standard_normal((d_in, d_in)))
+    u_core = q_full[:, :d_core]
+    q_perp = q_full[:, d_core : d_core + rank]
+    a_r = q_perp.T  # exact orthogonality: a_r @ u_core == 0
+    b_r = q_perp @ np.diag([2.0, 1.5, 1.0, 0.5])
+    cap = {
+        "schema": "dreamland.hippocampus_wake_capsule.v1",
+        "capsule_sha256": "0" * 64,
+        "journal_merkle_head_sha256": "1" * 64,
+        "max_plan_id": 66,
+        "max_mop_id": 74,
+        "exogenous_theorem_index": [
+            {
+                "theorem_id": "CONJ-AUTO-98",
+                "operator": "tetra_echo_parity",
+                "concept_level_expr": "col_0 + col_1 == col_2",
+                "epistemic_taste_score": 0.71,
+                "sha12": "c098deadbeef",
+            }
+        ],
+        "taste_weighted_analogies": [],
+        "applicable_meta_operators": [],
+        "scar_tissue_traps_to_avoid": [],
+        "svd_core_telemetry": {"compressed_effective_rank": rank, "raw_writes_count": 98},
+    }
+    svd = {
+        "schema": "dreamland.svd_core.v1",
+        "journal_merkle_head_sha256": "1" * 64,
+        "max_plan_id": 66,
+        "max_mop_id": 74,
+        "u_core": u_core.tolist(),
+        "b_r": b_r.tolist(),
+        "a_r": a_r.tolist(),
+        "theorem_index": list(cap["exogenous_theorem_index"]),
+        "operator_index": [],
+        "scar_index": [],
+        "svd_core_telemetry": {"compressed_effective_rank": rank, "raw_writes_count": 98},
+    }
+    return cap, svd
+
+
+def test_warm_engine_hot_reloads_sidecars_on_generation_advance() -> None:
+    from dream_mcp.store import InMemoryGcsStore
+    from dreamland.at_dream import HIPPOCAMPUS_CAPSULE_OBJECT, HIPPOCAMPUS_SVD_CORE_OBJECT
+
+    cap_v1, svd_v1 = _load_fixture_sidecars_pair()
+    mem = InMemoryGcsStore()
+    scoped = DreamScopedStore(mem)
+    scoped.write_json(HIPPOCAMPUS_CAPSULE_OBJECT, cap_v1)
+    scoped.write_json(HIPPOCAMPUS_SVD_CORE_OBJECT, svd_v1)
+
+    eng = AtDreamSovereignEngine(overlay_store=AtomicOverlayStore(state_store=scoped))
+    g_cap_1 = eng._hydrated_capsule_generation
+    g_svd_1 = eng._hydrated_svd_generation
+    assert g_cap_1 > 0 and g_svd_1 > 0
+    assert eng._sidecar_hot_reload_count == 0
+    # Unchanged generations do not trigger reload
+    assert eng.maybe_hot_reload_sidecars()["reloaded"] is False
+
+    # Advance sidecars to simulate a live GCS upload crossing CONJ-AUTO-100
+    cap_v2 = json.loads(json.dumps(cap_v1))
+    svd_v2 = json.loads(json.dumps(svd_v1))
+    cap_v2["capsule_sha256"] = "a" * 64
+    cap_v2["max_plan_id"] = 67
+    cap_v2["max_mop_id"] = 77
+    exo = list(cap_v2.get("exogenous_theorem_index") or [])
+    exo.append(
+        {
+            "theorem_id": "CONJ-AUTO-100",
+            "operator": "pareto_tetra_range",
+            "concept_level_expr": "4 * col_0**2 + 12 * col_5**2 == col_1**2 + col_2**2 + col_3**2 + col_4**2",
+            "epistemic_taste_score": 0.7289,
+            "sha12": "c100deadbeef",
+        }
+    )
+    cap_v2["exogenous_theorem_index"] = exo
+    svd_v2["max_plan_id"] = 67
+    svd_v2["max_mop_id"] = 77
+    svd_v2["theorem_index"] = list(svd_v2.get("theorem_index") or []) + [
+        {
+            "theorem_id": "CONJ-AUTO-100",
+            "operator": "pareto_tetra_range",
+            "concept_level_expr": "4 * col_0**2 + 12 * col_5**2 == col_1**2 + col_2**2 + col_3**2 + col_4**2",
+            "epistemic_taste_score": 0.7289,
+            "sha12": "c100deadbeef",
+        }
+    ]
+    svd_v2["pareto_v120_telemetry"] = {
+        "total_theorems_indexed": 101,
+        "centennial_conj_auto_100_certified": True,
+        "selected_knee": {"expr": "4 * col_0**2 + 12 * col_5**2 == col_1**2 + col_2**2 + col_3**2 + col_4**2"},
+    }
+    scoped.write_json(HIPPOCAMPUS_CAPSULE_OBJECT, cap_v2)
+    scoped.write_json(HIPPOCAMPUS_SVD_CORE_OBJECT, svd_v2)
+
+    eng.wake_recall("CONJ-AUTO-100 tetrahedral noisy Pareto", top_k=5)
+    assert eng._sidecar_hot_reload_count == 1
+    assert eng._hydrated_capsule_generation > g_cap_1
+    assert eng._hydrated_svd_generation > g_svd_1
+    assert eng._hydrated_max_plan_id >= 67
+    assert eng._hydrated_max_mop_id >= 77
+    assert eng._hydrated_theorem_count >= 101
+    assert any(it.item_id == "CONJ-AUTO-100" for it in eng.hippocampus.items)
+
+
+def test_healthz_hot_reloads_warm_container_sidecars() -> None:
+    from dream_mcp.auth import AuthSettings
+    from dream_mcp.store import InMemoryGcsStore
+    from dreamland.at_dream import HIPPOCAMPUS_CAPSULE_OBJECT, HIPPOCAMPUS_SVD_CORE_OBJECT
+
+    cap_v1, svd_v1 = _load_fixture_sidecars_pair()
+    mem = InMemoryGcsStore()
+    scoped = DreamScopedStore(mem)
+    scoped.write_json(HIPPOCAMPUS_CAPSULE_OBJECT, cap_v1)
+    scoped.write_json(HIPPOCAMPUS_SVD_CORE_OBJECT, svd_v1)
+
+    app = create_dream_app(
+        store=scoped,
+        auth_settings=AuthSettings(master_key="m" * 32, owner_passcode="p" * 16),
+    )
+    client = TestClient(app)
+    r1 = client.get("/healthz").json()
+    assert r1["hot_reload_count"] == 0
+    g1 = r1["capsule_generation"]
+
+    cap_v2 = json.loads(json.dumps(cap_v1))
+    svd_v2 = json.loads(json.dumps(svd_v1))
+    cap_v2["capsule_sha256"] = "b" * 64
+    cap_v2["max_plan_id"] = 67
+    cap_v2["max_mop_id"] = 77
+    svd_v2["max_plan_id"] = 67
+    svd_v2["max_mop_id"] = 77
+    svd_v2["pareto_v120_telemetry"] = {"total_theorems_indexed": 101}
+    scoped.write_json(HIPPOCAMPUS_CAPSULE_OBJECT, cap_v2)
+    scoped.write_json(HIPPOCAMPUS_SVD_CORE_OBJECT, svd_v2)
+
+    r2 = client.get("/healthz").json()
+    assert r2["hot_reload_count"] == 1
+    assert r2["capsule_generation"] > g1
+    assert r2["max_plan_id"] >= 67
+    assert r2["max_mop_id"] >= 77
+    assert r2["total_theorems_indexed"] >= 101
+
+

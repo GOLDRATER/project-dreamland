@@ -66,6 +66,10 @@ class StateStore(Protocol):
         """Return sorted blob paths ending with .json under the given prefix."""
         ...
 
+    def get_generation(self, blob_path: str) -> int:
+        """Return current blob generation integer without downloading payload (0 if missing)."""
+        ...
+
 
 class InMemoryGcsStore:
     """Thread-safe in-memory simulation of GCS JSON generation locking (zero deletes)."""
@@ -74,6 +78,11 @@ class InMemoryGcsStore:
         self.bucket_name = bucket_name
         self._lock = threading.RLock()
         self._objects: dict[str, tuple[bytes, int]] = {}
+
+    def get_generation(self, blob_path: str) -> int:
+        with self._lock:
+            entry = self._objects.get(blob_path)
+            return 0 if entry is None else int(entry[1])
 
     def read_json(self, blob_path: str) -> tuple[dict[str, Any] | list[Any] | None, int]:
         with self._lock:
@@ -146,6 +155,17 @@ class GcsJsonStore:
                 self._client = storage.Client()
             return self._client.bucket(self.bucket_name)
 
+    def get_generation(self, blob_path: str) -> int:
+        from google.api_core import exceptions as api_exceptions
+
+        bucket = self._get_bucket()
+        blob = bucket.blob(blob_path)
+        try:
+            blob.reload()
+        except api_exceptions.NotFound:
+            return 0
+        return int(blob.generation or 0)
+
     def read_json(self, blob_path: str) -> tuple[dict[str, Any] | list[Any] | None, int]:
         from google.api_core import exceptions as api_exceptions
 
@@ -204,6 +224,17 @@ class DreamScopedStore:
     def __init__(self, backing_store: StateStore) -> None:
         self._backing = backing_store
         self.bucket_name = backing_store.bucket_name
+
+    def get_generation(self, blob_path: str) -> int:
+        if not (blob_path.startswith(DREAM_PREFIX) or blob_path == REVOKED_JTIS_BLOB):
+            raise PermissionError(
+                f"DreamScopedStore denied metadata read outside '{DREAM_PREFIX}' prefix: {blob_path}"
+            )
+        fn = getattr(self._backing, "get_generation", None)
+        if callable(fn):
+            return int(fn(blob_path))
+        _, gen = self._backing.read_json(blob_path)
+        return int(gen)
 
     def read_json(self, blob_path: str) -> tuple[dict[str, Any] | list[Any] | None, int]:
         if not (blob_path.startswith(DREAM_PREFIX) or blob_path == REVOKED_JTIS_BLOB):

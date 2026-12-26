@@ -1160,14 +1160,55 @@ class AtomicOverlayStore:
         self.default_merkle_head_sha256: str = DEFAULT_GENESIS_MERKLE_HEAD
         self.default_base_entry_offset: int = DEFAULT_BASE_ENTRY_OFFSET
 
-    def read_hippocampus_sidecars(self) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
-        """Reads latest_capsule.json and latest_svd_core.json when backed by StateStore or GCS."""
+    def read_hippocampus_sidecar_generations(self) -> Tuple[int, int]:
+        """Lightweight metadata-only generation check for latest_capsule.json and latest_svd_core.json."""
         if self.state_store is not None:
-            cap, _ = self.state_store.read_json(HIPPOCAMPUS_CAPSULE_OBJECT)
-            svd, _ = self.state_store.read_json(HIPPOCAMPUS_SVD_CORE_OBJECT)
+            getter = getattr(self.state_store, "get_generation", None)
+            if callable(getter):
+                return (
+                    int(getter(HIPPOCAMPUS_CAPSULE_OBJECT) or 0),
+                    int(getter(HIPPOCAMPUS_SVD_CORE_OBJECT) or 0),
+                )
+            _, cg = self.state_store.read_json(HIPPOCAMPUS_CAPSULE_OBJECT)
+            _, sg = self.state_store.read_json(HIPPOCAMPUS_SVD_CORE_OBJECT)
+            return int(cg or 0), int(sg or 0)
+        if self.gcs_bucket_name:
+            try:
+                from google.cloud import storage  # type: ignore[import-untyped]
+
+                client = storage.Client()
+                bucket = client.bucket(self.gcs_bucket_name)
+                cap_blob = bucket.blob(HIPPOCAMPUS_CAPSULE_OBJECT)
+                svd_blob = bucket.blob(HIPPOCAMPUS_SVD_CORE_OBJECT)
+                cap_gen = 0
+                svd_gen = 0
+                try:
+                    cap_blob.reload()
+                    cap_gen = int(cap_blob.generation or 0)
+                except Exception:
+                    cap_gen = 0
+                try:
+                    svd_blob.reload()
+                    svd_gen = int(svd_blob.generation or 0)
+                except Exception:
+                    svd_gen = 0
+                return cap_gen, svd_gen
+            except Exception:
+                return 0, 0
+        return 0, 0
+
+    def read_hippocampus_sidecars_with_generations(
+        self,
+    ) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]], int, int]:
+        """Reads latest_capsule.json and latest_svd_core.json along with their GCS generations."""
+        if self.state_store is not None:
+            cap, cg = self.state_store.read_json(HIPPOCAMPUS_CAPSULE_OBJECT)
+            svd, sg = self.state_store.read_json(HIPPOCAMPUS_SVD_CORE_OBJECT)
             return (
                 cap if isinstance(cap, dict) else None,
                 svd if isinstance(svd, dict) else None,
+                int(cg or 0),
+                int(sg or 0),
             )
         if self.gcs_bucket_name:
             try:
@@ -1178,16 +1219,25 @@ class AtomicOverlayStore:
                 cap_blob = bucket.blob(HIPPOCAMPUS_CAPSULE_OBJECT)
                 svd_blob = bucket.blob(HIPPOCAMPUS_SVD_CORE_OBJECT)
                 if not cap_blob.exists() or not svd_blob.exists():
-                    return None, None
+                    return None, None, 0, 0
+                cap_blob.reload()
+                svd_blob.reload()
                 cap = json.loads(cap_blob.download_as_text(encoding="utf-8"))
                 svd = json.loads(svd_blob.download_as_text(encoding="utf-8"))
                 return (
                     cap if isinstance(cap, dict) else None,
                     svd if isinstance(svd, dict) else None,
+                    int(cap_blob.generation or 0),
+                    int(svd_blob.generation or 0),
                 )
             except Exception:
-                return None, None
-        return None, None
+                return None, None, 0, 0
+        return None, None, 0, 0
+
+    def read_hippocampus_sidecars(self) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+        """Reads latest_capsule.json and latest_svd_core.json when backed by StateStore or GCS."""
+        cap, svd, _, _ = self.read_hippocampus_sidecars_with_generations()
+        return cap, svd
 
     def _default_document(self) -> Dict[str, Any]:
         return {
@@ -2001,8 +2051,61 @@ class AtDreamSovereignEngine:
         self._hydrated_max_plan_id: int = 0
         self._hydrated_max_mop_id: int = 64
         self._cortical_5_lobe_atlas: Optional[Dict[str, Any]] = None
+        self._hydrated_capsule_generation: int = 0
+        self._hydrated_svd_generation: int = 0
+        self._sidecar_hot_reload_count: int = 0
+        self._hydrated_theorem_count: int = 0
+        self._last_pareto_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
+
+    def maybe_hot_reload_sidecars(self, *, force: bool = False) -> Dict[str, Any]:
+        """Metadata-check GCS sidecar generations and hot-reload warm instances on advancement."""
+        cap_gen, svd_gen = self.overlay_store.read_hippocampus_sidecar_generations()
+        if cap_gen <= 0 and svd_gen <= 0 and not force:
+            return {
+                "reloaded": False,
+                "capsule_generation": int(self._hydrated_capsule_generation),
+                "svd_generation": int(self._hydrated_svd_generation),
+                "hot_reload_count": int(self._sidecar_hot_reload_count),
+            }
+        unchanged = (
+            not force
+            and cap_gen == int(self._hydrated_capsule_generation)
+            and svd_gen == int(self._hydrated_svd_generation)
+        )
+        if unchanged:
+            return {
+                "reloaded": False,
+                "capsule_generation": int(self._hydrated_capsule_generation),
+                "svd_generation": int(self._hydrated_svd_generation),
+                "hot_reload_count": int(self._sidecar_hot_reload_count),
+            }
+        cap_doc, svd_doc, cg_now, sg_now = self.overlay_store.read_hippocampus_sidecars_with_generations()
+        if not (isinstance(cap_doc, dict) and isinstance(svd_doc, dict) and svd_doc.get("a_r") and svd_doc.get("b_r")):
+            return {
+                "reloaded": False,
+                "capsule_generation": int(self._hydrated_capsule_generation),
+                "svd_generation": int(self._hydrated_svd_generation),
+                "hot_reload_count": int(self._sidecar_hot_reload_count),
+            }
+        if isinstance(cap_doc.get("autonomy_scorecard_summary"), dict):
+            self._live_scorecard_summary = dict(cap_doc["autonomy_scorecard_summary"])
+        elif isinstance(svd_doc.get("autonomy_scorecard_summary"), dict):
+            self._live_scorecard_summary = dict(svd_doc["autonomy_scorecard_summary"])
+        self._hydrate_from_sidecars(cap_doc, svd_doc)
+        self._hydrated_capsule_generation = int(cg_now or cap_gen)
+        self._hydrated_svd_generation = int(sg_now or svd_gen)
+        self._sidecar_hot_reload_count += 1
+        return {
+            "reloaded": True,
+            "capsule_generation": int(self._hydrated_capsule_generation),
+            "svd_generation": int(self._hydrated_svd_generation),
+            "hot_reload_count": int(self._sidecar_hot_reload_count),
+            "total_theorems_indexed": int(self._hydrated_theorem_count),
+            "max_plan_id": int(self._hydrated_max_plan_id),
+            "max_mop_id": int(self._hydrated_max_mop_id),
+        }
 
     def _sync_overlay_memories(self, doc: Dict[str, Any]) -> None:
         existing_ids = {item.item_id for item in self.hippocampus.items}
@@ -2036,6 +2139,20 @@ class AtDreamSovereignEngine:
         raw_atlas = capsule_doc.get("cortical_5_lobe_atlas") or svd_doc.get("cortical_5_lobe_atlas")
         if isinstance(raw_atlas, dict):
             self._cortical_5_lobe_atlas = dict(raw_atlas)
+        unique_thm_ids = {
+            str(raw_t.get("theorem_id") or raw_t.get("item_id") or "").strip()
+            for raw_t in (
+                list(svd_doc.get("theorem_index") or [])
+                + list(capsule_doc.get("taste_weighted_analogies") or [])
+                + list(capsule_doc.get("exogenous_theorem_index") or [])
+            )
+            if isinstance(raw_t, dict) and str(raw_t.get("theorem_id") or raw_t.get("item_id") or "").strip()
+        }
+        pareto_doc = svd_doc.get("pareto_v120_telemetry") or capsule_doc.get("pareto_v120_telemetry")
+        pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
+        self._hydrated_theorem_count = max(len(unique_thm_ids), pareto_thm_n)
+        if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
+            self._last_pareto_telemetry = dict(pareto_doc)
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
             str(svd_doc.get("journal_merkle_head_sha256") or ""),
@@ -2063,6 +2180,9 @@ class AtDreamSovereignEngine:
             self.overlay_store.default_merkle_head_sha256 = merkle_head
             self.overlay_store.default_base_entry_offset = base_offset
             self.hippocampus.max_rank = max(self.hippocampus.max_rank, max_rank)
+            self.hippocampus.d_in = int(a_b.shape[1])
+            self.hippocampus.d_out = int(b_b.shape[0])
+            self.hippocampus.d_core = int(u_c.shape[1])
             self.hippocampus.U_core = u_c.copy()
             self.hippocampus.X_core = x_c.copy()
             self.hippocampus.P_perp = p_p.copy()
@@ -2211,7 +2331,9 @@ class AtDreamSovereignEngine:
 
     def _seed_canonical_notebook_memories(self) -> None:
         """Hydrates live GCS hippocampus sidecars when present, else falls back to 9 canonical seeds."""
-        capsule_doc, svd_doc = self.overlay_store.read_hippocampus_sidecars()
+        capsule_doc, svd_doc, cap_gen, svd_gen = self.overlay_store.read_hippocampus_sidecars_with_generations()
+        self._hydrated_capsule_generation = int(cap_gen)
+        self._hydrated_svd_generation = int(svd_gen)
         self._live_scorecard_summary: Optional[Dict[str, Any]] = None
         if isinstance(capsule_doc, dict) and isinstance(capsule_doc.get("autonomy_scorecard_summary"), dict):
             self._live_scorecard_summary = dict(capsule_doc["autonomy_scorecard_summary"])
@@ -2389,6 +2511,8 @@ class AtDreamSovereignEngine:
         # Hydrate persisted live overlay items if present
         doc, _ = self.overlay_store.read_with_generation()
         self._sync_overlay_memories(doc)
+        if self._hydrated_theorem_count <= 0:
+            self._hydrated_theorem_count = sum(1 for it in self.hippocampus.items if it.kind == "THEOREM")
 
     def wake_recall(
         self,
@@ -2401,6 +2525,7 @@ class AtDreamSovereignEngine:
 
         t0 = time.perf_counter()
         self.hypervisor.assert_execution_permitted(t0)
+        self.maybe_hot_reload_sidecars()
         doc, gen = self.overlay_store.read_with_generation()
         self._sync_overlay_memories(doc)
         now_s = time.time()
@@ -2829,6 +2954,7 @@ class AtDreamSovereignEngine:
         """
         t0 = time.perf_counter()
         self.hypervisor.assert_execution_permitted(t0)
+        self.maybe_hot_reload_sidecars()
         doc_now, _ = self.overlay_store.read_with_generation()
         self._sync_overlay_memories(doc_now)
 
@@ -3236,15 +3362,18 @@ class AtDreamSovereignEngine:
             get_solver_backend_info,
         )
 
+        self.maybe_hot_reload_sidecars()
         safe_ds_id = re.sub(r"[^A-Za-z0-9._-]+", "_", str(dataset_id or "live_taint3_table")).strip("_").lower()
         if not safe_ds_id:
             safe_ds_id = "live_taint3_table"
 
         mode_norm = str(discovery_mode or "AUTO").strip().upper()
-        if mode_norm not in {"AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT"}:
+        if mode_norm not in {"AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT", "PARETO_NOISY"}:
             raise ValueError(f"Unsupported discovery_mode: {discovery_mode!r}")
-        is_traj = mode_norm == "TRAJECTORY_INVARIANT" or (
-            mode_norm == "AUTO" and (bool(trajectory_id_col) or bool(time_col))
+        is_pareto_req = mode_norm == "PARETO_NOISY"
+        is_traj = (not is_pareto_req) and (
+            mode_norm == "TRAJECTORY_INVARIANT"
+            or (mode_norm == "AUTO" and (bool(trajectory_id_col) or bool(time_col)))
         )
 
         # Optional standalone Lie-matrix suite proof
@@ -3261,10 +3390,11 @@ class AtDreamSovereignEngine:
             }
 
         if columns is None and rows is None:
+            idle_mode = "PARETO_NOISY" if is_pareto_req else ("TRAJECTORY_INVARIANT" if is_traj else "SNAPSHOT")
             out_idle: Dict[str, Any] = {
                 "ok": True,
                 "mode": "OPEN_COLLIDER",
-                "discovery_mode_used": "TRAJECTORY_INVARIANT" if is_traj else "SNAPSHOT",
+                "discovery_mode_used": idle_mode,
                 "dataset_id": safe_ds_id,
                 "status": "READY_NO_TABLE_SUPPLIED",
                 "taint_in": int(TaintLevel.UNTRUSTED_WEB),
@@ -3272,6 +3402,12 @@ class AtDreamSovereignEngine:
                 "abstained": True,
                 "discovered_count": 0,
                 "discovered_candidates": [],
+                "pareto_frontier": [],
+                "selected_knee": None,
+                "outliers_masked_count": 0,
+                "chi2_red_holdout": None,
+                "ville_log_wealth_bits": 0.0,
+                "pareto_cascade_triggered": False,
                 "equiv_pruned_count": 0,
                 "solver_backend": get_solver_backend_info(),
                 "so3_matrix_suite": so3_report,
@@ -3283,11 +3419,15 @@ class AtDreamSovereignEngine:
             scrub_payload(out_idle)
             return out_idle
 
-        # Stage ingress strictly at TaintLevel=3 under sensory.raw.trajectories.* or sensory.raw.benchmarks.*
+        # Stage ingress strictly at TaintLevel=3 under sensory.raw.{pareto,trajectories,benchmarks}.*
         session_id = "open-collider-live"
         lease = self.microkernel.acquire_lease(session_id=session_id, surface_id="dream-open-collider")
         f_tok = int(lease["fencing_token"])
-        ns_prefix = "sensory.raw.trajectories" if is_traj else "sensory.raw.benchmarks"
+        ns_prefix = (
+            "sensory.raw.pareto"
+            if is_pareto_req
+            else ("sensory.raw.trajectories" if is_traj else "sensory.raw.benchmarks")
+        )
         raw_ns = f"{ns_prefix}.{safe_ds_id}"
         row_cnt = len(rows) if rows is not None else len(next(iter(columns.values()))) if columns else 0
         col_cnt = len(columns) if columns is not None else (len(rows[0]) if rows else 0)
@@ -3332,48 +3472,123 @@ class AtDreamSovereignEngine:
             discovery_mode=mode_norm,
         )
 
-        # Classify verified discovered relations cleanly (never REFUTED_WITH_COUNTEREXAMPLE on valid manifolds)
-        used_mode = str(disc.get("discovery_mode_used") or ("TRAJECTORY_INVARIANT" if is_traj else "SNAPSHOT"))
-        verified_laws: List[Dict[str, Any]] = []
-        for cand in disc["discovered_candidates"]:
-            rel_info = classify_epistemic_relation(
-                lhs_expr=str(cand["lhs_expr"]),
-                rhs_expr=str(cand["rhs_expr"]),
-                verified_on_data=True,
-                is_trajectory_integral=(used_mode == "TRAJECTORY_INVARIANT"),
-                use_z3_cross_check=False,
-            )
-            verified_laws.append(
-                {
-                    **cand,
-                    "epistemic_relation_class": rel_info["epistemic_relation_class"],
-                    "canonical_residual_poly": rel_info["canonical_residual_poly"],
-                    "symbolic_check_status": rel_info["epistemic_relation_class"],
-                    "pole_safety_guards": rel_info["pole_safety_guards"],
-                    "free_variable_witness": rel_info["free_variable_witness"],
-                    "verified_on_all_holdout": True,
-                }
-            )
+        used_mode = str(disc.get("discovery_mode_used") or ("PARETO_NOISY" if is_pareto_req else ("TRAJECTORY_INVARIANT" if is_traj else "SNAPSHOT")))
+        pareto_cascade = bool(disc.get("pareto_cascade_triggered", False))
+        is_pareto_used = used_mode == "PARETO_NOISY"
+        if is_pareto_used and not is_pareto_req:
+            raw_ns = f"sensory.raw.pareto.{safe_ds_id}"
 
-        taint_out = int(TaintLevel.TRUSTED_USER) if (verified_laws and not disc["abstained"]) else int(TaintLevel.UNTRUSTED_WEB)
-        if verified_laws:
-            c_snap = self.microkernel.read_snapshot(session_id=session_id, namespace="core.theorems", slot_key=safe_ds_id)
-            c_rev = int(c_snap.get("revision") or 0)
-            self.microkernel.commit_patch(
-                session_id=session_id,
-                surface_id="taint-sanitization-gate",
-                namespace="core.theorems",
-                slot_key=safe_ds_id,
-                base_revision=c_rev,
-                fencing_token=f_tok,
-                patch_ops=[
-                    {"op": "add" if c_rev == 0 else "replace", "path": "/dataset_id", "value": safe_ds_id},
-                    {"op": "add" if c_rev == 0 else "replace", "path": "/law_count", "value": len(verified_laws)},
-                    {"op": "add" if c_rev == 0 else "replace", "path": "/top_equation", "value": verified_laws[0]["equation_expr"]},
-                    {"op": "add" if c_rev == 0 else "replace", "path": "/epistemic_relation_class", "value": verified_laws[0]["epistemic_relation_class"]},
-                ],
-                taint_level=TaintLevel.TRUSTED_USER,
+        verified_laws: List[Dict[str, Any]] = []
+        if is_pareto_used:
+            for cand in disc.get("discovered_candidates") or []:
+                verified_laws.append(
+                    {
+                        **cand,
+                        "epistemic_relation_class": "EMPIRICAL_PARETO_MANIFOLD",
+                        "symbolic_check_status": "EMPIRICAL_PARETO_MANIFOLD",
+                        "verified_on_all_holdout": True,
+                    }
+                )
+            taint_out = (
+                int(TaintLevel.VERIFIED_WORKSPACE)
+                if (verified_laws and not disc["abstained"])
+                else int(TaintLevel.UNTRUSTED_WEB)
             )
+            if verified_laws and not disc["abstained"]:
+                p_snap = self.microkernel.read_snapshot(
+                    session_id=session_id,
+                    namespace="workspace.pareto_manifolds",
+                    slot_key=safe_ds_id,
+                )
+                p_rev = int(p_snap.get("revision") or 0)
+                knee = disc.get("selected_knee") or verified_laws[0]
+                self.microkernel.commit_patch(
+                    session_id=session_id,
+                    surface_id="taint-sanitization-gate",
+                    namespace="workspace.pareto_manifolds",
+                    slot_key=safe_ds_id,
+                    base_revision=p_rev,
+                    fencing_token=f_tok,
+                    patch_ops=[
+                        {"op": "add" if p_rev == 0 else "replace", "path": "/dataset_id", "value": safe_ds_id},
+                        {"op": "add" if p_rev == 0 else "replace", "path": "/epistemic_relation_class", "value": "EMPIRICAL_PARETO_MANIFOLD"},
+                        {"op": "add" if p_rev == 0 else "replace", "path": "/top_equation", "value": str(knee.get("equation_expr") or knee.get("expr") or "")},
+                        {"op": "add" if p_rev == 0 else "replace", "path": "/outliers_masked_count", "value": int(disc.get("outliers_masked_count") or 0)},
+                        {"op": "add" if p_rev == 0 else "replace", "path": "/chi2_red_holdout", "value": disc.get("chi2_red_holdout")},
+                        {"op": "add" if p_rev == 0 else "replace", "path": "/ville_log_wealth_bits", "value": float(disc.get("ville_log_wealth_bits") or 0.0)},
+                    ],
+                    taint_level=TaintLevel.VERIFIED_WORKSPACE,
+                )
+            sel_knee = disc.get("selected_knee")
+            knee_compact = (
+                {
+                    "equation_expr": str(sel_knee.get("equation_expr") or sel_knee.get("expr") or ""),
+                    "expr": str(sel_knee.get("equation_expr") or sel_knee.get("expr") or ""),
+                    "mdl_model_bits": float(sel_knee.get("mdl_model_bits") or 0.0),
+                    "ll_gain_per_bit": float(sel_knee.get("ll_gain_per_bit") or 0.0),
+                    "net_mdl_gain_bits": float(sel_knee.get("net_mdl_gain_bits") or 0.0),
+                    "chi2_red_holdout": float(sel_knee.get("chi2_red_holdout") or 0.0),
+                    "ville_log_wealth_bits": float(sel_knee.get("ville_log_wealth_bits") or 0.0),
+                    "outliers_masked_count": int(sel_knee.get("outliers_masked_count") or 0),
+                }
+                if isinstance(sel_knee, dict)
+                else None
+            )
+            self._last_pareto_telemetry = {
+                "pareto_collider_ready": True,
+                "dataset_id": safe_ds_id,
+                "discovery_mode_used": used_mode,
+                "pareto_cascade_triggered": pareto_cascade,
+                "abstained": bool(disc["abstained"]),
+                "selected_knee": knee_compact,
+                "frontier_size": len(disc.get("pareto_frontier") or []),
+                "outliers_masked_count": int(disc.get("outliers_masked_count") or 0),
+                "chi2_red_holdout": disc.get("chi2_red_holdout"),
+                "ville_log_wealth_bits": float(disc.get("ville_log_wealth_bits") or 0.0),
+                "taint_out": taint_out,
+                "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 0)),
+            }
+        else:
+            # Classify verified discovered relations cleanly (never REFUTED_WITH_COUNTEREXAMPLE on valid manifolds)
+            for cand in disc["discovered_candidates"]:
+                rel_info = classify_epistemic_relation(
+                    lhs_expr=str(cand["lhs_expr"]),
+                    rhs_expr=str(cand["rhs_expr"]),
+                    verified_on_data=True,
+                    is_trajectory_integral=(used_mode == "TRAJECTORY_INVARIANT"),
+                    use_z3_cross_check=False,
+                )
+                verified_laws.append(
+                    {
+                        **cand,
+                        "epistemic_relation_class": rel_info["epistemic_relation_class"],
+                        "canonical_residual_poly": rel_info["canonical_residual_poly"],
+                        "symbolic_check_status": rel_info["epistemic_relation_class"],
+                        "pole_safety_guards": rel_info["pole_safety_guards"],
+                        "free_variable_witness": rel_info["free_variable_witness"],
+                        "verified_on_all_holdout": True,
+                    }
+                )
+
+            taint_out = int(TaintLevel.TRUSTED_USER) if (verified_laws and not disc["abstained"]) else int(TaintLevel.UNTRUSTED_WEB)
+            if verified_laws:
+                c_snap = self.microkernel.read_snapshot(session_id=session_id, namespace="core.theorems", slot_key=safe_ds_id)
+                c_rev = int(c_snap.get("revision") or 0)
+                self.microkernel.commit_patch(
+                    session_id=session_id,
+                    surface_id="taint-sanitization-gate",
+                    namespace="core.theorems",
+                    slot_key=safe_ds_id,
+                    base_revision=c_rev,
+                    fencing_token=f_tok,
+                    patch_ops=[
+                        {"op": "add" if c_rev == 0 else "replace", "path": "/dataset_id", "value": safe_ds_id},
+                        {"op": "add" if c_rev == 0 else "replace", "path": "/law_count", "value": len(verified_laws)},
+                        {"op": "add" if c_rev == 0 else "replace", "path": "/top_equation", "value": verified_laws[0]["equation_expr"]},
+                        {"op": "add" if c_rev == 0 else "replace", "path": "/epistemic_relation_class", "value": verified_laws[0]["epistemic_relation_class"]},
+                    ],
+                    taint_level=TaintLevel.TRUSTED_USER,
+                )
 
         out: Dict[str, Any] = {
             "ok": True,
@@ -3387,15 +3602,25 @@ class AtDreamSovereignEngine:
             "abstention_reason": disc["abstention_reason"],
             "discovered_count": len(verified_laws),
             "discovered_candidates": verified_laws,
+            "epistemic_relation_class": (
+                verified_laws[0]["epistemic_relation_class"] if verified_laws else "ABSTAINED"
+            ),
+            "pareto_frontier": list(disc.get("pareto_frontier") or []),
+            "selected_knee": disc.get("selected_knee"),
+            "outliers_masked_count": int(disc.get("outliers_masked_count") or 0),
+            "chi2_red_holdout": disc.get("chi2_red_holdout"),
+            "ville_log_wealth_bits": float(disc.get("ville_log_wealth_bits") or 0.0),
+            "pareto_cascade_triggered": pareto_cascade,
             "spin_cross_transitions": disc.get("spin_cross_transitions", []),
             "equiv_pruned_count": int(disc.get("equiv_pruned_count", 0)),
             "ideal_quotient_pruned_count": int(disc.get("ideal_quotient_pruned_count", 0)),
-            "search_stats": disc["search_stats"],
+            "search_stats": disc.get("search_stats", {}),
             "solver_backend": disc["solver_backend"],
             "so3_matrix_suite": so3_report,
             "cortical_5_lobe_atlas": self.get_cortical_5_lobe_atlas(),
             "max_plan_id": int(getattr(self, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(self, "_hydrated_max_mop_id", 64)),
+            "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 0)),
             "enr_zero_leakage_verified": True,
         }
         assert_no_nan_or_inf(out)

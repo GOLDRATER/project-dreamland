@@ -361,7 +361,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                     "time_col": {"type": "string"},
                     "discovery_mode": {
                         "type": "string",
-                        "enum": ["AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT"],
+                        "enum": ["AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT", "PARETO_NOISY"],
                     },
                 },
                 "additionalProperties": False,
@@ -483,6 +483,8 @@ class DreamMcpService:
             self._engine = AtDreamSovereignEngine(
                 overlay_store=AtomicOverlayStore(state_store=self.store)
             )
+        else:
+            self._engine.maybe_hot_reload_sidecars()
         return self._engine
 
     def list_tools(self) -> list[dict[str, Any]]:
@@ -668,7 +670,7 @@ def _dispatch_jsonrpc_message(msg: Any, dream_service: DreamMcpService) -> dict[
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {
                     "name": DREAM_SERVER_NAME,
-                    "title": "Project Dreamland v7.0 Sovereign @Dream MCP Cortex",
+                    "title": "Project Dreamland v12.0 Sovereign @Dream MCP Cortex",
                     "version": VERSION,
                 },
             },
@@ -746,7 +748,7 @@ def create_dream_app(
     dream_service = DreamMcpService(scoped_store, engine=engine)
 
     fastapi_app = FastAPI(
-        title="Dream MCP Cortex (Project Dreamland v11.0)",
+        title="Dream MCP Cortex (Project Dreamland v12.0)",
         version=VERSION,
         default_response_class=StrictJSONResponse,
         docs_url=None,
@@ -756,6 +758,21 @@ def create_dream_app(
     fastapi_app.state.store = scoped_store
     fastapi_app.state.oauth = oauth
     fastapi_app.state.dream = dream_service
+
+    def _pareto_telemetry_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_pareto_telemetry", None)
+        if isinstance(raw, dict):
+            return dict(raw)
+        return {
+            "pareto_collider_ready": True,
+            "abstained": False,
+            "selected_knee": None,
+            "frontier_size": 0,
+            "outliers_masked_count": 0,
+            "chi2_red_holdout": None,
+            "ville_log_wealth_bits": 0.0,
+            "total_theorems_indexed": int(getattr(eng, "_hydrated_theorem_count", 0)),
+        }
 
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
@@ -767,6 +784,7 @@ def create_dream_app(
         bus_status = bus.status_summary()
         bus_list = bus.service.list_work_orders(status="ALL", limit=20)
         solver_info = get_solver_backend_info()
+        pareto_tel = _pareto_telemetry_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -776,6 +794,12 @@ def create_dream_app(
             "tool_names": list(DREAM_TOOL_NAMES),
             "effective_svd_rank": eng.hippocampus.effective_svd_rank(),
             "core_drift_fro": eng.hippocampus.merged_core_drift_fro(),
+            "total_theorems_indexed": int(getattr(eng, "_hydrated_theorem_count", 0)),
+            "capsule_generation": int(getattr(eng, "_hydrated_capsule_generation", 0)),
+            "svd_generation": int(getattr(eng, "_hydrated_svd_generation", 0)),
+            "hot_reload_count": int(getattr(eng, "_sidecar_hot_reload_count", 0)),
+            "pareto_collider_ready": True,
+            "pareto_telemetry": pareto_tel,
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
             "scipy_available": bool(solver_info["scipy_available"]),
@@ -817,6 +841,18 @@ def create_dream_app(
             title = html.escape(str(item.get("title", "")))
             wo_rows_parts.append(f"<tr><td><code>{wid}</code></td><td>{st}</td><td>{title}</td></tr>")
         wo_rows = "\n".join(wo_rows_parts) or '<tr><td colspan="3" class="muted">No work orders indexed</td></tr>'
+        pt = snap.get("pareto_telemetry") or {}
+        knee_raw = pt.get("selected_knee")
+        knee_expr = html.escape(
+            str(
+                (knee_raw.get("equation_expr") or knee_raw.get("expr") or knee_raw.get("snapped_equation") or "")
+                if isinstance(knee_raw, dict)
+                else (knee_raw or "awaiting noisy table")
+            )
+        )
+        chi2_val = pt.get("chi2_red_holdout")
+        chi2_lbl = f"{float(chi2_val):.3f}" if isinstance(chi2_val, (int, float)) else "n/a"
+        ville_lbl = f"{float(pt.get('ville_log_wealth_bits') or 0.0):.2f} bits"
         z3_lbl = "ON" if snap.get("z3_available") else "OFF"
         sp_lbl = "ON" if snap.get("scipy_available") else "OFF"
         return f"""<!DOCTYPE html>
@@ -830,18 +866,25 @@ h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns
 .bar{{background:#0B132B;border-radius:4px;height:10px;overflow:hidden}} .fill{{background:#D4AF37;height:100%}}
 table{{width:100%;border-collapse:collapse;background:#131E3A;border:1px solid #2A3A63;margin-top:8px}}
 th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-size:13px}} th{{color:#D4AF37}}
-.badge{{display:inline-block;padding:2px 8px;border:1px solid #D4AF37;border-radius:4px;color:#D4AF37;margin-right:8px;font-size:12px}}
+.badge{{display:inline-block;padding:2px 8px;border:1px solid #D4AF37;border-radius:4px;color:#D4AF37;margin-right:8px;margin-bottom:6px;font-size:12px}}
 </style></head><body>
 <h1>@Dream Open-Horizon Console (v{html.escape(VERSION)})</h1>
 <div>
   <span class="badge">Tools: {int(snap["tool_count"])}</span>
+  <span class="badge">Theorems: {int(snap["total_theorems_indexed"])}</span>
   <span class="badge">SVD Rank: {int(snap["effective_svd_rank"])}</span>
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
   <span class="badge">PLAN-&le;{int(snap["max_plan_id"])}</span>
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
+  <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">Pareto Noisy-Sensor Collider Telemetry</h2>
+<div class="card" id="pareto-card">
+  <div class="row"><strong>Selected Knee</strong><span>&chi;&sup2;_red={chi2_lbl} &middot; Ville={ville_lbl}</span></div>
+  <div class="muted" id="pareto-expr">{knee_expr}</div>
 </div>
 <h2 style="margin-top:20px">5-Lobe 512-Dim Cortical Occupancy (480 Null-Space Modes &middot; Shannon/MP erank)</h2>
 <div class="grid" id="lobes">{lobes_html}</div>
@@ -853,6 +896,7 @@ const st=document.getElementById('sse-state');
 if(window.EventSource){{
   const es=new EventSource('/console/events');
   es.addEventListener('cortical_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('pareto_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -878,6 +922,11 @@ if(window.EventSource){{
                 "tools": tool_count,
                 "tool_count": tool_count,
                 "lobe_count": 5,
+                "total_theorems_indexed": int(getattr(eng, "_hydrated_theorem_count", 0)),
+                "capsule_generation": int(getattr(eng, "_hydrated_capsule_generation", 0)),
+                "svd_generation": int(getattr(eng, "_hydrated_svd_generation", 0)),
+                "hot_reload_count": int(getattr(eng, "_sidecar_hot_reload_count", 0)),
+                "pareto_collider_ready": True,
                 "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
                 "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
                 "effective_svd_rank": eng.hippocampus.effective_svd_rank(),
@@ -908,15 +957,30 @@ if(window.EventSource){{
                         "seq": idx + 1,
                         "version": snap["version"],
                         "tool_count": snap["tool_count"],
+                        "total_theorems_indexed": snap["total_theorems_indexed"],
+                        "capsule_generation": snap["capsule_generation"],
+                        "svd_generation": snap["svd_generation"],
+                        "hot_reload_count": snap["hot_reload_count"],
                         "max_plan_id": snap["max_plan_id"],
                         "max_mop_id": snap["max_mop_id"],
                         "scipy_available": snap["scipy_available"],
                         "z3_available": snap["z3_available"],
                         "overall_spectral_occupancy_pct": snap["overall_spectral_occupancy_pct"],
                         "cortical_5_lobe_atlas": snap["cortical_5_lobe_atlas"],
+                        "pareto_telemetry": snap["pareto_telemetry"],
                     }
                 )
                 yield f"event: cortical_telemetry\ndata: {payload_cort}\n\n"
+                payload_pareto = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "pareto_collider_ready": True,
+                        "total_theorems_indexed": snap["total_theorems_indexed"],
+                        "pareto_telemetry": snap["pareto_telemetry"],
+                    }
+                )
+                yield f"event: pareto_telemetry\ndata: {payload_pareto}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -1206,7 +1270,7 @@ app = create_dream_app()
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Project Dreamland v10.0 Sovereign @Dream MCP Server")
+    parser = argparse.ArgumentParser(description="Project Dreamland v12.0 Sovereign @Dream MCP Server")
     parser.add_argument("--stdio", action="store_true", help="Run JSON-RPC 2.0 MCP transport on stdio.")
     parser.add_argument("--smoke", action="store_true", help="Run self-contained container smoke verification.")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))

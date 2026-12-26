@@ -2587,6 +2587,9 @@ def build_repo_api_manifest(
             (3, 3, 1),
             (2, 2, 1),
             (2, 1, 1),
+            (3, 3, 0),
+            (2, 2, 0),
+            (2, 1, 0),
             (1, 1, 1),
         ):
             for mod_key, info in modules.items():
@@ -2605,30 +2608,53 @@ def build_repo_api_manifest(
             encoded_len = _encoded_max_len(manifest)
             if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
                 break
+        if include_signatures and not any(bool(info.get("sig")) for info in modules.values()):
+            # Attach as many concise 1-function signatures as fit in 8 KB, preserving >= 6 multi-symbol modules
+            sig_mod_keys = sorted(
+                (k for k in modules if orig_snapshot[k]["sig"]),
+                key=lambda k: min(len(f"{fn}:{s}") for fn, s in orig_snapshot[k]["sig"].items()),
+            )
+            if sig_mod_keys:
+                best_k = sig_mod_keys[0]
+                best_fn, best_sig = min(orig_snapshot[best_k]["sig"].items(), key=lambda kv: len(kv[0]) + len(kv[1]))
+                modules[best_k]["sig"] = {best_fn: best_sig}
+                if _encoded_max_len(manifest) > MAX_REPO_API_MANIFEST_BYTES:
+                    # Trim tail modules beyond the first 8 down to 1 class/func until <= 8 KB
+                    for idx, mod_key in enumerate(sorted(modules.keys())):
+                        if idx < 8:
+                            continue
+                        modules[mod_key]["c"] = modules[mod_key]["c"][:1]
+                        modules[mod_key]["f"] = modules[mod_key]["f"][:1]
+                        if _encoded_max_len(manifest) <= MAX_REPO_API_MANIFEST_BYTES:
+                            break
+                encoded_len = _encoded_max_len(manifest)
         if encoded_len > MAX_REPO_API_MANIFEST_BYTES and include_signatures:
             # Keep signatures on as many modules as fit in the 8 KB budget (at least 1 if possible)
             sig_mod_keys = [
                 k for k in sorted(modules.keys()) if orig_snapshot[k]["sig"]
             ]
-            for keep_n in (min(4, len(sig_mod_keys)), 2, 1, 0):
-                keep_set = set(sig_mod_keys[:keep_n])
-                for mod_key, info in modules.items():
-                    base_info = orig_snapshot[mod_key]
-                    info["c"] = base_info["c"][:1]
-                    info["f"] = base_info["f"][:1]
-                    if mod_key in keep_set:
-                        trimmed_sig = {
-                            fn: base_info["sig"][fn]
-                            for fn in info["f"][:1]
-                            if fn in base_info["sig"]
-                        }
-                        if not trimmed_sig:
-                            first_fn = next(iter(base_info["sig"].keys()))
-                            trimmed_sig = {first_fn: base_info["sig"][first_fn]}
-                        info["sig"] = trimmed_sig
-                    else:
-                        info.pop("sig", None)
-                encoded_len = _encoded_max_len(manifest)
+            for sym_cap in (2, 1):
+                for keep_n in (min(4, len(sig_mod_keys)), 2, 1, 0):
+                    keep_set = set(sig_mod_keys[:keep_n])
+                    for mod_key, info in modules.items():
+                        base_info = orig_snapshot[mod_key]
+                        info["c"] = base_info["c"][:sym_cap]
+                        info["f"] = base_info["f"][:sym_cap]
+                        if mod_key in keep_set:
+                            trimmed_sig = {
+                                fn: base_info["sig"][fn]
+                                for fn in info["f"][:1]
+                                if fn in base_info["sig"]
+                            }
+                            if not trimmed_sig:
+                                first_fn = next(iter(base_info["sig"].keys()))
+                                trimmed_sig = {first_fn: base_info["sig"][first_fn]}
+                            info["sig"] = trimmed_sig
+                        else:
+                            info.pop("sig", None)
+                    encoded_len = _encoded_max_len(manifest)
+                    if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
+                        break
                 if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
                     break
     if encoded_len > MAX_REPO_API_MANIFEST_BYTES:
