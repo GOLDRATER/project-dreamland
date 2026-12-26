@@ -508,14 +508,14 @@ def test_http_oauth_dream_cognitive_microkernel_and_scoped_store() -> None:
         auth_settings=AuthSettings(master_key=MASTER_KEY, owner_passcode=OWNER_PASSCODE),
     )
     client = TestClient(dream_app)
-    assert VERSION == "9.0.0"
-    assert len(DREAM_TOOL_NAMES) == 9
+    assert VERSION == "10.0.0"
+    assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert DREAM_TOOL_NAMES[3] == "dream_cognitive_microkernel"
 
     health = client.get("/health")
     assert health.status_code == 200
-    assert health.json()["tool_count"] == 9
+    assert health.json()["tool_count"] == 10
 
     tok = _oauth_token(client, "https://oauth.googleusercontent.com/callback/mk", " ".join(DREAM_SUPPORTED_SCOPES))
     assert DREAM_RESOURCE_NAME == "Dream" and DREAM_SERVICE_NAME == "dream-mcp-cortex"
@@ -608,8 +608,8 @@ def test_gra_at_dream_microkernel_and_byzantine_bridge() -> None:
         auth_settings=AuthSettings(master_key=MASTER_KEY, owner_passcode=OWNER_PASSCODE),
     )
     client = TestClient(dream_app)
-    assert len(DREAM_TOOL_NAMES) == 9
-    assert client.get("/health").json()["tool_count"] == 9
+    assert len(DREAM_TOOL_NAMES) == 10
+    assert client.get("/health").json()["tool_count"] == 10
 
     tok = _oauth_token(client, "https://oauth.googleusercontent.com/callback/dream", "mcp:tools dream:cortex")
     mk_res = _mcp_call(client, tok, "dream", {"mode": "MICROKERNEL", "action": "AUDIT_MICROKERNEL"})

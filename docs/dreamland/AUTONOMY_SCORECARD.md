@@ -1,3 +1,19 @@
+# Project Dreamland v10.0 Autonomy Scorecard (`CYCLE-V10.0-OPEN-HORIZON-COLLIDER`)
+
+- **Merkle Head:** `51017b29c94c8c63dfdc6d4650d54a6c231bedfa96c5e07643af9a960da85be9` (`481` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9412`, `ENR=1.0000`, `OGSI=1.0000`, `CPRR=0.7000`, `WADR=0.9800`, `PSC=24.15 bits`
+- **Exogenous Blind Laws Proved:** `3` (`CONJ-AUTO-89, CONJ-AUTO-90, CONJ-AUTO-91`, min taste `0.5657 >= 0.55`)
+- **Physical Mirages Refuted (Vol II):** `4`
+- **Noise Decoys Abstained / Spurious:** `3` / `0`
+- **5-Lobe 512-Dim Cartography:** `d_in=512, d_core=32`, `480` modes (`5 x 96`), rank `64`, drift `1.516e-14`, bridges `4`
+- **Monotonic Counters:** `max_plan_id=63`, `max_mop_id=67`, `mop_id_monotonicity_repaired=True`
+- **Drained Overlay Entries:** `JRN-0470`
+- **@Dream Tools:** `10` sorted (`dream_open_collider` added)
+- **Two-Tier Pytest:** fast `262` passed (`13.63s <= 15.0s`), deep `11` passed (`6.95s <= 120.0s`)
+- **Quarantine & FinOps:** `PLAN-59` in `QUARANTINED_EMPIRICAL`, `$0.00` idle spend, `human_fiduciary_signoff_required=true`
+
+<!-- DREAMLAND_V10_HEADER_END -->
+
 # Project Dreamland v9.0 — Standalone Autonomy Scorecard (`d_in=512 Isometric Cortex & 3D so(3) Kinematics`)
 
 - **Cycle ID:** `CYCLE-V9.0-STANDALONE-SPINOUT-512`

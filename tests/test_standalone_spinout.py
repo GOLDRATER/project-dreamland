@@ -72,14 +72,14 @@ def test_standalone_gemini_md_constitution_line_bounds() -> None:
 def test_standalone_pyproject_and_dockerfile_spec() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'name = "project-dreamland"' in pp
-    assert 'version = "9.0.0"' in pp
+    assert 'version = "10.0.0"' in pp
     assert "deep:" in pp
-    assert VERSION == "9.0.0"
+    assert VERSION == "10.0.0"
 
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "USER dreamuser" in df
     assert "python3 -m dream_mcp.server --smoke" in df
-    assert "len(DREAM_TOOL_NAMES) == 9" in df
+    assert "len(DREAM_TOOL_NAMES) == 10" in df
 
 
 def test_provenance_spinout_manifest_integrity() -> None:
@@ -106,8 +106,9 @@ def test_dream_package_constants_and_sorted_9_tools() -> None:
     assert DEFAULT_STATE_BUCKET == "goldrater-aurora-artifacts"
     assert MAX_WORK_ORDER_BYTES == 262_144
     assert DREAM_SUPPORTED_SCOPES == ("mcp:tools", "dream:cortex")
-    assert len(DREAM_TOOL_NAMES) == 9
+    assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
+    assert "dream_open_collider" in DREAM_TOOL_NAMES
     assert DREAM_TOOL_NAMES[-1] == "dream_work_order_bus"
 
 
@@ -225,7 +226,7 @@ def test_dream_http_health_and_rfc9728_report_9_tools() -> None:
     client = TestClient(app)
     health = client.get("/health")
     assert health.status_code == 200
-    assert health.json()["tool_count"] == 9
+    assert health.json()["tool_count"] == 10
     pr = client.get("/.well-known/oauth-protected-resource/mcp")
     assert pr.status_code == 200 and pr.json()["resource_name"] == "Dream"
     assert client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}).status_code == 401

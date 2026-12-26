@@ -60,6 +60,7 @@ EXPECTED_DREAM_TOOLS = [
     "dream_chronicle_meditate",
     "dream_cognitive_microkernel",
     "dream_incubate_spark",
+    "dream_open_collider",
     "dream_reality_transducer",
     "dream_sovereign_horizon",
     "dream_wake_recall",
@@ -558,7 +559,7 @@ def test_dream_mcp_http_oauth_audience_isolation_and_cross_server_sync() -> None
         hj = health.json()
         assert hj["server"] == DREAM_SERVER_NAME == "Dream"
         assert hj["service"] == DREAM_SERVICE_NAME == "dream-mcp-cortex"
-        assert hj["tool_count"] == hj["tools"] == 9
+        assert hj["tool_count"] == hj["tools"] == 10
         assert hj["effective_svd_rank"] >= 9
         assert hj["core_drift_fro"] < 1e-11
 
@@ -775,7 +776,7 @@ def test_dream_mcp_cli_smoke_and_module_helpers(monkeypatch: pytest.MonkeyPatch,
     monkeypatch.delenv("GRA_STATE_BUCKET", raising=False)
     assert dream_main(["--smoke"]) == 0
     out = capsys.readouterr().out
-    assert "SMOKE_OK Dream 2025-11-25 9" in out
+    assert "SMOKE_OK Dream 2025-11-25 10" in out
     assert "rank=" in out and "drift=" in out
 
     # Test module-level helpers against isolated default service

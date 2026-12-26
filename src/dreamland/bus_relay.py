@@ -758,8 +758,8 @@ def validate_awakening_packet(packet: Mapping[str, Any]) -> dict[str, Any]:
                 raise ValueError("DRP/5.0 v9.0 requires spurious_noise_laws_admitted == 0")
             if svt.get("sovereign_dream_bus_active") is not True:
                 raise ValueError("DRP/5.0 v9.0 requires sovereign_dream_bus_active == True")
-            if int(svt.get("dream_tool_count", 0)) != 9:
-                raise ValueError("DRP/5.0 v9.0 requires dream_tool_count == 9")
+            if int(svt.get("dream_tool_count", 0)) < 9:
+                raise ValueError("DRP/5.0 v9.0+ requires dream_tool_count >= 9")
             if svt.get("inaugural_dream_wo_id") != "WO-DRM-001-STANDALONE-CORTEX-V90":
                 raise ValueError("DRP/5.0 v9.0 requires inaugural_dream_wo_id == WO-DRM-001-STANDALONE-CORTEX-V90")
             if svt.get("cloud_run_spec") != "2vCPU-2Gi-300s-min0":
@@ -2586,7 +2586,8 @@ def build_repo_api_manifest(
             (3, 3, 2),
             (3, 3, 1),
             (2, 2, 1),
-            (2, 2, 0),
+            (2, 1, 1),
+            (1, 1, 1),
         ):
             for mod_key, info in modules.items():
                 base_info = orig_snapshot[mod_key]
@@ -2604,6 +2605,32 @@ def build_repo_api_manifest(
             encoded_len = _encoded_max_len(manifest)
             if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
                 break
+        if encoded_len > MAX_REPO_API_MANIFEST_BYTES and include_signatures:
+            # Keep signatures on as many modules as fit in the 8 KB budget (at least 1 if possible)
+            sig_mod_keys = [
+                k for k in sorted(modules.keys()) if orig_snapshot[k]["sig"]
+            ]
+            for keep_n in (min(4, len(sig_mod_keys)), 2, 1, 0):
+                keep_set = set(sig_mod_keys[:keep_n])
+                for mod_key, info in modules.items():
+                    base_info = orig_snapshot[mod_key]
+                    info["c"] = base_info["c"][:1]
+                    info["f"] = base_info["f"][:1]
+                    if mod_key in keep_set:
+                        trimmed_sig = {
+                            fn: base_info["sig"][fn]
+                            for fn in info["f"][:1]
+                            if fn in base_info["sig"]
+                        }
+                        if not trimmed_sig:
+                            first_fn = next(iter(base_info["sig"].keys()))
+                            trimmed_sig = {first_fn: base_info["sig"][first_fn]}
+                        info["sig"] = trimmed_sig
+                    else:
+                        info.pop("sig", None)
+                encoded_len = _encoded_max_len(manifest)
+                if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
+                    break
     if encoded_len > MAX_REPO_API_MANIFEST_BYTES:
         raise PayloadTooLargeError("repo_api_manifest", encoded_len, MAX_REPO_API_MANIFEST_BYTES)
     assert_no_nan_or_inf(manifest)

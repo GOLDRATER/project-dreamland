@@ -346,7 +346,7 @@ def test_dream_and_gra_mcp_expose_causal_replay_and_transducer_dock_modes(
     tmp_jdir = v71_causal_replay_bundle["tmp_jdir"]
     tmp_root = v71_causal_replay_bundle["tmp_root"]
     assert isinstance(store, InMemoryGcsStore)
-    assert len(DREAM_TOOL_NAMES) == 9
+    assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
 
     engine = AtDreamSovereignEngine(

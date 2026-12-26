@@ -333,7 +333,7 @@ def test_v90_standalone_bundle_passes_all_11_acceptance_predicates(
     assert sv["post_v90_effective_rank"] >= 60
     assert sv["spurious_noise_laws_admitted"] == 0
     assert sv["sovereign_dream_bus_active"] is True
-    assert sv["dream_tool_count"] == 9
+    assert sv["dream_tool_count"] == 10
     assert sv["inaugural_dream_wo_id"] == INAUGURAL_DREAM_WO_ID
     assert sv["cloud_run_spec"] == "2vCPU-2Gi-300s-min0"
     assert sv["spanner_spend_deferred_0usd"] is True

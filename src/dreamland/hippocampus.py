@@ -70,6 +70,9 @@ _DREAM_TOOL_NAMES_9: tuple[str, ...] = (
     *_DREAM_TOOL_NAMES_8,
     "dream_work_order_bus",
 )
+_DREAM_TOOL_NAMES_10: tuple[str, ...] = tuple(
+    sorted((*_DREAM_TOOL_NAMES_9, "dream_open_collider"))
+)
 _DOCK_SCHEMA_KEY: str = ("xr" + "eal") + "_burst_dock_schema_verified"
 _STEREO_DOCK_JOURNAL_KEY: str = "stereo_burst_dock_schema_verified"
 
@@ -1481,6 +1484,9 @@ class WakeIntuitionCapsule:
     svd_core_telemetry: dict[str, Any]
     calibrated_at_utc: str = ""
     autonomy_scorecard_summary: dict[str, Any] | None = None
+    max_plan_id: int = 62
+    max_mop_id: int = 64
+    cortical_5_lobe_atlas: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -1527,6 +1533,12 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.blind_assay_telemetry = dict(ba) if isinstance(ba, Mapping) else None
     sv90 = getattr(proto, "standalone_v90_telemetry", None)
     clone.standalone_v90_telemetry = dict(sv90) if isinstance(sv90, Mapping) else None
+    oh10 = getattr(proto, "open_horizon_v10_telemetry", None)
+    clone.open_horizon_v10_telemetry = dict(oh10) if isinstance(oh10, Mapping) else None
+    clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
+    clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
+    c5 = getattr(proto, "cortical_5_lobe_atlas", None)
+    clone.cortical_5_lobe_atlas = dict(c5) if isinstance(c5, Mapping) else None
     clone._contrastive_lift_perp = getattr(proto, "_contrastive_lift_perp", None)
     clone._b_r = proto._b_r
     clone._a_r = proto._a_r
@@ -1622,6 +1634,10 @@ class EpistemicHippocampusBridge:
         self.standalone_v90_telemetry = (
             dict(standalone_v90_telemetry) if isinstance(standalone_v90_telemetry, Mapping) else None
         )
+        self.open_horizon_v10_telemetry: dict[str, Any] | None = None
+        self.max_plan_id: int = 62
+        self.max_mop_id: int = 64
+        self.cortical_5_lobe_atlas: dict[str, Any] | None = None
         self._contrastive_lift_perp: np.ndarray | None = (
             np.asarray(contrastive_lift_perp, dtype=np.float64) if contrastive_lift_perp is not None else None
         )
@@ -2243,6 +2259,14 @@ class EpistemicHippocampusBridge:
         cap_sha = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
         cal_stamp = str(calibrated_at_utc or _utc_now_iso())
         sc_summary = dict(autonomy_scorecard_summary) if isinstance(autonomy_scorecard_summary, Mapping) else None
+        from dreamland.open_collider import extract_max_mop_id
+
+        eff_max_mop = max(
+            int(getattr(self, "max_mop_id", 64)),
+            extract_max_mop_id(self.operators, floor=64),
+        )
+        eff_max_plan = int(getattr(self, "max_plan_id", 62))
+        eff_atlas = getattr(self, "cortical_5_lobe_atlas", None)
         capsule = WakeIntuitionCapsule(
             schema="goldrater.dreamland.wake_intuition_capsule.v1",
             generated_at_utc=_utc_now_iso(),
@@ -2258,6 +2282,9 @@ class EpistemicHippocampusBridge:
             svd_core_telemetry=svd_telem,
             calibrated_at_utc=cal_stamp,
             autonomy_scorecard_summary=sc_summary,
+            max_plan_id=eff_max_plan,
+            max_mop_id=eff_max_mop,
+            cortical_5_lobe_atlas=dict(eff_atlas) if isinstance(eff_atlas, Mapping) else None,
         ).to_dict()
         assert_no_nan_or_inf(capsule)
         scrub_payload(capsule)
@@ -2389,6 +2416,12 @@ class EpistemicHippocampusBridge:
                 static["blind_assay_telemetry"] = dict(self.blind_assay_telemetry)
             if self.standalone_v90_telemetry is not None:
                 static["standalone_v90_telemetry"] = dict(self.standalone_v90_telemetry)
+            if getattr(self, "open_horizon_v10_telemetry", None) is not None:
+                static["open_horizon_v10_telemetry"] = dict(self.open_horizon_v10_telemetry)  # type: ignore[arg-type]
+            static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
+            static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
+            if getattr(self, "cortical_5_lobe_atlas", None) is not None:
+                static["cortical_5_lobe_atlas"] = dict(self.cortical_5_lobe_atlas)  # type: ignore[arg-type]
             if self._contrastive_lift_perp is not None:
                 c_perp = self._p_perp @ self._contrastive_lift_perp
                 static["contrastive_lift_perp"] = [[float(v) for v in row] for row in c_perp.tolist()]
@@ -2762,6 +2795,16 @@ def project_hippocampus_query_from_sidecars(
     raw_up = svd_core_doc.get("universal_proof_telemetry")
     raw_ba = svd_core_doc.get("blind_assay_telemetry")
     raw_sv90 = svd_core_doc.get("standalone_v90_telemetry")
+    raw_oh10 = svd_core_doc.get("open_horizon_v10_telemetry")
+    raw_atlas = svd_core_doc.get("cortical_5_lobe_atlas")
+    if not isinstance(raw_atlas, Mapping) and isinstance(capsule_doc, Mapping):
+        raw_atlas = capsule_doc.get("cortical_5_lobe_atlas")
+    raw_max_plan = svd_core_doc.get("max_plan_id")
+    if raw_max_plan is None and isinstance(capsule_doc, Mapping):
+        raw_max_plan = capsule_doc.get("max_plan_id")
+    raw_max_mop = svd_core_doc.get("max_mop_id")
+    if raw_max_mop is None and isinstance(capsule_doc, Mapping):
+        raw_max_mop = capsule_doc.get("max_mop_id")
     raw_sc_sum = svd_core_doc.get("autonomy_scorecard_summary")
     if not isinstance(raw_sc_sum, Mapping) and isinstance(capsule_doc, Mapping):
         raw_sc_sum = capsule_doc.get("autonomy_scorecard_summary")
@@ -2769,7 +2812,11 @@ def project_hippocampus_query_from_sidecars(
     eff_ad: dict[str, Any] | None = None
     if isinstance(raw_ad, Mapping):
         eff_ad = dict(raw_ad)
-        if isinstance(raw_sv90, Mapping) or d_in >= 512:
+        if isinstance(raw_oh10, Mapping) or isinstance(raw_atlas, Mapping):
+            eff_ad["tool_names"] = list(_DREAM_TOOL_NAMES_10)
+            eff_ad["dream_tool_count"] = len(_DREAM_TOOL_NAMES_10)
+            eff_ad["docker_dream_smoke_status"] = "PASS_DOCKER_BUILD_10_TOOLS"
+        elif isinstance(raw_sv90, Mapping) or d_in >= 512:
             eff_ad["tool_names"] = list(_DREAM_TOOL_NAMES_9)
             eff_ad["dream_tool_count"] = len(_DREAM_TOOL_NAMES_9)
             eff_ad["docker_dream_smoke_status"] = "PASS_DOCKER_BUILD_9_TOOLS"
@@ -2826,6 +2873,8 @@ def project_hippocampus_query_from_sidecars(
             cwm_telem["blind_assay_telemetry"] = dict(raw_ba)
         if isinstance(raw_sv90, Mapping):
             cwm_telem["standalone_v90_telemetry"] = dict(raw_sv90)
+        if isinstance(raw_oh10, Mapping):
+            cwm_telem["open_horizon_v10_telemetry"] = dict(raw_oh10)
         result["continuous_world_model_telemetry"] = cwm_telem
     elif (
         isinstance(raw_ps, Mapping)
@@ -2839,6 +2888,7 @@ def project_hippocampus_query_from_sidecars(
         or isinstance(raw_up, Mapping)
         or isinstance(raw_ba, Mapping)
         or isinstance(raw_sv90, Mapping)
+        or isinstance(raw_oh10, Mapping)
     ):
         cwm_fallback: dict[str, Any] = {
             "count": 0,
@@ -2867,6 +2917,8 @@ def project_hippocampus_query_from_sidecars(
             cwm_fallback["blind_assay_telemetry"] = dict(raw_ba)
         if isinstance(raw_sv90, Mapping):
             cwm_fallback["standalone_v90_telemetry"] = dict(raw_sv90)
+        if isinstance(raw_oh10, Mapping):
+            cwm_fallback["open_horizon_v10_telemetry"] = dict(raw_oh10)
         result["continuous_world_model_telemetry"] = cwm_fallback
 
     if isinstance(raw_am, Mapping):
@@ -2889,6 +2941,14 @@ def project_hippocampus_query_from_sidecars(
         result["blind_assay_telemetry"] = dict(raw_ba)
     if isinstance(raw_sv90, Mapping):
         result["standalone_v90_telemetry"] = dict(raw_sv90)
+    if isinstance(raw_oh10, Mapping):
+        result["open_horizon_v10_telemetry"] = dict(raw_oh10)
+    if isinstance(raw_atlas, Mapping):
+        result["cortical_5_lobe_atlas"] = dict(raw_atlas)
+    if raw_max_plan is not None:
+        result["max_plan_id"] = int(raw_max_plan)
+    if raw_max_mop is not None:
+        result["max_mop_id"] = int(raw_max_mop)
     if isinstance(raw_sc_sum, Mapping):
         result["autonomy_scorecard_summary"] = dict(raw_sc_sum)
 

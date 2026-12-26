@@ -527,7 +527,7 @@ class SpatialKinematicsCurriculum:
                     "(SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)"
                 ),
                 "Observed squared magnitude of skew-symmetric angular-velocity action",
-                "MOP_45_SO3_HAT_LAGRANGE_ENERGY_PARTITION",
+                "MOP_62_SO3_HAT_LAGRANGE_ENERGY_PARTITION",
                 "so3_hat_energy_partition",
                 ["SO3_hat_x", "SO3_hat_y", "SO3_hat_z", "VEC3_norm_sq", "VEC3_dot"],
             ),
@@ -540,7 +540,7 @@ class SpatialKinematicsCurriculum:
                     "(SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)"
                 ),
                 "Observed squared norm of exact Cayley-Rodrigues numerator vector",
-                "MOP_46_SO3_CAYLEY_RODRIGUES_ISOMETRY",
+                "MOP_63_SO3_CAYLEY_RODRIGUES_ISOMETRY",
                 "cayley_rodrigues_norm_conservation",
                 ["SO3_cayley_num_x", "SO3_cayley_num_y", "SO3_cayley_num_z", "SO3_cayley_den", "VEC3_norm_sq"],
             ),
@@ -551,7 +551,7 @@ class SpatialKinematicsCurriculum:
                     "STEREO_parallax_diff_num(f_px, base_mm, STEREO_disp_px(xl1, xr1), STEREO_disp_px(xl2, xr2))"
                 ),
                 "Observed two-view pinhole stereo parallax numerator difference",
-                "MOP_47_STEREO_DUAL_BASELINE_CROSS_INVARIANT",
+                "MOP_64_STEREO_DUAL_BASELINE_CROSS_INVARIANT",
                 "stereo_parallax_bilinear_conservation",
                 ["STEREO_parallax_diff_num", "STEREO_disp_px", "STEREO_triang_prod"],
             ),

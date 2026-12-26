@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "9.0.0"
-description = "Project Dreamland v9.0 — Sovereign Cognitive Engine, Isometric d_in=512 Null-Space Hippocampus, Universal Q[x]/so(3) Proof Kernel & @Dream MCP Cortex"
+version = "10.0.0"
+description = "Project Dreamland v10.0 — Open-Horizon Compositional MCTS Collider, Q(x)/3x3 Lie-Matrix Proof Kernel, 5-Lobe 512-Dim Hippocampus & @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0,<1.0.0",

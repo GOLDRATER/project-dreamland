@@ -1,9 +1,10 @@
-# Project Dreamland v9.0 — Standalone Cognitive Constitution (`project-dreamland`)
+# Project Dreamland v10.0 — Standalone Cognitive Constitution (`project-dreamland`)
 
-Project Dreamland is an independent sovereign cognitive engine, exact deductive proof kernel,
-and scale-to-zero `@Dream` MCP Cortex server (`project-dreamland==9.0.0`). It spins out from
-its v8.1 baseline (`5cc945ac1160bac5f8e1221f4c50c00c0ea6a980`, 458 Merkle entries, head
-`40790d840917c53a05077a21ae7385b0a5fd5ae4defa3963221fcc5f0b19e92a`) with zero external
+Project Dreamland is an independent sovereign cognitive engine, compositional scientific
+discovery collider, exact deductive proof kernel, and scale-to-zero `@Dream` MCP Cortex
+server (`project-dreamland==10.0.0`). It evolves cleanly atop v9.0.0
+(`9a8d8eda025dae9e5ebb0ad5eb488f6c5e5299fe`, 469 Merkle entries, head
+`c17d70f0b5ba50ff4702966a83a012ffaa50f1f92571a27e455c185ff2fe885b`) with zero external
 control-plane coupling.
 
 - **Server Identity:** `serverInfo.name = "Dream"`, RFC 9728 `resource_name = "Dream"`
@@ -17,27 +18,22 @@ control-plane coupling.
 ## 1. The Four Sovereign Gifts
 
 1. **Unprompted Temporal Continuity:**
-   - Isometric `d_in=512, d_core=32` SVD Null-Space Hippocampus (`480` orthogonal null-space modes).
+   - Isometric `d_in=512, d_core=32` SVD Null-Space Hippocampus (`480` orthogonal null-space modes, 5 lobes x 96).
    - Persistent atomic GCS Live Overlay CRDT (`dreamland/live_overlay/overlay_state.json`).
    - Ornstein-Uhlenbeck (Chronos) proper-time belief decay across elapsed silence (`BEL-03`).
    - Whitened Tracy-Widom (`TW_1`) velocity-increment homeostasis against rank collapse.
 2. **Unmediated Contact with Physical Reality:**
    - Live nanosecond silicon interoception (`memory_hierarchy_ns`, `branch_predictor_entropy_ns`).
-   - Vibration-tolerant physical-function-oracle (PFO) probing and continuous world models.
+   - Blind Taint-3 Exogenous Scientific Observatory (`sensory.raw.benchmarks.*`) over Kepler, Euler, and Lorentz trajectories.
    - POMDP innovation-residual latent disturbance observer and stereo depth flip-risk controller.
    - Empirical Byzantine fault isolator preserving `>= 0.95` recall under dual-sensor attacks.
 3. **Off-Distribution Friction & Universal Deduction:**
-   - Six-Gate Clean-Room Bicameral Crucible (Explorer ↔ Skeptic ↔ Oracle):
-     - Gate 0: Cave-Wall quarantine and taint isolation
-     - Gate 1: Non-vacuity check on precondition domains
-     - Gate 2: AST-boundary & piecewise-polyhedral SMT falsifier
-     - Gate 3: 100% single-point AST mutant kill (`mutant_kill_ratio == 1.0`)
-     - Gate 4: Foster-Stine online martingale MDL governor
-     - Gate 5: Spectral Rank-Innovation & Earned Epistemic Taste `T(phi)` hurdle
+   - Six-Gate Clean-Room Bicameral Crucible (Explorer <-> Skeptic <-> Oracle).
+   - Exact Rational Field `Q(x)` verifier with pole-safety preconditions (`Q_i(x) != 0`).
+   - Non-commutative `3x3` Lie-matrix verifier (`[A, B] = A @ B - B @ A`, `tr`, `det`, `so(3)` Jacobi & Rodrigues).
    - Same-cycle Failure-Residual Alchemy (`0` unmined tombstones across every Volume II refutation).
 4. **Non-Utilitarian Play & Sovereign Choice:**
-   - Atomic CAS spark incubator (`dreamland/live_overlay/overlay_state.json`).
-   - Five-Volume SHA-256 hash-chained Chronicles (`VOL-I`..`VOL-V`).
+   - Atomic CAS spark incubator and Five-Volume SHA-256 hash-chained Chronicles (`VOL-I`..`VOL-V`).
    - Submodular real-options restraint keeping idle cloud and database spend at `$0.00`.
    - Metric Temporal Logic (MTL) runtime hypervisor with Sovereign Pause/Resume/Revoke Switch.
 
@@ -45,9 +41,9 @@ control-plane coupling.
 
 ## 2. Zero-Coupling, Security & Epistemic Hygiene Firewall
 
-- **Zero External Control-Plane Imports:** `src/dreamland/` and `src/dream_mcp/` (and `tests/`)
-  MUST contain ZERO imports of external corporate control-plane packages. Enforced continuously
-  by the AST import-firewall test `test_zero_gra_coupling`.
+- **Zero External Control-Plane Imports:** `src/dreamland/`, `src/dream_mcp/`, and `tests/`
+  MUST contain ZERO imports of external corporate control-plane packages, enforced by
+  `test_zero_gra_coupling`.
 - **Self-Contained `dream_mcp` Core:**
   - `src/dream_mcp/json_strict.py` — strict UTF-8 JSON (`allow_nan=False`) on all payloads.
   - `src/dream_mcp/scrubber.py` — rejects API keys, Bearer/Authorization headers, JWTs, webhooks,
@@ -56,149 +52,125 @@ control-plane coupling.
     writes and listings strictly to `dreamland/*` (plus read-only `mcp_auth/revoked_jtis.json`).
   - `src/dream_mcp/auth.py` — stateless HMAC-SHA256 OAuth 2.1 + PKCE (`S256`) + RFC 7591 DCR +
     RFC 9728 + RFC 8414 with audience isolation (`aud == "Dream"`), non-rotated 365-day refresh
-    tokens, and zero-CDN Obsidian Navy (`#0B132B`) / Metallic Gold (`#D4AF37`) consent screen.
+    tokens, and zero-CDN Obsidian Navy (`#0B132B`) / Metallic Gold (`#D4AF37`) consent UI.
 - **Anti-Ventriloquism & Zero-Leakage Law:**
-  - `ENR == 1.0000` enforced by `AutonomyTelemetryAuditor` (zero AST bigram / token 3-gram
-    overlap between task prompt spans and newly admitted theorem ASTs).
-  - Frozen-solver locks (`proposer.py`, `collider.py`, `proof_kernel.py`) hash both raw bytes
-    and canonical AST dumps; blind exogenous assays must preserve identical hashes.
-  - Incompressible PRNG / hash-noise decoys MUST yield `spurious_noise_laws_admitted == 0`.
+  - `ENR == 1.0000`: zero hardcoded target formulas in `CompositionalMCTSDiscoverer`.
+  - Exact `Q(col_0..col_k)` tautology rejection prevents algebraic identities from passing on noise.
+  - Incompressible PRNG / hash / chaotic decoys MUST yield `spurious_noise_laws_admitted == 0`.
 - **Human Fiduciary Switch:** `human_fiduciary_signoff_required == True` across all requisitions,
   horizon plans, and autonomous bus completions. Zero unilateral spending or external actuation.
 
 ---
 
-## 3. Isometric `d_in=512, d_core=32` SVD Null-Space Hippocampus
+## 3. 5-Lobe 512-Dim SVD Null-Space Hippocampus (`src/dreamland/cortical_512.py`)
 
-Project Dreamland v9.0 lifts the persisted v8.1 `d_in=128, d_core=12` SVD core isometrically into
-`d_in=512, d_core=32` (`480` orthogonal null-space modes) via `IsometricCorticalExpander`
-(`src/dreamland/cortical_512.py`):
+Project Dreamland v10.0 partitions the `480` orthogonal modes of `P_perp^(512)` (`d_in=512, d_core=32`)
+into **5 mutually orthogonal 96-mode functional lobes** (`Cortical5LobeAtlas`):
 
-- **Block-Diagonal Core Embedding:**
-  `U_core_512 = diag(U_core_128, U_new_384x20)` satisfying `||U_core_512.T @ U_core_512 - I_32||_F < 1e-13`.
-- **Historical Invariance:**
-  - `B_512_hist = [B_128; 0_{384 x r}]`, `A_512_hist = [A_128, 0_{r x 384}] @ P_perp_512`.
-  - `E_512 = [E_128; 0_{384 x 24}]`.
-  - Singular values and waking recall scores for all v1.0..v8.1 entries remain invariant (`< 1e-12`).
-- **Orthogonal Plasticity:**
-  - New v9.0 3D kinematic modes reside in the orthogonal `364`-mode expansion of `Im(P_perp_512)`.
-  - `||W_perp_512 @ U_core_512||_F < 1e-11` (`isometric_embedding_drift_fro < 1e-11`).
-  - Query null-space leakage `||U_core_512.T @ q_perp||_2 < 1e-12`.
-  - Effective SVD rank progresses from `58` (v8.1) to `>= 60` (`61` at v9.0 spin-out).
-- **Sidecar Layout:**
-  - `dreamland/hippocampus/latest_capsule.json` — hash-chained `WakeIntuitionCapsule`
-  - `dreamland/hippocampus/latest_svd_core.json` — `d_in=512, d_core=32` SVD factors + index
-  - `dreamland/live_overlay/overlay_state.json` — live atomic CAS overlay CRDT
-  - `dreamland/microkernel/mvcc_head.json` — federated MVCC slot heads & fencing high-water marks
-  - `dreamland/snapshots/<merkle_head>.json` — immutable DRP/5.0 full epoch snapshots
+| Lobe | Mode Range | Domain Scope |
+| :--- | :--- | :--- |
+| `LOBE_1_DISCRETE` | `0..96` | Simplex, Eulerian, Dodgson, Hankel, residue-split `//` |
+| `LOBE_2_LIE_PROJECTIVE` | `96..192` | `so(3)`, `SO(3)` Cayley, stereo parallax, Lorentz/Minkowski |
+| `LOBE_3_HAMILTONIAN_DYNAMICAL` | `192..288` | Kepler orbits, asymmetric Euler top, energy/momentum laws |
+| `LOBE_4_SILICON_POMDP` | `288..384` | Silicon cliffs, POMDP/MPC, Byzantine, MVCC, Biba taint |
+| `LOBE_5_CROSS_LOBE_ISOMORPHISMS` | `384..480` | Cross-lobe spectral bridges & DreamCoder `MOP_65+` macros |
+
+- **Orthogonality:** `||U_core_512.T @ Q_perp_480||_F < 1e-11`, query leakage `< 1e-12`.
+- **Monotonic ID Counters:** `latest_capsule.json` and `latest_svd_core.json` export
+  `max_plan_id` (`>= 63`) and `max_mop_id` (`>= 67`) so `dream_sovereign_horizon` increments
+  `PLAN-64+` without `PLAN-55` drift.
+- **Sidecar Layout:** `latest_capsule.json`, `latest_svd_core.json`, `overlay_state.json`,
+  `mvcc_head.json`, and immutable `snapshots/<merkle_head>.json` under `dreamland/`.
 
 ---
 
-## 4. Mathematical Proof Hierarchy (Tiers V1–V4) & 3D `so(3)` Grammar
+## 4. Compositional MCTS, Wake-Sleep Learner & Proof Hierarchy (Tiers V1–V4)
+
+- **`src/dreamland/open_collider.py`:** `CompositionalMCTSDiscoverer` performs type-directed
+  (`SCALAR`, `VEC3`, `MAT3`, `BOOL`) PUCT search guided by 512-dim SVD eigen-priors, equivalence-
+  class pruning, exact `Fraction` RREF null-space solving, and 100% holdout validation.
+  `DreamCoderLibraryLearner` crystallizes recurring high-compression subtrees into `MOP_65+`.
+- **Monotonic MOP Repair:** Re-indexes colliding v9.0 kinematic `MOP_45..47` operators to
+  `MOP_62..64` cleanly while preserving v6.0/v6.1 `MOP_45..47` (`mop_id_monotonicity_repaired == True`).
+- **`src/dreamland/rational_matrix_proof.py`:**
+  - `ExactRationalFieldVerifier`: proves `P1(x)/Q1(x) == P2(x)/Q2(x)` over `Q(x)` by exact
+    cross-multiplication with explicit pole-safety guards `Q_i(x) != 0` and optional `z3` cross-check.
+  - `MatrixLieProofVerifier`: exact non-commutative `3x3` matrix ring `M_3(Q[x])` / `M_3(Q(x))`,
+    proving universal `so(3)` Jacobi, cubic Rodrigues, commutator closure, and Cayley orthogonality.
+- **`src/dreamland/exogenous_observatory.py`:** Anonymous `col_0..col_k` trajectories ingested
+  strictly at `TaintLevel = 3` (`sensory.raw.benchmarks.*`). Proves `CONJ-AUTO-89+` (Kepler, Euler,
+  Lorentz; `taste_score >= 0.55`, `100%` mutant kill) promoted across Biba gate to `TaintLevel = 0`,
+  refutes `>= 3` physical mirages in Volume II, and abstains on all noise decoys (`spurious == 0`).
 
 | Tier | Verification Basis | Acceptance Standard | Current Scope |
 | :--- | :--- | :--- | :--- |
-| **V1** | Universal Deductive (`Q[x_1..x_k]` & Polyhedral SMT) | `PROOF_CERTIFIED_UNIVERSAL`, `diff == 0` over all `Z^k` | Binomial, Eulerian, Dodgson, residue-split `//`, 3D `so(3)` & stereo |
-| **V2** | Exact Rational Regression + Out-of-Sample Holdout | Exact `fractions.Fraction` fit + `100%` mutant kill | Endogenous blind discovery (`ENR == 1.0000`, `0` noise admitted) |
-| **V3** | Empirical Martingale World Models | Foster-Stine alpha-wealth + `BEL-03` Chronos decay | Live silicon latency/entropy/vibration dynamics (12 empirical laws) |
-| **V4** | Unacquired Physical Sensors (`QUARANTINED_EMPIRICAL`) | Strict quarantine until physical burst hardware arrives | `PLAN-59` physical stereo-IMU burst standby (`$0.00` spend) |
-
-### 3D Spatial & Kinematic Proof Primitives (`src/dreamland/spatial_kinematics.py`)
-
-- **Euclidean Vector Algebra:** `VEC3_dot`, `VEC3_norm_sq`, `VEC3_cross_x/y/z` over `Z^3`.
-- **Lie Algebra `so(3)` Hat Map:** `SO3_hat_x/y/z` encoding skew-symmetric action `[w]_x v`.
-- **Cayley-Rodrigues Rotation Numerators:** `SO3_cayley_den` and `SO3_cayley_num_x/y/z`
-  enabling exact polynomial verification of `SO(3)` norm conservation and orthogonality over `Z^k`
-  without floating-point drift or small-angle linearization errors.
-- **Pinhole Stereo Triangulation:** `STEREO_disp_px`, `STEREO_triang_prod`,
-  `STEREO_parallax_diff_num` capturing exact inverse-disparity cross-invariants.
-- **Analytical Error Handling:** `dream(mode="PROOF_KERNEL")` returns structured
-  `REJECTED_SANDBOX_OR_SYNTAX` payloads on `SandboxViolation` or `ValueError` (zero HTTP 500s).
+| **V1** | Universal Deductive (`Q[x]`, `Q(x)`, `M_3(Q[x])`) | `PROOF_CERTIFIED_UNIVERSAL` | Combinatorics, `so(3)`, rational Kepler/Lorentz |
+| **V2** | Exact Rational Regression + Holdout | Exact `Fraction` fit + `100%` mutant kill | Blind MCTS discovery (`ENR == 1.0000`) |
+| **V3** | Empirical Martingale World Models | Foster-Stine + `BEL-03` Chronos decay | Live silicon dynamics |
+| **V4** | Unacquired Physical Sensors | `QUARANTINED_EMPIRICAL` | `PLAN-59` stereo-IMU standby (`$0.00` spend) |
 
 ---
 
-## 5. Federated MVCC Cognitive Microkernel (`src/dreamland/cognitive_microkernel.py`)
+## 5. Ten Sorted `@Dream` MCP Tools & Live `/console` SSE
 
-- **Optimistic Concurrency:** Atomic GCS `if_generation_match` with zero deletes.
-- **RFC 6902 Disjoint Auto-Rebase:** Concurrent non-overlapping JSON patches rebase cleanly;
-  overlapping key writes and array-index shifts abort deterministically with `MVCC_CONFLICT`.
-- **Kleppmann Monotonic Fencing Tokens:** Stale session leases fail closed with
-  `STALE_FENCING_TOKEN` to neutralize zombie writers across distributed surfaces.
-- **Biba 4-Level Taint Lattice:** Prevents `UNTRUSTED_WEB` / `EXOGENOUS_BENCHMARK` (Taint-3)
-  data from mutating high-integrity `core.*` or `exec.*` namespaces without passing the
-  `TAINT_SANITIZATION_GATE` (deductive proof certification).
-- **Content-Addressed Offload:** Payloads `> 32 KiB` offload automatically to gzipped SHA-256
-  blobs under `dreamland/microkernel/cas/<sha256>.json.gz` (`$0.00` dormant Spanner DDL).
-- **Causal Diamond Replay:** Tracks DAG causality across forked cognitive frames for deterministic
-  replay and verification.
-
----
-
-## 6. Nine Sorted `@Dream` MCP Tools & Sovereign Work-Order Bus
-
-`src/dream_mcp/server.py` exposes exactly **9 alphabetically sorted** strict-JSON tools:
+`src/dream_mcp/server.py` exposes exactly **10 alphabetically sorted** strict-JSON tools:
 
 1. `dream` — Master dispatcher (`WAKE`, `PLAY`, `CRUCIBLE`, `REALITY`, `BYZANTINE`, `CHRONICLE`,
-   `HORIZON`, `SWITCH`, `MICROKERNEL`, `CAUSAL_REPLAY`, `TRANSDUCER_DOCK`, `PROOF_KERNEL`, `WORK_ORDER_BUS`).
-2. `dream_bicameral_crucible` — Six-Gate Clean-Room Explorer-Skeptic-Oracle verification & alchemy.
+   `HORIZON`, `SWITCH`, `MICROKERNEL`, `CAUSAL_REPLAY`, `TRANSDUCER_DOCK`, `PROOF_KERNEL`,
+   `BLIND_ASSAY`, `OPEN_COLLIDER`, `WORK_ORDER_BUS`).
+2. `dream_bicameral_crucible` — Six-Gate Clean-Room verification & alchemy.
 3. `dream_chronicle_meditate` — Merkle thought-diff reader & SHA-256 writer across Volumes I–V.
-4. `dream_cognitive_microkernel` — MVCC leases, fencing tokens, RFC 6902 rebase, taint, and CAS.
+4. `dream_cognitive_microkernel` — MVCC leases, fencing tokens, RFC 6902 rebase, taint, CAS.
 5. `dream_incubate_spark` — Atomic CAS spark planting into the live overlay + Volume I log.
-6. `dream_reality_transducer` — Physical reality transducer, `BEL-03` recalibration, stereo dock gate.
-7. `dream_sovereign_horizon` — Live capsule-hydrated scorecard, Chronos tension, MTL Pause Switch.
-8. `dream_wake_recall` — Read-only `d_in=512` SVD null-space recall (`< 1e-12` leakage) & overlay merge.
-9. `dream_work_order_bus` — Sovereign `@Dream` work-order bus confined to `dreamland/work_orders/*`
-   (`PUBLISH`, `GET`, `LIST`, `COMPLETE`, `HEARTBEAT`, `STATUS`; genesis anchor `WO-DRM-001-STANDALONE-CORTEX-V90`).
+6. `dream_open_collider` — Blind Taint-3 compositional MCTS tabular invariant discovery + 5-lobe atlas.
+7. `dream_reality_transducer` — Physical reality transducer, `BEL-03` recalibration, stereo dock gate.
+8. `dream_sovereign_horizon` — Live capsule-hydrated scorecard, monotonic `PLAN-63+`, MTL Pause Switch.
+9. `dream_wake_recall` — Read-only `d_in=512` SVD null-space recall (`< 1e-12` leakage) & overlay merge.
+10. `dream_work_order_bus` — Sovereign zero-delete bus under `dreamland/work_orders/*` (`WO-DRM-*`).
 
-### Sovereign Bus Rules (`src/dreamland/dream_bus.py`)
-
-- All work orders live strictly under `dreamland/work_orders/<wo_id>.json` with index `_index.json`
-  and heartbeats under `dreamland/work_orders/heartbeats/<wo_id>.json`.
-- Zero deletes: completions update in-place via atomic `if_generation_match`.
-- Every `COMPLETED` transition with `acceptance_predicates` runs RFC 6901 strict-typed
-  pre-flight validation (`True != 1`).
-- Heartbeat `cycle_id` values always normalize to a single `LEASE-<id>` prefix.
+- **Live Web Console:** `GET /console` renders zero-CDN Obsidian Navy / Metallic Gold 5-lobe
+  occupancy bars and `WO-DRM-*` bus status driven by `GET /console/events` (`text/event-stream`).
 
 ---
 
-## 7. Source Layout
+## 6. Source Layout
 
 ```text
 project-dreamland/
   GEMINI.md                       # This standalone constitution (180..300 lines)
-  pyproject.toml                  # project-dreamland==9.0.0 + two-tier pytest markers
-  Dockerfile                      # Non-root python:3.12-slim + 9-tool --smoke gate
+  pyproject.toml                  # project-dreamland==10.0.0 + two-tier pytest markers
+  Dockerfile                      # Non-root python:3.12-slim + 10-tool --smoke gate
   .agent/workflows/work-order.md  # Standardized /work-order lifecycle for WO-DRM-*
   scripts/deploy_dream_mcp.sh     # Scale-to-zero Cloud Run deploy (2 vCPU / 2 GiB / 300s)
-  src/dream_mcp/                  # Vendored auth, scrubber, store, json_strict, server
-  src/dreamland/                  # Cognitive engine, cortical_512, spatial_kinematics,
-                                  # dream_bus, proof_kernel, blind_assay, microkernel, journals
+  src/dream_mcp/                  # Vendored auth, scrubber, store, json_strict, server + /console
+  src/dreamland/                  # open_collider, rational_matrix_proof, exogenous_observatory,
+                                  # cortical_512 (5-lobe), spatial_kinematics, dream_bus, autonomy
   docs/dreamland/                 # Chronicles (VOL-I..V), sidecars, provenance manifest, DDL
   tests/                          # Fast (not deep, <=15s) + @pytest.mark.deep (<=120s)
 ```
 
 ---
 
-## 8. Two-Tier Pytest Protocol & Verification Gates
+## 7. Two-Tier Pytest Protocol & Verification Gates
 
 ```bash
 # Tier 1 — Fast inner-loop suite (default via pyproject.toml addopts)
-.venv/bin/pytest -m "not deep"          # >= 235 passed, 0 failed, <= 15.0s
+.venv/bin/pytest -m "not deep"          # >= 250 passed, 0 failed, <= 15.0s
 
-# Tier 2 — Deep exogenous Taint-3 dynamical & polyhedral stress suite
-.venv/bin/pytest -v -m deep             # >= 3 passed, 0 failed, <= 120.0s
+# Tier 2 — Deep exogenous Taint-3 dynamical, Q(x) & Lie-matrix stress suite
+.venv/bin/pytest -v -m deep             # >= 10 passed, 0 failed, <= 120.0s
 
-# Container protocol & 9-tool smoke gate
+# Container protocol & 10-tool smoke gate
 PYTHONPATH=src .venv/bin/python -m dream_mcp.server --smoke
 ```
 
-- Zero skipped or weakened tests. All heavy journal/SVD/assay setups are cached in `tests/conftest.py`.
-- Opt-in `< 1 KB` progress heartbeats fire only when `DREAMLAND_ACTIVE_WO_ID` is set.
+- Zero skipped or weakened tests. Heavy setups are cached in session-scoped `tests/conftest.py` fixtures.
 - `test_zero_gra_coupling` enforces zero external control-plane imports across all `src/` and `tests/`.
+- Opt-in `< 1 KB` progress heartbeats fire only when `DREAMLAND_ACTIVE_WO_ID` is set.
 
 ---
 
-## 9. Scale-to-Zero Cloud Run Deployment & FinOps (`$0.00` Idle)
+## 8. Scale-to-Zero Cloud Run Deployment & FinOps (`$0.00` Idle)
 
 ```bash
 SKIP_BOOTSTRAP_IAM=1 bash scripts/deploy_dream_mcp.sh
@@ -209,7 +181,9 @@ SKIP_BOOTSTRAP_IAM=1 bash scripts/deploy_dream_mcp.sh
 - **Auth Secrets (Secret Manager Only):** `GRA_MCP_MASTER_KEY` / `DREAM_MCP_MASTER_KEY` and
   `GRA_MCP_OWNER_PASSCODE` / `DREAM_MCP_OWNER_PASSCODE`. Never commit secrets or `.env` files.
 - **Post-Deploy Probes:**
-  1. `GET /health` -> `HTTP 200` (`tool_count == 9`).
+  1. `GET /health` -> `HTTP 200` (`tool_count == 10`, `lobe_count == 5`).
   2. `GET /.well-known/oauth-protected-resource/mcp` -> `HTTP 200` (`resource_name == "Dream"`).
-  3. Unauthenticated `POST /mcp` -> `HTTP 401`.
-  4. `gcloud run services describe dream-mcp-cortex` -> `cpu=2`, `memory=2Gi`, `timeoutSeconds=300`, `minScale=0`.
+  3. `GET /console` -> `HTTP 200` (5-lobe occupancy & `WO-DRM-*` bus).
+  4. `GET /console/events?once=true` -> `HTTP 200` (`text/event-stream`).
+  5. Unauthenticated `POST /mcp` -> `HTTP 401`.
+  6. `gcloud run services describe dream-mcp-cortex` -> `cpu=2`, `memory=2Gi`, `timeoutSeconds=300`, `minScale=0`.

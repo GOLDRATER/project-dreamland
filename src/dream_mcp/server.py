@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
+import html
 import os
 import sys
 import urllib.parse
-from typing import Any, Callable
+from typing import Any, AsyncIterator, Callable
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 
 from dream_mcp import (
     DREAM_RESOURCE_NAME,
@@ -335,6 +337,31 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             },
         },
         {
+            "name": "dream_open_collider",
+            "description": (
+                "[Dream] Open-Horizon Compositional MCTS scientific discovery collider. Ingests raw "
+                "anonymous tabular data strictly at TaintLevel=3 (sensory.raw.benchmarks.*), runs "
+                "type-directed (SCALAR, VEC3, MAT3, BOOL) search guided by 512-dim SVD eigen-priors "
+                "with Q(x) tautology rejection and exact holdout checks, abstains on noise, promotes "
+                "proved laws to TaintLevel=0, and returns 5-lobe cortical occupancy telemetry."
+            ),
+            "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "dataset_id": {"type": "string"},
+                    "columns": {"type": "object"},
+                    "rows": {"type": "array", "items": {"type": "object"}},
+                    "max_depth": {"type": "integer", "minimum": 1, "maximum": 4},
+                    "max_nodes": {"type": "integer", "minimum": 24, "maximum": 1000},
+                    "allow_rational": {"type": "boolean"},
+                    "allow_matrix": {"type": "boolean"},
+                    "prove_so3_suite": {"type": "boolean"},
+                },
+                "additionalProperties": False,
+            },
+        },
+        {
             "name": "dream_sovereign_horizon",
             "description": (
                 "[Dream] Evaluates the 6-metric Autonomy Scorecard (A_dreamland), Tracy-Widom velocity "
@@ -422,7 +449,7 @@ DREAM_TOOL_NAMES: list[str] = [t["name"] for t in DREAM_TOOL_DEFINITIONS]
 
 
 class DreamMcpService:
-    """Implements all 9 sorted @Dream MCP tools backed by a DreamScopedStore."""
+    """Implements all 10 sorted @Dream MCP tools backed by a DreamScopedStore."""
 
     def __init__(
         self,
@@ -438,6 +465,7 @@ class DreamMcpService:
             "dream_chronicle_meditate": self.dream_chronicle_meditate,
             "dream_cognitive_microkernel": self.dream_cognitive_microkernel,
             "dream_incubate_spark": self.dream_incubate_spark,
+            "dream_open_collider": self.dream_open_collider,
             "dream_reality_transducer": self.dream_reality_transducer,
             "dream_sovereign_horizon": self.dream_sovereign_horizon,
             "dream_wake_recall": self.dream_wake_recall,
@@ -529,6 +557,18 @@ class DreamMcpService:
         action = str(args.get("action") or "AUDIT_MICROKERNEL")
         kwargs = {k: v for k, v in args.items() if k != "action" and v is not None}
         return self._get_engine().cognitive_microkernel(action=action, **kwargs)
+
+    def dream_open_collider(self, args: dict[str, Any]) -> dict[str, Any]:
+        return self._get_engine().run_open_collider(
+            dataset_id=str(args.get("dataset_id") or "live_taint3_table"),
+            columns=args.get("columns"),
+            rows=args.get("rows"),
+            max_depth=int(args.get("max_depth", 2)),
+            max_nodes=int(args.get("max_nodes", 240)),
+            allow_rational=bool(args.get("allow_rational", True)),
+            allow_matrix=bool(args.get("allow_matrix", True)),
+            prove_so3_suite=bool(args.get("prove_so3_suite", False)),
+        )
 
     def dream_sovereign_horizon(self, args: dict[str, Any]) -> dict[str, Any]:
         return self._get_engine().evaluate_sovereign_horizon(
@@ -697,7 +737,7 @@ def create_dream_app(
     dream_service = DreamMcpService(scoped_store, engine=engine)
 
     fastapi_app = FastAPI(
-        title="Dream MCP Cortex (Project Dreamland v7.0)",
+        title="Dream MCP Cortex (Project Dreamland v10.0)",
         version=VERSION,
         default_response_class=StrictJSONResponse,
         docs_url=None,
@@ -707,6 +747,94 @@ def create_dream_app(
     fastapi_app.state.store = scoped_store
     fastapi_app.state.oauth = oauth
     fastapi_app.state.dream = dream_service
+
+    def _build_console_snapshot() -> dict[str, Any]:
+        from dreamland.dream_bus import DreamWorkOrderBus
+
+        eng = dream_service._get_engine()
+        atlas = eng.get_cortical_5_lobe_atlas()
+        bus = DreamWorkOrderBus(scoped_store)
+        bus_status = bus.status_summary()
+        bus_list = bus.service.list_work_orders(status="ALL", limit=20)
+        snap = {
+            "ok": True,
+            "server": DREAM_SERVER_NAME,
+            "service": DREAM_SERVICE_NAME,
+            "version": VERSION,
+            "tool_count": len(dream_service.list_tools()),
+            "tool_names": list(DREAM_TOOL_NAMES),
+            "effective_svd_rank": eng.hippocampus.effective_svd_rank(),
+            "core_drift_fro": eng.hippocampus.merged_core_drift_fro(),
+            "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
+            "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
+            "cortical_5_lobe_atlas": atlas,
+            "work_order_bus": {
+                **bus_status,
+                "items": bus_list.get("work_orders", []),
+            },
+        }
+        assert_no_nan_or_inf(snap)
+        scrub_payload(snap)
+        return snap
+
+    def _render_console_html(snap: dict[str, Any]) -> str:
+        atlas = snap.get("cortical_5_lobe_atlas") or {}
+        lobes_html_parts: list[str] = []
+        for lobe in atlas.get("lobes") or []:
+            lid = html.escape(str(lobe.get("lobe_id", "")))
+            label = html.escape(str(lobe.get("label", "")))
+            active = int(lobe.get("active_modes", 0))
+            cap = max(1, int(lobe.get("capacity", 96)))
+            pct = float(lobe.get("occupancy_pct", 0.0))
+            energy = float(lobe.get("spectral_energy_l2", 0.0))
+            lobes_html_parts.append(
+                f'<div class="card"><div class="row"><strong>{lid}</strong>'
+                f'<span>{active}/{cap} ({pct:.1f}%)</span></div>'
+                f'<div class="muted">{label} &middot; E_L2={energy:.3f}</div>'
+                f'<div class="bar"><div class="fill" style="width:{min(100.0, pct):.1f}%"></div></div></div>'
+            )
+        lobes_html = "\n".join(lobes_html_parts) or '<div class="muted">No 512-dim lobe data loaded</div>'
+        wo_rows_parts: list[str] = []
+        for item in (snap.get("work_order_bus") or {}).get("items") or []:
+            wid = html.escape(str(item.get("wo_id", "")))
+            st = html.escape(str(item.get("status", "")))
+            title = html.escape(str(item.get("title", "")))
+            wo_rows_parts.append(f"<tr><td><code>{wid}</code></td><td>{st}</td><td>{title}</td></tr>")
+        wo_rows = "\n".join(wo_rows_parts) or '<tr><td colspan="3" class="muted">No work orders indexed</td></tr>'
+        return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@Dream v{html.escape(VERSION)} — 5-Lobe Cortical Console</title>
+<style>
+body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
+h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
+.card{{background:#131E3A;border:1px solid #2A3A63;border-radius:8px;padding:12px}}
+.row{{display:flex;justify-content:space-between;align-items:center}} .muted{{color:#9BA7C0;font-size:12px;margin:4px 0 8px}}
+.bar{{background:#0B132B;border-radius:4px;height:10px;overflow:hidden}} .fill{{background:#D4AF37;height:100%}}
+table{{width:100%;border-collapse:collapse;background:#131E3A;border:1px solid #2A3A63;margin-top:8px}}
+th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-size:13px}} th{{color:#D4AF37}}
+.badge{{display:inline-block;padding:2px 8px;border:1px solid #D4AF37;border-radius:4px;color:#D4AF37;margin-right:8px;font-size:12px}}
+</style></head><body>
+<h1>@Dream Open-Horizon Console (v{html.escape(VERSION)})</h1>
+<div>
+  <span class="badge">Tools: {int(snap["tool_count"])}</span>
+  <span class="badge">SVD Rank: {int(snap["effective_svd_rank"])}</span>
+  <span class="badge">PLAN-&le;{int(snap["max_plan_id"])}</span>
+  <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
+  <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">5-Lobe 512-Dim Cortical Occupancy (480 Null-Space Modes)</h2>
+<div class="grid" id="lobes">{lobes_html}</div>
+<h2 style="margin-top:20px">Sovereign Work-Order Bus (WO-DRM-*)</h2>
+<table><thead><tr><th>Work Order</th><th>Status</th><th>Title</th></tr></thead>
+<tbody id="wo-body">{wo_rows}</tbody></table>
+<script>
+const st=document.getElementById('sse-state');
+if(window.EventSource){{
+  const es=new EventSource('/console/events');
+  es.addEventListener('cortical_telemetry',()=>{{st.textContent='live';}});
+  es.onerror=()=>{{st.textContent='reconnecting';}};
+}}
+</script></body></html>"""
 
     @fastapi_app.get("/")
     @fastapi_app.get("/health")
@@ -724,9 +852,48 @@ def create_dream_app(
                 "protocol_version": PROTOCOL_VERSION,
                 "tools": tool_count,
                 "tool_count": tool_count,
+                "lobe_count": 5,
+                "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
+                "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
                 "effective_svd_rank": eng.hippocampus.effective_svd_rank(),
                 "core_drift_fro": eng.hippocampus.merged_core_drift_fro(),
             }
+        )
+
+    @fastapi_app.get("/console", response_class=HTMLResponse)
+    async def console_page() -> HTMLResponse:
+        snap = _build_console_snapshot()
+        return HTMLResponse(content=_render_console_html(snap), status_code=200)
+
+    @fastapi_app.get("/console/events")
+    async def console_events(request: Request, once: bool = False, max_events: int = 0) -> StreamingResponse:
+        cap = 1 if once else (max(1, int(max_events)) if max_events > 0 else 10)
+
+        async def _stream() -> AsyncIterator[str]:
+            for idx in range(cap):
+                if await request.is_disconnected():
+                    break
+                snap = _build_console_snapshot()
+                payload_cort = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "tool_count": snap["tool_count"],
+                        "max_plan_id": snap["max_plan_id"],
+                        "max_mop_id": snap["max_mop_id"],
+                        "cortical_5_lobe_atlas": snap["cortical_5_lobe_atlas"],
+                    }
+                )
+                yield f"event: cortical_telemetry\ndata: {payload_cort}\n\n"
+                payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
+                yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
+                if idx + 1 < cap:
+                    await asyncio.sleep(2.0)
+
+        return StreamingResponse(
+            _stream(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
     @fastapi_app.get("/.well-known/oauth-protected-resource/mcp")
@@ -1007,7 +1174,7 @@ app = create_dream_app()
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Project Dreamland v9.0 Sovereign @Dream MCP Server")
+    parser = argparse.ArgumentParser(description="Project Dreamland v10.0 Sovereign @Dream MCP Server")
     parser.add_argument("--stdio", action="store_true", help="Run JSON-RPC 2.0 MCP transport on stdio.")
     parser.add_argument("--smoke", action="store_true", help="Run self-contained container smoke verification.")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))
@@ -1026,11 +1193,14 @@ def main(argv: list[str] | None = None) -> int:
         drift = eng.hippocampus.merged_core_drift_fro()
         rank = eng.hippocampus.effective_svd_rank()
         assert init_res is not None
-        assert tools_n == 9, f"Expected 9 tools, got {tools_n}"
+        assert tools_n == 10, f"Expected 10 tools, got {tools_n}"
         assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES), "Tool list must be sorted"
-        assert DREAM_TOOL_NAMES[-1] == "dream_work_order_bus", f"Unexpected tool #9: {DREAM_TOOL_NAMES[-1]}"
+        assert "dream_open_collider" in DREAM_TOOL_NAMES, "Missing Tool #10 dream_open_collider"
+        assert DREAM_TOOL_NAMES[-1] == "dream_work_order_bus", f"Unexpected last tool: {DREAM_TOOL_NAMES[-1]}"
         bus_stat = smoke_service.call_tool("dream_work_order_bus", {"action": "STATUS"})
         assert bus_stat.get("sovereign_dream_bus_active") is True
+        coll_stat = smoke_service.call_tool("dream_open_collider", {"dataset_id": "smoke", "prove_so3_suite": True})
+        assert coll_stat.get("ok") is True and coll_stat["so3_matrix_suite"]["all_proved"] is True
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         print(f"SMOKE_OK {DREAM_SERVER_NAME} {PROTOCOL_VERSION} {tools_n} rank={rank} drift={drift:.2e}")
         return 0

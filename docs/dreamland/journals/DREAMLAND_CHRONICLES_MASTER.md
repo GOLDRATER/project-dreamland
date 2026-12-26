@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `469`
-- **Merkle Head SHA-256:** `c17d70f0b5ba50ff4702966a83a012ffaa50f1f92571a27e455c185ff2fe885b`
+- **Entries:** `481`
+- **Merkle Head SHA-256:** `51017b29c94c8c63dfdc6d4650d54a6c231bedfa96c5e07643af9a960da85be9`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -145,27 +145,36 @@
 | `U_galilean_symp_action` | `((6 * U_simplex(3, r - 1)) + (U_simplex(2, r) + U_simplex(2, r - 1))) + DYN_flow2_H(q, p)` | `157.99` | `1431a02e2bca` |
 | `U_pyr_cross_shell` | `(U_simplex(2, u + v) + (2 * U_simplex(3, (u + v) - 1))) - ((U_simplex(2, u) + (2 * U_simplex(3, u - 1))) + (U_simplex(2, v) + (2 * U_simplex(3, v - 1))))` | `280.35` | `109171078982` |
 | `U_worpitzky_cross_cube` | `((U_simplex(3, u + v) + (4 * U_simplex(3, (u + v) - 1))) + U_simplex(3, (u + v) - 2)) - ((u ** 3) + (v ** 3))` | `213.91` | `d88bbdb1751c` |
-| `VEC3_dot` | `((ax * bx) + (ay * by)) + (az * bz)` | `69.70` | `1898c6f58672` |
-| `VEC3_norm_sq` | `((vx * vx) + (vy * vy)) + (vz * vz)` | `69.70` | `7b42fa7af5c4` |
-| `VEC3_cross_x` | `(ay * bz) - (az * by)` | `44.90` | `45ef7e7ab2aa` |
-| `VEC3_cross_y` | `(az * bx) - (ax * bz)` | `44.90` | `dce659931099` |
-| `VEC3_cross_z` | `(ax * by) - (ay * bx)` | `44.90` | `8df921f24084` |
-| `SO3_hat_x` | `(wy * vz) - (wz * vy)` | `44.90` | `479015c5326b` |
-| `SO3_hat_y` | `(wz * vx) - (wx * vz)` | `44.90` | `9983e5222f9b` |
-| `SO3_hat_z` | `(wx * vy) - (wy * vx)` | `44.90` | `055936b62d96` |
-| `SO3_hat_sq_x` | `(wy * ((wx * vy) - (wy * vx))) - (wz * ((wz * vx) - (wx * vz)))` | `119.31` | `273a18325089` |
-| `SO3_hat_sq_y` | `(wz * ((wy * vz) - (wz * vy))) - (wx * ((wx * vy) - (wy * vx)))` | `119.31` | `055b1ef1c188` |
-| `SO3_hat_sq_z` | `(wx * ((wz * vx) - (wx * vz))) - (wy * ((wy * vz) - (wz * vy)))` | `119.31` | `b1d0442484eb` |
-| `SO3_cayley_den` | `1 + (((wx * wx) + (wy * wy)) + (wz * wz))` | `81.11` | `5685d8fb1b93` |
-| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `220.87` | `75191501dd9e` |
-| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `220.90` | `f9c63eaac8ed` |
-| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `220.93` | `70b55ee1d89e` |
 | `STEREO_disp_px` | `xl - xr` | `20.10` | `a25d6e6c7978` |
 | `STEREO_triang_prod` | `(xl - xr) * z_mm` | `32.50` | `d14b2973380b` |
 | `STEREO_parallax_diff_num` | `(f_px * base_mm) * (disp_b - disp_a)` | `44.90` | `fed1ee54d0f6` |
-| `DYN_skew_orbit_sq` | `((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)` | `219.92` | `9734292b8a45` |
-| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `219.95` | `92d219064bbf` |
-| `DYN_parallax_cross_gap` | `STEREO_parallax_diff_num(f_px, base_mm, STEREO_disp_px(xl1, xr1), STEREO_disp_px(xl2, xr2))` | `82.22` | `6b88704ea9b4` |
+| `DYN_parallax_cross_gap` | `STEREO_parallax_diff_num(f_px, base_mm, STEREO_disp_px(xl1, xr1), STEREO_disp_px(xl2, xr2))` | `81.72` | `6b88704ea9b4` |
+| `VEC3_norm_sq` | `((vx * vx) + (vy * vy)) + (vz * vz)` | `69.70` | `7b42fa7af5c4` |
+| `SO3_cayley_den` | `1 + (((wx * wx) + (wy * wy)) + (wz * wz))` | `81.11` | `5685d8fb1b93` |
+| `VEC3_dot` | `((ax * bx) + (ay * by)) + (az * bz)` | `69.70` | `1898c6f58672` |
+| `SO3_hat_x` | `(wy * vz) - (wz * vy)` | `44.90` | `479015c5326b` |
+| `SO3_hat_y` | `(wz * vx) - (wx * vz)` | `44.90` | `9983e5222f9b` |
+| `SO3_hat_z` | `(wx * vy) - (wy * vx)` | `44.90` | `055936b62d96` |
+| `DYN_skew_orbit_sq` | `((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)` | `219.70` | `9734292b8a45` |
+| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `220.84` | `75191501dd9e` |
+| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `220.87` | `f9c63eaac8ed` |
+| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `220.90` | `70b55ee1d89e` |
+| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `219.81` | `92d219064bbf` |
+| `VEC3_cross_x` | `(ay * bz) - (az * by)` | `44.90` | `45ef7e7ab2aa` |
+| `VEC3_cross_y` | `(az * bx) - (ax * bz)` | `44.90` | `dce659931099` |
+| `VEC3_cross_z` | `(ax * by) - (ay * bx)` | `44.90` | `8df921f24084` |
+| `SO3_hat_sq_x` | `(wy * ((wx * vy) - (wy * vx))) - (wz * ((wz * vx) - (wx * vz)))` | `119.31` | `273a18325089` |
+| `SO3_hat_sq_y` | `(wz * ((wy * vz) - (wz * vy))) - (wx * ((wx * vy) - (wy * vx)))` | `119.31` | `055b1ef1c188` |
+| `SO3_hat_sq_z` | `(wx * ((wz * vx) - (wx * vz))) - (wy * ((wy * vz) - (wz * vy)))` | `119.31` | `b1d0442484eb` |
+| `DYN_kepler_ang_mom` | `(x * vy) - (y * vx)` | `44.90` | `7e841d28e3ec` |
+| `DYN_kepler_weier_x_num` | `5 * ((1 - t * t) * 5 - 3 * (1 + t * t))` | `106.08` | `71515e81c299` |
+| `DYN_kepler_weier_y_num` | `4 * (2 * t)` | `32.41` | `6d7b5ab61a08` |
+| `DYN_euler_casimir_norm_sq` | `VEC3_norm_sq(lx, ly, lz)` | `35.14` | `e7a21d9cb7c0` |
+| `DYN_euler_cayley_L_sq` | `((SO3_cayley_num_x(ux, uy, uz, l0x, l0y, l0z) ** 2) + (SO3_cayley_num_y(ux, uy, uz, l0x, l0y, l0z) ** 2)) + (SO3_cayley_num_z(ux, uy, uz, l0x, l0y, l0z) ** 2)` | `220.11` | `a55aa10dfe12` |
+| `DYN_lorentz_minkowski_sq` | `(t * t) - ((x * x) + (y * y))` | `69.70` | `8868449b4f2f` |
+| `DYN_lorentz_boost_t_num` | `((1 + v * v) * t) - ((2 * v) * x)` | `80.69` | `b6eb316a11b2` |
+| `DYN_lorentz_boost_x_num` | `((1 + v * v) * x) - ((2 * v) * t)` | `80.69` | `7af10520e73a` |
+| `DC_macro_58425f` | `_v0 ** 2` | `19.69` | `6a95de8b3f10` |
 
 ## Verified Endogenous Theorems
 
@@ -257,6 +266,9 @@
 - **`CONJ-AUTO-86`** (spatial_kinematics:stereo_parallax_bilinear_conservation): `(STEREO_parallax_diff_num(f_px, base_mm, STEREO_disp_px(xl1, xr1), STEREO_disp_px(xl2, xr2))) == (-(STEREO_triang_prod(xl1, xr1, f_px * base_mm)) + STEREO_triang_prod(xl2, xr2, f_px * base_mm))` (`74` probes, `4/4` mutants killed)
 - **`CONJ-AUTO-87`** (spatial_kinematics:cayley_rodrigues_norm_conservation): `(((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)) == (VEC3_norm_sq(vx, vy, vz) + 2 * ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz))) + ((VEC3_norm_sq(wx, wy, wz) ** 2) * VEC3_norm_sq(vx, vy, vz)))` (`84` probes, `7/7` mutants killed)
 - **`CONJ-AUTO-88`** (spatial_kinematics:so3_hat_energy_partition): `(((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)) == ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2))` (`84` probes, `3/3` mutants killed)
+- **`CONJ-AUTO-89`** (exogenous_v10:lorentz_minkowski_interval_invariance): `(col_0 ** 2) + (col_4 ** 2) == (col_1 ** 2) + (col_3 ** 2)` (`88` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-90`** (exogenous_v10:euler_asymmetric_top_casimir_conservation): `3 * ((col_0 * col_3)) + (col_1 * col_4) == 0` (`88` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-91`** (exogenous_v10:kepler_central_force_angular_momentum): `16 * ((col_2 ** 2)) + 25 * ((col_3 ** 2)) == 10000 * ((col_4 ** 2))` (`88` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -596,6 +608,15 @@ Executed `WO-GRA-DRM-027-FROZEN-KERNEL-BLIND-ASSAY-BUS-V81` (`CYCLE-V8.1-FROZEN-
 - **Metadata:** `{"d_core":32,"d_in":512,"dream_tool_count":9,"epistemic_kind":"STANDALONE_CORTICAL_EXPANSION_512","null_space_modes_capacity":480,"plan_id":"PLAN-62_ISOMETRIC_512_CORTEX_AND_3D_SO3_KINEMATIC_PROOF_GRAMMAR","prev_head_sha256":"40790d840917c53a05077a21ae7385b0a5fd5ae4defa3963221fcc5f0b19e92a","registered_concepts":[{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"((ax * bx) + (ay * by)) + (az * bz)","canonical_sha256":"1898c6f586726a383a21c9cdd250df47f7d0c149153a99da14d24ec52e338d99","concept_id":"VEC3_dot","description":"Exact 3D Euclidean inner product over Z^3"},{"arg_names":["vx","vy","vz"],"body_expr":"((vx * vx) + (vy * vy)) + (vz * vz)","canonical_sha256":"7b42fa7af5c4cacdf5678ba0cc2dfc4a74641c78012fcc8d5c6daa0d71ed66a0","concept_id":"VEC3_norm_sq","description":"Exact 3D squared Euclidean norm over Z^3"},{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"(ay * bz) - (az * by)","canonical_sha256":"45ef7e7ab2aaf5b21ffe85f1356b37de20c91a4e766d14a40682705e8a4745a4","concept_id":"VEC3_cross_x","description":"Exact 3D cross-product x-component over Z^3"},{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"(az * bx) - (ax * bz)","canonical_sha256":"dce659931099d394e9c9e60c82b5bada003524230955ab9b2b1beb22827cf9b0","concept_id":"VEC3_cross_y","description":"Exact 3D cross-product y-component over Z^3"},{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"(ax * by) - (ay * bx)","canonical_sha256":"8df921f24084b30d21e3003a3c0b3ef4a1384b422a81649214665914c1c14da5","concept_id":"VEC3_cross_z","description":"Exact 3D cross-product z-component over Z^3"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wy * vz) - (wz * vy)","canonical_sha256":"479015c5326b98e9999ce689a874f75ccabba9e6d9fb02e6618dfd31e5d6532e","concept_id":"SO3_hat_x","description":"Skew-symmetric Lie-algebra hat-map x-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wz * vx) - (wx * vz)","canonical_sha256":"9983e5222f9bce060edcae4c66a91003915b3156f40a796d02016238e45aa9bf","concept_id":"SO3_hat_y","description":"Skew-symmetric Lie-algebra hat-map y-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wx * vy) - (wy * vx)","canonical_sha256":"055936b62d96271ed6f0c7055d5aed4e8f02acf1b1fdbb3f78a5d1eccd071a7a","concept_id":"SO3_hat_z","description":"Skew-symmetric Lie-algebra hat-map z-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wy * ((wx * vy) - (wy * vx))) - (wz * ((wz * vx) - (wx * vz)))","canonical_sha256":"273a1832508944f0aa3fda77b13fe1281da93e9694592558d995206c01fec120","concept_id":"SO3_hat_sq_x","description":"Double skew-symmetric hat-map x-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wz * ((wy * vz) - (wz * vy))) - (wx * ((wx * vy) - (wy * vx)))","canonical_sha256":"055b1ef1c18897edd2065eec4987a0660d5fdedd071238cddc66cc5ede587d5b","concept_id":"SO3_hat_sq_y","description":"Double skew-symmetric hat-map y-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wx * ((wz * vx) - (wx * vz))) - (wy * ((wy * vz) - (wz * vy)))","canonical_sha256":"b1d0442484ebb15d26817e1940f68c67f38548479d1c1d1eafc87ff5fb6bfeeb","concept_id":"SO3_hat_sq_z","description":"Double skew-symmetric hat-map z-component"},{"arg_names":["wx","wy","wz"],"body_expr":"1 + (((wx * wx) + (wy * wy)) + (wz * wz))","canonical_sha256":"5685d8fb1b939e5a4b9b88c1315b8de49ec0deef02d47a11444d1d98740fa505","concept_id":"SO3_cayley_den","description":"Cayley-Rodrigues rational rotation denominator (1 + ||w||^2)"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)","canonical_sha256":"75191501dd9ed2059210be70234523e065b6f1e16619280c55b36ae68387b2e2","concept_id":"SO3_cayley_num_x","description":"Exact Cayley-Rodrigues rotation numerator x-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)","canonical_sha256":"f9c63eaac8ed2bb210642564bd9fe415dab12b5d85d0afa7e2a6825f3c060d0f","concept_id":"SO3_cayley_num_y","description":"Exact Cayley-Rodrigues rotation numerator y-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)","canonical_sha256":"70b55ee1d89e73fda00838acee4328e0924059c7455b83915c8e18fde8e062e8","concept_id":"SO3_cayley_num_z","description":"Exact Cayley-Rodrigues rotation numerator z-component"},{"arg_names":["xl","xr"],"body_expr":"xl - xr","canonical_sha256":"a25d6e6c79789bf4511384a3a080eefb75f25f271d412b70b635eb45a46f68f2","concept_id":"STEREO_disp_px","description":"Pinhole horizontal disparity form"},{"arg_names":["xl","xr","z_mm"],"body_expr":"(xl - xr) * z_mm","canonical_sha256":"d14b2973380b9a36d12e52d09aaf15c822e51b24f9a382b5e04cd21ef21df9b3","concept_id":"STEREO_triang_prod","description":"Pinhole triangulation bilinear product (disp * depth)"},{"arg_names":["f_px","base_mm","disp_a","disp_b"],"body_expr":"(f_px * base_mm) * (disp_b - disp_a)","canonical_sha256":"fed1ee54d0f6843bd35345b4d1d6b4526f31d469732a0d89e671449d2a6e0854","concept_id":"STEREO_parallax_diff_num","description":"Two-depth pinhole stereo parallax numerator"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)","canonical_sha256":"9734292b8a45b7a6016d6e6a4505a912e86aa8cbfbb10fe4998a355cbd708276","concept_id":"DYN_skew_orbit_sq","description":"Observed squared magnitude of skew-symmetric angular-velocity action"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)","canonical_sha256":"92d219064bbfdd4637a8e737065e182e46c6a64af69b576008a4ff67d0eedfca","concept_id":"DYN_cayley_spin_sq","description":"Observed squared norm of exact Cayley-Rodrigues numerator vector"},{"arg_names":["f_px","base_mm","xl1","xr1","xl2","xr2"],"body_expr":"STEREO_parallax_diff_num(f_px, base_mm, STEREO_disp_px(xl1, xr1), STEREO_disp_px(xl2, xr2))","canonical_sha256":"6b88704ea9b4a523e73d7842ff5927b5268bec2c395566d556ece24a5289f9f1","concept_id":"DYN_parallax_cross_gap","description":"Observed two-view pinhole stereo parallax numerator difference"}],"spurious_noise_laws_admitted":0,"wo_id":"WO-GRA-DRM-028-PROJECT-DREAMLAND-STANDALONE-V90"}`
 
 Executed `WO-GRA-DRM-028-PROJECT-DREAMLAND-STANDALONE-V90` (`CYCLE-V9.0-STANDALONE-SPINOUT-512`): spun out standalone `project-dreamland==9.0.0` from parent `5cc945ac1160`, lifted SVD Hippocampus isometrically from `d_in=128, d_core=12` to `d_in=512, d_core=32` (`480` null-space modes), discovered `3` universal 3D kinematic/stereo laws (`2` with `taste >= 0.50`), refuted `3` linearized approximations, and abstained on `3` noise decoys (`spurious_noise_laws_admitted=0`).
+
+### `JRN-0470` — Open-Horizon Compositional MCTS & Q(x)/so(3) Proof Kernel v10.0 (PLAN-63)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `470`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `c17d70f0b5ba` → `88f9c1f229f4`
+- **Metadata:** `{"drained_entry_ids":["JRN-0470"],"drained_entry_shas":["8cbd3332133e4ce5f5c724dd0f15004a031d66a6e9485daad3921d91fde04471"],"mop_repair_report":{"max_mop_id":64,"mop_id_monotonicity_repaired":true,"remaining_collisions":{},"remapped_operators":{"MOP_45_SO3_HAT_LAGRANGE_ENERGY_PARTITION":"MOP_62_SO3_HAT_LAGRANGE_ENERGY_PARTITION","MOP_46_SO3_CAYLEY_RODRIGUES_ISOMETRY":"MOP_63_SO3_CAYLEY_RODRIGUES_ISOMETRY","MOP_47_STEREO_DUAL_BASELINE_CROSS_INVARIANT":"MOP_64_STEREO_DUAL_BASELINE_CROSS_INVARIANT"},"total_operators":69},"solver_backend":{"exact_fallback_active":true,"primary_exact_engine":"pure_python_qpoly_symmat3","scipy_available":true,"scipy_version":"1.18.1","z3_available":true,"z3_version":"5.5.0"}}`
+
+Assimilated live overlay entries `JRN-0470` (`PLAN-63`). Repaired monotonic operator IDs (`MOP_45..47 -> MOP_62..64`) and minted `3` new DreamCoder macros (`max_mop_id=67`).
 
 ---
 
@@ -1854,6 +1875,42 @@ Analytical falsification of `RES-V90-TAYLOR2-RODRIGUES-NORM`: `VEC3_norm_sq((2 *
 
 Analytical falsification of `RES-V90-LIN-STEREO-DISP`: `(f_px * base_mm) * (((2 * d0) - disp_a) * disp_a) == (f_px * base_mm) * (d0 ** 2)` (witness `{'base_mm': 1, 'd0': 1, 'disp_a': 2, 'f_px': 1}`, `unmined_tombstones=0`).
 
+### `JRN-0471` — Refuted V10_REF_GALILEAN_EUCLIDEAN_BOOST (v10.0 Exogenous Physical Mirage)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `471`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `88f9c1f229f4` → `3d05906a2230`
+- **Metadata:** `{"certificate_sha256":"002ca8d8a41c2ebb720e7ab3c4829a9fbbcbb8882c7f040653c4db33d76b3b95","counterexample_witness":{"t":"1","v":"2","x":"-1"},"description":"Galilean Euclidean norm t'^2 + x'^2 == t^2 + x^2 under relativistic Lorentz boost","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_GALILEAN_EUCLIDEAN_BOOST","rejected_expr":"(((1 + v**2)/(1 - v**2))*t - (2*v/(1 - v**2))*x)**2 + (((1 + v**2)/(1 - v**2))*x - (2*v/(1 - v**2))*t)**2 == t**2 + x**2","residual_id":"V10_REF_GALILEAN_EUCLIDEAN_BOOST","scar_id":"V10_REF_GALILEAN_EUCLIDEAN_BOOST","sha256":"002ca8d8a41c2ebb720e7ab3c4829a9fbbcbb8882c7f040653c4db33d76b3b95","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"t":"1","v":"2","x":"-1"}}`
+
+Galilean Euclidean norm t'^2 + x'^2 == t^2 + x^2 under relativistic Lorentz boost. Witness: `{'t': '1', 'v': '2', 'x': '-1'}`.
+
+### `JRN-0472` — Refuted V10_REF_CIRCULAR_ORBIT_SPEED (v10.0 Exogenous Physical Mirage)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `472`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `3d05906a2230` → `b0ef68c433db`
+- **Metadata:** `{"certificate_sha256":"de9140ca0a50dd22d7c397a24f3b891bf8d584cfe6d2413956d1c45b3ede329a","counterexample_witness":{"t":"1"},"description":"Constant-speed circular mirage vx^2 + vy^2 == 1 on eccentric Kepler orbit (e=3/5)","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_CIRCULAR_ORBIT_SPEED","rejected_expr":"((-5 * (2*t / (1 + t**2))) / (1 - (3/5)*((1 - t**2)/(1 + t**2))))**2 + ((4 * ((1 - t**2)/(1 + t**2))) / (1 - (3/5)*((1 - t**2)/(1 + t**2))))**2 == 1","residual_id":"V10_REF_CIRCULAR_ORBIT_SPEED","scar_id":"V10_REF_CIRCULAR_ORBIT_SPEED","sha256":"de9140ca0a50dd22d7c397a24f3b891bf8d584cfe6d2413956d1c45b3ede329a","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"t":"1"}}`
+
+Constant-speed circular mirage vx^2 + vy^2 == 1 on eccentric Kepler orbit (e=3/5). Witness: `{'t': '1'}`.
+
+### `JRN-0473` — Refuted V10_REF_ISOTROPIC_EULER_OMEGA (v10.0 Exogenous Physical Mirage)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `473`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `b0ef68c433db` → `e4450f31d1de`
+- **Metadata:** `{"certificate_sha256":"46c666f64dca791976c379302a472157cde9866e4b205aa238c6a09ba8cafc00","counterexample_witness":{"lx":"1","ly":"2","lz":"-1"},"description":"Isotropic angular-velocity norm mirage wx^2 + wy^2 + wz^2 == L0^2 on asymmetric Euler top (I=[1,2,4])","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_ISOTROPIC_EULER_OMEGA","rejected_expr":"lx**2 + (ly/2)**2 + (lz/4)**2 == lx**2 + ly**2 + lz**2","residual_id":"V10_REF_ISOTROPIC_EULER_OMEGA","scar_id":"V10_REF_ISOTROPIC_EULER_OMEGA","sha256":"46c666f64dca791976c379302a472157cde9866e4b205aa238c6a09ba8cafc00","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"lx":"1","ly":"2","lz":"-1"}}`
+
+Isotropic angular-velocity norm mirage wx^2 + wy^2 + wz^2 == L0^2 on asymmetric Euler top (I=[1,2,4]). Witness: `{'lx': '1', 'ly': '2', 'lz': '-1'}`.
+
+### `JRN-0474` — Refuted V10_REF_COMMUTATIVE_SO3_BRACKET (v10.0 Exogenous Physical Mirage)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `474`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `e4450f31d1de` → `12d695c65a2e`
+- **Metadata:** `{"certificate_sha256":"3eb31d565692c94ca50b6188e50d8e5cdb372e7981ca913802472883e5585ded","counterexample_witness":{"ax":"1","ay":"2","az":"-1","bx":"3","by":"-2","bz":"0"},"description":"Abelian Lie-algebra mirage [A, B] == 0_3x3 for non-commuting so(3) generators","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","rejected_expr":"V10_REF_COMMUTATIVE_SO3_BRACKET == 0","residual_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","scar_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","sha256":"3eb31d565692c94ca50b6188e50d8e5cdb372e7981ca913802472883e5585ded","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"ax":"1","ay":"2","az":"-1","bx":"3","by":"-2","bz":"0"}}`
+
+Abelian Lie-algebra mirage [A, B] == 0_3x3 for non-commuting so(3) generators. Witness: `{'ax': '1', 'ay': '2', 'az': '-1', 'bx': '3', 'by': '-2', 'bz': '0'}`.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -2648,6 +2705,33 @@ Universally proved Gen-21 3D kinematic law **`CONJ-AUTO-87`**: `DYN_cayley_spin_
 - **Metadata:** `{"d_core":32,"d_in":512,"epoch":1,"generation":21,"promoted_operator_id":"MOP_45_SO3_HAT_LAGRANGE_ENERGY_PARTITION","proof_certificate":{"beyond_grid_horizon_witness":false,"canonical_diff_poly":"0","certificate_sha256":"e540af3a80c0e37ffaaba0ba285acd10e7ef3bbf5669f355ebe9b3ebe383e5b4","counterexample_witness":null,"infeasible_cells_pruned":0,"lhs_expr":"DYN_skew_orbit_sq(wx, wy, wz, vx, vy, vz)","polyhedral_cells_checked":1,"precondition_expr":"(wx >= -100) and (vy >= -100)","proof_strategy":"exact_qpoly_zero_cancellation","residue_moduli_split":[],"rhs_expr":"(VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2)","status":"PROOF_CERTIFIED_UNIVERSAL","theorem_id":"CONJ-AUTO-88","variables":["vx","vy","vz","wx","wy","wz"]},"registered_concepts":[{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"((ax * bx) + (ay * by)) + (az * bz)","canonical_sha256":"1898c6f586726a383a21c9cdd250df47f7d0c149153a99da14d24ec52e338d99","concept_id":"VEC3_dot","description":"Exact 3D Euclidean inner product over Z^3"},{"arg_names":["vx","vy","vz"],"body_expr":"((vx * vx) + (vy * vy)) + (vz * vz)","canonical_sha256":"7b42fa7af5c4cacdf5678ba0cc2dfc4a74641c78012fcc8d5c6daa0d71ed66a0","concept_id":"VEC3_norm_sq","description":"Exact 3D squared Euclidean norm over Z^3"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wy * vz) - (wz * vy)","canonical_sha256":"479015c5326b98e9999ce689a874f75ccabba9e6d9fb02e6618dfd31e5d6532e","concept_id":"SO3_hat_x","description":"Skew-symmetric Lie-algebra hat-map x-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wz * vx) - (wx * vz)","canonical_sha256":"9983e5222f9bce060edcae4c66a91003915b3156f40a796d02016238e45aa9bf","concept_id":"SO3_hat_y","description":"Skew-symmetric Lie-algebra hat-map y-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wx * vy) - (wy * vx)","canonical_sha256":"055936b62d96271ed6f0c7055d5aed4e8f02acf1b1fdbb3f78a5d1eccd071a7a","concept_id":"SO3_hat_z","description":"Skew-symmetric Lie-algebra hat-map z-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)","canonical_sha256":"9734292b8a45b7a6016d6e6a4505a912e86aa8cbfbb10fe4998a355cbd708276","concept_id":"DYN_skew_orbit_sq","description":"Observed squared magnitude of skew-symmetric angular-velocity action"}],"theorem_records":[{"concept_level_expr":"DYN_skew_orbit_sq(wx, wy, wz, vx, vy, vz) == (VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2)","counterexamples_found":0,"expanded_expr":"(((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)) == ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2))","falsifier_probes_checked":84,"mdl_gain_bits":210.5198,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"spatial_kinematics:so3_hat_energy_partition","precondition_expr":"(wx >= -100) and (vy >= -100)","sha256":"3068d904d66da44b63efe5819e46a2643ce3ca301efc2a3e022afc1e35db444c","source_concepts":["DYN_skew_orbit_sq","SO3_hat_x","SO3_hat_y","SO3_hat_z","VEC3_norm_sq","VEC3_dot"],"theorem_id":"CONJ-AUTO-88"}]}`
 
 Universally proved Gen-21 3D kinematic law **`CONJ-AUTO-88`**: `DYN_skew_orbit_sq(wx, wy, wz, vx, vy, vz) == (VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2)` (probes=`84`, mutants=`3/3`, `+210.52b`, `taste=0.4023`, `cert=e540af3a80c0`).
+
+### `JRN-0475` — Verified CONJ-AUTO-89 (exogenous_v10:lorentz_minkowski_interval_invariance)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `475`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `12d695c65a2e` → `5c7b990df6cd`
+- **Metadata:** `{"epistemic_taste_score":0.6452,"proof_certificate_sha256":"417d6376e1397f4bfc9220b2ecaf885d0a5ac7509f6a0b2f2fe0379f7d99dce8","theorem":{"concept_level_expr":"DYN_lorentz_minkowski_sq(tp, xp, yp) == DYN_lorentz_minkowski_sq(t, x, y)","counterexamples_found":0,"expanded_expr":"(col_0 ** 2) + (col_4 ** 2) == (col_1 ** 2) + (col_3 ** 2)","falsifier_probes_checked":88,"mdl_gain_bits":173.0045,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exogenous_v10:lorentz_minkowski_interval_invariance","precondition_expr":"(v**2 - 1) != 0 and (v**4 - 2*v**2 + 1) != 0","sha256":"ac0871b60ebddc1f627ed657e8ae59fa714ad49aa16b902fbf3e9aceb928f0fc","source_concepts":["DYN_lorentz_minkowski_sq","DYN_lorentz_boost_t_num","DYN_lorentz_boost_x_num"],"theorem_id":"CONJ-AUTO-89"}}`
+
+Blindly discovered `(col_0 ** 2) + (col_4 ** 2) == (col_1 ** 2) + (col_3 ** 2)`, proved universally over `Q(x)` (`taste_score=0.6452`, `100%` mutant kill, Biba Taint `3 -> 0`).
+
+### `JRN-0476` — Verified CONJ-AUTO-90 (exogenous_v10:euler_asymmetric_top_casimir_conservation)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `476`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `5c7b990df6cd` → `a4fbfae45dbc`
+- **Metadata:** `{"epistemic_taste_score":0.8568,"proof_certificate_sha256":"efe3944006c2ee72c64ddb8b7d4b6a26e4e91c728d6c1625e5845c7e99da8aae","theorem":{"concept_level_expr":"DYN_euler_casimir_norm_sq(lx, ly, lz) == 29","counterexamples_found":0,"expanded_expr":"3 * ((col_0 * col_3)) + (col_1 * col_4) == 0","falsifier_probes_checked":88,"mdl_gain_bits":215.0277,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exogenous_v10:euler_asymmetric_top_casimir_conservation","precondition_expr":"(ux**2*uy**2 + ux**2*uz**2 + (1/2)*ux**4 + uy**2*uz**2 + (1/2)*uy**4 + (1/2)*uz**4 + ux**2 + uy**2 + uz**2 + (1/2)) != 0","sha256":"93dab729e811d43f89f28e0892e41628ade8e975cb4d1e9cb92abd6b76e38137","source_concepts":["DYN_euler_casimir_norm_sq","DYN_euler_cayley_L_sq","SO3_cayley_den","VEC3_norm_sq"],"theorem_id":"CONJ-AUTO-90"}}`
+
+Blindly discovered `3 * ((col_0 * col_3)) + (col_1 * col_4) == 0`, proved universally over `Q(x)` (`taste_score=0.8568`, `100%` mutant kill, Biba Taint `3 -> 0`).
+
+### `JRN-0477` — Verified CONJ-AUTO-91 (exogenous_v10:kepler_central_force_angular_momentum)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `477`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `a4fbfae45dbc` → `0698debae36f`
+- **Metadata:** `{"epistemic_taste_score":0.5657,"proof_certificate_sha256":"1c1d3e28f97af95e835bc0756ef8bb864be87dd5aa39f4de5b583bb9316ace64","theorem":{"concept_level_expr":"DYN_kepler_ang_mom(x, y, vx, vy) == 20","counterexamples_found":0,"expanded_expr":"16 * ((col_2 ** 2)) + 25 * ((col_3 ** 2)) == 10000 * ((col_4 ** 2))","falsifier_probes_checked":88,"mdl_gain_bits":157.7274,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exogenous_v10:kepler_central_force_angular_momentum","precondition_expr":"(t**2 + (1/4)) != 0 and (t**2 + 1) != 0 and (t**4 + (5/4)*t**2 + (1/4)) != 0 and (t**6 + (9/4)*t**4 + (3/2)*t**2 + (1/4)) != 0","sha256":"477b1d0b49355df279a3aa16e4f6a752a75b86d413efc49fe91367e0c83bafa9","source_concepts":["DYN_kepler_ang_mom","DYN_kepler_weier_x_num","DYN_kepler_weier_y_num"],"theorem_id":"CONJ-AUTO-91"}}`
+
+Blindly discovered `16 * ((col_2 ** 2)) + 25 * ((col_3 ** 2)) == 10000 * ((col_4 ** 2))`, proved universally over `Q(x)` (`taste_score=0.5657`, `100%` mutant kill, Biba Taint `3 -> 0`).
 
 ---
 
@@ -4302,6 +4386,33 @@ Activated prospective plan `PLAN-62_ISOMETRIC_512_CORTEX_AND_3D_SO3_KINEMATIC_PR
 
 Completed `PLAN-62_ISOMETRIC_512_CORTEX_AND_3D_SO3_KINEMATIC_PROOF_GRAMMAR`: Fulfilled PLAN-62: isometric d_in=512, proved CONJ-AUTO-86, CONJ-AUTO-87, CONJ-AUTO-88, refuted 3 approximations, inaugurated WO-DRM-001-STANDALONE-CORTEX-V90.
 
+### `JRN-0478` — PROPOSED — PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `478`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `0698debae36f` → `981ddff0dc48`
+- **Metadata:** `{"drained_from_overlay":["JRN-0470"],"enr_zero_leakage_verified":true,"plan_id":"PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10` (`ENR=1.0000`, `0` spurious noise laws, `3` blind exogenous laws proved, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+### `JRN-0479` — ACTIVE — PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `479`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `981ddff0dc48` → `3a8639bc3b50`
+- **Metadata:** `{"drained_from_overlay":["JRN-0470"],"enr_zero_leakage_verified":true,"plan_id":"PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10` (`ENR=1.0000`, `0` spurious noise laws, `3` blind exogenous laws proved, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+### `JRN-0480` — FULFILLED — PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `480`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `3a8639bc3b50` → `d7c5a235d5d8`
+- **Metadata:** `{"drained_from_overlay":["JRN-0470"],"enr_zero_leakage_verified":true,"plan_id":"PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10` (`ENR=1.0000`, `0` spurious noise laws, `3` blind exogenous laws proved, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -4577,5 +4688,14 @@ Completed `WO-GRA-DRM-027-FROZEN-KERNEL-BLIND-ASSAY-BUS-V81` (`CYCLE-V8.1-FROZEN
 - **Metadata:** `{"a_dreamland":0.9309,"at_dream_mcp_telemetry":{"boundary_flip_prob":0.164948,"conflicts_recovered":1,"delta_u_mature_bits":17.7135,"docker_dream_smoke_status":"PASS_DOCKER_BUILD_9_TOOLS","dream_tool_count":9,"final_homeostatic_state":"QUIESCENT","gra_bridge_tool":"at_dream","gra_tool_count":12,"human_fiduciary_signoff_required":true,"idempotence_verified":true,"interior_flip_prob":0.0,"mcp_server_name":"Dream","mtl_hypervisor_verified":true,"mutant_kill_ratio":1.0,"mutants_killed":12,"mutants_total":12,"overlay_crdt_cas_verified":true,"patience_selected_bundle":"WAIT_AND_HARVEST_ENDOGENOUS_0USD","physical_flip_risk_gate_verified":true,"post_v60_effective_rank":50,"qr_svd_merge_core_drift_fro":6.397e-14,"qr_svd_merged_rank":50,"qr_svd_subspace_leakage_l2":8.393e-16,"refutation_count":6,"six_gate_crucible_verified":true,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"],"tw1_effective_rank":1.0,"zero_empty_sha12_verified":true},"compressed_effective_rank":61,"core_drift_fro":1.421e-14,"cprr":0.6667,"d_core":32,"d_in":512,"epistemic_kind":"STANDALONE_CORTICAL_EXPANSION_512","h_free":56,"human_fiduciary_signoff_required":true,"in_cycle_h_free":2,"ogsi":1.0,"prompt_leakage_audit_passed":true,"psc_bits":22.0546,"standalone_v90_telemetry":{"cloud_run_spec":"2vCPU-2Gi-300s-min0","d_core":32,"d_in":512,"deep_tier_duration_s":1.29,"deep_tier_pytest_passed":4,"dream_tool_count":9,"gemini_md_lines":215,"historical_recall_max_abs_diff":2.22e-15,"human_fiduciary_signoff_required":true,"inaugural_dream_wo_id":"WO-DRM-001-STANDALONE-CORTEX-V90","isometric_embedding_drift_fro":1.421e-14,"kinematic_high_taste_count":2,"kinematic_so3_laws_proved_count":3,"linearized_3d_mirages_refuted_count":3,"noise_decoy_streams_abstained_count":3,"null_space_modes_capacity":480,"parent_gra_v81_commit_sha":"5cc945ac1160bac5f8e1221f4c50c00c0ea6a980","post_v90_effective_rank":61,"sovereign_dream_bus_active":true,"spanner_spend_deferred_0usd":true,"spurious_noise_laws_admitted":0,"standalone_commit_sha":"0000000000000000000000000000000000000000","standalone_repo_path":"/home/antigravity/GOLDRATER/project-dreamland","tier_v4_stereo_quarantine_preserved":true,"zero_gra_imports_verified":true},"wadr":0.976,"wo_id":"WO-GRA-DRM-028-PROJECT-DREAMLAND-STANDALONE-V90"}`
 
 Completed `WO-GRA-DRM-028-PROJECT-DREAMLAND-STANDALONE-V90` (`CYCLE-V9.0-STANDALONE-SPINOUT-512`): spun out `project-dreamland==9.0.0` with zero external control-plane imports, `GEMINI.md`=215 lines, isometric `d_in=512, d_core=32` (`480` null-space modes, Rank `61`, drift `1.42e-14`), proved `CONJ-AUTO-86, CONJ-AUTO-87, CONJ-AUTO-88`, refuted `3` linearized approximations, abstained on `3` noise decoys, inaugurated `WO-DRM-001-STANDALONE-CORTEX-V90`, and upgraded `Dream` MCP to `9` tools (`2vCPU-2Gi-300s-min0`, `$0.00` idle).
+
+### `JRN-0481` — Dreamland v10.0 Open-Horizon Collider Closure — 5-Lobe 512-Dim Rank 64
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `481`
+- **Valid Time:** `2026-12-26T19:40:17Z` | **Tx Time:** `2026-12-26T19:40:17Z`
+- **Merkle Link:** `d7c5a235d5d8` → `51017b29c94c`
+- **Metadata:** `{"human_fiduciary_signoff_required":true,"open_horizon_v10_telemetry":{"all_taste_above_055":true,"biba_blocked_direct_core_write":true,"cloud_run_spec":"2vCPU-2Gi-300s-min0","cross_lobe_bridge_count":4,"d_core":32,"d_in":512,"deep_tier_duration_s":6.95,"deep_tier_pytest_passed":11,"drained_overlay_entry_ids":["JRN-0470"],"dream_tool_count":10,"dreamcoder_minted_operators":["MOP_65_DC_MACRO_265F71","MOP_66_DC_MACRO_58425F","MOP_67_DC_MACRO_407B45"],"enr_zero_leakage_verified":true,"exogenous_blind_laws_proved_count":3,"human_fiduciary_signoff_required":true,"isometric_embedding_drift_fro":1.516e-14,"lobe_count":5,"max_mop_id":67,"max_plan_id":63,"min_taste_score":0.5657,"mop_id_monotonicity_repaired":true,"noise_decoy_streams_abstained_count":3,"null_space_modes_capacity":480,"physical_mirages_refuted_count":4,"post_v100_effective_rank":64,"remapped_v90_operators":{"MOP_45_SO3_HAT_LAGRANGE_ENERGY_PARTITION":"MOP_62_SO3_HAT_LAGRANGE_ENERGY_PARTITION","MOP_46_SO3_CAYLEY_RODRIGUES_ISOMETRY":"MOP_63_SO3_CAYLEY_RODRIGUES_ISOMETRY","MOP_47_STEREO_DUAL_BASELINE_CROSS_INVARIANT":"MOP_64_STEREO_DUAL_BASELINE_CROSS_INVARIANT"},"solver_backend":{"exact_fallback_active":true,"primary_exact_engine":"pure_python_qpoly_symmat3","scipy_available":true,"scipy_version":"1.18.1","z3_available":true,"z3_version":"5.5.0"},"spanner_spend_deferred_0usd":true,"spurious_noise_laws_admitted":0,"tier_v4_stereo_quarantine_preserved":true,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_open_collider","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"]},"wo_id":"WO-DRM-002-OPEN-HORIZON-COLLIDER-V10"}`
+
+Completed `WO-DRM-002-OPEN-HORIZON-COLLIDER-V10` (`CYCLE-V10.0-OPEN-HORIZON-COLLIDER`): drained `JRN-0470`, proved `CONJ-AUTO-89, CONJ-AUTO-90, CONJ-AUTO-91` blindly at Taint-3 (`ENR=1.0000`, `spurious=0`, `min_taste=0.5657`), repaired `MOP_45..47 -> MOP_62..64`, minted `MOP_65+` (`max_mop_id=67`, `max_plan_id=63`), partitioned `P_perp^(512)` into 5 lobes (`4` bridges), and upgraded `@Dream` to `10` tools.
 
 ---

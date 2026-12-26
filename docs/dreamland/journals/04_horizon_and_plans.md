@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `183` · **Merkle Head:** `c17d70f0b5ba50ff`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `186` · **Merkle Head:** `51017b29c94c8c63`
 
 ---
 
@@ -2016,5 +2016,38 @@ Activated prospective plan `PLAN-62_ISOMETRIC_512_CORTEX_AND_3D_SO3_KINEMATIC_PR
 - **Metadata:** `{"plan_id":"PLAN-62_ISOMETRIC_512_CORTEX_AND_3D_SO3_KINEMATIC_PROOF_GRAMMAR","plan_kind":"standalone_spinout_512_v90","plan_status":"FULFILLED","plan_title":"Standalone v9.0 spin-out, isometric 512-dim cortex & 3D so(3) grammar","rationale":"Decouple Dreamland into a sovereign repository at $0.00 idle spend.","resolution_note":"Fulfilled PLAN-62: isometric d_in=512, proved CONJ-AUTO-86, CONJ-AUTO-87, CONJ-AUTO-88, refuted 3 approximations, inaugurated WO-DRM-001-STANDALONE-CORTEX-V90.","target_payload":{"hardware_spend_usd":0.0,"human_fiduciary_signoff_required":true,"idle_epistemic_tension":0.01},"theorem_ids":["CONJ-AUTO-86","CONJ-AUTO-87","CONJ-AUTO-88"]}`
 
 Completed `PLAN-62_ISOMETRIC_512_CORTEX_AND_3D_SO3_KINEMATIC_PROOF_GRAMMAR`: Fulfilled PLAN-62: isometric d_in=512, proved CONJ-AUTO-86, CONJ-AUTO-87, CONJ-AUTO-88, refuted 3 approximations, inaugurated WO-DRM-001-STANDALONE-CORTEX-V90.
+
+---
+
+### `JRN-0478` — PROPOSED — PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `478`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `0698debae36f` → `981ddff0dc48`
+- **Metadata:** `{"drained_from_overlay":["JRN-0470"],"enr_zero_leakage_verified":true,"plan_id":"PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10` (`ENR=1.0000`, `0` spurious noise laws, `3` blind exogenous laws proved, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0479` — ACTIVE — PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `479`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `981ddff0dc48` → `3a8639bc3b50`
+- **Metadata:** `{"drained_from_overlay":["JRN-0470"],"enr_zero_leakage_verified":true,"plan_id":"PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10` (`ENR=1.0000`, `0` spurious noise laws, `3` blind exogenous laws proved, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0480` — FULFILLED — PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `480`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `3a8639bc3b50` → `d7c5a235d5d8`
+- **Metadata:** `{"drained_from_overlay":["JRN-0470"],"enr_zero_leakage_verified":true,"plan_id":"PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10` (`ENR=1.0000`, `0` spurious noise laws, `3` blind exogenous laws proved, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
 
 ---

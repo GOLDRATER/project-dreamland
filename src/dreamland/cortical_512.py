@@ -287,7 +287,229 @@ class IsometricCorticalExpander:
         )
 
 
+# ==============================================================================
+# v10.0 — 5-Lobe 512-Dim Cortical Cartography (5 x 96 == 480 Null-Space Modes)
+# ==============================================================================
+
+CORTICAL_5_LOBES: tuple[dict[str, Any], ...] = (
+    {
+        "lobe_id": "LOBE_1_DISCRETE",
+        "label": "Discrete & Combinatorial",
+        "start_mode": 0,
+        "end_mode": 96,
+        "capacity": 96,
+        "keywords": ("simplex", "tetra", "pyramid", "binomial", "eulerian", "worpitzky", "dodgson", "hankel", "casorati", "chu", "vandermonde", "pentagonal", "floor", "mod", "discrete"),
+    },
+    {
+        "lobe_id": "LOBE_2_LIE_PROJECTIVE",
+        "label": "Lie Algebra & Projective",
+        "start_mode": 96,
+        "end_mode": 192,
+        "capacity": 96,
+        "keywords": ("so3", "vec3", "cayley", "rodrigues", "jacobi", "lie", "bracket", "stereo", "parallax", "lorentz", "minkowski", "projective", "mobius", "mat3", "skew"),
+    },
+    {
+        "lobe_id": "LOBE_3_HAMILTONIAN_DYNAMICAL",
+        "label": "Hamiltonian & Dynamical",
+        "start_mode": 192,
+        "end_mode": 288,
+        "capacity": 96,
+        "keywords": ("hamiltonian", "symplectic", "kepler", "orbit", "euler_top", "euler", "angular", "casimir", "energy", "dyn_", "regime", "phase", "conservation", "momentum"),
+    },
+    {
+        "lobe_id": "LOBE_4_SILICON_POMDP",
+        "label": "Silicon, POMDP & Microkernel",
+        "start_mode": 288,
+        "end_mode": 384,
+        "capacity": 96,
+        "keywords": ("silicon", "sram", "branch", "latency", "pomdp", "mpc", "homeostatic", "byzantine", "mvcc", "taint", "fencing", "biba", "bel-0", "chronos", "cas", "microkernel"),
+    },
+    {
+        "lobe_id": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
+        "label": "Cross-Lobe Isomorphisms",
+        "start_mode": 384,
+        "end_mode": 480,
+        "capacity": 96,
+        "keywords": ("isomorphism", "cross", "bridge", "dual", "macro", "dc_macro", "open_collider", "mcts", "dreamcoder", "transfer", "analogy"),
+    },
+)
+
+
+def classify_item_to_lobe(text: str) -> str:
+    """Assign a theorem, operator, or concept description deterministically to one of 5 lobes."""
+    low = str(text or "").lower()
+    best_lobe = "LOBE_1_DISCRETE"
+    best_hits = 0
+    for spec in CORTICAL_5_LOBES:
+        hits = sum(1 for kw in spec["keywords"] if kw in low)
+        if hits > best_hits:
+            best_hits = hits
+            best_lobe = str(spec["lobe_id"])
+    return best_lobe
+
+
+class Cortical5LobeAtlas:
+    """Partitions the 480 orthogonal modes of ``P_perp^(512)`` into 5 mutually orthogonal 96-mode lobes."""
+
+    def __init__(self, *, d_in: int = V90_D_IN, d_core: int = V90_D_CORE, seed: int = 20261000) -> None:
+        self.d_in = int(d_in)
+        self.d_core = int(d_core)
+        self.null_dim = self.d_in - self.d_core
+        self.seed = int(seed)
+        if self.null_dim != V90_NULL_SPACE_CAPACITY:
+            raise ValueError(
+                f"Cortical5LobeAtlas expects 480 null-space modes (512 - 32), got {self.null_dim}"
+            )
+
+    def build_null_space_basis(self, u_core_512: np.ndarray) -> np.ndarray:
+        """Compute exact deterministic orthonormal basis ``Q_perp_480`` in ``R^{512 x 480}``."""
+        u = np.asarray(u_core_512, dtype=np.float64)
+        if u.shape != (self.d_in, self.d_core):
+            raise ValueError(f"Expected U_core shape {(self.d_in, self.d_core)}, got {u.shape}")
+        p_perp = np.eye(self.d_in, dtype=np.float64) - (u @ u.T)
+        # Full SVD of symmetric projector yields 480 eigenvectors with eigenvalue 1.0
+        eigvals, eigvecs = np.linalg.eigh(p_perp)
+        # Top 480 eigenvalues are 1.0 (bottom 32 are 0.0)
+        q_perp = eigvecs[:, self.d_core :]
+        # Canonicalize column signs for deterministic reproducibility
+        for j in range(q_perp.shape[1]):
+            col = q_perp[:, j]
+            idx_max = int(np.argmax(np.abs(col)))
+            if col[idx_max] < 0.0:
+                q_perp[:, j] = -col
+        return q_perp
+
+    def compute_atlas(
+        self,
+        *,
+        u_core_512: np.ndarray,
+        b_r_512: np.ndarray | None = None,
+        a_r_512: np.ndarray | None = None,
+        items: Sequence[Any] = (),
+        bridge_threshold: float = 0.08,
+    ) -> dict[str, Any]:
+        """Compute per-lobe 96-mode occupancy, spectral energy, and cross-lobe bridges."""
+        q_perp = self.build_null_space_basis(u_core_512)
+        ortho_leak = float(np.linalg.norm(u_core_512.T @ q_perp, ord="fro"))
+
+        # Compute spectral weight along each of the 480 null-space modes if factors provided
+        mode_energies = np.zeros(self.null_dim, dtype=np.float64)
+        if b_r_512 is not None and a_r_512 is not None:
+            a_arr = np.asarray(a_r_512, dtype=np.float64)
+            b_arr = np.asarray(b_r_512, dtype=np.float64)
+            if a_arr.ndim == 2 and a_arr.shape[1] == self.d_in and b_arr.shape[0] == self.d_in:
+                # Row norms of A @ Q_perp weighted by column norms of B
+                b_norms = np.linalg.norm(b_arr, axis=0)
+                aq = a_arr @ q_perp
+                mode_energies = np.linalg.norm(aq * b_norms[:, None], axis=0)
+
+        # Bucket registered items into their assigned lobe and accumulate embedding profiles
+        lobe_items: dict[str, list[str]] = {str(s["lobe_id"]): [] for s in CORTICAL_5_LOBES}
+        lobe_vecs: dict[str, np.ndarray] = {
+            str(s["lobe_id"]): np.zeros(self.null_dim, dtype=np.float64) for s in CORTICAL_5_LOBES
+        }
+        for raw_item in items:
+            if isinstance(raw_item, Mapping):
+                iid = str(raw_item.get("item_id") or raw_item.get("theorem_id") or raw_item.get("operator_id") or "")
+                desc = " ".join(
+                    str(raw_item.get(k) or "")
+                    for k in ("item_id", "theorem_id", "operator_id", "operator", "expression", "ast_expr", "summary", "title")
+                )
+            else:
+                iid = str(getattr(raw_item, "item_id", "") or getattr(raw_item, "theorem_id", "") or getattr(raw_item, "operator_id", ""))
+                desc = " ".join(
+                    str(getattr(raw_item, k, "") or "")
+                    for k in ("item_id", "theorem_id", "operator_id", "operator", "expression", "ast_expr", "summary", "title")
+                )
+            lobe_id = classify_item_to_lobe(desc)
+            if iid:
+                lobe_items[lobe_id].append(iid)
+            # Project deterministic concept signature onto Q_perp for cross-lobe spectral comparison
+            tokens = [t for t in desc.lower().replace("(", " ").replace(")", " ").replace("_", " ").split() if len(t) >= 3]
+            if tokens:
+                acc = np.zeros(self.null_dim, dtype=np.float64)
+                for tok in tokens[:16]:
+                    dig = hashlib.sha256(f"lobe_tok::{tok}".encode("utf-8")).digest()
+                    idx0 = int.from_bytes(dig[0:2], "big") % self.null_dim
+                    idx1 = int.from_bytes(dig[2:4], "big") % self.null_dim
+                    acc[idx0] += 1.0 if (dig[4] & 1) == 0 else -1.0
+                    acc[idx1] += 0.5 if (dig[5] & 1) == 0 else -0.5
+                lobe_vecs[lobe_id] += acc
+
+        # Build per-lobe occupancy summary
+        lobes_summary: list[dict[str, Any]] = []
+        total_active_modes = 0
+        for spec in CORTICAL_5_LOBES:
+            lid = str(spec["lobe_id"])
+            s_idx = int(spec["start_mode"])
+            e_idx = int(spec["end_mode"])
+            cap = int(spec["capacity"])
+            slice_e = mode_energies[s_idx:e_idx]
+            energy_l2 = float(np.linalg.norm(slice_e))
+            thresh = max(1e-6, float(np.max(mode_energies)) * 0.01) if mode_energies.size else 1e-6
+            active_spectral = int(np.sum(slice_e > thresh))
+            item_cnt = len(lobe_items[lid])
+            # Count occupied modes combining spectral activity + mapped concept density capped at 96
+            active_modes = min(cap, max(active_spectral, min(cap, item_cnt)))
+            total_active_modes += active_modes
+            lobes_summary.append(
+                {
+                    "lobe_id": lid,
+                    "label": str(spec["label"]),
+                    "mode_range": [s_idx, e_idx],
+                    "capacity": cap,
+                    "active_modes": active_modes,
+                    "occupancy_pct": round((100.0 * active_modes) / cap, 2),
+                    "spectral_energy_l2": round(energy_l2, 4),
+                    "item_count": item_cnt,
+                    "sample_items": lobe_items[lid][:6],
+                }
+            )
+
+        # Cross-lobe spectral bridge detection across lobes 1..4
+        bridges: list[dict[str, Any]] = []
+        primary_ids = [str(s["lobe_id"]) for s in CORTICAL_5_LOBES[:4]]
+        for i in range(len(primary_ids)):
+            for j in range(i + 1, len(primary_ids)):
+                la, lb = primary_ids[i], primary_ids[j]
+                va, vb = lobe_vecs[la], lobe_vecs[lb]
+                na = float(np.linalg.norm(va))
+                nb = float(np.linalg.norm(vb))
+                cos_sim = float(np.dot(va, vb) / (na * nb)) if (na > 1e-12 and nb > 1e-12) else 0.0
+                if abs(cos_sim) >= bridge_threshold:
+                    bridges.append(
+                        {
+                            "source_lobe": la,
+                            "target_lobe": lb,
+                            "spectral_cosine_similarity": round(abs(cos_sim), 4),
+                            "projected_into": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
+                        }
+                    )
+        bridges.sort(key=lambda b: (-b["spectral_cosine_similarity"], b["source_lobe"], b["target_lobe"]))
+
+        atlas = {
+            "schema": "dreamland.cortical_5_lobe_atlas.v1",
+            "d_in": self.d_in,
+            "d_core": self.d_core,
+            "total_null_space_capacity": self.null_dim,
+            "lobe_count": len(CORTICAL_5_LOBES),
+            "modes_per_lobe": 96,
+            "total_active_modes": total_active_modes,
+            "overall_occupancy_pct": round((100.0 * total_active_modes) / self.null_dim, 2),
+            "core_to_atlas_leakage_fro": float(f"{ortho_leak:.3e}"),
+            "mutually_orthogonal_verified": bool(ortho_leak < 1e-11),
+            "lobes": lobes_summary,
+            "cross_lobe_bridges": bridges,
+            "cross_lobe_bridge_count": len(bridges),
+        }
+        assert_no_nan_or_inf(atlas)
+        scrub_payload(atlas)
+        return atlas
+
+
 __all__ = [
+    "CORTICAL_5_LOBES",
+    "Cortical5LobeAtlas",
     "EXT_D_CORE",
     "EXT_D_IN",
     "EXT_NULL_SPACE_CAPACITY",
@@ -298,4 +520,5 @@ __all__ = [
     "V90_D_CORE",
     "V90_D_IN",
     "V90_NULL_SPACE_CAPACITY",
+    "classify_item_to_lobe",
 ]

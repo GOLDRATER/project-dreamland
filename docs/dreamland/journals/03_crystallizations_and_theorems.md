@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `85` · **Merkle Head:** `c17d70f0b5ba50ff`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `88` · **Merkle Head:** `51017b29c94c8c63`
 
 ---
 
@@ -962,5 +962,38 @@ Universally proved Gen-21 3D kinematic law **`CONJ-AUTO-87`**: `DYN_cayley_spin_
 - **Metadata:** `{"d_core":32,"d_in":512,"epoch":1,"generation":21,"promoted_operator_id":"MOP_45_SO3_HAT_LAGRANGE_ENERGY_PARTITION","proof_certificate":{"beyond_grid_horizon_witness":false,"canonical_diff_poly":"0","certificate_sha256":"e540af3a80c0e37ffaaba0ba285acd10e7ef3bbf5669f355ebe9b3ebe383e5b4","counterexample_witness":null,"infeasible_cells_pruned":0,"lhs_expr":"DYN_skew_orbit_sq(wx, wy, wz, vx, vy, vz)","polyhedral_cells_checked":1,"precondition_expr":"(wx >= -100) and (vy >= -100)","proof_strategy":"exact_qpoly_zero_cancellation","residue_moduli_split":[],"rhs_expr":"(VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2)","status":"PROOF_CERTIFIED_UNIVERSAL","theorem_id":"CONJ-AUTO-88","variables":["vx","vy","vz","wx","wy","wz"]},"registered_concepts":[{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"((ax * bx) + (ay * by)) + (az * bz)","canonical_sha256":"1898c6f586726a383a21c9cdd250df47f7d0c149153a99da14d24ec52e338d99","concept_id":"VEC3_dot","description":"Exact 3D Euclidean inner product over Z^3"},{"arg_names":["vx","vy","vz"],"body_expr":"((vx * vx) + (vy * vy)) + (vz * vz)","canonical_sha256":"7b42fa7af5c4cacdf5678ba0cc2dfc4a74641c78012fcc8d5c6daa0d71ed66a0","concept_id":"VEC3_norm_sq","description":"Exact 3D squared Euclidean norm over Z^3"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wy * vz) - (wz * vy)","canonical_sha256":"479015c5326b98e9999ce689a874f75ccabba9e6d9fb02e6618dfd31e5d6532e","concept_id":"SO3_hat_x","description":"Skew-symmetric Lie-algebra hat-map x-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wz * vx) - (wx * vz)","canonical_sha256":"9983e5222f9bce060edcae4c66a91003915b3156f40a796d02016238e45aa9bf","concept_id":"SO3_hat_y","description":"Skew-symmetric Lie-algebra hat-map y-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wx * vy) - (wy * vx)","canonical_sha256":"055936b62d96271ed6f0c7055d5aed4e8f02acf1b1fdbb3f78a5d1eccd071a7a","concept_id":"SO3_hat_z","description":"Skew-symmetric Lie-algebra hat-map z-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)","canonical_sha256":"9734292b8a45b7a6016d6e6a4505a912e86aa8cbfbb10fe4998a355cbd708276","concept_id":"DYN_skew_orbit_sq","description":"Observed squared magnitude of skew-symmetric angular-velocity action"}],"theorem_records":[{"concept_level_expr":"DYN_skew_orbit_sq(wx, wy, wz, vx, vy, vz) == (VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2)","counterexamples_found":0,"expanded_expr":"(((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)) == ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2))","falsifier_probes_checked":84,"mdl_gain_bits":210.5198,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"spatial_kinematics:so3_hat_energy_partition","precondition_expr":"(wx >= -100) and (vy >= -100)","sha256":"3068d904d66da44b63efe5819e46a2643ce3ca301efc2a3e022afc1e35db444c","source_concepts":["DYN_skew_orbit_sq","SO3_hat_x","SO3_hat_y","SO3_hat_z","VEC3_norm_sq","VEC3_dot"],"theorem_id":"CONJ-AUTO-88"}]}`
 
 Universally proved Gen-21 3D kinematic law **`CONJ-AUTO-88`**: `DYN_skew_orbit_sq(wx, wy, wz, vx, vy, vz) == (VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2)` (probes=`84`, mutants=`3/3`, `+210.52b`, `taste=0.4023`, `cert=e540af3a80c0`).
+
+---
+
+### `JRN-0475` — Verified CONJ-AUTO-89 (exogenous_v10:lorentz_minkowski_interval_invariance)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `475`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `12d695c65a2e` → `5c7b990df6cd`
+- **Metadata:** `{"epistemic_taste_score":0.6452,"proof_certificate_sha256":"417d6376e1397f4bfc9220b2ecaf885d0a5ac7509f6a0b2f2fe0379f7d99dce8","theorem":{"concept_level_expr":"DYN_lorentz_minkowski_sq(tp, xp, yp) == DYN_lorentz_minkowski_sq(t, x, y)","counterexamples_found":0,"expanded_expr":"(col_0 ** 2) + (col_4 ** 2) == (col_1 ** 2) + (col_3 ** 2)","falsifier_probes_checked":88,"mdl_gain_bits":173.0045,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exogenous_v10:lorentz_minkowski_interval_invariance","precondition_expr":"(v**2 - 1) != 0 and (v**4 - 2*v**2 + 1) != 0","sha256":"ac0871b60ebddc1f627ed657e8ae59fa714ad49aa16b902fbf3e9aceb928f0fc","source_concepts":["DYN_lorentz_minkowski_sq","DYN_lorentz_boost_t_num","DYN_lorentz_boost_x_num"],"theorem_id":"CONJ-AUTO-89"}}`
+
+Blindly discovered `(col_0 ** 2) + (col_4 ** 2) == (col_1 ** 2) + (col_3 ** 2)`, proved universally over `Q(x)` (`taste_score=0.6452`, `100%` mutant kill, Biba Taint `3 -> 0`).
+
+---
+
+### `JRN-0476` — Verified CONJ-AUTO-90 (exogenous_v10:euler_asymmetric_top_casimir_conservation)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `476`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `5c7b990df6cd` → `a4fbfae45dbc`
+- **Metadata:** `{"epistemic_taste_score":0.8568,"proof_certificate_sha256":"efe3944006c2ee72c64ddb8b7d4b6a26e4e91c728d6c1625e5845c7e99da8aae","theorem":{"concept_level_expr":"DYN_euler_casimir_norm_sq(lx, ly, lz) == 29","counterexamples_found":0,"expanded_expr":"3 * ((col_0 * col_3)) + (col_1 * col_4) == 0","falsifier_probes_checked":88,"mdl_gain_bits":215.0277,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exogenous_v10:euler_asymmetric_top_casimir_conservation","precondition_expr":"(ux**2*uy**2 + ux**2*uz**2 + (1/2)*ux**4 + uy**2*uz**2 + (1/2)*uy**4 + (1/2)*uz**4 + ux**2 + uy**2 + uz**2 + (1/2)) != 0","sha256":"93dab729e811d43f89f28e0892e41628ade8e975cb4d1e9cb92abd6b76e38137","source_concepts":["DYN_euler_casimir_norm_sq","DYN_euler_cayley_L_sq","SO3_cayley_den","VEC3_norm_sq"],"theorem_id":"CONJ-AUTO-90"}}`
+
+Blindly discovered `3 * ((col_0 * col_3)) + (col_1 * col_4) == 0`, proved universally over `Q(x)` (`taste_score=0.8568`, `100%` mutant kill, Biba Taint `3 -> 0`).
+
+---
+
+### `JRN-0477` — Verified CONJ-AUTO-91 (exogenous_v10:kepler_central_force_angular_momentum)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `477`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `a4fbfae45dbc` → `0698debae36f`
+- **Metadata:** `{"epistemic_taste_score":0.5657,"proof_certificate_sha256":"1c1d3e28f97af95e835bc0756ef8bb864be87dd5aa39f4de5b583bb9316ace64","theorem":{"concept_level_expr":"DYN_kepler_ang_mom(x, y, vx, vy) == 20","counterexamples_found":0,"expanded_expr":"16 * ((col_2 ** 2)) + 25 * ((col_3 ** 2)) == 10000 * ((col_4 ** 2))","falsifier_probes_checked":88,"mdl_gain_bits":157.7274,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exogenous_v10:kepler_central_force_angular_momentum","precondition_expr":"(t**2 + (1/4)) != 0 and (t**2 + 1) != 0 and (t**4 + (5/4)*t**2 + (1/4)) != 0 and (t**6 + (9/4)*t**4 + (3/2)*t**2 + (1/4)) != 0","sha256":"477b1d0b49355df279a3aa16e4f6a752a75b86d413efc49fe91367e0c83bafa9","source_concepts":["DYN_kepler_ang_mom","DYN_kepler_weier_x_num","DYN_kepler_weier_y_num"],"theorem_id":"CONJ-AUTO-91"}}`
+
+Blindly discovered `16 * ((col_2 ** 2)) + 25 * ((col_3 ** 2)) == 10000 * ((col_4 ** 2))`, proved universally over `Q(x)` (`taste_score=0.5657`, `100%` mutant kill, Biba Taint `3 -> 0`).
 
 ---

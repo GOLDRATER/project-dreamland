@@ -1,4 +1,4 @@
-# Dockerfile — Scale-to-Zero Cloud Run Container for Project Dreamland v9.0 (@Dream / dream-mcp-cortex)
+# Dockerfile — Scale-to-Zero Cloud Run Container for Project Dreamland v10.0 (@Dream / dream-mcp-cortex)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -18,14 +18,14 @@ COPY docs/dreamland/sidecars ./docs/dreamland/sidecars
 RUN pip install --no-cache-dir -r requirements.txt \
     && pip install --no-cache-dir --no-deps . \
     && useradd --create-home --uid 10001 dreamuser \
-    && mkdir -p /tmp/dreamland_v90 \
-    && chown -R dreamuser:dreamuser /app /tmp/dreamland_v90
+    && mkdir -p /tmp/dreamland_v100 \
+    && chown -R dreamuser:dreamuser /app /tmp/dreamland_v100
 
 USER dreamuser
 
-# Build-time deterministic 9-tool MCP protocol & 512-dim SVD null-space invariance smoke gate
+# Build-time deterministic 10-tool MCP protocol & 512-dim SVD null-space invariance smoke gate
 RUN python3 -m dream_mcp.server --smoke \
-    && python3 -c "from dream_mcp import DREAM_RESOURCE_NAME; from dream_mcp.server import app, DREAM_TOOL_NAMES; assert app is not None and DREAM_RESOURCE_NAME == 'Dream' and len(DREAM_TOOL_NAMES) == 9 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)"
+    && python3 -c "from dream_mcp import DREAM_RESOURCE_NAME; from dream_mcp.server import app, DREAM_TOOL_NAMES; assert app is not None and DREAM_RESOURCE_NAME == 'Dream' and len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES) and 'dream_open_collider' in DREAM_TOOL_NAMES"
 
 EXPOSE 8080
 

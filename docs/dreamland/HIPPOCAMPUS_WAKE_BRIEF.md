@@ -1,10 +1,10 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `isometric 512 cortical expansion 3D so(3) Cayley Rodrigues stereo parallax sovereign dream bus`
-- **Journal Merkle Head:** `c17d70f0b5ba50ff`
-- **Capsule SHA-256:** `06c6efcb9f4269fc` (prev `01097056c53b`)
+- **Query:** `open-horizon compositional MCTS rational Q(x) so(3) Lie matrix 5-lobe 512-dim cartography`
+- **Journal Merkle Head:** `51017b29c94c8c63`
+- **Capsule SHA-256:** `b03c5da41d327d85` (prev `06c6efcb9f42`)
 - **Elapsed Silence Since Calibration:** `0.25` hr
-- **SVD Null-Space Core:** `d_in=512`, `566` writes → rank `61` (`-89.8%`, energy `100.0000%`, `core_drift=1.42e-14`, `leak=2.53e-16`)
+- **SVD Null-Space Core:** `d_in=512`, `560` writes → rank `64` (`-89.6%`, energy `100.0000%`, `core_drift=1.52e-14`, `leak=2.53e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
@@ -18,11 +18,9 @@
 
 ## 2. Applicable Callable Meta-Operators
 
-- **`MOP_59_BLIND_SPATIAL_PYRAMIDAL_CROSS_SHELL`** (`gen=20`, res=`1.0000`): `U_pyr_cross_shell(u, v)`
-- **`MOP_60_BLIND_PROJECTIVE_WORPITZKY_SHEAR`** (`gen=20`, res=`1.0000`): `U_worpitzky_cross_cube(u, v)`
-- **`MOP_56_CHU_VANDERMONDE_TETRAHEDRAL_SHELL`** (`gen=19`, res=`1.0000`): `U_chu_tet_residual(a, b)`
-- **`MOP_49_BYZANTINE_TRI_CHANNEL_ENERGY_CLOSURE`** (`gen=16`, res=`1.0000`): `U_byz_tri_isolation(a, b, c)`
-- **`MOP_45_SD_TRI_ORGAN_FAULT_WEDGE`** (`gen=15`, res=`1.0000`): `U_tri_organ_wedge(a, b, c)`
+- **`MOP_65_DC_MACRO_265F71`** (`gen=22`, res=`0.0000`): `DC_macro_265f71(_v0, _v1, _v2, _v3)`
+- **`MOP_66_DC_MACRO_58425F`** (`gen=22`, res=`0.0000`): `DC_macro_58425f(_v0)`
+- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.0000`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `135` · **Merkle Head:** `c17d70f0b5ba50ff`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `139` · **Merkle Head:** `51017b29c94c8c63`
 
 ---
 
@@ -1524,5 +1524,49 @@ Analytical falsification of `RES-V90-TAYLOR2-RODRIGUES-NORM`: `VEC3_norm_sq((2 *
 - **Metadata:** `{"failure_mode":"LINEARIZED_STEREO_INVERSE_DISPARITY_BIAS","rejected_expr":"(f_px * base_mm) * (((2 * d0) - disp_a) * disp_a) == (f_px * base_mm) * (d0 ** 2)","residual_id":"RES-V90-LIN-STEREO-DISP","scar_hint":"PLAN-62_ISOMETRIC_512_CORTEX_AND_3D_SO3_KINEMATIC_PROOF_GRAMMAR","sha256":"fdff4df230d978fd78b96460cd31b0bb0a9e4a28099798dd9848cf6fa0e7ae93","unmined_tombstones":0,"witness":"{'base_mm': 1, 'd0': 1, 'disp_a': 2, 'f_px': 1}"}`
 
 Analytical falsification of `RES-V90-LIN-STEREO-DISP`: `(f_px * base_mm) * (((2 * d0) - disp_a) * disp_a) == (f_px * base_mm) * (d0 ** 2)` (witness `{'base_mm': 1, 'd0': 1, 'disp_a': 2, 'f_px': 1}`, `unmined_tombstones=0`).
+
+---
+
+### `JRN-0471` — Refuted V10_REF_GALILEAN_EUCLIDEAN_BOOST (v10.0 Exogenous Physical Mirage)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `471`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `88f9c1f229f4` → `3d05906a2230`
+- **Metadata:** `{"certificate_sha256":"002ca8d8a41c2ebb720e7ab3c4829a9fbbcbb8882c7f040653c4db33d76b3b95","counterexample_witness":{"t":"1","v":"2","x":"-1"},"description":"Galilean Euclidean norm t'^2 + x'^2 == t^2 + x^2 under relativistic Lorentz boost","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_GALILEAN_EUCLIDEAN_BOOST","rejected_expr":"(((1 + v**2)/(1 - v**2))*t - (2*v/(1 - v**2))*x)**2 + (((1 + v**2)/(1 - v**2))*x - (2*v/(1 - v**2))*t)**2 == t**2 + x**2","residual_id":"V10_REF_GALILEAN_EUCLIDEAN_BOOST","scar_id":"V10_REF_GALILEAN_EUCLIDEAN_BOOST","sha256":"002ca8d8a41c2ebb720e7ab3c4829a9fbbcbb8882c7f040653c4db33d76b3b95","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"t":"1","v":"2","x":"-1"}}`
+
+Galilean Euclidean norm t'^2 + x'^2 == t^2 + x^2 under relativistic Lorentz boost. Witness: `{'t': '1', 'v': '2', 'x': '-1'}`.
+
+---
+
+### `JRN-0472` — Refuted V10_REF_CIRCULAR_ORBIT_SPEED (v10.0 Exogenous Physical Mirage)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `472`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `3d05906a2230` → `b0ef68c433db`
+- **Metadata:** `{"certificate_sha256":"de9140ca0a50dd22d7c397a24f3b891bf8d584cfe6d2413956d1c45b3ede329a","counterexample_witness":{"t":"1"},"description":"Constant-speed circular mirage vx^2 + vy^2 == 1 on eccentric Kepler orbit (e=3/5)","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_CIRCULAR_ORBIT_SPEED","rejected_expr":"((-5 * (2*t / (1 + t**2))) / (1 - (3/5)*((1 - t**2)/(1 + t**2))))**2 + ((4 * ((1 - t**2)/(1 + t**2))) / (1 - (3/5)*((1 - t**2)/(1 + t**2))))**2 == 1","residual_id":"V10_REF_CIRCULAR_ORBIT_SPEED","scar_id":"V10_REF_CIRCULAR_ORBIT_SPEED","sha256":"de9140ca0a50dd22d7c397a24f3b891bf8d584cfe6d2413956d1c45b3ede329a","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"t":"1"}}`
+
+Constant-speed circular mirage vx^2 + vy^2 == 1 on eccentric Kepler orbit (e=3/5). Witness: `{'t': '1'}`.
+
+---
+
+### `JRN-0473` — Refuted V10_REF_ISOTROPIC_EULER_OMEGA (v10.0 Exogenous Physical Mirage)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `473`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `b0ef68c433db` → `e4450f31d1de`
+- **Metadata:** `{"certificate_sha256":"46c666f64dca791976c379302a472157cde9866e4b205aa238c6a09ba8cafc00","counterexample_witness":{"lx":"1","ly":"2","lz":"-1"},"description":"Isotropic angular-velocity norm mirage wx^2 + wy^2 + wz^2 == L0^2 on asymmetric Euler top (I=[1,2,4])","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_ISOTROPIC_EULER_OMEGA","rejected_expr":"lx**2 + (ly/2)**2 + (lz/4)**2 == lx**2 + ly**2 + lz**2","residual_id":"V10_REF_ISOTROPIC_EULER_OMEGA","scar_id":"V10_REF_ISOTROPIC_EULER_OMEGA","sha256":"46c666f64dca791976c379302a472157cde9866e4b205aa238c6a09ba8cafc00","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"lx":"1","ly":"2","lz":"-1"}}`
+
+Isotropic angular-velocity norm mirage wx^2 + wy^2 + wz^2 == L0^2 on asymmetric Euler top (I=[1,2,4]). Witness: `{'lx': '1', 'ly': '2', 'lz': '-1'}`.
+
+---
+
+### `JRN-0474` — Refuted V10_REF_COMMUTATIVE_SO3_BRACKET (v10.0 Exogenous Physical Mirage)
+
+- **Cycle:** `CYCLE-V10.0-OPEN-HORIZON-COLLIDER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `474`
+- **Valid Time:** `2026-12-26T19:40:16Z` | **Tx Time:** `2026-12-26T19:40:16Z`
+- **Merkle Link:** `e4450f31d1de` → `12d695c65a2e`
+- **Metadata:** `{"certificate_sha256":"3eb31d565692c94ca50b6188e50d8e5cdb372e7981ca913802472883e5585ded","counterexample_witness":{"ax":"1","ay":"2","az":"-1","bx":"3","by":"-2","bz":"0"},"description":"Abelian Lie-algebra mirage [A, B] == 0_3x3 for non-commuting so(3) generators","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","rejected_expr":"V10_REF_COMMUTATIVE_SO3_BRACKET == 0","residual_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","scar_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","sha256":"3eb31d565692c94ca50b6188e50d8e5cdb372e7981ca913802472883e5585ded","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"ax":"1","ay":"2","az":"-1","bx":"3","by":"-2","bz":"0"}}`
+
+Abelian Lie-algebra mirage [A, B] == 0_3x3 for non-commuting so(3) generators. Witness: `{'ax': '1', 'ay': '2', 'az': '-1', 'bx': '3', 'by': '-2', 'bz': '0'}`.
 
 ---

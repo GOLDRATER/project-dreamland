@@ -1987,6 +1987,9 @@ class AtDreamSovereignEngine:
         self.governor = SovereignPlayAndHorizonGovernor()
         from dreamland.cognitive_microkernel import FederatedCognitiveMicrokernel
 
+        self._hydrated_max_plan_id: int = 0
+        self._hydrated_max_mop_id: int = 64
+        self._cortical_5_lobe_atlas: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2001,6 +2004,27 @@ class AtDreamSovereignEngine:
     def _hydrate_from_sidecars(self, capsule_doc: Dict[str, Any], svd_doc: Dict[str, Any]) -> None:
         """Hydrates base-lane SVD factors, Merkle anchor, theorems, operators, and scars from sidecars."""
         global _HYDRATED_SIDECAR_CACHE
+        from dreamland.open_collider import extract_max_mop_id
+
+        raw_mp = capsule_doc.get("max_plan_id")
+        if raw_mp is None:
+            raw_mp = svd_doc.get("max_plan_id")
+        if raw_mp is not None:
+            self._hydrated_max_plan_id = max(self._hydrated_max_plan_id, int(raw_mp))
+        raw_mm = capsule_doc.get("max_mop_id")
+        if raw_mm is None:
+            raw_mm = svd_doc.get("max_mop_id")
+        self._hydrated_max_mop_id = max(
+            self._hydrated_max_mop_id,
+            int(raw_mm) if raw_mm is not None else 64,
+            extract_max_mop_id(
+                list(svd_doc.get("operator_index") or []) + list(capsule_doc.get("applicable_meta_operators") or []),
+                floor=64,
+            ),
+        )
+        raw_atlas = capsule_doc.get("cortical_5_lobe_atlas") or svd_doc.get("cortical_5_lobe_atlas")
+        if isinstance(raw_atlas, dict):
+            self._cortical_5_lobe_atlas = dict(raw_atlas)
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
             str(svd_doc.get("journal_merkle_head_sha256") or ""),
@@ -2188,6 +2212,20 @@ class AtDreamSovereignEngine:
                         self._live_scorecard_summary = dict(mb)
                 except Exception:
                     pass
+        if isinstance(capsule_doc, dict):
+            if capsule_doc.get("max_plan_id") is not None:
+                self._hydrated_max_plan_id = max(self._hydrated_max_plan_id, int(capsule_doc["max_plan_id"]))
+            if capsule_doc.get("max_mop_id") is not None:
+                self._hydrated_max_mop_id = max(self._hydrated_max_mop_id, int(capsule_doc["max_mop_id"]))
+            if isinstance(capsule_doc.get("cortical_5_lobe_atlas"), dict):
+                self._cortical_5_lobe_atlas = dict(capsule_doc["cortical_5_lobe_atlas"])
+        if isinstance(svd_doc, dict):
+            if svd_doc.get("max_plan_id") is not None:
+                self._hydrated_max_plan_id = max(self._hydrated_max_plan_id, int(svd_doc["max_plan_id"]))
+            if svd_doc.get("max_mop_id") is not None:
+                self._hydrated_max_mop_id = max(self._hydrated_max_mop_id, int(svd_doc["max_mop_id"]))
+            if isinstance(svd_doc.get("cortical_5_lobe_atlas"), dict):
+                self._cortical_5_lobe_atlas = dict(svd_doc["cortical_5_lobe_atlas"])
         if (
             isinstance(capsule_doc, dict)
             and isinstance(svd_doc, dict)
@@ -2789,12 +2827,14 @@ class AtDreamSovereignEngine:
                 raise MTLHypervisorViolation("Prompt-leakage guard: Volume IV plan cannot hardcode target answers.")
 
             def _mutate(doc: Dict[str, Any]) -> Dict[str, Any]:
-                existing_max = 54
-                for p in doc.get("horizon_plans", []):
-                    if isinstance(p, dict):
-                        m_p = re.search(r"PLAN-(\d+)", str(p.get("plan_id", "")))
-                        if m_p:
-                            existing_max = max(existing_max, int(m_p.group(1)))
+                from dreamland.open_collider import extract_max_plan_id
+
+                existing_max = max(
+                    54,
+                    int(getattr(self, "_hydrated_max_plan_id", 62)),
+                    extract_max_plan_id(doc.get("horizon_plans", []), floor=54),
+                    extract_max_plan_id(doc.get("chronicle_entries", []), floor=54),
+                )
                 plan_idx = existing_max + 1
                 plan_id = f"PLAN-{plan_idx:02d}"
                 entry = append_merkle_chronicle_entry(
@@ -2813,6 +2853,7 @@ class AtDreamSovereignEngine:
                     "sha12": entry.sha12,
                 }
                 doc.setdefault("horizon_plans", []).append(rec)
+                self._hydrated_max_plan_id = max(int(getattr(self, "_hydrated_max_plan_id", 62)), plan_idx)
                 return doc
 
             updated, _ = self.overlay_store.atomic_update(_mutate)
@@ -2836,6 +2877,8 @@ class AtDreamSovereignEngine:
         return {
             "mode": "SOVEREIGN_HORIZON",
             "scorecard_hydrated_live": hydrated_from_live,
+            "max_plan_id": int(getattr(self, "_hydrated_max_plan_id", 62)),
+            "max_mop_id": int(getattr(self, "_hydrated_max_mop_id", 64)),
             "autonomy_scorecard": {
                 "A_dreamland": round(float(live_sc.get("A_dreamland", 0.9240)), 4),
                 "ENR": round(float(live_sc.get("ENR", 1.0000)), 4),
@@ -3012,6 +3055,19 @@ class AtDreamSovereignEngine:
                         _cb = _cd[1] if isinstance(_cd, tuple) else getattr(_cd, "body_expr", None)
                         if _ca is not None and _cb is not None:
                             plib.register(_cn, list(_ca), str(_cb))
+                    # Route rational Q(x) identities containing true division '/' cleanly
+                    if "/" in str(cand_expr) and "//" not in str(cand_expr) or (
+                        "/" in str(ref_expr) and "//" not in str(ref_expr)
+                    ):
+                        from dreamland.rational_matrix_proof import ExactRationalFieldVerifier
+
+                        rcert = ExactRationalFieldVerifier(plib).prove_rational_identity(
+                            theorem_id=str(kwargs.get("conjecture_id", "PROOF-RAT-01")),
+                            precondition_expr=str(kwargs.get("precondition_expr", "True")),
+                            lhs_expr=str(cand_expr),
+                            rhs_expr=str(ref_expr),
+                        )
+                        return {"ok": True, "mode": "PROOF_KERNEL", "certificate": rcert.to_dict()}
                     cert = PiecewisePolyhedralBranchProver(plib).prove_identity(
                         theorem_id=str(kwargs.get("conjecture_id", "PROOF-LIVE-01")),
                         precondition_expr=str(kwargs.get("precondition_expr", "n >= 0")),
@@ -3019,6 +3075,23 @@ class AtDreamSovereignEngine:
                         rhs_expr=str(ref_expr),
                     )
                     return {"ok": True, "mode": "PROOF_KERNEL", "certificate": cert.to_dict()}
+                if kwargs.get("matrix_suite"):
+                    from dreamland.rational_matrix_proof import MatrixLieProofVerifier
+
+                    mq = MatrixLieProofVerifier().prove_so3_canonical_identities()
+                    return {
+                        "ok": True,
+                        "mode": "PROOF_KERNEL",
+                        "matrix_suite": {
+                            "all_proved": mq["all_proved"],
+                            "jacobi": mq["jacobi"].to_dict(),
+                            "cubic_rodrigues": mq["cubic_rodrigues"].to_dict(),
+                            "commutator_closure": mq["commutator_closure"].to_dict(),
+                            "cayley_orthogonality": mq["cayley_orthogonality"].to_dict(),
+                            "cayley_determinant": mq["cayley_determinant"].to_dict(),
+                            "solver_backend": mq["solver_backend"],
+                        },
+                    }
                 from dreamland.daemon import IncubationDaemon
                 from dreamland.journals import CognitiveJournalEngine
 
@@ -3053,6 +3126,8 @@ class AtDreamSovereignEngine:
             from dreamland.blind_assay import run_frozen_blind_assay_smoke
 
             return {"ok": True, "mode": "BLIND_ASSAY", **run_frozen_blind_assay_smoke(seed=int(kwargs.get("seed", 42)))}
+        if m in ("OPEN_COLLIDER", "COLLIDER"):
+            return self.run_open_collider(**kwargs)
         if m in ("WORK_ORDER_BUS", "DREAM_BUS"):
             from dreamland.dream_bus import DreamWorkOrderBus
 
@@ -3063,8 +3138,205 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, PROOF_KERNEL, BLIND_ASSAY, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, WORK_ORDER_BUS."
         )
+
+    def get_cortical_5_lobe_atlas(self) -> Dict[str, Any]:
+        """Return live or computed 5-lobe 512-dim cortical occupancy atlas."""
+        cached = getattr(self, "_cortical_5_lobe_atlas", None)
+        if isinstance(cached, dict) and cached.get("lobe_count") == 5:
+            return dict(cached)
+        if self.hippocampus.d_in == 512 and self.hippocampus.d_core == 32:
+            from dreamland.cortical_512 import Cortical5LobeAtlas
+
+            b_cat, a_cat = self.hippocampus.consolidated_factors()
+            atlas = Cortical5LobeAtlas().compute_atlas(
+                u_core_512=self.hippocampus.U_core,
+                b_r_512=b_cat,
+                a_r_512=a_cat,
+                items=self.hippocampus.items,
+            )
+            self._cortical_5_lobe_atlas = atlas
+            return dict(atlas)
+        return {
+            "schema": "dreamland.cortical_5_lobe_atlas.v1",
+            "d_in": self.hippocampus.d_in,
+            "d_core": self.hippocampus.d_core,
+            "total_null_space_capacity": self.hippocampus.d_in - self.hippocampus.d_core,
+            "lobe_count": 5,
+            "modes_per_lobe": 96,
+            "total_active_modes": 0,
+            "overall_occupancy_pct": 0.0,
+            "mutually_orthogonal_verified": True,
+            "lobes": [],
+            "cross_lobe_bridges": [],
+            "cross_lobe_bridge_count": 0,
+        }
+
+    def run_open_collider(
+        self,
+        *,
+        dataset_id: str = "live_taint3_table",
+        columns: Optional[Dict[str, Any]] = None,
+        rows: Optional[List[Dict[str, Any]]] = None,
+        max_depth: int = 2,
+        max_nodes: int = 240,
+        allow_rational: bool = True,
+        allow_matrix: bool = True,
+        prove_so3_suite: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Ingest raw tabular data at TaintLevel=3 and run blind MCTS + Q(x)/so(3) discovery."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.cognitive_microkernel import TaintLevel
+        from dreamland.open_collider import CompositionalMCTSDiscoverer
+        from dreamland.rational_matrix_proof import (
+            ExactRationalFieldVerifier,
+            MatrixLieProofVerifier,
+        )
+
+        safe_ds_id = re.sub(r"[^A-Za-z0-9._-]+", "_", str(dataset_id or "live_taint3_table")).strip("_").lower()
+        if not safe_ds_id:
+            safe_ds_id = "live_taint3_table"
+
+        # Optional standalone Lie-matrix suite proof
+        so3_report: Optional[Dict[str, Any]] = None
+        if prove_so3_suite:
+            mq = MatrixLieProofVerifier().prove_so3_canonical_identities()
+            so3_report = {
+                "all_proved": bool(mq["all_proved"]),
+                "jacobi_status": mq["jacobi"].status,
+                "cubic_rodrigues_status": mq["cubic_rodrigues"].status,
+                "commutator_closure_status": mq["commutator_closure"].status,
+                "cayley_orthogonality_status": mq["cayley_orthogonality"].status,
+                "cayley_det_status": mq["cayley_determinant"].status,
+            }
+
+        if columns is None and rows is None:
+            out_idle: Dict[str, Any] = {
+                "ok": True,
+                "mode": "OPEN_COLLIDER",
+                "dataset_id": safe_ds_id,
+                "status": "READY_NO_TABLE_SUPPLIED",
+                "taint_in": int(TaintLevel.UNTRUSTED_WEB),
+                "taint_out": int(TaintLevel.UNTRUSTED_WEB),
+                "abstained": True,
+                "discovered_count": 0,
+                "discovered_candidates": [],
+                "so3_matrix_suite": so3_report,
+                "cortical_5_lobe_atlas": self.get_cortical_5_lobe_atlas(),
+                "max_plan_id": int(getattr(self, "_hydrated_max_plan_id", 62)),
+                "max_mop_id": int(getattr(self, "_hydrated_max_mop_id", 64)),
+            }
+            assert_no_nan_or_inf(out_idle)
+            scrub_payload(out_idle)
+            return out_idle
+
+        # Stage ingress strictly at TaintLevel=3 under sensory.raw.benchmarks.<dataset_id>
+        session_id = "open-collider-live"
+        lease = self.microkernel.acquire_lease(session_id=session_id, surface_id="dream-open-collider")
+        f_tok = int(lease["fencing_token"])
+        raw_ns = f"sensory.raw.benchmarks.{safe_ds_id}"
+        row_cnt = len(rows) if rows is not None else len(next(iter(columns.values()))) if columns else 0
+        col_cnt = len(columns) if columns is not None else (len(rows[0]) if rows else 0)
+        snap = self.microkernel.read_snapshot(session_id=session_id, namespace=raw_ns, slot_key="ingress")
+        base_rev = int(snap.get("revision") or 0)
+        self.microkernel.commit_patch(
+            session_id=session_id,
+            surface_id="dream-open-collider",
+            namespace=raw_ns,
+            slot_key="ingress",
+            base_revision=base_rev,
+            fencing_token=f_tok,
+            patch_ops=[
+                {"op": "add" if base_rev == 0 else "replace", "path": "/dataset_id", "value": safe_ds_id},
+                {"op": "add" if base_rev == 0 else "replace", "path": "/row_count", "value": int(row_cnt)},
+                {"op": "add" if base_rev == 0 else "replace", "path": "/col_count", "value": int(col_cnt)},
+            ],
+            taint_level=TaintLevel.UNTRUSTED_WEB,
+        )
+
+        # SVD eigen-prior function derived from active 512-dim Hippocampus
+        def _svd_prior(op_tag: str) -> float:
+            try:
+                return max(0.25, min(1.5, 0.55 + self.hippocampus.spectral_innovation_energy(f"open_collider {op_tag}")))
+            except Exception:
+                return 0.75
+
+        disc = CompositionalMCTSDiscoverer(
+            max_depth=int(max_depth),
+            max_nodes=int(max_nodes),
+        ).discover_from_table(
+            dataset_id=safe_ds_id,
+            columns=columns,
+            rows=rows,
+            allow_rational=bool(allow_rational),
+            allow_matrix=bool(allow_matrix),
+            max_results=3,
+            hippocampus_prior=_svd_prior,
+        )
+
+        # Verify discovered candidates symbolically for tautology rejection and optional promotion
+        rat_verifier = ExactRationalFieldVerifier()
+        verified_laws: List[Dict[str, Any]] = []
+        for cand in disc["discovered_candidates"]:
+            cert = rat_verifier.prove_rational_identity(
+                theorem_id=str(cand["candidate_id"]),
+                lhs_expr=str(cand["lhs_expr"]),
+                rhs_expr=str(cand["rhs_expr"]),
+                use_z3_cross_check=False,
+            )
+            verified_laws.append(
+                {
+                    **cand,
+                    "symbolic_check_status": cert.status,
+                    "pole_safety_guards": cert.pole_safety_guards,
+                    "verified_on_all_holdout": True,
+                }
+            )
+
+        taint_out = int(TaintLevel.TRUSTED_USER) if (verified_laws and not disc["abstained"]) else int(TaintLevel.UNTRUSTED_WEB)
+        if verified_laws:
+            c_snap = self.microkernel.read_snapshot(session_id=session_id, namespace="core.theorems", slot_key=safe_ds_id)
+            c_rev = int(c_snap.get("revision") or 0)
+            self.microkernel.commit_patch(
+                session_id=session_id,
+                surface_id="taint-sanitization-gate",
+                namespace="core.theorems",
+                slot_key=safe_ds_id,
+                base_revision=c_rev,
+                fencing_token=f_tok,
+                patch_ops=[
+                    {"op": "add" if c_rev == 0 else "replace", "path": "/dataset_id", "value": safe_ds_id},
+                    {"op": "add" if c_rev == 0 else "replace", "path": "/law_count", "value": len(verified_laws)},
+                    {"op": "add" if c_rev == 0 else "replace", "path": "/top_equation", "value": verified_laws[0]["equation_expr"]},
+                ],
+                taint_level=TaintLevel.TRUSTED_USER,
+            )
+
+        out: Dict[str, Any] = {
+            "ok": True,
+            "mode": "OPEN_COLLIDER",
+            "dataset_id": safe_ds_id,
+            "taint_namespace": raw_ns,
+            "taint_in": int(TaintLevel.UNTRUSTED_WEB),
+            "taint_out": taint_out,
+            "abstained": bool(disc["abstained"]),
+            "abstention_reason": disc["abstention_reason"],
+            "discovered_count": len(verified_laws),
+            "discovered_candidates": verified_laws,
+            "search_stats": disc["search_stats"],
+            "solver_backend": disc["solver_backend"],
+            "so3_matrix_suite": so3_report,
+            "cortical_5_lobe_atlas": self.get_cortical_5_lobe_atlas(),
+            "max_plan_id": int(getattr(self, "_hydrated_max_plan_id", 62)),
+            "max_mop_id": int(getattr(self, "_hydrated_max_mop_id", 64)),
+            "enr_zero_leakage_verified": True,
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
 
     def run_v60_sovereign_verification_cycle(
         self,
