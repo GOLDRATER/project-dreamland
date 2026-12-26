@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `148` · **Merkle Head:** `90cb30b8b5ab2622`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `151` · **Merkle Head:** `e85ed71df6968479`
 
 ---
 
@@ -1667,5 +1667,38 @@ Undamped energy conservation fails whenever viscous friction g != 0 dissipates w
 - **Metadata:** `{"certificate_sha256":"57a6bf4a241775fec1168d46dadbbef3ec35bf9a0ab91442ad7dc4fb414746c2","description":"Explicit Euler blows up mechanical energy by O(h^2) per step and fails exact balance","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V120-MIRAGE-EXPLICIT-EULER-ENERGY-DRIFT","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'h': '1', 'k': '-1', 'm': '-1', 'v': '-1', 'x': '0'}","z3_used":true}`
 
 Explicit Euler blows up mechanical energy by O(h^2) per step and fails exact balance. Witness: `{'h': '1', 'k': '-1', 'm': '-1', 'v': '-1', 'x': '0'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0522` — Refuted RES-V130-MIRAGE-NAIVE-COMMUTATIVE-LIE-DISTRIBUTIVE (v13.0 Structural / Conditioning Mirage)
+
+- **Cycle:** `CYCLE-V13.0-METAPHYSICAL-CROSS-LOBE` | **Volume:** `VOL-II_FAILURES` | **Seq:** `522`
+- **Valid Time:** `2026-12-26T22:58:41Z` | **Tx Time:** `2026-12-26T22:58:41Z`
+- **Merkle Link:** `480ce6359268` → `fb61ddc85f3b`
+- **Metadata:** `{"agenda_origin":"ENDOGENOUS_CROSS_LOBE_FUNCTOR","description":"Naive functor lift of commutative binomial square (A + B)^2 == A^2 + 2*A*B + B^2 into non-commutative so(3) matrices","proof_strategy":"matrix_lie_noncommutative_witness","residual_id":"RES-V130-MIRAGE-NAIVE-COMMUTATIVE-LIE-DISTRIBUTIVE","sha256":"296d78a4d0caaf3e9453a590529d3aed8be3c55ee3bf7e3c750e17702b90f858","source_lobe":"LOBE_1_DISCRETE","status":"REFUTED_IN_VOL_II","target_lobe":"LOBE_2_LIE_PROJECTIVE","witness":"A=L_z, B=L_y => (A+B)^2 - (A^2+2*A*B+B^2) == [B, A] != 0"}`
+
+Naive functor lift of commutative binomial square (A + B)^2 == A^2 + 2*A*B + B^2 into non-commutative so(3) matrices. Witness: `A=L_z, B=L_y => (A+B)^2 - (A^2+2*A*B+B^2) == [B, A] != 0` (`strategy=matrix_lie_noncommutative_witness`).
+
+---
+
+### `JRN-0523` — Refuted RES-V130-MIRAGE-NAIVE-CROSS-PRODUCT-ASSOCIATIVITY (v13.0 Structural / Conditioning Mirage)
+
+- **Cycle:** `CYCLE-V13.0-METAPHYSICAL-CROSS-LOBE` | **Volume:** `VOL-II_FAILURES` | **Seq:** `523`
+- **Valid Time:** `2026-12-26T22:58:41Z` | **Tx Time:** `2026-12-26T22:58:41Z`
+- **Merkle Link:** `fb61ddc85f3b` → `2c583d6eb555`
+- **Metadata:** `{"agenda_origin":"ENDOGENOUS_CROSS_LOBE_FUNCTOR","description":"Naive functor lift of scalar multiplication associativity (u*v)*w == u*(v*w) into 3D cross-product / Lie bracket","proof_strategy":"vec3_nonassociative_witness","residual_id":"RES-V130-MIRAGE-NAIVE-CROSS-PRODUCT-ASSOCIATIVITY","sha256":"fdec8d740d1685f6a7168c2f8b6c3fb6afebf238914cab54e313c4ee74ae952c","source_lobe":"LOBE_1_DISCRETE","status":"REFUTED_IN_VOL_II","target_lobe":"LOBE_2_LIE_PROJECTIVE","witness":"u=(1, 0, 0), v=(1, 0, 0), w=(0, 1, 0) => (u x v) x w = (0, 0, 0) != (0, -1, 0) = u x (v x w)"}`
+
+Naive functor lift of scalar multiplication associativity (u*v)*w == u*(v*w) into 3D cross-product / Lie bracket. Witness: `u=(1, 0, 0), v=(1, 0, 0), w=(0, 1, 0) => (u x v) x w = (0, 0, 0) != (0, -1, 0) = u x (v x w)` (`strategy=vec3_nonassociative_witness`).
+
+---
+
+### `JRN-0524` — Refuted RES-V130-NIST-OLS-CONDITIONING-TRAP (v13.0 Structural / Conditioning Mirage)
+
+- **Cycle:** `CYCLE-V13.0-METAPHYSICAL-CROSS-LOBE` | **Volume:** `VOL-II_FAILURES` | **Seq:** `524`
+- **Valid Time:** `2026-12-26T22:58:41Z` | **Tx Time:** `2026-12-26T22:58:41Z`
+- **Merkle Link:** `2c583d6eb555` → `d338c16a338b`
+- **Metadata:** `{"cond_vandermonde":6399000.0,"cond_xtx":40950000000000.0,"description":"Naive unscaled normal equations (X^T X)^-1 X^T y suffer cond(X^T X) > 1e12 and severe coefficient error on NIST Wampler degree-5 Vandermonde vs scaled SVD.","nist_ols_conditioning_trap_refuted":true,"normal_eq_max_coeff_err":5.67e-07,"normal_eq_rms":1.437e-07,"preset_id":"public:nist_wampler","proof_strategy":"condition_number_normal_eq_vs_svd","residual_id":"RES-V130-NIST-OLS-CONDITIONING-TRAP","sha256":"2dbd6e21160fe871548598018cf45d728d8abcd7355080c116a135b3cc2a4237","status":"REFUTED_IN_VOL_II","svd_scaled_max_coeff_err":2.672e-10,"svd_scaled_rms":2.596e-10,"witness":"cond(X^T X)=4.09e+13, max_err_normal=5.67e-07 vs max_err_svd=2.67e-10"}`
+
+Naive unscaled normal equations (X^T X)^-1 X^T y suffer cond(X^T X) > 1e12 and severe coefficient error on NIST Wampler degree-5 Vandermonde vs scaled SVD.. Witness: `cond(X^T X)=4.09e+13, max_err_normal=5.67e-07 vs max_err_svd=2.67e-10` (`strategy=condition_number_normal_eq_vs_svd`).
 
 ---

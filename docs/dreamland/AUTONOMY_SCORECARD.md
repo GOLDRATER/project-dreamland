@@ -1,3 +1,18 @@
+# Project Dreamland v13.0 Autonomy Scorecard (`CYCLE-V13.0-METAPHYSICAL-CROSS-LOBE`)
+
+- **Merkle Head:** `e85ed71df6968479d36be9dd0d0affc36005a962a84234d51634f2d5b839f0d9` (`531` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9685`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.7800`, `WADR=0.9900`, `PSC=31.40 bits`
+- **Endogenous Cross-Lobe Functor Theorems:** `3` (`CONJ-AUTO-102, CONJ-AUTO-103, CONJ-AUTO-104`, Lobe-5 erank `21.24 -> 25.32`, `+4.08`)
+- **Public Scientific Benchmarks:** `7/7` verified (`9` SHA-256 verified files), NIST OLS trap refuted=`True`, non-stationary decoys abstained=`3/3`, `spurious=0`
+- **Refutations (Vol II):** `3` (2 naive cross-lobe functor mirages + NIST normal-equation OLS conditioning trap)
+- **Bus Compaction & Cloud Run:** `inline_completion_bytes=5361` (`<= 24,576 B`), `cloud_run_deployed_v130=True` (`dream-mcp-cortex-00011-c8d`)
+- **5-Lobe Spectral Effective Rank:** `erank=117.2/480` (`24.42% < 100%`, drift `1.608e-14`)
+- **Monotonic Counters:** `max_plan_id=68`, `max_mop_id=79`, `total_theorems_indexed=104`
+- **Two-Tier Pytest:** fast `340` passed (`13.44s <= 15.0s`), deep `44` passed (`41.18s <= 120.0s`)
+- **Quarantine & FinOps:** `PLAN-59` in `QUARANTINED_EMPIRICAL`, `$0.00` hardware spend, `human_fiduciary_signoff_required=true`
+
+<!-- DREAMLAND_V130_HEADER_END -->
+
 # Project Dreamland v12.0 Autonomy Scorecard (`CYCLE-V12.0-PARETO-CENTENNIAL`)
 
 - **Merkle Head:** `90cb30b8b5ab26222a14d5f9baf680a6f39c73f524c025a36c14dad151d3ad25` (`520` entries, verified=`True`)

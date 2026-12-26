@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `198` · **Merkle Head:** `90cb30b8b5ab2622`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `201` · **Merkle Head:** `e85ed71df6968479`
 
 ---
 
@@ -2181,5 +2181,38 @@ Status `ACTIVE` for `PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120` (`ENR=1.0000`,
 - **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
 
 Status `FULFILLED` for `PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120` (`ENR=1.0000`, `spurious=0`, `centennial_conj_auto_100_certified=True`, `total_theorems_indexed=101`, `gcs_sidecar_hot_reload_verified=True`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0528` — PROPOSED — PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130
+
+- **Cycle:** `CYCLE-V13.0-METAPHYSICAL-CROSS-LOBE` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `528`
+- **Valid Time:** `2026-12-26T22:58:41Z` | **Tx Time:** `2026-12-26T22:58:41Z`
+- **Merkle Link:** `859599e4b4ac` → `cc2d28dbc037`
+- **Metadata:** `{"agenda_origin":"ENDOGENOUS_CROSS_LOBE_FUNCTOR","enr_zero_leakage_verified":true,"plan_id":"PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130` (`agenda_origin=ENDOGENOUS_CROSS_LOBE_FUNCTOR`, `SAR=1.0000`, `ENR=1.0000`, `spurious=0`, `public_verified=7`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0529` — ACTIVE — PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130
+
+- **Cycle:** `CYCLE-V13.0-METAPHYSICAL-CROSS-LOBE` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `529`
+- **Valid Time:** `2026-12-26T22:58:41Z` | **Tx Time:** `2026-12-26T22:58:41Z`
+- **Merkle Link:** `cc2d28dbc037` → `a83a2b5be5bf`
+- **Metadata:** `{"agenda_origin":"ENDOGENOUS_CROSS_LOBE_FUNCTOR","enr_zero_leakage_verified":true,"plan_id":"PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130` (`agenda_origin=ENDOGENOUS_CROSS_LOBE_FUNCTOR`, `SAR=1.0000`, `ENR=1.0000`, `spurious=0`, `public_verified=7`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0530` — FULFILLED — PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130
+
+- **Cycle:** `CYCLE-V13.0-METAPHYSICAL-CROSS-LOBE` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `530`
+- **Valid Time:** `2026-12-26T22:58:41Z` | **Tx Time:** `2026-12-26T22:58:41Z`
+- **Merkle Link:** `a83a2b5be5bf` → `e63e5baf5224`
+- **Metadata:** `{"agenda_origin":"ENDOGENOUS_CROSS_LOBE_FUNCTOR","enr_zero_leakage_verified":true,"plan_id":"PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-68_METAPHYSICAL_CROSS_LOBE_PUBLIC_BENCHMARKS_V130` (`agenda_origin=ENDOGENOUS_CROSS_LOBE_FUNCTOR`, `SAR=1.0000`, `ENR=1.0000`, `spurious=0`, `public_verified=7`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
 
 ---
