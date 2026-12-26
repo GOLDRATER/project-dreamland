@@ -1053,11 +1053,18 @@ class IncubationDaemon:
                         )
                     except SandboxViolation:
                         pending_concepts.append(c_rec)
-            for t_rec in entry.metadata.get("theorem_records", []) or []:
+            t_recs = list(entry.metadata.get("theorem_records", []) or [])
+            single_thm = entry.metadata.get("theorem")
+            if isinstance(single_thm, Mapping):
+                t_recs.append(single_thm)
+            for t_rec in t_recs:
                 if isinstance(t_rec, Mapping):
                     tid = str(t_rec.get("theorem_id", ""))
                     if tid and tid not in existing_thm_ids:
-                        self.endogenous_theorems.append(EndogenousTheorem(**t_rec))
+                        valid_fields = {
+                            k: v for k, v in t_rec.items() if k in EndogenousTheorem.__dataclass_fields__
+                        }
+                        self.endogenous_theorems.append(EndogenousTheorem(**valid_fields))
                         existing_thm_ids.add(tid)
         # Resolve any concepts registered out of topological order across VOL-III entries
         while pending_concepts:

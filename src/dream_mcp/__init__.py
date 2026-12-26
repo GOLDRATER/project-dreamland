@@ -1,4 +1,4 @@
-"""Standalone Project Dreamland v10.0 @Dream MCP Cortex server package."""
+"""Standalone Project Dreamland v11.0 @Dream MCP Cortex server package."""
 
 DREAM_SERVER_NAME = "Dream"
 DREAM_RESOURCE_NAME = "Dream"
@@ -13,7 +13,7 @@ SUPPORTED_PROTOCOL_VERSIONS = (
     "2025-03-26",
     "2024-11-05",
 )
-VERSION = "10.0.0"
+VERSION = "11.0.0"
 
 __all__ = [
     "DEFAULT_STATE_BUCKET",

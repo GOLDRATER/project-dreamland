@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `139` · **Merkle Head:** `51017b29c94c8c63`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `142` · **Merkle Head:** `03c8bcfe73ad04e3`
 
 ---
 
@@ -1568,5 +1568,38 @@ Isotropic angular-velocity norm mirage wx^2 + wy^2 + wz^2 == L0^2 on asymmetric 
 - **Metadata:** `{"certificate_sha256":"3eb31d565692c94ca50b6188e50d8e5cdb372e7981ca913802472883e5585ded","counterexample_witness":{"ax":"1","ay":"2","az":"-1","bx":"3","by":"-2","bz":"0"},"description":"Abelian Lie-algebra mirage [A, B] == 0_3x3 for non-commuting so(3) generators","epoch":1,"failure_mode":"EXOGENOUS_PHYSICAL_MIRAGE_V10","refutation_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","rejected_expr":"V10_REF_COMMUTATIVE_SO3_BRACKET == 0","residual_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","scar_id":"V10_REF_COMMUTATIVE_SO3_BRACKET","sha256":"3eb31d565692c94ca50b6188e50d8e5cdb372e7981ca913802472883e5585ded","status":"REFUTED_WITH_COUNTEREXAMPLE","unmined_tombstones":0,"witness":{"ax":"1","ay":"2","az":"-1","bx":"3","by":"-2","bz":"0"}}`
 
 Abelian Lie-algebra mirage [A, B] == 0_3x3 for non-commuting so(3) generators. Witness: `{'ax': '1', 'ay': '2', 'az': '-1', 'bx': '3', 'by': '-2', 'bz': '0'}`.
+
+---
+
+### `JRN-0483` — Refuted RES-V11-MIRAGE-EULER-EXPLICIT-OSC (v11.0 Trajectory Mirage)
+
+- **Cycle:** `CYCLE-V11.0-TEMPORAL-TRAJECTORY-Z3` | **Volume:** `VOL-II_FAILURES` | **Seq:** `483`
+- **Valid Time:** `2026-12-26T20:11:07Z` | **Tx Time:** `2026-12-26T20:11:07Z`
+- **Merkle Link:** `100fe03aef82` → `8d2704d4a7ac`
+- **Metadata:** `{"certificate_sha256":"c767e22b2841f861cabd82c0af546aabfa107848866428d84b520828f03aec39","description":"Explicit Euler harmonic oscillator conserves H = 2*q^2 + p^2","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V11-MIRAGE-EULER-EXPLICIT-OSC","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'p': '-1', 'q': '0'}","z3_used":true}`
+
+Explicit Euler harmonic oscillator conserves H = 2*q^2 + p^2. Witness: `{'p': '-1', 'q': '0'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0484` — Refuted RES-V11-MIRAGE-NONCENTRAL-KICK (v11.0 Trajectory Mirage)
+
+- **Cycle:** `CYCLE-V11.0-TEMPORAL-TRAJECTORY-Z3` | **Volume:** `VOL-II_FAILURES` | **Seq:** `484`
+- **Valid Time:** `2026-12-26T20:11:07Z` | **Tx Time:** `2026-12-26T20:11:07Z`
+- **Merkle Link:** `8d2704d4a7ac` → `2dc188d9a1cc`
+- **Metadata:** `{"certificate_sha256":"9dcd99ef93b4675483ef50db703bcd55d1f576afb029e39e4db27ffe16ac0ad0","description":"Non-central lateral velocity kick conserves angular momentum x*vy - y*vx","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V11-MIRAGE-NONCENTRAL-KICK","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'vx': '0', 'vy': '0', 'x': '-1', 'y': '0'}","z3_used":true}`
+
+Non-central lateral velocity kick conserves angular momentum x*vy - y*vx. Witness: `{'vx': '0', 'vy': '0', 'x': '-1', 'y': '0'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0485` — Refuted RES-V11-MIRAGE-BROKEN-CAYLEY-SIGN (v11.0 Trajectory Mirage)
+
+- **Cycle:** `CYCLE-V11.0-TEMPORAL-TRAJECTORY-Z3` | **Volume:** `VOL-II_FAILURES` | **Seq:** `485`
+- **Valid Time:** `2026-12-26T20:11:07Z` | **Tx Time:** `2026-12-26T20:11:07Z`
+- **Merkle Link:** `2dc188d9a1cc` → `9c8a7f0de74f`
+- **Metadata:** `{"certificate_sha256":"7fca628057b6e0407cdeaa2b97cb149866734185697c82af30234d0c19722ea1","description":"Wrong-sign spin update L' = L + w*(L) breaks Casimir norm ||L||^2","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V11-MIRAGE-BROKEN-CAYLEY-SIGN","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'lx': '0', 'ly': '0', 'lz': '0', 'w': '1/2'}","z3_used":true}`
+
+Wrong-sign spin update L' = L + w*(L) breaks Casimir norm ||L||^2. Witness: `{'lx': '0', 'ly': '0', 'lz': '0', 'w': '1/2'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
 
 ---

@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `186` · **Merkle Head:** `51017b29c94c8c63`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `189` · **Merkle Head:** `03c8bcfe73ad04e3`
 
 ---
 
@@ -2049,5 +2049,38 @@ Status `ACTIVE` for `PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLID
 - **Metadata:** `{"drained_from_overlay":["JRN-0470"],"enr_zero_leakage_verified":true,"plan_id":"PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
 
 Status `FULFILLED` for `PLAN-63_OPEN_HORIZON_COMPOSITIONAL_MCTS_RATIONAL_LIE_COLLIDER_V10` (`ENR=1.0000`, `0` spurious noise laws, `3` blind exogenous laws proved, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0489` — PROPOSED — PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11
+
+- **Cycle:** `CYCLE-V11.0-TEMPORAL-TRAJECTORY-Z3` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `489`
+- **Valid Time:** `2026-12-26T20:11:07Z` | **Tx Time:** `2026-12-26T20:11:07Z`
+- **Merkle Link:** `13074d32cc45` → `653ff32069e1`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11` (`ENR=1.0000`, `spurious=0`, `3` trajectory laws proved with Z3, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0490` — ACTIVE — PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11
+
+- **Cycle:** `CYCLE-V11.0-TEMPORAL-TRAJECTORY-Z3` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `490`
+- **Valid Time:** `2026-12-26T20:11:07Z` | **Tx Time:** `2026-12-26T20:11:07Z`
+- **Merkle Link:** `653ff32069e1` → `d14ef9f65215`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11` (`ENR=1.0000`, `spurious=0`, `3` trajectory laws proved with Z3, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0491` — FULFILLED — PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11
+
+- **Cycle:** `CYCLE-V11.0-TEMPORAL-TRAJECTORY-Z3` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `491`
+- **Valid Time:** `2026-12-26T20:11:07Z` | **Tx Time:** `2026-12-26T20:11:07Z`
+- **Merkle Link:** `d14ef9f65215` → `2d783f9b9a24`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11` (`ENR=1.0000`, `spurious=0`, `3` trajectory laws proved with Z3, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
 
 ---

@@ -37,6 +37,7 @@ from dreamland.ast_mdl import ConceptLibrary
 from dreamland.rational_matrix_proof import (
     ExactRationalFieldVerifier,
     QRational,
+    canonical_zero_residual_key,
     get_solver_backend_info,
 )
 
@@ -243,9 +244,48 @@ class DiscoveredCandidate:
     svd_prior_resonance: float
     op_tags_used: list[str]
     discovery_sha256: str
+    canonical_residual_poly: str = ""
+    epistemic_relation_class: str = "EMPIRICAL_MANIFOLD_CONSTRAINT"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def deduplicate_equations_by_ideal_quotient(
+    equations: Sequence[str],
+    library: ConceptLibrary | None = None,
+) -> dict[str, Any]:
+    """Collapse algebraically equivalent rearrangements via primitive zero-residual numerator."""
+    classes: dict[str, list[str]] = {}
+    reps: dict[str, str] = {}
+    order: list[str] = []
+    for raw_eq in equations:
+        eq_str = str(raw_eq).strip()
+        if "==" not in eq_str:
+            continue
+        lhs_s, rhs_s = eq_str.split("==", 1)
+        key, _, _ = canonical_zero_residual_key(lhs_s.strip(), rhs_s.strip(), library=library)
+        if key == "0":
+            # Pure tautology collapses to zero ideal class
+            continue
+        if key not in classes:
+            classes[key] = [eq_str]
+            reps[key] = eq_str
+            order.append(key)
+        else:
+            classes[key].append(eq_str)
+            if len(eq_str) < len(reps[key]):
+                reps[key] = eq_str
+    input_cnt = len(equations)
+    unique_cnt = len(order)
+    return {
+        "input_count": input_cnt,
+        "unique_count": unique_cnt,
+        "equiv_pruned_count": max(0, input_cnt - unique_cnt),
+        "canonical_residuals": list(order),
+        "canonical_equations": [reps[k] for k in order],
+        "equivalence_classes": {k: list(v) for k, v in classes.items()},
+    }
 
 
 def _to_fraction(val: Any) -> Fraction:
@@ -799,7 +839,8 @@ class CompositionalMCTSDiscoverer:
         # Separate non-linear / composite features from raw VAR columns for priority search
         non_var = [(ex, vals) for ex, vals in features if ex.op_tag != "VAR"]
         all_feats = list(features)
-        seen_eqs: set[str] = set()
+        seen_ideal_keys: dict[str, int] = {}
+        stats.setdefault("ideal_quotient_pruned_count", 0)
         candidates: list[DiscoveredCandidate] = []
 
         def _register_if_valid(
@@ -862,18 +903,22 @@ class CompositionalMCTSDiscoverer:
                 rel_kind = "CONSERVATION_LAW"
                 const_str = str(c_int)
 
-            # Skip pure algebraic tautologies (both string match and exact Q(col_0..col_k) identity!)
+            # Skip pure algebraic tautologies and compute ideal-quotient canonical residual key
             if lhs_str == rhs_str:
                 return False
+            eq_str = f"{lhs_str} == {rhs_str}"
+            ideal_key = eq_str
             try:
-                rat_v = ExactRationalFieldVerifier()
-                if rat_v.to_qrational(lhs_str).equiv(rat_v.to_qrational(rhs_str)):
+                ideal_key, _, _ = canonical_zero_residual_key(lhs_str, rhs_str)
+                if ideal_key == "0":
                     return False
             except Exception:
-                pass
-            eq_str = f"{lhs_str} == {rhs_str}"
-            if eq_str in seen_eqs:
-                return False
+                try:
+                    rat_v = ExactRationalFieldVerifier()
+                    if rat_v.to_qrational(lhs_str).equiv(rat_v.to_qrational(rhs_str)):
+                        return False
+                except Exception:
+                    pass
 
             # Verify non-degeneracy: individual active features must actually vary on holdout
             if not any(len({vals[ri] for ri in hold_idx}) > 1 for _, vals, _ in active):
@@ -885,7 +930,50 @@ class CompositionalMCTSDiscoverer:
             if comp_gain < self.min_compression_gain_bits:
                 return False
 
-            seen_eqs.add(eq_str)
+            # Ideal-quotient deduplication across algebraically equivalent rearrangements
+            if ideal_key in seen_ideal_keys:
+                stats["equiv_pruned_count"] = int(stats["equiv_pruned_count"]) + 1
+                stats["ideal_quotient_pruned_count"] = int(stats["ideal_quotient_pruned_count"]) + 1
+                prev_idx = seen_ideal_keys[ideal_key]
+                prev_c = candidates[prev_idx]
+                new_rank = (len(active), mdl_bits, len(eq_str))
+                prev_rank = (prev_c.support_size, prev_c.mdl_bits, len(prev_c.equation_expr))
+                if new_rank >= prev_rank:
+                    return False
+                # Replace with simpler equivalent representative
+                svd_res = round(
+                    sum(float(stats["svd_priors"].get(ex.op_tag, 0.1)) for ex, _, _ in active) / len(active),
+                    4,
+                )
+                cid = f"CAND-{_sha256_hex(f'{dataset_id}|{eq_str}')[:10].upper()}"
+                sha = _sha256_hex(f"{cid}|{dataset_id}|{eq_str}|{len(train_idx)}|{len(hold_idx)}")
+                candidates[prev_idx] = DiscoveredCandidate(
+                    candidate_id=cid,
+                    dataset_id=dataset_id,
+                    relation_kind=rel_kind,
+                    lhs_expr=lhs_str,
+                    rhs_expr=rhs_str,
+                    equation_expr=eq_str,
+                    constant_value=const_str,
+                    columns_used=cols_used,
+                    support_size=len(active),
+                    train_rows_checked=len(train_idx),
+                    holdout_rows_checked=len(hold_idx),
+                    holdout_max_abs_err=0.0,
+                    mdl_bits=mdl_bits,
+                    raw_entropy_bits=raw_entropy,
+                    compression_gain_bits=comp_gain,
+                    mcts_nodes_explored=int(stats["nodes_explored"]),
+                    equiv_pruned_count=int(stats["equiv_pruned_count"]),
+                    svd_prior_resonance=svd_res,
+                    op_tags_used=sorted({ex.op_tag for ex, _, _ in active}),
+                    discovery_sha256=sha,
+                    canonical_residual_poly=ideal_key,
+                    epistemic_relation_class="EMPIRICAL_MANIFOLD_CONSTRAINT",
+                )
+                return True
+
+            seen_ideal_keys[ideal_key] = len(candidates)
             svd_res = round(
                 sum(float(stats["svd_priors"].get(ex.op_tag, 0.1)) for ex, _, _ in active) / len(active),
                 4,
@@ -914,6 +1002,8 @@ class CompositionalMCTSDiscoverer:
                     svd_prior_resonance=svd_res,
                     op_tags_used=sorted({ex.op_tag for ex, _, _ in active}),
                     discovery_sha256=sha,
+                    canonical_residual_poly=ideal_key,
+                    epistemic_relation_class="EMPIRICAL_MANIFOLD_CONSTRAINT",
                 )
             )
             return True
@@ -973,9 +1063,15 @@ class CompositionalMCTSDiscoverer:
                     if len(candidates) >= max_results:
                         break
 
+        # Refresh final equiv_pruned_count across returned candidates
+        final_pruned = int(stats["equiv_pruned_count"])
+        updated_cands = [
+            DiscoveredCandidate(**{**c.to_dict(), "equiv_pruned_count": final_pruned})
+            for c in candidates
+        ]
         # Rank discovered candidates by (support_size, mdl_bits, -compression_gain_bits)
-        candidates.sort(key=lambda c: (c.support_size, c.mdl_bits, -c.compression_gain_bits, c.equation_expr))
-        return candidates[:max_results]
+        updated_cands.sort(key=lambda c: (c.support_size, c.mdl_bits, -c.compression_gain_bits, c.equation_expr))
+        return updated_cands[:max_results]
 
     def discover_from_table(
         self,
@@ -987,8 +1083,34 @@ class CompositionalMCTSDiscoverer:
         allow_matrix: bool = True,
         max_results: int = 3,
         hippocampus_prior: Callable[[str], float] | None = None,
+        trajectory_id_col: str | None = None,
+        time_col: str | None = None,
+        discovery_mode: str = "AUTO",
     ) -> dict[str, Any]:
-        """Run blind zero-leakage MCTS discovery on an anonymous tabular dataset."""
+        """Run blind zero-leakage MCTS discovery on an anonymous snapshot or trajectory table."""
+        mode = str(discovery_mode or "AUTO").strip().upper()
+        if mode not in {"AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT"}:
+            raise ValueError(f"Unsupported discovery_mode: {discovery_mode!r}")
+
+        use_trajectory = mode == "TRAJECTORY_INVARIANT" or (
+            mode == "AUTO" and (bool(trajectory_id_col) or bool(time_col))
+        )
+        if use_trajectory:
+            from dreamland.trajectory_physics import TemporalTrajectoryDiscoverer
+
+            traj_disc = TemporalTrajectoryDiscoverer(base_discoverer=self)
+            return traj_disc.discover_from_trajectories(
+                dataset_id=dataset_id,
+                columns=columns,
+                rows=rows,
+                trajectory_id_col=trajectory_id_col,
+                time_col=time_col,
+                allow_rational=allow_rational,
+                allow_matrix=allow_matrix,
+                max_results=max_results,
+                hippocampus_prior=hippocampus_prior,
+            )
+
         col_names, frac_cols, n_rows = _normalize_tabular_columns(columns=columns, rows=rows)
         features, stats = self._expand_typed_feature_bank(
             col_names,
@@ -1010,12 +1132,15 @@ class CompositionalMCTSDiscoverer:
         out = {
             "ok": True,
             "dataset_id": str(dataset_id),
+            "discovery_mode_used": "SNAPSHOT",
             "columns": col_names,
             "row_count": n_rows,
             "abstained": abstained,
             "abstention_reason": "NO_EXACT_COMPRESSIBLE_INVARIANT" if abstained else None,
             "discovered_count": len(discovered),
             "discovered_candidates": [c.to_dict() for c in discovered],
+            "equiv_pruned_count": int(stats["equiv_pruned_count"]),
+            "ideal_quotient_pruned_count": int(stats.get("ideal_quotient_pruned_count", 0)),
             "search_stats": stats,
             "solver_backend": get_solver_backend_info(),
             "enr_zero_leakage_verified": True,
@@ -1190,6 +1315,7 @@ __all__ = [
     "TypedExpr",
     "V90_KINEMATIC_MOP_REINDEX_MAP",
     "allocate_next_mop_id",
+    "deduplicate_equations_by_ideal_quotient",
     "extract_max_mop_id",
     "extract_max_plan_id",
     "extract_mop_num",

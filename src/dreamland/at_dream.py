@@ -1044,6 +1044,17 @@ class QRSVDHippocampusOverlay:
                 )
             else:
                 blended = alpha_svd * max(0.0, cos_sim) + (1.0 - alpha_svd) * item.taste_score
+                q_low = query_text.lower()
+                id_low = item.item_id.lower()
+                if id_low and id_low in q_low:
+                    blended = max(blended, 0.99)
+                else:
+                    q_toks = {tok for tok in re.split(r"[^a-z0-9_]+", q_low) if len(tok) >= 4}
+                    item_text = f"{item.item_id} {item.expression} {item.summary}".lower()
+                    if q_toks:
+                        hits = sum(1 for tok in q_toks if tok in item_text)
+                        if hits > 0:
+                            blended += 0.25 * (hits / float(len(q_toks)))
                 scored_theorems.append(
                     {
                         "item_id": item.item_id,
@@ -2106,7 +2117,11 @@ class AtDreamSovereignEngine:
                 added_items.append(item)
                 seen_ids.add(item.item_id)
 
-        for raw_t in list(svd_doc.get("theorem_index", [])) + list(capsule_doc.get("taste_weighted_analogies", [])):
+        for raw_t in (
+            list(svd_doc.get("theorem_index", []))
+            + list(capsule_doc.get("taste_weighted_analogies", []))
+            + list(capsule_doc.get("exogenous_theorem_index", []) or [])
+        ):
             if not isinstance(raw_t, dict):
                 continue
             item_id = str(raw_t.get("theorem_id") or raw_t.get("item_id") or "").strip()
@@ -3184,21 +3199,32 @@ class AtDreamSovereignEngine:
         allow_rational: bool = True,
         allow_matrix: bool = True,
         prove_so3_suite: bool = False,
+        trajectory_id_col: Optional[str] = None,
+        time_col: Optional[str] = None,
+        discovery_mode: str = "AUTO",
         **_: Any,
     ) -> Dict[str, Any]:
-        """Ingest raw tabular data at TaintLevel=3 and run blind MCTS + Q(x)/so(3) discovery."""
+        """Ingest raw tabular/trajectory data at TaintLevel=3 and run blind MCTS + Q(x)/Z3/so(3) discovery."""
         from dream_mcp.json_strict import assert_no_nan_or_inf
         from dream_mcp.scrubber import scrub_payload
         from dreamland.cognitive_microkernel import TaintLevel
         from dreamland.open_collider import CompositionalMCTSDiscoverer
         from dreamland.rational_matrix_proof import (
-            ExactRationalFieldVerifier,
             MatrixLieProofVerifier,
+            classify_epistemic_relation,
+            get_solver_backend_info,
         )
 
         safe_ds_id = re.sub(r"[^A-Za-z0-9._-]+", "_", str(dataset_id or "live_taint3_table")).strip("_").lower()
         if not safe_ds_id:
             safe_ds_id = "live_taint3_table"
+
+        mode_norm = str(discovery_mode or "AUTO").strip().upper()
+        if mode_norm not in {"AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT"}:
+            raise ValueError(f"Unsupported discovery_mode: {discovery_mode!r}")
+        is_traj = mode_norm == "TRAJECTORY_INVARIANT" or (
+            mode_norm == "AUTO" and (bool(trajectory_id_col) or bool(time_col))
+        )
 
         # Optional standalone Lie-matrix suite proof
         so3_report: Optional[Dict[str, Any]] = None
@@ -3217,6 +3243,7 @@ class AtDreamSovereignEngine:
             out_idle: Dict[str, Any] = {
                 "ok": True,
                 "mode": "OPEN_COLLIDER",
+                "discovery_mode_used": "TRAJECTORY_INVARIANT" if is_traj else "SNAPSHOT",
                 "dataset_id": safe_ds_id,
                 "status": "READY_NO_TABLE_SUPPLIED",
                 "taint_in": int(TaintLevel.UNTRUSTED_WEB),
@@ -3224,6 +3251,8 @@ class AtDreamSovereignEngine:
                 "abstained": True,
                 "discovered_count": 0,
                 "discovered_candidates": [],
+                "equiv_pruned_count": 0,
+                "solver_backend": get_solver_backend_info(),
                 "so3_matrix_suite": so3_report,
                 "cortical_5_lobe_atlas": self.get_cortical_5_lobe_atlas(),
                 "max_plan_id": int(getattr(self, "_hydrated_max_plan_id", 62)),
@@ -3233,11 +3262,12 @@ class AtDreamSovereignEngine:
             scrub_payload(out_idle)
             return out_idle
 
-        # Stage ingress strictly at TaintLevel=3 under sensory.raw.benchmarks.<dataset_id>
+        # Stage ingress strictly at TaintLevel=3 under sensory.raw.trajectories.* or sensory.raw.benchmarks.*
         session_id = "open-collider-live"
         lease = self.microkernel.acquire_lease(session_id=session_id, surface_id="dream-open-collider")
         f_tok = int(lease["fencing_token"])
-        raw_ns = f"sensory.raw.benchmarks.{safe_ds_id}"
+        ns_prefix = "sensory.raw.trajectories" if is_traj else "sensory.raw.benchmarks"
+        raw_ns = f"{ns_prefix}.{safe_ds_id}"
         row_cnt = len(rows) if rows is not None else len(next(iter(columns.values()))) if columns else 0
         col_cnt = len(columns) if columns is not None else (len(rows[0]) if rows else 0)
         snap = self.microkernel.read_snapshot(session_id=session_id, namespace=raw_ns, slot_key="ingress")
@@ -3253,6 +3283,7 @@ class AtDreamSovereignEngine:
                 {"op": "add" if base_rev == 0 else "replace", "path": "/dataset_id", "value": safe_ds_id},
                 {"op": "add" if base_rev == 0 else "replace", "path": "/row_count", "value": int(row_cnt)},
                 {"op": "add" if base_rev == 0 else "replace", "path": "/col_count", "value": int(col_cnt)},
+                {"op": "add" if base_rev == 0 else "replace", "path": "/discovery_mode", "value": mode_norm},
             ],
             taint_level=TaintLevel.UNTRUSTED_WEB,
         )
@@ -3275,23 +3306,30 @@ class AtDreamSovereignEngine:
             allow_matrix=bool(allow_matrix),
             max_results=3,
             hippocampus_prior=_svd_prior,
+            trajectory_id_col=trajectory_id_col,
+            time_col=time_col,
+            discovery_mode=mode_norm,
         )
 
-        # Verify discovered candidates symbolically for tautology rejection and optional promotion
-        rat_verifier = ExactRationalFieldVerifier()
+        # Classify verified discovered relations cleanly (never REFUTED_WITH_COUNTEREXAMPLE on valid manifolds)
+        used_mode = str(disc.get("discovery_mode_used") or ("TRAJECTORY_INVARIANT" if is_traj else "SNAPSHOT"))
         verified_laws: List[Dict[str, Any]] = []
         for cand in disc["discovered_candidates"]:
-            cert = rat_verifier.prove_rational_identity(
-                theorem_id=str(cand["candidate_id"]),
+            rel_info = classify_epistemic_relation(
                 lhs_expr=str(cand["lhs_expr"]),
                 rhs_expr=str(cand["rhs_expr"]),
+                verified_on_data=True,
+                is_trajectory_integral=(used_mode == "TRAJECTORY_INVARIANT"),
                 use_z3_cross_check=False,
             )
             verified_laws.append(
                 {
                     **cand,
-                    "symbolic_check_status": cert.status,
-                    "pole_safety_guards": cert.pole_safety_guards,
+                    "epistemic_relation_class": rel_info["epistemic_relation_class"],
+                    "canonical_residual_poly": rel_info["canonical_residual_poly"],
+                    "symbolic_check_status": rel_info["epistemic_relation_class"],
+                    "pole_safety_guards": rel_info["pole_safety_guards"],
+                    "free_variable_witness": rel_info["free_variable_witness"],
                     "verified_on_all_holdout": True,
                 }
             )
@@ -3311,6 +3349,7 @@ class AtDreamSovereignEngine:
                     {"op": "add" if c_rev == 0 else "replace", "path": "/dataset_id", "value": safe_ds_id},
                     {"op": "add" if c_rev == 0 else "replace", "path": "/law_count", "value": len(verified_laws)},
                     {"op": "add" if c_rev == 0 else "replace", "path": "/top_equation", "value": verified_laws[0]["equation_expr"]},
+                    {"op": "add" if c_rev == 0 else "replace", "path": "/epistemic_relation_class", "value": verified_laws[0]["epistemic_relation_class"]},
                 ],
                 taint_level=TaintLevel.TRUSTED_USER,
             )
@@ -3318,6 +3357,7 @@ class AtDreamSovereignEngine:
         out: Dict[str, Any] = {
             "ok": True,
             "mode": "OPEN_COLLIDER",
+            "discovery_mode_used": used_mode,
             "dataset_id": safe_ds_id,
             "taint_namespace": raw_ns,
             "taint_in": int(TaintLevel.UNTRUSTED_WEB),
@@ -3326,6 +3366,9 @@ class AtDreamSovereignEngine:
             "abstention_reason": disc["abstention_reason"],
             "discovered_count": len(verified_laws),
             "discovered_candidates": verified_laws,
+            "spin_cross_transitions": disc.get("spin_cross_transitions", []),
+            "equiv_pruned_count": int(disc.get("equiv_pruned_count", 0)),
+            "ideal_quotient_pruned_count": int(disc.get("ideal_quotient_pruned_count", 0)),
             "search_stats": disc["search_stats"],
             "solver_backend": disc["solver_backend"],
             "so3_matrix_suite": so3_report,

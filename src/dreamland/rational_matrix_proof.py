@@ -23,6 +23,7 @@ import ast
 import datetime as dt
 import hashlib
 import itertools
+import math
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 from typing import Any, Mapping, Sequence
@@ -95,7 +96,35 @@ def _qpoly_content_unit(poly: QPoly) -> tuple[QPoly, Fraction]:
     return poly * inv, lead_coef
 
 
-def _z3_check_qpoly_zero(poly: QPoly) -> tuple[bool, bool]:
+def _qpoly_to_z3_expr(poly: QPoly, vars_map: Mapping[str, Any]) -> Any:
+    expr: Any = _z3_mod.Q(0, 1)
+    for mon, coef in poly.terms.items():
+        term: Any = _z3_mod.Q(coef.numerator, coef.denominator)
+        for v, e in mon:
+            for _ in range(e):
+                term = term * vars_map[v]
+        expr = expr + term
+    return expr
+
+
+def _z3_model_val_to_str(val: Any) -> str:
+    try:
+        if hasattr(val, "numerator_as_long") and hasattr(val, "denominator_as_long"):
+            num = int(val.numerator_as_long())
+            den = int(val.denominator_as_long())
+            f = Fraction(num, den)
+            return _frac_to_str(f)
+        if hasattr(val, "as_fraction"):
+            return _frac_to_str(val.as_fraction())
+    except Exception:
+        pass
+    return str(val)
+
+
+def _z3_check_qpoly_zero(
+    poly: QPoly,
+    guard_polys: Sequence[QPoly] = (),
+) -> tuple[bool, bool]:
     """Optionally cross-check ``poly == 0`` using Z3 QF_NRA/QF_NIA when installed.
 
     Returns ``(z3_used, z3_agrees_zero)``.
@@ -103,16 +132,16 @@ def _z3_check_qpoly_zero(poly: QPoly) -> tuple[bool, bool]:
     if _z3_mod is None:
         return False, False
     try:
-        vars_map = {v: _z3_mod.Real(v) for v in poly.variables()}
-        expr: Any = _z3_mod.Q(0, 1)
-        for mon, coef in poly.terms.items():
-            term: Any = _z3_mod.Q(coef.numerator, coef.denominator)
-            for v, e in mon:
-                for _ in range(e):
-                    term = term * vars_map[v]
-            expr = expr + term
+        all_vars = set(poly.variables())
+        for gp in guard_polys:
+            all_vars.update(gp.variables())
+        vars_map = {v: _z3_mod.Real(v) for v in sorted(all_vars)}
+        expr = _qpoly_to_z3_expr(poly, vars_map)
         solver = _z3_mod.Solver()
         solver.set("timeout", 1500)
+        for gp in guard_polys:
+            if not gp.is_constant():
+                solver.add(_qpoly_to_z3_expr(gp, vars_map) != 0)
         solver.add(expr != 0)
         res = solver.check()
         if res == _z3_mod.unsat:
@@ -122,6 +151,39 @@ def _z3_check_qpoly_zero(poly: QPoly) -> tuple[bool, bool]:
         return True, poly.is_zero()
     except Exception:
         return False, False
+
+
+def _z3_find_counterexample_witness(
+    diff_poly: QPoly,
+    guard_polys: Sequence[QPoly],
+    variables: Sequence[str],
+) -> dict[str, str] | None:
+    """Use Z3 SMT to extract an exact counterexample witness away from pole loci."""
+    if _z3_mod is None or diff_poly.is_zero():
+        return None
+    try:
+        vs = sorted(set(variables) | set(diff_poly.variables()))
+        for gp in guard_polys:
+            vs = sorted(set(vs) | set(gp.variables()))
+        if not vs:
+            return {} if not diff_poly.is_zero() else None
+        vars_map = {v: _z3_mod.Real(v) for v in vs}
+        solver = _z3_mod.Solver()
+        solver.set("timeout", 1500)
+        for gp in guard_polys:
+            if not gp.is_constant():
+                solver.add(_qpoly_to_z3_expr(gp, vars_map) != 0)
+        solver.add(_qpoly_to_z3_expr(diff_poly, vars_map) != 0)
+        if solver.check() != _z3_mod.sat:
+            return None
+        model = solver.model()
+        out: dict[str, str] = {}
+        for v in vs:
+            mv = model.eval(vars_map[v], model_completion=True)
+            out[v] = _z3_model_val_to_str(mv)
+        return out
+    except Exception:
+        return None
 
 
 def _qpoly_to_python_expr_str(poly: QPoly) -> str:
@@ -616,7 +678,7 @@ class ExactRationalFieldVerifier:
         z3_used = False
         z3_ok = False
         if use_z3_cross_check:
-            z3_used, z3_ok = _z3_check_qpoly_zero(diff_poly)
+            z3_used, z3_ok = _z3_check_qpoly_zero(diff_poly, list(all_poles.values()))
 
         if diff_poly.is_zero():
             return _make_rational_cert(
@@ -634,7 +696,15 @@ class ExactRationalFieldVerifier:
                 proof_strategy="EXACT_QRATIONAL_CROSS_MULT" + ("+Z3" if (z3_used and z3_ok) else ""),
             )
 
-        witness = _search_rational_witness(diff_poly, list(all_poles.values()), vars_all)
+        witness = None
+        strategy = "EXACT_QRATIONAL_CROSS_MULT"
+        if use_z3_cross_check and _z3_mod is not None:
+            witness = _z3_find_counterexample_witness(diff_poly, list(all_poles.values()), vars_all)
+            if witness is not None:
+                z3_used = True
+                strategy = "EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS"
+        if witness is None:
+            witness = _search_rational_witness(diff_poly, list(all_poles.values()), vars_all)
         return _make_rational_cert(
             theorem_id=theorem_id,
             status="REFUTED_WITH_COUNTEREXAMPLE" if witness is not None else "REFUTED_NONZERO_CROSS_DIFF",
@@ -647,7 +717,7 @@ class ExactRationalFieldVerifier:
             z3_used=z3_used,
             z3_cross_verified=(z3_used and not z3_ok),
             counterexample_witness=witness,
-            proof_strategy="EXACT_QRATIONAL_CROSS_MULT",
+            proof_strategy=strategy,
         )
 
 
@@ -1095,6 +1165,224 @@ class MatrixLieProofVerifier:
         }
 
 
+# ==============================================================================
+# 3. Ideal-Quotient Zero-Residual Canonicalizer, Classifier & Z3 Polyhedra
+# ==============================================================================
+
+
+def _primitive_qpoly(poly: QPoly) -> QPoly:
+    """Clear denominators and divide by global integer GCD with positive leading term."""
+    if poly.is_zero():
+        return QPoly.zero()
+    lcm_den = 1
+    for coef in poly.terms.values():
+        lcm_den = math.lcm(lcm_den, abs(int(coef.denominator)))
+    scaled = {mon: int(coef.numerator) * (lcm_den // int(coef.denominator)) for mon, coef in poly.terms.items() if coef != 0}
+    if not scaled:
+        return QPoly.zero()
+    g = 0
+    for val in scaled.values():
+        g = math.gcd(g, abs(val))
+    g = max(1, g)
+    reduced = {mon: val // g for mon, val in scaled.items()}
+    lead_mon = sorted(reduced.keys(), key=lambda m: (-sum(e for _, e in m), m))[0]
+    sign = -1 if reduced[lead_mon] < 0 else 1
+    return QPoly({mon: Fraction(sign * val) for mon, val in reduced.items()})
+
+
+def canonical_zero_residual_key(
+    lhs_expr: str,
+    rhs_expr: str,
+    library: ConceptLibrary | None = None,
+) -> tuple[str, QPoly, str]:
+    """Canonicalize ``lhs_expr == rhs_expr`` by primitive zero-residual numerator ``P_LHS - P_RHS``."""
+    verifier = ExactRationalFieldVerifier(library=library)
+    lhs_q = verifier.to_qrational(lhs_expr)
+    rhs_q = verifier.to_qrational(rhs_expr)
+    diff_poly = lhs_q.cross_diff_poly(rhs_q)
+    if diff_poly.is_zero():
+        return "0", QPoly.zero(), "0"
+    prim = _primitive_qpoly(diff_poly)
+    return prim.canonical_str(), prim, _qpoly_to_python_expr_str(prim)
+
+
+def classify_epistemic_relation(
+    *,
+    lhs_expr: str,
+    rhs_expr: str,
+    verified_on_data: bool = True,
+    is_trajectory_integral: bool = False,
+    library: ConceptLibrary | None = None,
+    use_z3_cross_check: bool = False,
+) -> dict[str, Any]:
+    """Classify a verified relation into tautology, conserved trajectory integral, or empirical manifold."""
+    verifier = ExactRationalFieldVerifier(library=library)
+    lhs_q = verifier.to_qrational(lhs_expr)
+    rhs_q = verifier.to_qrational(rhs_expr)
+    all_poles: dict[str, QPoly] = {}
+    for pf in (*lhs_q.pole_factors, *rhs_q.pole_factors):
+        if not pf.is_constant() and not pf.is_zero():
+            upf, _ = _qpoly_content_unit(pf)
+            all_poles[upf.canonical_str()] = upf
+    pole_guards = [f"({_qpoly_to_python_expr_str(p)}) != 0" for _, p in sorted(all_poles.items())]
+    diff_poly = lhs_q.cross_diff_poly(rhs_q)
+    vars_all = sorted(set(lhs_q.variables()) | set(rhs_q.variables()))
+
+    z3_used = False
+    z3_ok = False
+    if use_z3_cross_check:
+        z3_used, z3_ok = _z3_check_qpoly_zero(diff_poly, list(all_poles.values()))
+
+    if diff_poly.is_zero():
+        rel_class = "UNIVERSAL_ALGEBRAIC_TAUTOLOGY"
+        prim_str = "0"
+        prim_py = "0"
+        free_witness: dict[str, str] | None = None
+    else:
+        prim = _primitive_qpoly(diff_poly)
+        prim_str = prim.canonical_str()
+        prim_py = _qpoly_to_python_expr_str(prim)
+        if verified_on_data and is_trajectory_integral:
+            rel_class = "CONSERVED_TRAJECTORY_INTEGRAL"
+        elif verified_on_data:
+            rel_class = "EMPIRICAL_MANIFOLD_CONSTRAINT"
+        else:
+            rel_class = "REFUTED_WITH_COUNTEREXAMPLE"
+        free_witness = None
+        if use_z3_cross_check and _z3_mod is not None:
+            free_witness = _z3_find_counterexample_witness(diff_poly, list(all_poles.values()), vars_all)
+            if free_witness is not None:
+                z3_used = True
+        if free_witness is None:
+            free_witness = _search_rational_witness(diff_poly, list(all_poles.values()), vars_all)
+
+    out = {
+        "epistemic_relation_class": rel_class,
+        "canonical_residual_poly": prim_str,
+        "canonical_residual_python": prim_py,
+        "pole_safety_guards": pole_guards,
+        "variables": vars_all,
+        "z3_used": bool(z3_used),
+        "z3_cross_verified": bool(z3_used and (z3_ok if diff_poly.is_zero() else not z3_ok)),
+        "free_variable_witness": free_witness,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
+def verify_polyhedral_feasibility_z3(
+    inequality_exprs: Sequence[str],
+    variables: Sequence[str],
+) -> dict[str, Any]:
+    """Check feasibility of nonlinear/polyhedral constraints via Z3 (with grid fallback)."""
+    ops_order = ("<=", ">=", "==", "!=", "<", ">")
+    parsed_constraints: list[tuple[str, QPoly, QPoly]] = []
+    verifier = ExactRationalFieldVerifier()
+    all_vars = {str(v) for v in variables if str(v).strip()}
+    for raw in inequality_exprs:
+        text = str(raw).strip()
+        found_op = None
+        for op in ops_order:
+            if op in text:
+                lhs_s, rhs_s = text.split(op, 1)
+                found_op = op
+                lq = verifier.to_qrational(lhs_s.strip())
+                rq = verifier.to_qrational(rhs_s.strip())
+                if not lq.den.is_constant() or not rq.den.is_constant():
+                    # Cross-multiply into polynomial residual (requires positive denom if inequality)
+                    parsed_constraints.append((op, lq.cross_diff_poly(rq), QPoly.zero()))
+                else:
+                    parsed_constraints.append((op, lq.num, rq.num))
+                all_vars.update(lq.variables())
+                all_vars.update(rq.variables())
+                break
+        if found_op is None:
+            raise ValueError(f"Unsupported constraint syntax (missing comparison op): {raw!r}")
+
+    sorted_vars = sorted(all_vars)
+    if _z3_mod is not None:
+        try:
+            zvars = {v: _z3_mod.Real(v) for v in sorted_vars}
+            solver = _z3_mod.Solver()
+            solver.set("timeout", 2000)
+            for op, lp, rp in parsed_constraints:
+                zl = _qpoly_to_z3_expr(lp, zvars)
+                zr = _qpoly_to_z3_expr(rp, zvars)
+                if op == "<=":
+                    solver.add(zl <= zr)
+                elif op == ">=":
+                    solver.add(zl >= zr)
+                elif op == "<":
+                    solver.add(zl < zr)
+                elif op == ">":
+                    solver.add(zl > zr)
+                elif op == "==":
+                    solver.add(zl == zr)
+                elif op == "!=":
+                    solver.add(zl != zr)
+            res = solver.check()
+            if res == _z3_mod.sat:
+                model = solver.model()
+                witness = {v: _z3_model_val_to_str(model.eval(zvars[v], model_completion=True)) for v in sorted_vars}
+                return {
+                    "ok": True,
+                    "backend": "z3_smt",
+                    "status": "SAT",
+                    "feasible": True,
+                    "witness": witness,
+                    "constraint_count": len(parsed_constraints),
+                }
+            if res == _z3_mod.unsat:
+                return {
+                    "ok": True,
+                    "backend": "z3_smt",
+                    "status": "UNSAT",
+                    "feasible": False,
+                    "witness": None,
+                    "constraint_count": len(parsed_constraints),
+                }
+        except Exception:
+            pass
+
+    # Pure-Python deterministic grid fallback
+    grid = (0, 1, -1, 2, -2, 3, -3)
+    if len(sorted_vars) <= 4:
+        for pt in itertools.product(grid, repeat=len(sorted_vars)):
+            env = {v: Fraction(val) for v, val in zip(sorted_vars, pt)}
+            ok_all = True
+            for op, lp, rp in parsed_constraints:
+                lv = lp.eval_exact(env)
+                rv = rp.eval_exact(env)
+                if not (
+                    (op == "<=" and lv <= rv)
+                    or (op == ">=" and lv >= rv)
+                    or (op == "<" and lv < rv)
+                    or (op == ">" and lv > rv)
+                    or (op == "==" and lv == rv)
+                    or (op == "!=" and lv != rv)
+                ):
+                    ok_all = False
+                    break
+            if ok_all:
+                return {
+                    "ok": True,
+                    "backend": "pure_python_grid",
+                    "status": "SAT",
+                    "feasible": True,
+                    "witness": {v: _frac_to_str(val) for v, val in env.items()},
+                    "constraint_count": len(parsed_constraints),
+                }
+    return {
+        "ok": True,
+        "backend": "pure_python_grid",
+        "status": "UNKNOWN",
+        "feasible": None,
+        "witness": None,
+        "constraint_count": len(parsed_constraints),
+    }
+
+
 __all__ = [
     "ExactRationalFieldVerifier",
     "MatrixLieProofCertificate",
@@ -1104,8 +1392,11 @@ __all__ = [
     "RationalProofCertificate",
     "SymMat3",
     "SymRatMat3",
+    "canonical_zero_residual_key",
+    "classify_epistemic_relation",
     "get_solver_backend_info",
     "mat3_cross_vec",
     "mat3_hat",
     "mat3_lie_bracket",
+    "verify_polyhedral_feasibility_z3",
 ]

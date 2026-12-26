@@ -357,6 +357,12 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                     "allow_rational": {"type": "boolean"},
                     "allow_matrix": {"type": "boolean"},
                     "prove_so3_suite": {"type": "boolean"},
+                    "trajectory_id_col": {"type": "string"},
+                    "time_col": {"type": "string"},
+                    "discovery_mode": {
+                        "type": "string",
+                        "enum": ["AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT"],
+                    },
                 },
                 "additionalProperties": False,
             },
@@ -568,6 +574,9 @@ class DreamMcpService:
             allow_rational=bool(args.get("allow_rational", True)),
             allow_matrix=bool(args.get("allow_matrix", True)),
             prove_so3_suite=bool(args.get("prove_so3_suite", False)),
+            trajectory_id_col=args.get("trajectory_id_col"),
+            time_col=args.get("time_col"),
+            discovery_mode=str(args.get("discovery_mode") or "AUTO"),
         )
 
     def dream_sovereign_horizon(self, args: dict[str, Any]) -> dict[str, Any]:
@@ -737,7 +746,7 @@ def create_dream_app(
     dream_service = DreamMcpService(scoped_store, engine=engine)
 
     fastapi_app = FastAPI(
-        title="Dream MCP Cortex (Project Dreamland v10.0)",
+        title="Dream MCP Cortex (Project Dreamland v11.0)",
         version=VERSION,
         default_response_class=StrictJSONResponse,
         docs_url=None,
@@ -750,12 +759,14 @@ def create_dream_app(
 
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
+        from dreamland.rational_matrix_proof import get_solver_backend_info
 
         eng = dream_service._get_engine()
         atlas = eng.get_cortical_5_lobe_atlas()
         bus = DreamWorkOrderBus(scoped_store)
         bus_status = bus.status_summary()
         bus_list = bus.service.list_work_orders(status="ALL", limit=20)
+        solver_info = get_solver_backend_info()
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -767,6 +778,10 @@ def create_dream_app(
             "core_drift_fro": eng.hippocampus.merged_core_drift_fro(),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
+            "scipy_available": bool(solver_info["scipy_available"]),
+            "z3_available": bool(solver_info["z3_available"]),
+            "solver_backend": solver_info,
+            "overall_spectral_occupancy_pct": float(atlas.get("overall_spectral_occupancy_pct", atlas.get("overall_occupancy_pct", 0.0))),
             "cortical_5_lobe_atlas": atlas,
             "work_order_bus": {
                 **bus_status,
@@ -783,14 +798,15 @@ def create_dream_app(
         for lobe in atlas.get("lobes") or []:
             lid = html.escape(str(lobe.get("lobe_id", "")))
             label = html.escape(str(lobe.get("label", "")))
-            active = int(lobe.get("active_modes", 0))
+            erank = float(lobe.get("erank_modes", lobe.get("active_modes", 0.0)))
+            mp_rank = int(lobe.get("mp_effective_rank", 0))
             cap = max(1, int(lobe.get("capacity", 96)))
-            pct = float(lobe.get("occupancy_pct", 0.0))
+            pct = float(lobe.get("spectral_occupancy_pct", lobe.get("occupancy_pct", 0.0)))
             energy = float(lobe.get("spectral_energy_l2", 0.0))
             lobes_html_parts.append(
                 f'<div class="card"><div class="row"><strong>{lid}</strong>'
-                f'<span>{active}/{cap} ({pct:.1f}%)</span></div>'
-                f'<div class="muted">{label} &middot; E_L2={energy:.3f}</div>'
+                f'<span>erank {erank:.1f}/{cap} ({pct:.1f}%)</span></div>'
+                f'<div class="muted">{label} &middot; MP={mp_rank} &middot; E_L2={energy:.3f}</div>'
                 f'<div class="bar"><div class="fill" style="width:{min(100.0, pct):.1f}%"></div></div></div>'
             )
         lobes_html = "\n".join(lobes_html_parts) or '<div class="muted">No 512-dim lobe data loaded</div>'
@@ -801,9 +817,11 @@ def create_dream_app(
             title = html.escape(str(item.get("title", "")))
             wo_rows_parts.append(f"<tr><td><code>{wid}</code></td><td>{st}</td><td>{title}</td></tr>")
         wo_rows = "\n".join(wo_rows_parts) or '<tr><td colspan="3" class="muted">No work orders indexed</td></tr>'
+        z3_lbl = "ON" if snap.get("z3_available") else "OFF"
+        sp_lbl = "ON" if snap.get("scipy_available") else "OFF"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — 5-Lobe Cortical Console</title>
+<title>@Dream v{html.escape(VERSION)} — 5-Lobe Spectral Cortical Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -818,11 +836,14 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
 <div>
   <span class="badge">Tools: {int(snap["tool_count"])}</span>
   <span class="badge">SVD Rank: {int(snap["effective_svd_rank"])}</span>
+  <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
+  <span class="badge">Z3: {z3_lbl}</span>
+  <span class="badge">SciPy: {sp_lbl}</span>
   <span class="badge">PLAN-&le;{int(snap["max_plan_id"])}</span>
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
 </div>
-<h2 style="margin-top:20px">5-Lobe 512-Dim Cortical Occupancy (480 Null-Space Modes)</h2>
+<h2 style="margin-top:20px">5-Lobe 512-Dim Cortical Occupancy (480 Null-Space Modes &middot; Shannon/MP erank)</h2>
 <div class="grid" id="lobes">{lobes_html}</div>
 <h2 style="margin-top:20px">Sovereign Work-Order Bus (WO-DRM-*)</h2>
 <table><thead><tr><th>Work Order</th><th>Status</th><th>Title</th></tr></thead>
@@ -840,8 +861,12 @@ if(window.EventSource){{
     @fastapi_app.get("/health")
     @fastapi_app.get("/healthz")
     async def healthz() -> StrictJSONResponse:
+        from dreamland.rational_matrix_proof import get_solver_backend_info
+
         eng = dream_service._get_engine()
         tool_count = len(dream_service.list_tools())
+        solver_info = get_solver_backend_info()
+        atlas = eng.get_cortical_5_lobe_atlas()
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -857,6 +882,10 @@ if(window.EventSource){{
                 "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
                 "effective_svd_rank": eng.hippocampus.effective_svd_rank(),
                 "core_drift_fro": eng.hippocampus.merged_core_drift_fro(),
+                "overall_spectral_occupancy_pct": float(atlas.get("overall_spectral_occupancy_pct", atlas.get("overall_occupancy_pct", 0.0))),
+                "scipy_available": bool(solver_info["scipy_available"]),
+                "z3_available": bool(solver_info["z3_available"]),
+                "solver_backend": solver_info,
             }
         )
 
@@ -881,6 +910,9 @@ if(window.EventSource){{
                         "tool_count": snap["tool_count"],
                         "max_plan_id": snap["max_plan_id"],
                         "max_mop_id": snap["max_mop_id"],
+                        "scipy_available": snap["scipy_available"],
+                        "z3_available": snap["z3_available"],
+                        "overall_spectral_occupancy_pct": snap["overall_spectral_occupancy_pct"],
                         "cortical_5_lobe_atlas": snap["cortical_5_lobe_atlas"],
                     }
                 )
@@ -1202,7 +1234,11 @@ def main(argv: list[str] | None = None) -> int:
         coll_stat = smoke_service.call_tool("dream_open_collider", {"dataset_id": "smoke", "prove_so3_suite": True})
         assert coll_stat.get("ok") is True and coll_stat["so3_matrix_suite"]["all_proved"] is True
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
-        print(f"SMOKE_OK {DREAM_SERVER_NAME} {PROTOCOL_VERSION} {tools_n} rank={rank} drift={drift:.2e}")
+        bi = coll_stat.get("solver_backend") or {}
+        print(
+            f"SMOKE_OK {DREAM_SERVER_NAME} {PROTOCOL_VERSION} {tools_n} "
+            f"rank={rank} drift={drift:.2e} scipy={bi.get('scipy_available')} z3={bi.get('z3_available')}"
+        )
         return 0
 
     if args.stdio:

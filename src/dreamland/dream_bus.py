@@ -105,6 +105,51 @@ def _evaluate_predicates_inline(
     }
 
 
+_REQUIRED_PREDICATE_KEYS = frozenset({"op", "path", "value"})
+
+
+def validate_acceptance_predicates(predicates: Any) -> list[dict[str, Any]]:
+    """Validate that every acceptance predicate has exact keys {op, path, value}."""
+    if not isinstance(predicates, list):
+        raise ValueError("acceptance_predicates must be a list of {op, path, value} objects")
+    validated: list[dict[str, Any]] = []
+    for idx, pred in enumerate(predicates):
+        if not isinstance(pred, Mapping):
+            raise ValueError(f"acceptance_predicates[{idx}] must be an object with exact keys {{op, path, value}}")
+        keys = set(pred.keys())
+        if keys != _REQUIRED_PREDICATE_KEYS:
+            raise ValueError(
+                f"acceptance_predicates[{idx}] must have exact keys {{op, path, value}}, got {sorted(keys)}"
+            )
+        op = pred["op"]
+        path = pred["path"]
+        value = pred["value"]
+        if not isinstance(op, str) or op not in _ALLOWED_PREDICATE_OPS:
+            raise ValueError(
+                f"acceptance_predicates[{idx}].op must be one of {sorted(_ALLOWED_PREDICATE_OPS)}, got {op!r}"
+            )
+        if not isinstance(path, str) or not path.startswith("/"):
+            raise ValueError(
+                f"acceptance_predicates[{idx}].path must be a JSON pointer starting with '/', got {path!r}"
+            )
+        assert_no_nan_or_inf(value)
+        validated.append({"op": op, "path": path, "value": value})
+    return validated
+
+
+def _extract_acceptance_predicates(doc_or_payload: Mapping[str, Any]) -> list[dict[str, Any]] | None:
+    """Extract acceptance_predicates from payload or nested payload.drp_frame."""
+    payload = doc_or_payload.get("payload") if "payload" in doc_or_payload and isinstance(doc_or_payload.get("payload"), Mapping) else doc_or_payload
+    if not isinstance(payload, Mapping):
+        return None
+    if "acceptance_predicates" in payload and payload["acceptance_predicates"] is not None:
+        return payload["acceptance_predicates"]  # type: ignore[return-value]
+    drp_frame = payload.get("drp_frame")
+    if isinstance(drp_frame, Mapping) and "acceptance_predicates" in drp_frame and drp_frame["acceptance_predicates"] is not None:
+        return drp_frame["acceptance_predicates"]  # type: ignore[return-value]
+    return None
+
+
 def _validate_wo_id(wo_id: str) -> str:
     clean = str(wo_id or "").strip()
     if not _WO_ID_RE.match(clean):
@@ -219,6 +264,17 @@ class StandaloneWorkOrderStoreService:
         if existing is not None and existing_gen > 0:
             raise ValueError(f"Work order '{clean_wo_id}' already exists (generation={existing_gen})")
 
+        raw_payload = dict(payload) if isinstance(payload, Mapping) else {}
+        raw_preds = _extract_acceptance_predicates(raw_payload)
+        if raw_preds is not None:
+            validated_preds = validate_acceptance_predicates(raw_preds)
+            if "acceptance_predicates" in raw_payload and raw_payload["acceptance_predicates"] is not None:
+                raw_payload["acceptance_predicates"] = validated_preds
+            elif isinstance(raw_payload.get("drp_frame"), Mapping):
+                drp_copy = dict(raw_payload["drp_frame"])
+                drp_copy["acceptance_predicates"] = validated_preds
+                raw_payload["drp_frame"] = drp_copy
+
         wo_doc: dict[str, Any] = {
             "wo_id": clean_wo_id,
             "schema_version": str(schema_version),
@@ -229,7 +285,7 @@ class StandaloneWorkOrderStoreService:
             "objective": clean_objective,
             "acceptance_criteria": [str(x) for x in (acceptance_criteria or [])],
             "files_in_scope": [str(x) for x in (files_in_scope or [])],
-            "payload": dict(payload) if isinstance(payload, Mapping) else {},
+            "payload": raw_payload,
             "published_at": now_iso,
             "updated_at": now_iso,
             "completion": None,
@@ -435,12 +491,12 @@ class StandaloneWorkOrderStoreService:
             match_gen = exp_gen
 
         pred_report: dict[str, Any] | None = None
-        drp_frame = (doc.get("payload") or {}).get("drp_frame") if isinstance(doc.get("payload"), Mapping) else None
-        preds = drp_frame.get("acceptance_predicates") if isinstance(drp_frame, Mapping) else None
+        preds = _extract_acceptance_predicates(doc)
         if target_status == "COMPLETED" and isinstance(preds, list) and preds:
+            validated_preds = validate_acceptance_predicates(preds)
             if not isinstance(metrics, Mapping):
                 raise ValueError("Acceptance predicates require metrics dict for COMPLETED status")
-            pred_report = _evaluate_predicates_inline(metrics, preds)
+            pred_report = _evaluate_predicates_inline(metrics, validated_preds)
             if not pred_report["passed"]:
                 raise ValueError(
                     f"Acceptance predicates failed for {clean_id}: {pred_report['failures']}"
@@ -729,4 +785,5 @@ __all__ = [
     "INAUGURAL_DREAM_WO_ID",
     "StandaloneWorkOrderStoreService",
     "seed_and_complete_inaugural_wo_drm_001",
+    "validate_acceptance_predicates",
 ]

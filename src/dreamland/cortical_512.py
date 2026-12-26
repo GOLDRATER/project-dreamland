@@ -436,9 +436,19 @@ class Cortical5LobeAtlas:
                     acc[idx1] += 0.5 if (dig[5] & 1) == 0 else -0.5
                 lobe_vecs[lobe_id] += acc
 
-        # Build per-lobe occupancy summary
+        # Compute true per-lobe Roy-Vetterli Shannon & Marchenko-Pastur spectral effective rank
         lobes_summary: list[dict[str, Any]] = []
+        total_erank_modes = 0.0
         total_active_modes = 0
+        total_mp_rank = 0
+        aq_weighted: np.ndarray | None = None
+        if b_r_512 is not None and a_r_512 is not None:
+            a_arr = np.asarray(a_r_512, dtype=np.float64)
+            b_arr = np.asarray(b_r_512, dtype=np.float64)
+            if a_arr.ndim == 2 and a_arr.shape[1] == self.d_in and b_arr.shape[0] == self.d_in:
+                b_norms = np.linalg.norm(b_arr, axis=0)
+                aq_weighted = (a_arr @ q_perp) * b_norms[:, None]
+
         for spec in CORTICAL_5_LOBES:
             lid = str(spec["lobe_id"])
             s_idx = int(spec["start_mode"])
@@ -446,20 +456,57 @@ class Cortical5LobeAtlas:
             cap = int(spec["capacity"])
             slice_e = mode_energies[s_idx:e_idx]
             energy_l2 = float(np.linalg.norm(slice_e))
-            thresh = max(1e-6, float(np.max(mode_energies)) * 0.01) if mode_energies.size else 1e-6
-            active_spectral = int(np.sum(slice_e > thresh))
             item_cnt = len(lobe_items[lid])
-            # Count occupied modes combining spectral activity + mapped concept density capped at 96
-            active_modes = min(cap, max(active_spectral, min(cap, item_cnt)))
+
+            # Singular value spectrum of the lobe's projected subspace operator M_L
+            if aq_weighted is not None:
+                m_lobe = aq_weighted[:, s_idx:e_idx]
+                sv = np.linalg.svd(m_lobe, compute_uv=False)
+                shape_min, shape_max = min(m_lobe.shape), max(m_lobe.shape)
+            else:
+                # Fallback when SVD factors are absent: energy distribution on lobe slice of item profile
+                l_vec = lobe_vecs[lid][s_idx:e_idx]
+                sv = np.abs(l_vec)
+                shape_min, shape_max = max(1, item_cnt), max(1, cap)
+
+            sv = sv[sv > 1e-12]
+            if sv.size > 0:
+                lams = sv * sv
+                lam_sum = float(np.sum(lams))
+                if lam_sum > 1e-24:
+                    probs = lams / lam_sum
+                    entropy = -float(np.sum(probs * np.log(np.maximum(probs, 1e-300))))
+                    shannon_erank = float(np.exp(entropy))
+                else:
+                    shannon_erank = 0.0
+                # Marchenko-Pastur upper bulk edge using median eigenvalue variance proxy
+                gamma = float(shape_min) / float(max(1, shape_max))
+                med_lam = float(np.median(lams))
+                mp_edge = med_lam * ((1.0 + float(np.sqrt(gamma))) ** 2)
+                mp_rank = int(np.sum(lams > mp_edge)) if med_lam > 0.0 else 0
+            else:
+                shannon_erank = 0.0
+                mp_rank = 0
+
+            # Strictly bounded inside [0, cap) when low-rank SVD (r < cap) governs the lobe
+            erank_modes = round(min(float(cap), shannon_erank), 2)
+            active_modes = min(cap, int(round(erank_modes)))
+            spectral_occ_pct = round((100.0 * erank_modes) / float(cap), 2)
+            total_erank_modes += erank_modes
             total_active_modes += active_modes
+            total_mp_rank += mp_rank
             lobes_summary.append(
                 {
                     "lobe_id": lid,
                     "label": str(spec["label"]),
                     "mode_range": [s_idx, e_idx],
                     "capacity": cap,
+                    "erank_modes": erank_modes,
+                    "shannon_effective_rank": erank_modes,
+                    "mp_effective_rank": mp_rank,
                     "active_modes": active_modes,
-                    "occupancy_pct": round((100.0 * active_modes) / cap, 2),
+                    "spectral_occupancy_pct": spectral_occ_pct,
+                    "occupancy_pct": spectral_occ_pct,
                     "spectral_energy_l2": round(energy_l2, 4),
                     "item_count": item_cnt,
                     "sample_items": lobe_items[lid][:6],
@@ -487,15 +534,21 @@ class Cortical5LobeAtlas:
                     )
         bridges.sort(key=lambda b: (-b["spectral_cosine_similarity"], b["source_lobe"], b["target_lobe"]))
 
+        total_erank_rounded = round(total_erank_modes, 2)
+        overall_spec_pct = round((100.0 * total_erank_modes) / float(self.null_dim), 2)
         atlas = {
-            "schema": "dreamland.cortical_5_lobe_atlas.v1",
+            "schema": "dreamland.cortical_5_lobe_atlas.v2",
+            "spectral_rank_method": "shannon_erank_and_marchenko_pastur",
             "d_in": self.d_in,
             "d_core": self.d_core,
             "total_null_space_capacity": self.null_dim,
             "lobe_count": len(CORTICAL_5_LOBES),
             "modes_per_lobe": 96,
+            "total_erank_modes": total_erank_rounded,
+            "total_mp_effective_rank": total_mp_rank,
             "total_active_modes": total_active_modes,
-            "overall_occupancy_pct": round((100.0 * total_active_modes) / self.null_dim, 2),
+            "overall_spectral_occupancy_pct": overall_spec_pct,
+            "overall_occupancy_pct": overall_spec_pct,
             "core_to_atlas_leakage_fro": float(f"{ortho_leak:.3e}"),
             "mutually_orthogonal_verified": bool(ortho_leak < 1e-11),
             "lobes": lobes_summary,

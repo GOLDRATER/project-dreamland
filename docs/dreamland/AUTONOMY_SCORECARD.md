@@ -1,3 +1,19 @@
+# Project Dreamland v11.0 Autonomy Scorecard (`CYCLE-V11.0-TEMPORAL-TRAJECTORY-Z3`)
+
+- **Merkle Head:** `03c8bcfe73ad04e38c5eea3de64d95b02b61817f58170b9b5dac0ff61b2b5a74` (`492` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9468`, `ENR=1.0000`, `OGSI=1.0000`, `CPRR=0.7200`, `WADR=0.9850`, `PSC=26.80 bits`
+- **Trajectory Noether Laws Proved:** `3` (`CONJ-AUTO-92, CONJ-AUTO-93, CONJ-AUTO-94`, min taste `0.6483 >= 0.55`)
+- **Trajectory Mirages Refuted (Vol II):** `3` (Z3 SMT witnessed)
+- **Stochastic Decoys Abstained / Spurious:** `3` / `0`
+- **Z3 / SciPy Parity:** `z3_available=True`, `scipy_available=True`, `ideal_quotient_dedup_verified=True`
+- **5-Lobe Spectral Effective Rank:** `erank=113.0/480` (`23.54% < 100%`, method=`shannon_erank_and_marchenko_pastur`, drift `1.441e-14`)
+- **Wake-Recall Theorem Index:** `94` in SVD core, `6` (`CONJ-AUTO-89+`) in capsule
+- **Monotonic Counters:** `max_plan_id=64`, `max_mop_id=70`
+- **Two-Tier Pytest:** fast `279` passed (`14.64s <= 15.0s`), deep `15` passed (`9.56s <= 120.0s`)
+- **Quarantine & FinOps:** `PLAN-59` in `QUARANTINED_EMPIRICAL`, `$0.00` idle spend, `human_fiduciary_signoff_required=true`
+
+<!-- DREAMLAND_V11_HEADER_END -->
+
 # Project Dreamland v10.0 Autonomy Scorecard (`CYCLE-V10.0-OPEN-HORIZON-COLLIDER`)
 
 - **Merkle Head:** `51017b29c94c8c63dfdc6d4650d54a6c231bedfa96c5e07643af9a960da85be9` (`481` entries, verified=`True`)

@@ -1487,6 +1487,7 @@ class WakeIntuitionCapsule:
     max_plan_id: int = 62
     max_mop_id: int = 64
     cortical_5_lobe_atlas: dict[str, Any] | None = None
+    exogenous_theorem_index: list[dict[str, Any]] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -1535,6 +1536,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.standalone_v90_telemetry = dict(sv90) if isinstance(sv90, Mapping) else None
     oh10 = getattr(proto, "open_horizon_v10_telemetry", None)
     clone.open_horizon_v10_telemetry = dict(oh10) if isinstance(oh10, Mapping) else None
+    tp11 = getattr(proto, "temporal_physics_v11_telemetry", None)
+    clone.temporal_physics_v11_telemetry = dict(tp11) if isinstance(tp11, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1635,6 +1638,7 @@ class EpistemicHippocampusBridge:
             dict(standalone_v90_telemetry) if isinstance(standalone_v90_telemetry, Mapping) else None
         )
         self.open_horizon_v10_telemetry: dict[str, Any] | None = None
+        self.temporal_physics_v11_telemetry: dict[str, Any] | None = None
         self.max_plan_id: int = 62
         self.max_mop_id: int = 64
         self.cortical_5_lobe_atlas: dict[str, Any] | None = None
@@ -2267,6 +2271,26 @@ class EpistemicHippocampusBridge:
         )
         eff_max_plan = int(getattr(self, "max_plan_id", 62))
         eff_atlas = getattr(self, "cortical_5_lobe_atlas", None)
+        exogenous_index: list[dict[str, Any]] = []
+        for t in self.theorems:
+            tid = str(t.theorem_id)
+            parts = tid.split("-")
+            if tid.startswith("CONJ-AUTO-") and parts[-1].isdigit() and int(parts[-1]) >= 89:
+                t_meta = self._taste_by_id.get(tid, {})
+                exogenous_index.append(
+                    {
+                        "theorem_id": tid,
+                        "operator": str(t.operator),
+                        "concept_level_expr": str(t.concept_level_expr),
+                        "expanded_expr": str(t.expanded_expr),
+                        "precondition_expr": str(t.precondition_expr),
+                        "epistemic_taste_score": round(float(t_meta.get("epistemic_taste_score", 0.60)), 6),
+                        "falsifier_probes_checked": int(t.falsifier_probes_checked),
+                        "mutants_killed": int(t.mutants_killed),
+                        "mutants_total": int(t.mutants_total),
+                        "sha12": str(t.sha256)[:12],
+                    }
+                )
         capsule = WakeIntuitionCapsule(
             schema="goldrater.dreamland.wake_intuition_capsule.v1",
             generated_at_utc=_utc_now_iso(),
@@ -2285,6 +2309,7 @@ class EpistemicHippocampusBridge:
             max_plan_id=eff_max_plan,
             max_mop_id=eff_max_mop,
             cortical_5_lobe_atlas=dict(eff_atlas) if isinstance(eff_atlas, Mapping) else None,
+            exogenous_theorem_index=exogenous_index,
         ).to_dict()
         assert_no_nan_or_inf(capsule)
         scrub_payload(capsule)
@@ -2418,6 +2443,8 @@ class EpistemicHippocampusBridge:
                 static["standalone_v90_telemetry"] = dict(self.standalone_v90_telemetry)
             if getattr(self, "open_horizon_v10_telemetry", None) is not None:
                 static["open_horizon_v10_telemetry"] = dict(self.open_horizon_v10_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "temporal_physics_v11_telemetry", None) is not None:
+                static["temporal_physics_v11_telemetry"] = dict(self.temporal_physics_v11_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -2943,6 +2970,11 @@ def project_hippocampus_query_from_sidecars(
         result["standalone_v90_telemetry"] = dict(raw_sv90)
     if isinstance(raw_oh10, Mapping):
         result["open_horizon_v10_telemetry"] = dict(raw_oh10)
+    raw_tp11 = svd_core_doc.get("temporal_physics_v11_telemetry")
+    if isinstance(raw_tp11, Mapping):
+        result["temporal_physics_v11_telemetry"] = dict(raw_tp11)
+    if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
+        result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(raw_atlas, Mapping):
         result["cortical_5_lobe_atlas"] = dict(raw_atlas)
     if raw_max_plan is not None:
