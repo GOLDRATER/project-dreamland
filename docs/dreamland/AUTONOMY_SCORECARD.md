@@ -1,3 +1,19 @@
+# Project Dreamland v12.0 Autonomy Scorecard (`CYCLE-V12.0-PARETO-CENTENNIAL`)
+
+- **Merkle Head:** `90cb30b8b5ab26222a14d5f9baf680a6f39c73f524c025a36c14dad151d3ad25` (`520` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9612`, `ENR=1.0000`, `OGSI=1.0000`, `CPRR=0.7400`, `WADR=0.9880`, `PSC=29.80 bits`
+- **Centennial Milestone (`CONJ-AUTO-100+`):** `3` noisy-sensor laws proved (`CONJ-AUTO-99, CONJ-AUTO-100, CONJ-AUTO-101`, total `101` theorems, min taste `0.7289 >= 0.58`)
+- **Noisy Sensor Mirages Refuted (Vol II):** `3` (Z3 witnessed)
+- **Colored/Quantized/Impulse Decoys Abstained / Spurious:** `3` / `0`
+- **GCS Sidecar Hot-Reload & Cloud Run:** `gcs_sidecar_hot_reload_verified=True`, `cloud_run_deployed_v120=True` (`dream-mcp-cortex-00010-5bz`)
+- **Bus Compaction:** `inline_completion_bytes=3841` (`<= 24,576 B`)
+- **5-Lobe Spectral Effective Rank:** `erank=112.95/480` (`23.53% < 100%`, drift `1.416e-14`)
+- **Monotonic Counters:** `max_plan_id=67`, `max_mop_id=77`
+- **Two-Tier Pytest:** fast `326` passed (`12.03s <= 15.0s`), deep `35` passed (`22.48s <= 120.0s`)
+- **Quarantine & FinOps:** `PLAN-59` in `QUARANTINED_EMPIRICAL`, `$0.00` hardware spend, `human_fiduciary_signoff_required=true`
+
+<!-- DREAMLAND_V120_HEADER_END -->
+
 # Project Dreamland v11.2 Autonomy Scorecard (`CYCLE-V11.2-TETRAHEDRAL-ACOUSTIC`)
 
 - **Merkle Head:** `1f528da2c03e4bb392d48a54d4efdf3379cc3e2239c144f89020a16ad08d3d99` (`509` entries, verified=`True`)

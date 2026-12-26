@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `145` · **Merkle Head:** `1f528da2c03e4bb3`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `148` · **Merkle Head:** `90cb30b8b5ab2622`
 
 ---
 
@@ -1634,5 +1634,38 @@ Passive unforced small-angle law fails under active bounded torque excitation. W
 - **Metadata:** `{"certificate_sha256":"3c3ef3094befb65eaae233e8355c14f0ccae900eb693331a9d4eb33a08e867db","description":"2D planar array suffers exact z -> -z mirror-flip symmetry (zero sensitivity to sign of sz)","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V112-MIRAGE-2D-PLANAR-MIRROR-FLIP","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'a': '1', 'sz': '1'}","z3_used":true}`
 
 2D planar array suffers exact z -> -z mirror-flip symmetry (zero sensitivity to sign of sz). Witness: `{'a': '1', 'sz': '1'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0511` — Refuted RES-V120-MIRAGE-OLS-OUTLIER-BIAS (v12.0 Noisy Sensor Mirage)
+
+- **Cycle:** `CYCLE-V12.0-PARETO-CENTENNIAL` | **Volume:** `VOL-II_FAILURES` | **Seq:** `511`
+- **Valid Time:** `2026-12-26T22:32:48Z` | **Tx Time:** `2026-12-26T22:32:48Z`
+- **Merkle Link:** `2cbcdb3ebd1f` → `f29c92ad17a6`
+- **Metadata:** `{"certificate_sha256":"f6bd7445dd6f7960d196d109211c2d85369cda9a33d7c2181d8b392331186b95","description":"Uncorrected noisy OLS/unforced residual absorbs torque/outlier bias into false invariant","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V120-MIRAGE-OLS-OUTLIER-BIAS","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'J': '0', 'k': '0', 'q': '0', 'u': '-1', 'w': '0'}","z3_used":true}`
+
+Uncorrected noisy OLS/unforced residual absorbs torque/outlier bias into false invariant. Witness: `{'J': '0', 'k': '0', 'q': '0', 'u': '-1', 'w': '0'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0512` — Refuted RES-V120-MIRAGE-UNDAMPED-ENERGY-UNDER-FRICTION (v12.0 Noisy Sensor Mirage)
+
+- **Cycle:** `CYCLE-V12.0-PARETO-CENTENNIAL` | **Volume:** `VOL-II_FAILURES` | **Seq:** `512`
+- **Valid Time:** `2026-12-26T22:32:48Z` | **Tx Time:** `2026-12-26T22:32:48Z`
+- **Merkle Link:** `f29c92ad17a6` → `544e7fe6d385`
+- **Metadata:** `{"certificate_sha256":"ae0f0f6a6c4ebd0238601b2f3b009fa26a1270df8d8fff1f9de73a0f9c255ed3","description":"Undamped energy conservation fails whenever viscous friction g != 0 dissipates work","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V120-MIRAGE-UNDAMPED-ENERGY-UNDER-FRICTION","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'g': '-1', 'h': '-1', 'k': '-3', 'm': '0', 'v': '0', 'x': '-1'}","z3_used":true}`
+
+Undamped energy conservation fails whenever viscous friction g != 0 dissipates work. Witness: `{'g': '-1', 'h': '-1', 'k': '-3', 'm': '0', 'v': '0', 'x': '-1'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0513` — Refuted RES-V120-MIRAGE-EXPLICIT-EULER-ENERGY-DRIFT (v12.0 Noisy Sensor Mirage)
+
+- **Cycle:** `CYCLE-V12.0-PARETO-CENTENNIAL` | **Volume:** `VOL-II_FAILURES` | **Seq:** `513`
+- **Valid Time:** `2026-12-26T22:32:48Z` | **Tx Time:** `2026-12-26T22:32:48Z`
+- **Merkle Link:** `544e7fe6d385` → `7474e29dc055`
+- **Metadata:** `{"certificate_sha256":"57a6bf4a241775fec1168d46dadbbef3ec35bf9a0ab91442ad7dc4fb414746c2","description":"Explicit Euler blows up mechanical energy by O(h^2) per step and fails exact balance","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V120-MIRAGE-EXPLICIT-EULER-ENERGY-DRIFT","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'h': '1', 'k': '-1', 'm': '-1', 'v': '-1', 'x': '0'}","z3_used":true}`
+
+Explicit Euler blows up mechanical energy by O(h^2) per step and fails exact balance. Witness: `{'h': '1', 'k': '-1', 'm': '-1', 'v': '-1', 'x': '0'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
 
 ---

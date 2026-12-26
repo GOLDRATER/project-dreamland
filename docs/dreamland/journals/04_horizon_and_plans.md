@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `195` · **Merkle Head:** `1f528da2c03e4bb3`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `198` · **Merkle Head:** `90cb30b8b5ab2622`
 
 ---
 
@@ -2148,5 +2148,38 @@ Status `ACTIVE` for `PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112` (`ENR=1.
 - **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
 
 Status `FULFILLED` for `PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112` (`ENR=1.0000`, `spurious=0`, `hw02d_logged_and_pii_scrubbed=true`, `openscad_tetra_spider_verified=true`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0517` — PROPOSED — PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120
+
+- **Cycle:** `CYCLE-V12.0-PARETO-CENTENNIAL` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `517`
+- **Valid Time:** `2026-12-26T22:32:48Z` | **Tx Time:** `2026-12-26T22:32:48Z`
+- **Merkle Link:** `83d7f28647f2` → `9a6208f61ddb`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120` (`ENR=1.0000`, `spurious=0`, `centennial_conj_auto_100_certified=True`, `total_theorems_indexed=101`, `gcs_sidecar_hot_reload_verified=True`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0518` — ACTIVE — PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120
+
+- **Cycle:** `CYCLE-V12.0-PARETO-CENTENNIAL` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `518`
+- **Valid Time:** `2026-12-26T22:32:48Z` | **Tx Time:** `2026-12-26T22:32:48Z`
+- **Merkle Link:** `9a6208f61ddb` → `2526502a49dc`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120` (`ENR=1.0000`, `spurious=0`, `centennial_conj_auto_100_certified=True`, `total_theorems_indexed=101`, `gcs_sidecar_hot_reload_verified=True`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0519` — FULFILLED — PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120
+
+- **Cycle:** `CYCLE-V12.0-PARETO-CENTENNIAL` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `519`
+- **Valid Time:** `2026-12-26T22:32:48Z` | **Tx Time:** `2026-12-26T22:32:48Z`
+- **Merkle Link:** `2526502a49dc` → `9c2d187a25c6`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-67_PARETO_NOISY_SENSOR_CENTENNIAL_V120` (`ENR=1.0000`, `spurious=0`, `centennial_conj_auto_100_certified=True`, `total_theorems_indexed=101`, `gcs_sidecar_hot_reload_verified=True`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
 
 ---

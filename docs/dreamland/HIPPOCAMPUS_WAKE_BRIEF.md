@@ -1,36 +1,36 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `HW-02D tetrahedral 4+1 centroid IM72D128V01 active chirp echo parity CONJ-AUTO-96 CONJ-AUTO-97 CONJ-AUTO-98`
-- **Journal Merkle Head:** `1f528da2c03e4bb3`
-- **Capsule SHA-256:** `fa02e838f4a53293` (prev `27172ff892d4`)
+- **Query:** `Pareto noisy sensor collider rational lattice snapping CONJ-AUTO-99 CONJ-AUTO-100 CONJ-AUTO-101 GCS hot-reload`
+- **Journal Merkle Head:** `90cb30b8b5ab2622`
+- **Capsule SHA-256:** `b7a802ea98fe8acb` (prev `fa02e838f4a5`)
 - **Elapsed Silence Since Calibration:** `0.10` hr
-- **SVD Null-Space Core:** `d_in=512`, `625` writes → rank `64` (`-90.7%`, energy `100.0000%`, `core_drift=1.39e-14`, `leak=1.50e-16`)
+- **SVD Null-Space Core:** `d_in=512`, `643` writes → rank `64` (`-91.0%`, energy `100.0000%`, `core_drift=1.42e-14`, `leak=2.73e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
 | Theorem | Wake Score | Taste `T(phi)` | `Delta_r_SVD` | Expression |
 | :--- | ---: | ---: | ---: | :--- |
-| **`CONJ-AUTO-98`** | `0.7089` | `0.3935` | `1.4600` | `TET_pw_tau1(ux,uy,uz,a) + TET_pw_tau2(ux,uy,uz,a) + TET_pw_tau3(ux,uy,uz,a) + TET_pw_tau4(ux,uy,uz,a) == 0` |
-| **`CONJ-AUTO-83`** | `0.6315` | `0.5382` | `0.2980` | `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` |
-| **`CONJ-AUTO-41`** | `0.6063` | `0.4858` | `1.4600` | `G6_regime_class(lam, mu, q, p) == (-1 if (lam < mu) else (0 if (lam == mu) else 1))` |
-| **`CONJ-AUTO-73`** | `0.6032` | `0.4792` | `0.1891` | `U_byz_tri_isolation(a, b, c) == 2 * a * a + 2 * b * b + 2 * c * c` |
-| **`CONJ-AUTO-47`** | `0.6012` | `0.4751` | `0.7177` | `DYN_g8_session3_wedge(lam1, lam2, lam3, q1, p1, q2, p2) == lam1 * lam2 * lam3 * (q1 * p2 - p1 * q2)` |
+| **`CONJ-AUTO-87`** | `0.8055` | `0.7872` | `5.3142` | `DYN_cayley_spin_sq(wx, wy, wz, vx, vy, vz) == VEC3_norm_sq(vx, vy, vz) + 2 * ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz))) + ((VEC3_norm_sq(wx, wy, wz) ** 2) * VEC3_norm_sq(vx, vy, vz))` |
+| **`CONJ-AUTO-71`** | `0.6426` | `0.4081` | `0.1521` | `U_byz_pair_energy(a, b) == a * a + b * b` |
+| **`CONJ-AUTO-44`** | `0.6304` | `0.4871` | `1.0024` | `DYN_g7_session2_wedge(lam1, lam2, q1, p1, q2, p2) == lam1 * lam2 * (q1 * p2 - p1 * q2)` |
+| **`CONJ-AUTO-40`** | `0.6302` | `0.3436` | `0.4998` | `G6_wedge_flow(lam, q1, p1, q2, p2) == lam * (q1 * p2 - p1 * q2)` |
+| **`CONJ-AUTO-45`** | `0.6056` | `0.3911` | `0.2027` | `DYN_g7_session2_commute(lam1, lam2, q1, p1, q2, p2) == DYN_g7_session2_wedge(lam1, lam2, q1, p1, q2, p2)` |
 
 ## 2. Applicable Callable Meta-Operators
 
-- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.2826`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
-- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.2826`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
-- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.2826`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
-- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.2826`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
-- **`MOP_66_DC_MACRO_58425F`** (`gen=22`, res=`0.2485`): `DC_macro_58425f(_v0)`
+- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.8599`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
+- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.8599`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
+- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.8599`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
+- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.8599`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
+- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.8599`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 
-- **`V61_REF_TRI_WEDGE_UNSCALED_PARITY`** (sim=`0.8165`): Refuted V61_REF_TRI_WEDGE_UNSCALED_PARITY (v6.1 Sovereign Play Skeptic) — witness `a=1, b=1, c=2 (12 != 10)`
-- **`JRN-0003`** (sim=`0.7071`): Pentagonal Prefix Mirage vs. Pyramidal Odd Sum — witness `3`
-- **`G10_SYMMETRIC_EXTERIOR_PRIOR`** (sim=`0.5000`): Refuted G10_SYMMETRIC_EXTERIOR_PRIOR — witness `lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (-1 != 1)`
-- **`G9_SYMMETRIC_EXTERIOR_PRIOR`** (sim=`0.5000`): Refuted G9_SYMMETRIC_EXTERIOR_PRIOR — witness `lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (-1 != 1)`
-- **`MOP05_NAIVE_PHASE_SIGN_PRIOR`** (sim=`0.5000`): Epoch 5 Refuted Naive Prior — MOP05_NAIVE_PHASE_SIGN_PRIOR — witness `1`
+- **`TASTE_PRUNE_EP2_FIXED_D2_SLICE`** (sim=`0.8362`): Ep 2 Taste-Pruned — TASTE_PRUNE_EP2_FIXED_D2_SLICE — witness `FIXED_SLICE_OF_HIGHER_VARIATE_LAW`
+- **`TASTE_PRUNE_EP3_SCALAR_DUP`** (sim=`0.7017`): Ep 3 Taste-Pruned — TASTE_PRUNE_EP3_SCALAR_DUP — witness `SCALAR_DUPLICATE_COROLLARY`
+- **`JRN-0054`** (sim=`0.6649`): Self-Audit Refutation of v2.4 15-Item First-Allowance Cart — witness `recorded`
+- **`PLAN-50_RANK42_TREADMILL_VETO`** (sim=`0.6548`): Vetoed PLAN-50_RECURSIVE_CHAIN6_SEMIGROUP_CLOSURE (Rank-42 Spectral Treadmill) — witness `Rank-42 plateau across 275->342 writes; E_innov(Gen-11)=0.0164 < tau_innov=0.1595 < E_innov(pivot)=1.0000`
+- **`JRN-0004`** (sim=`0.6544`): Euler's Forty-Step Prime Illusion — witness `40`
 
 ## 4. Chronos Proper-Time Belief-Decay Uncertainty Intervals
 
