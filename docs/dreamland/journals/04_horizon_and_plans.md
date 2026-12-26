@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `189` · **Merkle Head:** `03c8bcfe73ad04e3`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `192` · **Merkle Head:** `3c3ed9a5a69ca1cc`
 
 ---
 
@@ -2082,5 +2082,38 @@ Status `ACTIVE` for `PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11` (`ENR=1.0000`, 
 - **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
 
 Status `FULFILLED` for `PLAN-64_TEMPORAL_TRAJECTORY_PHYSICS_Z3_V11` (`ENR=1.0000`, `spurious=0`, `3` trajectory laws proved with Z3, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0496` — PROPOSED — PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111
+
+- **Cycle:** `CYCLE-V11.1-EMBODIED-ACTUATOR-HIL` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `496`
+- **Valid Time:** `2026-12-26T20:51:54Z` | **Tx Time:** `2026-12-26T20:51:54Z`
+- **Merkle Link:** `3c8687df84f2` → `03207e74209f`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111` (`ENR=1.0000`, `spurious=0`, `hw_log_pii_scrub_verified=true`, `watchdog_deadman_cutoff_verified=true`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0497` — ACTIVE — PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111
+
+- **Cycle:** `CYCLE-V11.1-EMBODIED-ACTUATOR-HIL` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `497`
+- **Valid Time:** `2026-12-26T20:51:54Z` | **Tx Time:** `2026-12-26T20:51:54Z`
+- **Merkle Link:** `03207e74209f` → `2a1d3dc916ba`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111` (`ENR=1.0000`, `spurious=0`, `hw_log_pii_scrub_verified=true`, `watchdog_deadman_cutoff_verified=true`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0498` — FULFILLED — PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111
+
+- **Cycle:** `CYCLE-V11.1-EMBODIED-ACTUATOR-HIL` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `498`
+- **Valid Time:** `2026-12-26T20:51:54Z` | **Tx Time:** `2026-12-26T20:51:54Z`
+- **Merkle Link:** `2a1d3dc916ba` → `b99c836b0e68`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111` (`ENR=1.0000`, `spurious=0`, `hw_log_pii_scrub_verified=true`, `watchdog_deadman_cutoff_verified=true`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
 
 ---

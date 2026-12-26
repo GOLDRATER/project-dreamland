@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `142` · **Merkle Head:** `03c8bcfe73ad04e3`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `143` · **Merkle Head:** `3c3ed9a5a69ca1cc`
 
 ---
 
@@ -1601,5 +1601,16 @@ Non-central lateral velocity kick conserves angular momentum x*vy - y*vx. Witnes
 - **Metadata:** `{"certificate_sha256":"7fca628057b6e0407cdeaa2b97cb149866734185697c82af30234d0c19722ea1","description":"Wrong-sign spin update L' = L + w*(L) breaks Casimir norm ||L||^2","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V11-MIRAGE-BROKEN-CAYLEY-SIGN","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'lx': '0', 'ly': '0', 'lz': '0', 'w': '1/2'}","z3_used":true}`
 
 Wrong-sign spin update L' = L + w*(L) breaks Casimir norm ||L||^2. Witness: `{'lx': '0', 'ly': '0', 'lz': '0', 'w': '1/2'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0494` — Refuted RES-V111-MIRAGE-SMALL-ANGLE-UNFORCED (v11.1 Passive Linear Mirage)
+
+- **Cycle:** `CYCLE-V11.1-EMBODIED-ACTUATOR-HIL` | **Volume:** `VOL-II_FAILURES` | **Seq:** `494`
+- **Valid Time:** `2026-12-26T20:51:54Z` | **Tx Time:** `2026-12-26T20:51:54Z`
+- **Merkle Link:** `f742c56f23bb` → `460da8b6de09`
+- **Metadata:** `{"certificate_sha256":"9e6f2e148bc07970e170800f4ffc771a8c0e92416df3ba432278366254d490ea","description":"Passive unforced small-angle law fails under active bounded torque excitation","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V111-MIRAGE-SMALL-ANGLE-UNFORCED","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'J': '0', 'h': '-1', 'k': '-1', 'q': '0', 'u': '-1', 'w': '0'}","z3_used":true}`
+
+Passive unforced small-angle law fails under active bounded torque excitation. Witness: `{'J': '0', 'h': '-1', 'k': '-1', 'q': '0', 'u': '-1', 'w': '0'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
 
 ---

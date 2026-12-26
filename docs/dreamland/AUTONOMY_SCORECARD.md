@@ -1,3 +1,18 @@
+# Project Dreamland v11.1 Autonomy Scorecard (`CYCLE-V11.1-EMBODIED-ACTUATOR-HIL`)
+
+- **Merkle Head:** `3c3ed9a5a69ca1ccc6cc6bea3aa0c8b7e03dbed5d4b8aef56d7951a0fd3a79df` (`499` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9512`, `ENR=1.0000`, `OGSI=1.0000`, `CPRR=0.7200`, `WADR=0.9850`, `PSC=27.60 bits`
+- **Active Causal Laws Proved:** `1` (`CONJ-AUTO-95`, taste `0.7950 >= 0.55`, Fisher gain `+60.89 bits`)
+- **Passive Mirages Refuted (Vol II):** `1` (Z3 SMT witnessed)
+- **Noise Decoys Abstained / Spurious:** `2` / `0`
+- **Embodied Safety & PII Audit:** `watchdog_deadman_cutoff_verified=True` (`<= 100 ms`), `plant_state=QUIESCENT`, `|w_final|=0.0281 rad/s`, `hw_log_pii_scrub_verified=True` (`9` files, `0` violations)
+- **5-Lobe Spectral Effective Rank:** `erank=112.92/480` (`23.53% < 100%`, drift `1.451e-14`)
+- **Monotonic Counters:** `max_plan_id=65`, `max_mop_id=71`
+- **Two-Tier Pytest:** fast `293` passed (`13.49s <= 15.0s`), deep `23` passed (`12.53s <= 120.0s`)
+- **Quarantine & FinOps:** `PLAN-59` in `QUARANTINED_EMPIRICAL`, `$0.00` hardware spend, `human_fiduciary_signoff_required=true`
+
+<!-- DREAMLAND_V111_HEADER_END -->
+
 # Project Dreamland v11.0 Autonomy Scorecard (`CYCLE-V11.0-TEMPORAL-TRAJECTORY-Z3`)
 
 - **Merkle Head:** `03c8bcfe73ad04e38c5eea3de64d95b02b61817f58170b9b5dac0ff61b2b5a74` (`492` entries, verified=`True`)

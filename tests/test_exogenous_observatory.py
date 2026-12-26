@@ -28,6 +28,7 @@ def v10_obs_result() -> dict[str, object]:
     )
 
 
+@pytest.mark.deep
 def test_observatory_discovers_3_blind_laws_and_abstains_on_all_decoys(
     v10_obs_result: dict[str, object],
 ) -> None:
@@ -38,6 +39,7 @@ def test_observatory_discovers_3_blind_laws_and_abstains_on_all_decoys(
     assert v10_obs_result["enr_zero_leakage_verified"] is True
 
 
+@pytest.mark.deep
 def test_observatory_all_laws_meet_taste_055_and_biba_promotion(
     v10_obs_result: dict[str, object],
 ) -> None:
@@ -50,6 +52,7 @@ def test_observatory_all_laws_meet_taste_055_and_biba_promotion(
         assert p["taint_in"] == 3 and p["taint_out"] == 0
 
 
+@pytest.mark.deep
 def test_observatory_mints_monotonic_mop_65_plus_and_preserves_plan_59(
     v10_obs_result: dict[str, object],
 ) -> None:
@@ -60,6 +63,7 @@ def test_observatory_mints_monotonic_mop_65_plus_and_preserves_plan_59(
     assert v10_obs_result["tier_v4_stereo_quarantine_preserved"] is True
 
 
+@pytest.mark.deep
 def test_observatory_theorem_ids_start_at_conj_auto_89(
     v10_obs_result: dict[str, object],
 ) -> None:
@@ -70,6 +74,7 @@ def test_observatory_theorem_ids_start_at_conj_auto_89(
     assert all(t.mutant_kill_ratio == 1.0 for t in thms)
 
 
+@pytest.mark.deep
 def test_observatory_lie_matrix_quartet_all_proved(
     v10_obs_result: dict[str, object],
 ) -> None:

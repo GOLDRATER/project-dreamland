@@ -1538,6 +1538,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.open_horizon_v10_telemetry = dict(oh10) if isinstance(oh10, Mapping) else None
     tp11 = getattr(proto, "temporal_physics_v11_telemetry", None)
     clone.temporal_physics_v11_telemetry = dict(tp11) if isinstance(tp11, Mapping) else None
+    e111 = getattr(proto, "embodied_v111_telemetry", None)
+    clone.embodied_v111_telemetry = dict(e111) if isinstance(e111, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1639,6 +1641,7 @@ class EpistemicHippocampusBridge:
         )
         self.open_horizon_v10_telemetry: dict[str, Any] | None = None
         self.temporal_physics_v11_telemetry: dict[str, Any] | None = None
+        self.embodied_v111_telemetry: dict[str, Any] | None = None
         self.max_plan_id: int = 62
         self.max_mop_id: int = 64
         self.cortical_5_lobe_atlas: dict[str, Any] | None = None
@@ -2445,6 +2448,8 @@ class EpistemicHippocampusBridge:
                 static["open_horizon_v10_telemetry"] = dict(self.open_horizon_v10_telemetry)  # type: ignore[arg-type]
             if getattr(self, "temporal_physics_v11_telemetry", None) is not None:
                 static["temporal_physics_v11_telemetry"] = dict(self.temporal_physics_v11_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "embodied_v111_telemetry", None) is not None:
+                static["embodied_v111_telemetry"] = dict(self.embodied_v111_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -2973,6 +2978,9 @@ def project_hippocampus_query_from_sidecars(
     raw_tp11 = svd_core_doc.get("temporal_physics_v11_telemetry")
     if isinstance(raw_tp11, Mapping):
         result["temporal_physics_v11_telemetry"] = dict(raw_tp11)
+    raw_e111 = svd_core_doc.get("embodied_v111_telemetry")
+    if isinstance(raw_e111, Mapping):
+        result["embodied_v111_telemetry"] = dict(raw_e111)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(raw_atlas, Mapping):

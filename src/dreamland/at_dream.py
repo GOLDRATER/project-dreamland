@@ -2730,6 +2730,16 @@ class AtDreamSovereignEngine:
                 "overlay_generation": new_gen,
                 "hardware_spend_usd": 0.0,
             },
+            "embodied_hil_bridge": {
+                "protocol": "DRP-HIL/1.0",
+                "crc": "CRC-16-CCITT",
+                "hw02_taint_level": 3,
+                "watchdog_timeout_ms": 100.0,
+                "u_max_pwm": 0.65,
+                "omega_safe_rad_s": 18.0,
+                "hardware_spend_usd": 0.0,
+                "tier_v4_stereo_quarantine_preserved": True,
+            },
         }
 
     def isolate_byzantine_sensors(
@@ -3041,10 +3051,21 @@ class AtDreamSovereignEngine:
                         kwargs.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
                     ),
                 )
-            return dock.enter_tier_v4_empirical_standby(
+            res_dock = dock.enter_tier_v4_empirical_standby(
                 frames=kwargs.get("frames"),
                 require_hardware_attested=bool(kwargs.get("require_hardware_attested", True)),
             )
+            if isinstance(res_dock, dict):
+                res_dock.setdefault(
+                    "embodied_hil_bridge",
+                    {
+                        "protocol": "DRP-HIL/1.0",
+                        "hw02_taint_level": 3,
+                        "watchdog_timeout_ms": 100.0,
+                        "hardware_spend_usd": 0.0,
+                    },
+                )
+            return res_dock
         if m == "PROOF_KERNEL":
             from dreamland.ast_mdl import ConceptLibrary, SandboxViolation as AstMdlSandboxViolation
             from dreamland.proof_kernel import PiecewisePolyhedralBranchProver, RetroactiveRegistryCertifier
