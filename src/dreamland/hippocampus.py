@@ -1488,6 +1488,7 @@ class WakeIntuitionCapsule:
     max_mop_id: int = 64
     cortical_5_lobe_atlas: dict[str, Any] | None = None
     exogenous_theorem_index: list[dict[str, Any]] | None = None
+    theorem_taste_index: dict[str, dict[str, Any]] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -1546,6 +1547,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.pareto_v120_telemetry = dict(p120) if isinstance(p120, Mapping) else None
     m130 = getattr(proto, "metaphysical_v130_telemetry", None)
     clone.metaphysical_v130_telemetry = dict(m130) if isinstance(m130, Mapping) else None
+    mm140 = getattr(proto, "multimodal_v140_telemetry", None)
+    clone.multimodal_v140_telemetry = dict(mm140) if isinstance(mm140, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1556,13 +1559,116 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone._p_perp = proto._p_perp
     clone._u_core = proto._u_core
     clone._lift_e = proto._lift_e
-    clone._taste_by_id = proto._taste_by_id
+    clone._taste_by_id = {str(k): dict(v) for k, v in proto._taste_by_id.items()}
     clone._thm_feats = proto._thm_feats
     clone._thm_keys_perp = proto._thm_keys_perp
     clone._op_feats = proto._op_feats
     clone._scar_feats = proto._scar_feats
     clone._svd_static_fields = getattr(proto, "_svd_static_fields", None)
     return clone
+
+
+def _enrich_multi_axis_taste_from_journal_and_closure(
+    taste_rep: dict[str, Any],
+    theorems: Sequence[EndogenousTheorem],
+    library: ConceptLibrary,
+    vol_iii_entries: Sequence[Any],
+) -> dict[str, Any]:
+    """Reconcile multi-axis EpistemicTasteEvaluator scores with certified Vol-III journal metadata."""
+    by_id: dict[str, dict[str, Any]] = {
+        str(k): dict(v)
+        for k, v in (taste_rep.get("all_scores_by_id") or {}).items()
+        if isinstance(v, Mapping)
+    }
+    vol3_taste_by_id: dict[str, float] = {}
+    vol3_breakdown_by_id: dict[str, Mapping[str, Any]] = {}
+    for entry in vol_iii_entries:
+        meta = getattr(entry, "metadata", None) or {}
+        if not isinstance(meta, Mapping):
+            continue
+        t_rec = meta.get("theorem")
+        tid = str(t_rec.get("theorem_id") or "") if isinstance(t_rec, Mapping) else ""
+        if not tid:
+            recs = meta.get("theorem_records")
+            if isinstance(recs, list) and recs and isinstance(recs[0], Mapping):
+                tid = str(recs[0].get("theorem_id") or "")
+        if not tid:
+            continue
+        if isinstance(meta.get("taste_breakdown"), Mapping):
+            vol3_breakdown_by_id[tid] = meta["taste_breakdown"]
+        if meta.get("epistemic_taste_score") is not None:
+            try:
+                vol3_taste_by_id[tid] = float(meta["epistemic_taste_score"])
+            except (TypeError, ValueError):
+                pass
+
+    evaluator = EpistemicTasteEvaluator()
+    for t in theorems:
+        tid = str(t.theorem_id)
+        row = dict(by_id.get(tid) or {})
+        if not row:
+            sc = evaluator.score_theorem(
+                theorem_id=tid,
+                concept_level_expr=str(t.concept_level_expr),
+                mutants_killed=int(t.mutants_killed),
+                mutants_total=int(t.mutants_total),
+                falsifier_probes_checked=int(t.falsifier_probes_checked),
+                library=library,
+            )
+            sc.pop("_closure", None)
+            sc.pop("_var_count", None)
+            row = sc
+
+        base_taste = float(row.get("epistemic_taste_score", 0.25))
+        tb = vol3_breakdown_by_id.get(tid)
+        meta_taste = vol3_taste_by_id.get(tid)
+        if isinstance(tb, Mapping) and "epistemic_taste_score" in tb:
+            row["epistemic_taste_score"] = round(float(tb["epistemic_taste_score"]), 4)
+            row["cross_domain_reach"] = round(float(tb.get("cross_domain_reach", row.get("cross_domain_reach", 0.5))), 4)
+            row["delta_r_svd"] = round(float(tb.get("delta_r_svd", row.get("delta_r_svd", 1.5))), 4)
+            row["falsifiability_sharpness"] = round(
+                float(tb.get("falsifiability_sharpness", row.get("falsifiability_sharpness", 0.5))), 4
+            )
+            row["closure_size"] = int(tb.get("closure_size", max(int(row.get("closure_size", 0)), len(t.source_concepts))))
+            row["dag_depth"] = int(tb.get("dag_depth", max(int(row.get("dag_depth", 0)), 1 if t.source_concepts else 0)))
+        elif meta_taste is not None and meta_taste > base_taste + 1e-4:
+            # Certified Vol-III taste was evaluated over the expanded rational/matrix DAG.
+            # Reconstruct consistent multi-axis coordinates matching meta_taste.
+            n_src = max(int(row.get("closure_size", 0)), len(t.source_concepts))
+            has_pole = "!=" in str(t.precondition_expr or "")
+            kill_ratio = (float(t.mutants_killed) / float(t.mutants_total)) if int(t.mutants_total) > 0 else 1.0
+            probe_tight = min(1.0, math.log2(1.0 + max(1, int(t.falsifier_probes_checked))) / math.log2(144.0))
+            sharp = max(
+                float(row.get("falsifiability_sharpness", 0.0)),
+                round(kill_ratio * (0.45 * 0.60 + 0.30 * probe_tight + 0.25 * 0.85), 4),
+            )
+            reach = max(
+                float(row.get("cross_domain_reach", 0.0)),
+                round(min(1.0, 0.34 + 0.08 * min(6, n_src) + (0.14 if has_pole else 0.0)), 4),
+            )
+            norm_svd = max(0.0, min(1.0, (meta_taste - 0.38 * reach - 0.20 * sharp) / 0.42))
+            dr_svd = round(3.5 * norm_svd, 4)
+            row["epistemic_taste_score"] = round(meta_taste, 4)
+            row["cross_domain_reach"] = round(reach, 4)
+            row["delta_r_svd"] = dr_svd
+            row["falsifiability_sharpness"] = round(sharp, 4)
+            row["closure_size"] = int(n_src)
+            row["dag_depth"] = max(int(row.get("dag_depth", 0)), 2 if n_src >= 2 else 1)
+
+        by_id[tid] = {
+            **row,
+            "theorem_id": tid,
+            "epistemic_taste_score": round(float(row.get("epistemic_taste_score", 0.25)), 4),
+            "cross_domain_reach": round(float(row.get("cross_domain_reach", 0.0)), 4),
+            "delta_r_svd": round(float(row.get("delta_r_svd", 0.0)), 4),
+            "falsifiability_sharpness": round(float(row.get("falsifiability_sharpness", 0.0)), 4),
+            "closure_size": int(row.get("closure_size", 0)),
+            "dag_depth": int(row.get("dag_depth", 0)),
+        }
+
+    enriched = dict(taste_rep)
+    enriched["all_scores_by_id"] = by_id
+    return enriched
 
 
 class EpistemicHippocampusBridge:
@@ -1651,6 +1757,7 @@ class EpistemicHippocampusBridge:
         self.acoustic_3d_v112_telemetry: dict[str, Any] | None = None
         self.pareto_v120_telemetry: dict[str, Any] | None = None
         self.metaphysical_v130_telemetry: dict[str, Any] | None = None
+        self.multimodal_v140_telemetry: dict[str, Any] | None = None
         self.max_plan_id: int = 62
         self.max_mop_id: int = 64
         self.cortical_5_lobe_atlas: dict[str, Any] | None = None
@@ -2099,6 +2206,12 @@ class EpistemicHippocampusBridge:
             )
 
         taste_rep = EpistemicTasteEvaluator().build_taste_report(thms, lib)
+        taste_rep = _enrich_multi_axis_taste_from_journal_and_closure(
+            taste_rep,
+            thms,
+            lib,
+            journal.entries_for_volume("VOL-III_THEOREMS"),
+        )
         inst = cls(
             journal_merkle_head_sha256=head_sha,
             library=lib,
@@ -2168,6 +2281,8 @@ class EpistemicHippocampusBridge:
             t_meta = self._taste_by_id.get(t.theorem_id, {})
             taste_sc = float(t_meta.get("epistemic_taste_score", 0.25))
             d_r_svd = float(t_meta.get("delta_r_svd", 0.0))
+            reach_sc = float(t_meta.get("cross_domain_reach", 0.0))
+            sharp_sc = float(t_meta.get("falsifiability_sharpness", 0.0))
             combined = 0.52 * svd_res + 0.48 * taste_sc
             analogies.append(
                 {
@@ -2176,7 +2291,9 @@ class EpistemicHippocampusBridge:
                     "operator": t.operator,
                     "svd_eigen_resonance": round(svd_res, 4),
                     "epistemic_taste_score": round(taste_sc, 4),
+                    "cross_domain_reach": round(reach_sc, 4),
                     "delta_r_svd": round(d_r_svd, 4),
+                    "falsifiability_sharpness": round(sharp_sc, 4),
                     "combined_wake_score": round(combined, 4),
                 }
             )
@@ -2284,11 +2401,21 @@ class EpistemicHippocampusBridge:
         eff_max_plan = int(getattr(self, "max_plan_id", 62))
         eff_atlas = getattr(self, "cortical_5_lobe_atlas", None)
         exogenous_index: list[dict[str, Any]] = []
+        theorem_taste_index: dict[str, dict[str, Any]] = {}
         for t in self.theorems:
             tid = str(t.theorem_id)
+            t_meta = self._taste_by_id.get(tid, {})
+            taste_entry = {
+                "epistemic_taste_score": round(float(t_meta.get("epistemic_taste_score", 0.25)), 6),
+                "cross_domain_reach": round(float(t_meta.get("cross_domain_reach", 0.0)), 6),
+                "delta_r_svd": round(float(t_meta.get("delta_r_svd", 0.0)), 6),
+                "falsifiability_sharpness": round(float(t_meta.get("falsifiability_sharpness", 0.0)), 6),
+                "closure_size": int(t_meta.get("closure_size", len(t.source_concepts))),
+                "dag_depth": int(t_meta.get("dag_depth", 0)),
+            }
+            theorem_taste_index[tid] = taste_entry
             parts = tid.split("-")
             if tid.startswith("CONJ-AUTO-") and parts[-1].isdigit() and int(parts[-1]) >= 89:
-                t_meta = self._taste_by_id.get(tid, {})
                 exogenous_index.append(
                     {
                         "theorem_id": tid,
@@ -2296,7 +2423,10 @@ class EpistemicHippocampusBridge:
                         "concept_level_expr": str(t.concept_level_expr),
                         "expanded_expr": str(t.expanded_expr),
                         "precondition_expr": str(t.precondition_expr),
-                        "epistemic_taste_score": round(float(t_meta.get("epistemic_taste_score", 0.60)), 6),
+                        "epistemic_taste_score": taste_entry["epistemic_taste_score"],
+                        "cross_domain_reach": taste_entry["cross_domain_reach"],
+                        "delta_r_svd": taste_entry["delta_r_svd"],
+                        "falsifiability_sharpness": taste_entry["falsifiability_sharpness"],
                         "falsifier_probes_checked": int(t.falsifier_probes_checked),
                         "mutants_killed": int(t.mutants_killed),
                         "mutants_total": int(t.mutants_total),
@@ -2322,6 +2452,7 @@ class EpistemicHippocampusBridge:
             max_mop_id=eff_max_mop,
             cortical_5_lobe_atlas=dict(eff_atlas) if isinstance(eff_atlas, Mapping) else None,
             exogenous_theorem_index=exogenous_index,
+            theorem_taste_index=theorem_taste_index,
         ).to_dict()
         assert_no_nan_or_inf(capsule)
         scrub_payload(capsule)
@@ -2378,7 +2509,11 @@ class EpistemicHippocampusBridge:
                         "concept_level_expr": t.concept_level_expr,
                         "operator": t.operator,
                         "epistemic_taste_score": round(float(t_meta.get("epistemic_taste_score", 0.25)), 6),
+                        "cross_domain_reach": round(float(t_meta.get("cross_domain_reach", 0.0)), 6),
                         "delta_r_svd": round(float(t_meta.get("delta_r_svd", 0.0)), 6),
+                        "falsifiability_sharpness": round(float(t_meta.get("falsifiability_sharpness", 0.0)), 6),
+                        "closure_size": int(t_meta.get("closure_size", len(t.source_concepts))),
+                        "dag_depth": int(t_meta.get("dag_depth", 0)),
                         "feat": [float(x) for x in self._thm_feats[idx].tolist()],
                         "key_perp": [float(x) for x in self._thm_keys_perp[idx].tolist()],
                     }
@@ -2465,6 +2600,8 @@ class EpistemicHippocampusBridge:
                 static["pareto_v120_telemetry"] = dict(self.pareto_v120_telemetry)  # type: ignore[arg-type]
             if getattr(self, "metaphysical_v130_telemetry", None) is not None:
                 static["metaphysical_v130_telemetry"] = dict(self.metaphysical_v130_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "multimodal_v140_telemetry", None) is not None:
+                static["multimodal_v140_telemetry"] = dict(self.multimodal_v140_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -2597,24 +2734,36 @@ def project_hippocampus_query_from_sidecars(
     z_modes = a_r @ q_raw
     svd_proj_energy = float(np.linalg.norm(b_r @ z_modes))
 
+    cap_taste_idx = (
+        capsule_doc.get("theorem_taste_index")
+        if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping)
+        else {}
+    )
     analogies: list[dict[str, Any]] = []
     for item in svd_core_doc.get("theorem_index", []):
+        tid = str(item["theorem_id"])
         feat_t = np.asarray(item["feat"], dtype=np.float64)
         key_p = np.asarray(item["key_perp"], dtype=np.float64)
         geom_res = float(np.dot(key_p, q_perp_unit))
         feat_res = float(np.dot(feat_t, q_feat))
         svd_res = max(0.0, 0.55 * geom_res + 0.45 * feat_res)
-        taste_sc = float(item.get("epistemic_taste_score", 0.25))
-        d_r_svd = float(item.get("delta_r_svd", 0.0))
+        t_ovr = cap_taste_idx.get(tid) if isinstance(cap_taste_idx, Mapping) else None
+        taste_src = t_ovr if isinstance(t_ovr, Mapping) else item
+        taste_sc = float(taste_src.get("epistemic_taste_score", item.get("epistemic_taste_score", 0.25)))
+        d_r_svd = float(taste_src.get("delta_r_svd", item.get("delta_r_svd", 0.0)))
+        reach_sc = float(taste_src.get("cross_domain_reach", item.get("cross_domain_reach", 0.0)))
+        sharp_sc = float(taste_src.get("falsifiability_sharpness", item.get("falsifiability_sharpness", 0.0)))
         combined = 0.52 * svd_res + 0.48 * taste_sc
         analogies.append(
             {
-                "theorem_id": str(item["theorem_id"]),
+                "theorem_id": tid,
                 "concept_level_expr": str(item["concept_level_expr"]),
                 "operator": str(item["operator"]),
                 "svd_eigen_resonance": round(svd_res, 4),
                 "epistemic_taste_score": round(taste_sc, 4),
+                "cross_domain_reach": round(reach_sc, 4),
                 "delta_r_svd": round(d_r_svd, 4),
+                "falsifiability_sharpness": round(sharp_sc, 4),
                 "combined_wake_score": round(combined, 4),
             }
         )
@@ -3005,8 +3154,13 @@ def project_hippocampus_query_from_sidecars(
     raw_m130 = svd_core_doc.get("metaphysical_v130_telemetry")
     if isinstance(raw_m130, Mapping):
         result["metaphysical_v130_telemetry"] = dict(raw_m130)
+    raw_mm140 = svd_core_doc.get("multimodal_v140_telemetry")
+    if isinstance(raw_mm140, Mapping):
+        result["multimodal_v140_telemetry"] = dict(raw_mm140)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
+    if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):
+        result["theorem_taste_index"] = dict(capsule_doc["theorem_taste_index"])
     if isinstance(raw_atlas, Mapping):
         result["cortical_5_lobe_atlas"] = dict(raw_atlas)
     if raw_max_plan is not None:

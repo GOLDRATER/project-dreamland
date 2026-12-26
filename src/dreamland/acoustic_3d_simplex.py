@@ -818,6 +818,164 @@ class TetrahedralAcousticObservatory:
         return out
 
 
+def verify_rp2350_pio_pdm_firmware(repo_root: str | Path | None = None) -> dict[str, Any]:
+    """Cycle-accurately verify HW-02D RP2350 3-lane PIO PDM, CIC, FM-chirp & DRP-HIL/1.0 firmware."""
+    from dream_mcp.scrubber import scrub_text
+
+    candidates: list[Path] = []
+    if repo_root is not None:
+        candidates.append(Path(repo_root) / "firmware" / "rp2350_tetra_pdm_bridge")
+    here = Path(__file__).resolve()
+    candidates.extend(
+        [
+            Path.cwd() / "firmware" / "rp2350_tetra_pdm_bridge",
+            here.parents[2] / "firmware" / "rp2350_tetra_pdm_bridge",
+            Path("/app/firmware/rp2350_tetra_pdm_bridge"),
+        ]
+    )
+    fw_dir = next((c for c in candidates if c.is_dir()), candidates[0])
+    pio_path = fw_dir / "tetra_pdm_3lane.pio"
+    hdr_path = fw_dir / "tetra_cic_chirp_dsp.h"
+    cpp_path = fw_dir / "rp2350_tetra_pdm_bridge.cpp"
+    cmake_path = fw_dir / "CMakeLists.txt"
+
+    failures: list[str] = []
+    for p in (pio_path, hdr_path, cpp_path, cmake_path):
+        if not p.is_file():
+            failures.append(f"Missing firmware file: {p.name}")
+    if failures:
+        return {
+            "ok": False,
+            "rp2350_pio_pdm_firmware_verified": False,
+            "firmware_dir": str(fw_dir),
+            "failures": failures,
+        }
+
+    pio_txt = pio_path.read_text(encoding="utf-8")
+    hdr_txt = hdr_path.read_text(encoding="utf-8")
+    cpp_txt = cpp_path.read_text(encoding="utf-8")
+    cmake_txt = cmake_path.read_text(encoding="utf-8")
+
+    # 1. Scrub check across all firmware sources
+    for fname, body in (
+        ("tetra_pdm_3lane.pio", pio_txt),
+        ("tetra_cic_chirp_dsp.h", hdr_txt),
+        ("rp2350_tetra_pdm_bridge.cpp", cpp_txt),
+        ("CMakeLists.txt", cmake_txt),
+    ):
+        try:
+            scrub_text(body, fname)
+        except Exception as exc:
+            failures.append(f"Scrubber rejected {fname}: {exc}")
+
+    # 2. Balanced delimiters on C/C++ files
+    if not _check_balanced_delimiters(hdr_txt):
+        failures.append("Unbalanced delimiters in tetra_cic_chirp_dsp.h")
+    if not _check_balanced_delimiters(cpp_txt):
+        failures.append("Unbalanced delimiters in rp2350_tetra_pdm_bridge.cpp")
+
+    # 3. Cycle-accurate parse of .wrap_target .. .wrap inside tetra_pdm_3lane.pio
+    if not re.search(r"\.program\s+tetra_pdm_3lane\b", pio_txt):
+        failures.append("Missing .program tetra_pdm_3lane directive")
+    if not re.search(r"\.side_set\s+1\b", pio_txt):
+        failures.append("Missing .side_set 1 directive")
+
+    m_wrap = re.search(r"\.wrap_target(.*?)\.wrap\b", pio_txt, flags=re.S)
+    low_cycles = 0
+    high_cycles = 0
+    in_pins_counts: list[tuple[int, int]] = []  # (side_val, bit_count)
+    if not m_wrap:
+        failures.append("Missing .wrap_target .. .wrap loop in tetra_pdm_3lane.pio")
+    else:
+        for raw_line in m_wrap.group(1).splitlines():
+            line = raw_line.split(";", 1)[0].strip()
+            if not line or line.endswith(":"):
+                continue
+            m_side = re.search(r"\bside\s+([01])\b", line)
+            if not m_side:
+                failures.append(f"PIO instruction missing sideset bit: {line!r}")
+                continue
+            side_val = int(m_side.group(1))
+            m_del = re.search(r"\[(\d+)\]", line)
+            cycles = 1 + (int(m_del.group(1)) if m_del else 0)
+            if side_val == 0:
+                low_cycles += cycles
+            else:
+                high_cycles += cycles
+            m_in = re.match(r"in\s+pins\s*,\s*(\d+)", line)
+            if m_in:
+                in_pins_counts.append((side_val, int(m_in.group(1))))
+
+    total_cycles = low_cycles + high_cycles
+    m_sys = re.search(r"TETRA_PIO_SYS_CLK_HZ\s*=\s*(\d+)", pio_txt)
+    m_div = re.search(r"TETRA_PIO_CLKDIV\s*=\s*([0-9.]+)", pio_txt)
+    m_ap = re.search(r"TETRA_PDM_AUTOPUSH_BITS\s*=\s*(\d+)", pio_txt)
+    sys_clk_hz = int(m_sys.group(1)) if m_sys else 0
+    clkdiv = float(m_div.group(1)) if m_div else 0.0
+    autopush_bits = int(m_ap.group(1)) if m_ap else 0
+    pdm_clk_hz = int(round(sys_clk_hz / (clkdiv * total_cycles))) if (sys_clk_hz > 0 and clkdiv > 0 and total_cycles > 0) else 0
+
+    if low_cycles != 4 or high_cycles != 4 or total_cycles != 8:
+        failures.append(f"Expected 4+4=8 cycle 50% duty PIO loop, got {low_cycles}+{high_cycles}={total_cycles}")
+    if pdm_clk_hz != 3_072_000:
+        failures.append(f"Expected 3072000 Hz PDM_CLK, computed {pdm_clk_hz}")
+    if in_pins_counts != [(0, 3), (1, 3)]:
+        failures.append(f"Expected atomic 3-lane L/R sampling [(0, 3), (1, 3)], got {in_pins_counts}")
+    if autopush_bits != 30:
+        failures.append(f"Expected 30-bit autopush threshold, got {autopush_bits}")
+
+    # 4. Verify CIC decimation R=32 -> 96 kHz PCM, 25-40 kHz chirp below 48 kHz Nyquist, CRC-16-CCITT & DRP-HIL/1.0
+    m_r = re.search(r"CIC_DECIMATION_R\s*=\s*(\d+)", hdr_txt)
+    m_f0 = re.search(r"CHIRP_F_START_HZ\s*=\s*(\d+)", hdr_txt)
+    m_f1 = re.search(r"CHIRP_F_END_HZ\s*=\s*(\d+)", hdr_txt)
+    cic_r = int(m_r.group(1)) if m_r else 0
+    f_start_hz = int(m_f0.group(1)) if m_f0 else 0
+    f_end_hz = int(m_f1.group(1)) if m_f1 else 0
+    pcm_fs_hz = (pdm_clk_hz // cic_r) if (pdm_clk_hz > 0 and cic_r > 0) else 0
+    nyquist_ok = pcm_fs_hz == 96_000 and f_start_hz == 25_000 and f_end_hz == 40_000 and f_end_hz < (pcm_fs_hz // 2)
+    if cic_r != 32 or not nyquist_ok:
+        failures.append(f"CIC/chirp Nyquist check failed: R={cic_r} fs={pcm_fs_hz} chirp={f_start_hz}..{f_end_hz}")
+
+    for label, pat, src in (
+        ("crc16_poly_0x1021", r"0x1021", hdr_txt),
+        ("crc16_init_0xFFFF", r"0xFFFF", hdr_txt),
+        ("drp_hil_proto", r"DRP-HIL/1\.0", cpp_txt),
+        ("hw02d_obs_type", r"HW02D_TETRA_OBS", cpp_txt),
+        ("rp2350_platform", r"PICO_PLATFORM\s+rp2350", cmake_txt),
+        ("pio_generate_header", r"pico_generate_pio_header\s*\(.*tetra_pdm_3lane\.pio", cmake_txt),
+    ):
+        if not re.search(pat, src, flags=re.S):
+            failures.append(f"Missing required firmware token: {label}")
+
+    out = {
+        "ok": len(failures) == 0,
+        "rp2350_pio_pdm_firmware_verified": len(failures) == 0,
+        "firmware_dir": "firmware/rp2350_tetra_pdm_bridge",
+        "sys_clk_hz": sys_clk_hz,
+        "clkdiv": clkdiv,
+        "low_cycles": low_cycles,
+        "high_cycles": high_cycles,
+        "total_cycles": total_cycles,
+        "duty_cycle_pct": round(100.0 * high_cycles / max(1, total_cycles), 2),
+        "pdm_clk_hz": pdm_clk_hz,
+        "data_lanes": 3,
+        "channels_captured": 5,
+        "inter_lane_skew_cycles": 0,
+        "autopush_bits": autopush_bits,
+        "cic_decimation_r": cic_r,
+        "pcm_fs_hz": pcm_fs_hz,
+        "chirp_band_hz": [f_start_hz, f_end_hz],
+        "nyquist_ok": bool(nyquist_ok),
+        "pio_sha256": _sha256_hex(pio_txt),
+        "dsp_header_sha256": _sha256_hex(hdr_txt),
+        "bridge_cpp_sha256": _sha256_hex(cpp_txt),
+        "failures": failures,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
     "HW02D_DEFAULT_EDGE_MM",
     "HW02D_SOUND_SPEED_M_S",
@@ -828,4 +986,5 @@ __all__ = [
     "solve_3d_active_chirp_localization",
     "tetra_vertices_4plus1",
     "verify_openscad_tetra_spider",
+    "verify_rp2350_pio_pdm_firmware",
 ]

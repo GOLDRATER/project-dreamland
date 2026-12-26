@@ -59,5 +59,6 @@ The `KIT_IM72D128V01_FLEX` kit supplies 5 phase-matched flex MEMS microphones pl
 
 - Parametric OpenSCAD CAD: `hardware/hw02d_tetra_acoustic_array/tetra_4plus1_mic_spider.scad`
 - Geometry, BOM & RP2350 wiring guide: `hardware/hw02d_tetra_acoustic_array/README.md`
+- Cycle-accurate RP2350 3-lane `3.072 MHz` PIO PDM + `25–40 kHz` FM-chirp DSP firmware: `firmware/rp2350_tetra_pdm_bridge/` (`tetra_pdm_3lane.pio`, `tetra_cic_chirp_dsp.h`, `rp2350_tetra_pdm_bridge.cpp`, `CMakeLists.txt`)
 - Exact proof kernel, Taint-3 ingestor & observatory: `src/dreamland/acoustic_3d_simplex.py`
-- Public CRC-verified datasets, latency histograms, and reproducible pytest suite (`tests/test_acoustic_3d_simplex.py`).
+- Public CRC-verified datasets, latency histograms, and reproducible pytest suite (`tests/test_acoustic_3d_simplex.py`, `tests/test_multimodal_wake_and_rp2350_v140.py`).

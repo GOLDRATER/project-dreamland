@@ -202,13 +202,18 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
     for rel_dir in (
         "docs/dreamland/hardware_campaigns",
         "firmware/uno_r4_dreamland_node",
+        "firmware/rp2350_tetra_pdm_bridge",
         "hardware/hw03_pendulum_rig",
         "hardware/hw02d_tetra_acoustic_array",
     ):
         d = root / rel_dir
         if d.is_dir():
             for child in sorted(d.rglob("*")):
-                if child.is_file() and child.suffix.lower() in {".md", ".ino", ".h", ".scad", ".net", ".json", ".txt"}:
+                if child.is_file() and (
+                    child.suffix.lower()
+                    in {".md", ".ino", ".h", ".pio", ".cpp", ".c", ".cmake", ".scad", ".net", ".json", ".txt"}
+                    or child.name == "CMakeLists.txt"
+                ):
                     targets.append(child)
 
     violations: list[dict[str, str]] = []

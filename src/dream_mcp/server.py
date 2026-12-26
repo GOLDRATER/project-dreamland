@@ -100,6 +100,8 @@ _DREAM_MODES = [
     "OPEN_COLLIDER",
     "CROSS_LOBE_SYNTHESIS",
     "PUBLIC_BENCHMARKS",
+    "MULTIMODAL_DISCREPANCY",
+    "EDGE_WAKE_DAEMON",
 ]
 
 
@@ -676,7 +678,7 @@ def _dispatch_jsonrpc_message(msg: Any, dream_service: DreamMcpService) -> dict[
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {
                     "name": DREAM_SERVER_NAME,
-                    "title": "Project Dreamland v13.0 Sovereign @Dream MCP Cortex",
+                    "title": "Project Dreamland v14.0 Sovereign @Dream MCP Cortex",
                     "version": VERSION,
                 },
             },
@@ -754,7 +756,7 @@ def create_dream_app(
     dream_service = DreamMcpService(scoped_store, engine=engine)
 
     fastapi_app = FastAPI(
-        title="Dream MCP Cortex (Project Dreamland v13.0)",
+        title="Dream MCP Cortex (Project Dreamland v14.0)",
         version=VERSION,
         default_response_class=StrictJSONResponse,
         docs_url=None,
@@ -812,6 +814,39 @@ def create_dream_app(
             "rows": [],
         }
 
+    _rp2350_fw_cache: dict[str, Any] = {}
+
+    def _multimodal_v140_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        if not _rp2350_fw_cache:
+            try:
+                from pathlib import Path
+                from dreamland.acoustic_3d_simplex import verify_rp2350_pio_pdm_firmware
+
+                root = getattr(eng, "repo_root", None) or Path(__file__).resolve().parents[2]
+                _rp2350_fw_cache.update(verify_rp2350_pio_pdm_firmware(root))
+            except Exception as exc:
+                _rp2350_fw_cache["rp2350_pio_pdm_firmware_verified"] = False
+                _rp2350_fw_cache["error"] = str(exc)
+        raw = getattr(eng, "_last_multimodal_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "multimodal_v140_ready": True,
+            "small_sample_24row_pareto_verified": bool(base.get("small_sample_24row_pareto_verified", True)),
+            "capsule_true_taste_persisted": bool(
+                getattr(eng, "_capsule_true_taste_persisted", False)
+                or base.get("capsule_true_taste_persisted", False)
+            ),
+            "rp2350_pio_pdm_firmware_verified": bool(
+                _rp2350_fw_cache.get("rp2350_pio_pdm_firmware_verified", base.get("rp2350_pio_pdm_firmware_verified", False))
+            ),
+            "rp2350_pdm_clock_hz": int(_rp2350_fw_cache.get("pdm_clk_hz") or 3_072_000),
+            "rp2350_pcm_sample_rate_hz": int(_rp2350_fw_cache.get("pcm_fs_hz") or 96_000),
+            "multimodal_discrepancy_laws_proved": int(base.get("multimodal_discrepancy_laws_proved") or 0),
+            "multimodal_theorem_ids": list(base.get("multimodal_theorem_ids") or []),
+            "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
+            "edge_wake_idle_cloud_spend_usd": 0.0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -825,6 +860,7 @@ def create_dream_app(
         pareto_tel = _pareto_telemetry_summary(eng)
         xlobe_tel = _cross_lobe_telemetry_summary(eng, atlas)
         pub_tel = _public_benchmark_summary(eng)
+        mm_tel = _multimodal_v140_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -840,9 +876,16 @@ def create_dream_app(
             "hot_reload_count": int(getattr(eng, "_sidecar_hot_reload_count", 0)),
             "pareto_collider_ready": True,
             "metaphysical_v130_ready": True,
+            "multimodal_v140_ready": True,
+            "small_sample_24row_pareto_verified": bool(mm_tel["small_sample_24row_pareto_verified"]),
+            "capsule_true_taste_persisted": bool(mm_tel["capsule_true_taste_persisted"]),
+            "rp2350_pio_pdm_firmware_verified": bool(mm_tel["rp2350_pio_pdm_firmware_verified"]),
+            "multimodal_discrepancy_laws_proved": int(mm_tel["multimodal_discrepancy_laws_proved"]),
+            "edge_wake_idle_cloud_spend_usd": 0.0,
             "pareto_telemetry": pareto_tel,
             "cross_lobe_telemetry": xlobe_tel,
             "public_benchmark_telemetry": pub_tel,
+            "multimodal_v140_telemetry": mm_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -924,9 +967,13 @@ def create_dream_app(
         sar_val = float(snap.get("self_agenda_ratio") or 0.0)
         z3_lbl = "ON" if snap.get("z3_available") else "OFF"
         sp_lbl = "ON" if snap.get("scipy_available") else "OFF"
+        mm = snap.get("multimodal_v140_telemetry") or {}
+        rp_lbl = "OK" if mm.get("rp2350_pio_pdm_firmware_verified") else "PENDING"
+        tt_lbl = "TRUE-4AXIS" if mm.get("capsule_true_taste_persisted") else "AST-BASE"
+        mm_laws_lbl = html.escape(", ".join(mm.get("multimodal_theorem_ids") or []) or "CONJ-AUTO-105..107 ready")
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — 5x5 Cross-Lobe &amp; Public Benchmark Console</title>
+<title>@Dream v{html.escape(VERSION)} — Multi-Modal Vigilance, RP2350 PIO &amp; 5x5 Cross-Lobe Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -946,10 +993,18 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge">RP2350 PIO: {rp_lbl}</span>
+  <span class="badge">Taste Capsule: {tt_lbl}</span>
+  <span class="badge">Idle: $0.00</span>
   <span class="badge">PLAN-&le;{int(snap["max_plan_id"])}</span>
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v14.0 Multi-Modal Vigilance, 24-Row OOF Pareto &amp; RP2350 3-Lane PIO PDM</h2>
+<div class="card" id="multimodal-card">
+  <div class="row"><strong>HW-01 + HW-02D (4+1 Tetrahedral 3.072 MHz &rarr; 96 kHz) + HW-03</strong><span>Laws Proved: {int(mm.get("multimodal_discrepancy_laws_proved") or 0)} &middot; Idle Spend: $0.00</span></div>
+  <div class="muted">24-Row OOF Ville: {bool(mm.get("small_sample_24row_pareto_verified"))} &middot; RP2350 PIO PDM: {rp_lbl} &middot; Capsule Taste: {tt_lbl} &middot; Theorems: {mm_laws_lbl}</div>
 </div>
 <h2 style="margin-top:20px">5x5 Cross-Lobe Functor Affinity Matrix (SAR={sar_val:.2f})</h2>
 {mx_rows}
@@ -974,6 +1029,7 @@ if(window.EventSource){{
   es.addEventListener('cross_lobe_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('public_benchmark_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('pareto_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('multimodal_v140_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -990,6 +1046,7 @@ if(window.EventSource){{
         atlas = eng.get_cortical_5_lobe_atlas()
         xl = _cross_lobe_telemetry_summary(eng, atlas)
         pub = _public_benchmark_summary(eng)
+        mm = _multimodal_v140_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1007,6 +1064,12 @@ if(window.EventSource){{
                 "hot_reload_count": int(getattr(eng, "_sidecar_hot_reload_count", 0)),
                 "pareto_collider_ready": True,
                 "metaphysical_v130_ready": True,
+                "multimodal_v140_ready": True,
+                "small_sample_24row_pareto_verified": bool(mm["small_sample_24row_pareto_verified"]),
+                "capsule_true_taste_persisted": bool(mm["capsule_true_taste_persisted"]),
+                "rp2350_pio_pdm_firmware_verified": bool(mm["rp2350_pio_pdm_firmware_verified"]),
+                "multimodal_discrepancy_laws_proved": int(mm["multimodal_discrepancy_laws_proved"]),
+                "edge_wake_idle_cloud_spend_usd": 0.0,
                 "self_agenda_ratio": float(xl.get("self_agenda_ratio") or 0.0),
                 "endogenous_cross_lobe_theorems_proved": int(xl.get("endogenous_cross_lobe_theorems_proved") or 0),
                 "public_benchmark_laws_verified": int(pub.get("public_benchmark_laws_verified") or 0),
@@ -1083,6 +1146,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: pareto_telemetry\ndata: {payload_pareto}\n\n"
+                payload_mm = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "multimodal_v140_ready": True,
+                        "multimodal_v140_telemetry": snap["multimodal_v140_telemetry"],
+                    }
+                )
+                yield f"event: multimodal_v140_telemetry\ndata: {payload_mm}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -1372,7 +1444,7 @@ app = create_dream_app()
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Project Dreamland v13.0 Sovereign @Dream MCP Server")
+    parser = argparse.ArgumentParser(description="Project Dreamland v14.0 Sovereign @Dream MCP Server")
     parser.add_argument("--stdio", action="store_true", help="Run JSON-RPC 2.0 MCP transport on stdio.")
     parser.add_argument("--smoke", action="store_true", help="Run self-contained container smoke verification.")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))

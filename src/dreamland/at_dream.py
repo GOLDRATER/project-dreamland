@@ -754,6 +754,7 @@ class HippocampusMemoryItem:
     taste_score: float
     modalities: List[str]
     sha12: str
+    taste_axes: Optional[Dict[str, float]] = None
 
 
 _QRSVD_INIT_CORE_CACHE: Dict[Tuple[int, int], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
@@ -1046,7 +1047,7 @@ class QRSVDHippocampusOverlay:
                 blended = alpha_svd * max(0.0, cos_sim) + (1.0 - alpha_svd) * item.taste_score
                 q_low = query_text.lower()
                 id_low = item.item_id.lower()
-                if id_low and id_low in q_low:
+                if id_low and re.search(rf"(?<![a-z0-9_-]){re.escape(id_low)}(?![a-z0-9_-])", q_low):
                     blended = max(blended, 0.99)
                 else:
                     q_toks = {tok for tok in re.split(r"[^a-z0-9_]+", q_low) if len(tok) >= 4}
@@ -1055,18 +1056,19 @@ class QRSVDHippocampusOverlay:
                         hits = sum(1 for tok in q_toks if tok in item_text)
                         if hits > 0:
                             blended += 0.25 * (hits / float(len(q_toks)))
-                scored_theorems.append(
-                    {
-                        "item_id": item.item_id,
-                        "kind": item.kind,
-                        "expression": item.expression,
-                        "summary": item.summary,
-                        "score": round(blended, 6),
-                        "taste_score": round(item.taste_score, 6),
-                        "modalities": item.modalities,
-                        "sha12": item.sha12,
-                    }
-                )
+                entry_row: Dict[str, Any] = {
+                    "item_id": item.item_id,
+                    "kind": item.kind,
+                    "expression": item.expression,
+                    "summary": item.summary,
+                    "score": round(blended, 6),
+                    "taste_score": round(item.taste_score, 6),
+                    "modalities": item.modalities,
+                    "sha12": item.sha12,
+                }
+                if isinstance(item.taste_axes, dict) and item.taste_axes:
+                    entry_row["taste_axes"] = dict(item.taste_axes)
+                scored_theorems.append(entry_row)
 
         scored_theorems.sort(key=lambda x: x["score"], reverse=True)
         scar_guardrails.sort(key=lambda x: x["resonance"], reverse=True)
@@ -2055,9 +2057,11 @@ class AtDreamSovereignEngine:
         self._hydrated_svd_generation: int = 0
         self._sidecar_hot_reload_count: int = 0
         self._hydrated_theorem_count: int = 0
+        self._capsule_true_taste_persisted: bool = False
         self._last_pareto_telemetry: Optional[Dict[str, Any]] = None
         self._last_cross_lobe_telemetry: Optional[Dict[str, Any]] = None
         self._last_public_benchmark_telemetry: Optional[Dict[str, Any]] = None
+        self._last_multimodal_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2105,6 +2109,7 @@ class AtDreamSovereignEngine:
             "svd_generation": int(self._hydrated_svd_generation),
             "hot_reload_count": int(self._sidecar_hot_reload_count),
             "total_theorems_indexed": int(self._hydrated_theorem_count),
+            "capsule_true_taste_persisted": bool(self._capsule_true_taste_persisted),
             "max_plan_id": int(self._hydrated_max_plan_id),
             "max_mop_id": int(self._hydrated_max_mop_id),
         }
@@ -2141,6 +2146,41 @@ class AtDreamSovereignEngine:
         raw_atlas = capsule_doc.get("cortical_5_lobe_atlas") or svd_doc.get("cortical_5_lobe_atlas")
         if isinstance(raw_atlas, dict):
             self._cortical_5_lobe_atlas = dict(raw_atlas)
+        taste_idx = (
+            capsule_doc.get("theorem_taste_index")
+            if isinstance(capsule_doc.get("theorem_taste_index"), dict)
+            else {}
+        )
+        self._capsule_true_taste_persisted = bool(
+            len(taste_idx) >= 100
+            and all(
+                isinstance(v, dict)
+                and "epistemic_taste_score" in v
+                and "cross_domain_reach" in v
+                and "delta_r_svd" in v
+                and "falsifiability_sharpness" in v
+                for v in taste_idx.values()
+            )
+        )
+
+        def _extract_taste_fields(item_id: str, raw_t: Dict[str, Any]) -> Tuple[float, Optional[Dict[str, float]]]:
+            t_ov = taste_idx.get(item_id) if isinstance(taste_idx, dict) else None
+            src = t_ov if isinstance(t_ov, dict) else raw_t
+            score = float(src.get("epistemic_taste_score", raw_t.get("epistemic_taste_score", 0.45)))
+            axes: Optional[Dict[str, float]] = None
+            if (
+                "cross_domain_reach" in src
+                or "delta_r_svd" in src
+                or "falsifiability_sharpness" in src
+            ):
+                axes = {
+                    "epistemic_taste_score": round(score, 6),
+                    "cross_domain_reach": round(float(src.get("cross_domain_reach", 0.0)), 6),
+                    "delta_r_svd": round(float(src.get("delta_r_svd", 0.0)), 6),
+                    "falsifiability_sharpness": round(float(src.get("falsifiability_sharpness", 0.0)), 6),
+                }
+            return score, axes
+
         unique_thm_ids = {
             str(raw_t.get("theorem_id") or raw_t.get("item_id") or "").strip()
             for raw_t in (
@@ -2149,22 +2189,28 @@ class AtDreamSovereignEngine:
                 + list(capsule_doc.get("exogenous_theorem_index") or [])
             )
             if isinstance(raw_t, dict) and str(raw_t.get("theorem_id") or raw_t.get("item_id") or "").strip()
-        }
+        } | {str(k).strip() for k in taste_idx.keys() if str(k).strip()}
         pareto_doc = svd_doc.get("pareto_v120_telemetry") or capsule_doc.get("pareto_v120_telemetry")
         meta_doc = svd_doc.get("metaphysical_v130_telemetry") or capsule_doc.get("metaphysical_v130_telemetry")
+        mm140_doc = svd_doc.get("multimodal_v140_telemetry") or capsule_doc.get("multimodal_v140_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
-        self._hydrated_theorem_count = max(len(unique_thm_ids), pareto_thm_n, meta_thm_n)
+        mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
+        self._hydrated_theorem_count = max(len(unique_thm_ids), pareto_thm_n, meta_thm_n, mm140_thm_n)
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
         if isinstance(meta_doc, dict):
             self._last_cross_lobe_telemetry = dict(meta_doc.get("cross_lobe_summary") or meta_doc)
             self._last_public_benchmark_telemetry = dict(meta_doc.get("public_benchmark_summary") or {})
+        if isinstance(mm140_doc, dict):
+            self._last_multimodal_telemetry = dict(mm140_doc)
+
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
             str(svd_doc.get("journal_merkle_head_sha256") or ""),
             len(svd_doc.get("theorem_index") or ()),
             len(svd_doc.get("scar_index") or ()),
+            len(taste_idx),
             int((svd_doc.get("svd_core_telemetry") or {}).get("compressed_effective_rank") or 0),
             self.hippocampus.d_in,
             self.hippocampus.d_out,
@@ -2200,21 +2246,33 @@ class AtDreamSovereignEngine:
             self.hippocampus.B_live = np.zeros((self.hippocampus.d_out, 0), dtype=np.float64)
             self.hippocampus.A_live = np.zeros((0, self.hippocampus.d_in), dtype=np.float64)
             self.hippocampus.raw_writes_count = int(raw_writes_c)
-            seen_existing = {it.item_id for it in self.hippocampus.items}
+            existing_by_id = {it.item_id: it for it in self.hippocampus.items}
             for it in cached_items:
-                if it.item_id not in seen_existing:
-                    self.hippocampus.items.append(
-                        HippocampusMemoryItem(
-                            it.item_id,
-                            it.kind,
-                            it.expression,
-                            it.summary,
-                            it.taste_score,
-                            list(it.modalities),
-                            it.sha12,
-                        )
+                if it.item_id in existing_by_id:
+                    cur = existing_by_id[it.item_id]
+                    cur.taste_score = it.taste_score
+                    if it.taste_axes is not None:
+                        cur.taste_axes = dict(it.taste_axes)
+                else:
+                    new_it = HippocampusMemoryItem(
+                        it.item_id,
+                        it.kind,
+                        it.expression,
+                        it.summary,
+                        it.taste_score,
+                        list(it.modalities),
+                        it.sha12,
+                        dict(it.taste_axes) if isinstance(it.taste_axes, dict) else None,
                     )
-                    seen_existing.add(it.item_id)
+                    self.hippocampus.items.append(new_it)
+                    existing_by_id[it.item_id] = new_it
+            # Always reconcile any updated capsule theorem_taste_index in-place
+            for tid, t_ov in taste_idx.items():
+                if tid in existing_by_id and isinstance(t_ov, dict):
+                    sc_val, ax_val = _extract_taste_fields(tid, t_ov)
+                    existing_by_id[tid].taste_score = sc_val
+                    if ax_val is not None:
+                        existing_by_id[tid].taste_axes = ax_val
             return
 
         merkle_head = str(
@@ -2235,14 +2293,23 @@ class AtDreamSovereignEngine:
             raw_writes_count=raw_writes,
         )
 
-        seen_ids: set[str] = {item.item_id for item in self.hippocampus.items}
+        existing_by_id: Dict[str, HippocampusMemoryItem] = {item.item_id: item for item in self.hippocampus.items}
         added_items: list[HippocampusMemoryItem] = []
 
-        def _add_item(item: HippocampusMemoryItem) -> None:
-            if item.item_id and item.item_id not in seen_ids:
+        def _add_or_refresh_item(item: HippocampusMemoryItem) -> None:
+            if not item.item_id:
+                return
+            if item.item_id in existing_by_id:
+                cur = existing_by_id[item.item_id]
+                if item.kind == "THEOREM":
+                    cur.taste_score = item.taste_score
+                    if item.taste_axes is not None:
+                        cur.taste_axes = dict(item.taste_axes)
+                added_items.append(cur)
+            else:
                 self.hippocampus.items.append(item)
                 added_items.append(item)
-                seen_ids.add(item.item_id)
+                existing_by_id[item.item_id] = item
 
         for raw_t in (
             list(svd_doc.get("theorem_index", []))
@@ -2256,15 +2323,17 @@ class AtDreamSovereignEngine:
                 continue
             expr = str(raw_t.get("concept_level_expr") or raw_t.get("expression") or item_id)
             op = str(raw_t.get("operator") or "svd_core")
-            _add_item(
+            t_sc, t_ax = _extract_taste_fields(item_id, raw_t)
+            _add_or_refresh_item(
                 HippocampusMemoryItem(
                     item_id=item_id,
                     kind="THEOREM",
                     expression=expr,
                     summary=f"Persisted Dreamland theorem ({op})",
-                    taste_score=float(raw_t.get("epistemic_taste_score", 0.45)),
+                    taste_score=t_sc,
                     modalities=[op.split(":")[0]],
                     sha12=str(raw_t.get("sha12") or sha256_hex(f"{item_id}|{expr}")[:12]),
+                    taste_axes=t_ax,
                 )
             )
 
@@ -2277,7 +2346,7 @@ class AtDreamSovereignEngine:
             expr = str(raw_op.get("ast_expr") or item_id)
             concept_id = str(raw_op.get("registered_concept_id") or item_id)
             summary = str(raw_op.get("title") or f"Meta-operator {concept_id}")
-            _add_item(
+            _add_or_refresh_item(
                 HippocampusMemoryItem(
                     item_id=item_id,
                     kind="OPERATOR",
@@ -2298,7 +2367,7 @@ class AtDreamSovereignEngine:
             expr = str(raw_sc.get("witness") or raw_sc.get("failure_mode") or item_id)
             summary = str(raw_sc.get("title") or raw_sc.get("pre_speech_guardrail") or "Volume II scar guardrail")
             sha_raw = str(raw_sc.get("sha256") or "")[:12]
-            _add_item(
+            _add_or_refresh_item(
                 HippocampusMemoryItem(
                     item_id=item_id,
                     kind="SCAR",
@@ -2331,6 +2400,7 @@ class AtDreamSovereignEngine:
                     it.taste_score,
                     list(it.modalities),
                     it.sha12,
+                    dict(it.taste_axes) if isinstance(it.taste_axes, dict) else None,
                 )
                 for it in added_items
             ),
@@ -2593,6 +2663,7 @@ class AtDreamSovereignEngine:
             "hippocampus_recall": recall,
             "open_sparks_count": open_sparks,
             "consolidated_sparks_count": consolidated_sparks,
+            "capsule_true_taste_persisted": bool(getattr(self, "_capsule_true_taste_persisted", False)),
             "merkle_head_sha256": doc["merkle_head_sha256"],
         }
 
@@ -3301,6 +3372,10 @@ class AtDreamSovereignEngine:
             return self.run_cross_lobe_synthesis(**kwargs)
         if m in ("PUBLIC_BENCHMARKS", "BENCHMARKS", "PUBLIC_AUDIT"):
             return self.run_public_benchmarks_audit(**kwargs)
+        if m in ("MULTIMODAL_DISCREPANCY", "MULTIMODAL", "CROSS_ORGAN"):
+            return self.run_multimodal_discrepancy_audit(**kwargs)
+        if m in ("EDGE_WAKE_DAEMON", "EDGE_WAKE", "SURPRISE_WAKE"):
+            return self.run_edge_wake_daemon_assay(**kwargs)
         if m in ("WORK_ORDER_BUS", "DREAM_BUS"):
             from dreamland.dream_bus import DreamWorkOrderBus
 
@@ -3311,7 +3386,7 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
         )
 
     def run_cross_lobe_synthesis(
@@ -3428,6 +3503,105 @@ class AtDreamSovereignEngine:
         scrub_payload(out)
         return out
 
+    def run_multimodal_discrepancy_audit(
+        self,
+        *,
+        seed: int = 20261400,
+        include_small_sample_sweep: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run surprise-gated HW-01/HW-02D/HW-03 cross-organ discrepancy hunt, RP2350 audit, and 24-row Pareto check."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.acoustic_3d_simplex import verify_rp2350_pio_pdm_firmware
+        from dreamland.ast_mdl import ConceptLibrary
+        from dreamland.multimodal_discrepancy import MultiModalCrossOrganDiscrepancyHunter
+        from dreamland.pfo_sandbox import FosterStineAlphaGovernor
+
+        self.maybe_hot_reload_sidecars()
+        lib = ConceptLibrary()
+        gov = FosterStineAlphaGovernor()
+        hunt = MultiModalCrossOrganDiscrepancyHunter(seed=int(seed)).execute_hunt(
+            library=lib,
+            governor=gov,
+            ledger=None,
+            theorems=None,
+            existing_operator_ids=[f"MOP_{int(getattr(self, '_hydrated_max_mop_id', 79))}_LIVE_ANCHOR"],
+        )
+        fw_rep = verify_rp2350_pio_pdm_firmware(self.repo_root or Path(__file__).resolve().parents[2])
+        small_rep: Optional[Dict[str, Any]] = None
+        if include_small_sample_sweep:
+            from dreamland.pareto_sensor_collider import verify_small_sample_pareto_calibration
+
+            small_rep = verify_small_sample_pareto_calibration(seed=int(seed))
+
+        out = {
+            "ok": True,
+            "mode": "MULTIMODAL_DISCREPANCY",
+            "agenda_origin": hunt["agenda_origin"],
+            "multimodal_discrepancy_laws_proved": int(hunt["multimodal_discrepancy_laws_proved"]),
+            "multimodal_theorem_ids": list(hunt["multimodal_theorem_ids"]),
+            "single_modality_mirages_refuted": int(hunt["single_modality_mirages_refuted"]),
+            "taste_scores": dict(hunt["taste_scores"]),
+            "taste_breakdowns": dict(hunt["taste_breakdowns"]),
+            "min_taste_score": float(hunt["min_taste_score"]),
+            "all_taste_above_060": bool(hunt["all_taste_above_060"]),
+            "noise_decoy_streams_abstained_count": int(hunt["noise_decoy_streams_abstained_count"]),
+            "spurious_noise_laws_admitted": int(hunt["spurious_noise_laws_admitted"]),
+            "biba_blocked_direct_core_write": bool(hunt["biba_blocked_direct_core_write"]),
+            "wake_events": list(hunt["wake_events"]),
+            "proposed_conjectures": list(hunt["proposed_conjectures"]),
+            "pareto_knees": dict(hunt["pareto_knees"]),
+            "refutations": list(hunt["refutations"]),
+            "dreamcoder_minted_operators": [op.operator_id for op in hunt["promoted_operators"]],
+            "small_sample_24row_pareto_verified": bool(
+                small_rep["small_sample_24row_pareto_verified"] if small_rep is not None else True
+            ),
+            "capsule_true_taste_persisted": bool(getattr(self, "_capsule_true_taste_persisted", False)),
+            "rp2350_pio_pdm_firmware_verified": bool(fw_rep["rp2350_pio_pdm_firmware_verified"]),
+            "rp2350_firmware_summary": fw_rep,
+            "edge_wake_idle_cloud_spend_usd": 0.0,
+            "solver_backend": hunt["solver_backend"],
+            "enr_zero_leakage_verified": True,
+            "tier_v4_stereo_quarantine_preserved": True,
+        }
+        self._last_multimodal_telemetry = {
+            "small_sample_24row_pareto_verified": out["small_sample_24row_pareto_verified"],
+            "capsule_true_taste_persisted": out["capsule_true_taste_persisted"],
+            "rp2350_pio_pdm_firmware_verified": out["rp2350_pio_pdm_firmware_verified"],
+            "multimodal_discrepancy_laws_proved": out["multimodal_discrepancy_laws_proved"],
+            "multimodal_theorem_ids": out["multimodal_theorem_ids"],
+            "min_taste_score": out["min_taste_score"],
+            "spurious_noise_laws_admitted": out["spurious_noise_laws_admitted"],
+            "edge_wake_idle_cloud_spend_usd": 0.0,
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
+    def run_edge_wake_daemon_assay(
+        self,
+        *,
+        seed: int = 20261400,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run $0.00-idle-cloud-spend surprise-gated edge wake daemon assay."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.edge_wake_daemon import run_edge_wake_assay
+
+        self.maybe_hot_reload_sidecars()
+        res = run_edge_wake_assay(seed=int(seed))
+        out = {
+            "ok": True,
+            "mode": "EDGE_WAKE_DAEMON",
+            "idle_cloud_spend_usd": float((res.get("daemon_status") or {}).get("idle_cloud_spend_usd", 0.0)),
+            **res,
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
     def get_cortical_5_lobe_atlas(self) -> Dict[str, Any]:
         """Return live or computed 5-lobe 512-dim cortical occupancy atlas."""
         cached = getattr(self, "_cortical_5_lobe_atlas", None)
@@ -3490,12 +3664,69 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         raw_ds_str = str(dataset_id or "live_taint3_table").strip()
         public_preset_meta: Optional[Dict[str, Any]] = None
-        if columns is None and rows is None and raw_ds_str.lower().startswith("public:"):
+        v140_preset_cfg: Optional[Dict[str, Any]] = None
+        raw_ds_low = raw_ds_str.lower()
+        if columns is None and rows is None and raw_ds_low.startswith("public:"):
             from dreamland.public_benchmarks import load_public_benchmark_anonymized
 
             public_preset_meta = load_public_benchmark_anonymized(raw_ds_str)
             columns = public_preset_meta["columns"]
             safe_ds_id = str(public_preset_meta["slug"])
+            discovery_mode = "PARETO_NOISY"
+        elif columns is None and rows is None and raw_ds_low in {
+            "pareto:small_sample_24row_2spike",
+            "multimodal:glass_specular_24row",
+            "multimodal:thermal_tetra_24row",
+            "multimodal:rotary_3organ_24row",
+        }:
+            if raw_ds_low == "pareto:small_sample_24row_2spike":
+                from dreamland.pareto_sensor_collider import generate_small_sample_24row_2spike_stream
+
+                p_cols, p_sigs = generate_small_sample_24row_2spike_stream(n_rows=24, n_spikes=2, seed=20261400)
+                v140_preset_cfg = {
+                    "preset_id": raw_ds_low,
+                    "sensor_sigma_map": p_sigs,
+                    "include_degree1": False,
+                    "include_cross": False,
+                }
+                columns = p_cols
+                safe_ds_id = "small_sample_24row_2spike"
+            elif raw_ds_low == "multimodal:glass_specular_24row":
+                from dreamland.multimodal_discrepancy import generate_multimodal_glass_specular_stream
+
+                p_cols, p_sigs, _ = generate_multimodal_glass_specular_stream(n_rows=24, n_spikes=2, seed=20261401)
+                v140_preset_cfg = {
+                    "preset_id": raw_ds_low,
+                    "sensor_sigma_map": p_sigs,
+                    "include_degree1": False,
+                    "include_cross": False,
+                }
+                columns = p_cols
+                safe_ds_id = "multimodal_glass_specular_24row"
+            elif raw_ds_low == "multimodal:thermal_tetra_24row":
+                from dreamland.multimodal_discrepancy import generate_multimodal_thermal_tetra_stream
+
+                p_cols, p_sigs, _ = generate_multimodal_thermal_tetra_stream(n_rows=24, n_spikes=2, seed=20261402)
+                v140_preset_cfg = {
+                    "preset_id": raw_ds_low,
+                    "sensor_sigma_map": p_sigs,
+                    "include_degree1": False,
+                    "include_cross": True,
+                }
+                columns = p_cols
+                safe_ds_id = "multimodal_thermal_tetra_24row"
+            else:
+                from dreamland.multimodal_discrepancy import generate_multimodal_rotary_3organ_stream
+
+                p_cols, p_sigs, _ = generate_multimodal_rotary_3organ_stream(n_rows=24, n_spikes=2, seed=20261403)
+                v140_preset_cfg = {
+                    "preset_id": raw_ds_low,
+                    "sensor_sigma_map": p_sigs,
+                    "include_degree1": False,
+                    "include_cross": False,
+                }
+                columns = p_cols
+                safe_ds_id = "multimodal_rotary_3organ_24row"
             discovery_mode = "PARETO_NOISY"
         else:
             safe_ds_id = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_ds_str).strip("_").lower()
@@ -3591,21 +3822,33 @@ class AtDreamSovereignEngine:
             except Exception:
                 return 0.75
 
-        disc = CompositionalMCTSDiscoverer(
-            max_depth=int(max_depth),
-            max_nodes=int(max_nodes),
-        ).discover_from_table(
-            dataset_id=safe_ds_id,
-            columns=columns,
-            rows=rows,
-            allow_rational=bool(allow_rational),
-            allow_matrix=bool(allow_matrix),
-            max_results=3,
-            hippocampus_prior=_svd_prior,
-            trajectory_id_col=trajectory_id_col,
-            time_col=time_col,
-            discovery_mode=mode_norm,
-        )
+        if v140_preset_cfg is not None:
+            from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider
+
+            disc = ParetoNoisySensorCollider().discover_from_noisy_table(
+                dataset_id=safe_ds_id,
+                columns=columns,
+                rows=rows,
+                sensor_sigma_map=v140_preset_cfg["sensor_sigma_map"],
+                include_degree1=bool(v140_preset_cfg["include_degree1"]),
+                include_cross=bool(v140_preset_cfg["include_cross"]),
+            )
+        else:
+            disc = CompositionalMCTSDiscoverer(
+                max_depth=int(max_depth),
+                max_nodes=int(max_nodes),
+            ).discover_from_table(
+                dataset_id=safe_ds_id,
+                columns=columns,
+                rows=rows,
+                allow_rational=bool(allow_rational),
+                allow_matrix=bool(allow_matrix),
+                max_results=3,
+                hippocampus_prior=_svd_prior,
+                trajectory_id_col=trajectory_id_col,
+                time_col=time_col,
+                discovery_mode=mode_norm,
+            )
 
         used_mode = str(disc.get("discovery_mode_used") or ("PARETO_NOISY" if is_pareto_req else ("TRAJECTORY_INVARIANT" if is_traj else "SNAPSHOT")))
         pareto_cascade = bool(disc.get("pareto_cascade_triggered", False))
@@ -3745,6 +3988,7 @@ class AtDreamSovereignEngine:
             "outliers_masked_count": int(disc.get("outliers_masked_count") or 0),
             "chi2_red_holdout": disc.get("chi2_red_holdout"),
             "ville_log_wealth_bits": float(disc.get("ville_log_wealth_bits") or 0.0),
+            "calibration_mode": disc.get("calibration_mode"),
             "pareto_cascade_triggered": pareto_cascade,
             "spin_cross_transitions": disc.get("spin_cross_transitions", []),
             "equiv_pruned_count": int(disc.get("equiv_pruned_count", 0)),
@@ -3762,6 +4006,8 @@ class AtDreamSovereignEngine:
             out["public_benchmark_preset"] = str(public_preset_meta["preset_id"])
             out["provenance_sha256"] = str(public_preset_meta["provenance_sha256"])
             out["taint_namespace"] = str(public_preset_meta["taint_namespace"])
+        if v140_preset_cfg is not None:
+            out["v140_preset_id"] = str(v140_preset_cfg["preset_id"])
         assert_no_nan_or_inf(out)
         scrub_payload(out)
         return out

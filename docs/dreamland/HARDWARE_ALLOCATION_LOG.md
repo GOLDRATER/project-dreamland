@@ -51,7 +51,8 @@ These items require manual fiduciary approval, physical receiving, or safety sig
 
 - Protocol & watchdog safety hypervisor: `src/dreamland/embodied_io.py` (`DRP-HIL/1.0`, CRC-16-CCITT, `<= 100 ms` deadman cutoff)
 - `4 + 1` centroid tetrahedral acoustic engine: `src/dreamland/acoustic_3d_simplex.py` (`sensory.raw.hw02d.*`, `CONJ-AUTO-96+`)
-- MCU firmware: `firmware/uno_r4_dreamland_node/uno_r4_dreamland_node.ino`
+- Surprise-gated edge wake daemon & cross-organ hunter: `src/dreamland/edge_wake_daemon.py`, `src/dreamland/multimodal_discrepancy.py` (`$0.00` idle cloud spend, `CONJ-AUTO-105..107`)
+- MCU firmware: `firmware/uno_r4_dreamland_node/uno_r4_dreamland_node.ino` (`HW-01`/`HW-03`) & `firmware/rp2350_tetra_pdm_bridge/` (`HW-02D` RP2350 3-lane `3.072 MHz` PIO PDM + `25–40 kHz` FM-chirp DSP)
 - `HW-03` mechanical mount & isolation netlist: `hardware/hw03_pendulum_rig/`
 - `HW-02D` parametric tetrahedral spider CAD & guide: `hardware/hw02d_tetra_acoustic_array/`
-- Consolidated v9.0–v11.2 research mirror: `docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md`
+- Consolidated v9.0–v14.0 research mirror: `docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md`

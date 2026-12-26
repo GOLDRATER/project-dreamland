@@ -1,6 +1,7 @@
 # HW-02D `4 + 1` Centroid Tetrahedral Acoustic Spider & Active Chirp Mount
 
 - **CAD Source:** [`tetra_4plus1_mic_spider.scad`](./tetra_4plus1_mic_spider.scad)
+- **RP2350 PIO Firmware:** [`firmware/rp2350_tetra_pdm_bridge/`](../../firmware/rp2350_tetra_pdm_bridge/README.md) (`tetra_pdm_3lane.pio`, `3.072 MHz` shared clock, `0`-cycle skew)
 - **Target Kit:** Infineon `KIT_IM72D128V01_FLEX` (`KITIM72D128V01FLEXTOBO1`, 5 phase-matched IM72D128V01 flex PDM microphones)
 - **RoadTest Dossier:** [`04_ELEMENT14_INFINEON_TETRA_ACOUSTIC_ROADTEST.md`](../../docs/dreamland/hardware_campaigns/04_ELEMENT14_INFINEON_TETRA_ACOUSTIC_ROADTEST.md)
 - **Acoustic Engine:** [`src/dreamland/acoustic_3d_simplex.py`](../../src/dreamland/acoustic_3d_simplex.py)

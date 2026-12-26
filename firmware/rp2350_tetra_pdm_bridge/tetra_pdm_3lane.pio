@@ -1,0 +1,69 @@
+; Project Dreamland v14.0 — HW-02D RP2350 3-Lane Synchronous 5-Channel PDM PIO Program
+; Target silicon: RP2350 (PIO0 SM0) + Infineon KIT_IM72D128V01_FLEX (5 phase-matched PDM mics)
+;
+; Clock & Timing Budget (cycle-exact):
+;   sys_clk     = 147.456 MHz (exact integer multiple of 3.072 MHz)
+;   clkdiv      = 6.0         -> f_sm = 24.576 MHz
+;   loop_cycles = 8           -> PDM_CLK = 24.576 MHz / 8 = 3.072 MHz (50.0% duty cycle)
+;     side 0 (LOW)  : 4 SM cycles (3 setup + 1 atomic 3-lane sample)
+;     side 1 (HIGH) : 4 SM cycles (3 setup + 1 atomic 3-lane sample)
+;   data_lanes  = 3 consecutive IN pins (GP2=DATA0 [r_1 L / r_2 R],
+;                                        GP3=DATA1 [r_3 L / r_4 R],
+;                                        GP4=DATA2 [r_0 centroid L])
+;   clock_pin   = 1 sideset pin (GP5=PDM_CLK shared across all 5 flex mics)
+;   bits_per_clk= 6 (3 bits on L-edge + 3 bits on R-edge, 0-cycle inter-lane phase skew)
+;   autopush    = 30 bits (5 PDM bit-clocks packed per 32-bit RX FIFO word)
+;
+; Zero PII. Zero secrets. Zero external tokens.
+
+.program tetra_pdm_3lane
+.side_set 1
+
+.wrap_target
+    nop             side 0 [2]   ; 3 cycles PDM_CLK LOW: IM72D128V01 L-channel data settle
+    in pins, 3      side 0       ; 1 cycle  PDM_CLK LOW (4 total): sample GP2..GP4 L-edge (r_1, r_3, r_0)
+    nop             side 1 [2]   ; 3 cycles PDM_CLK HIGH: IM72D128V01 R-channel data settle
+    in pins, 3      side 1       ; 1 cycle  PDM_CLK HIGH (4 total): sample GP2..GP4 R-edge (r_2, r_4, pad)
+.wrap
+
+% c-sdk {
+#include "hardware/pio.h"
+#include "hardware/gpio.h"
+
+static constexpr uint32_t TETRA_PIO_SYS_CLK_HZ = 147456000u;
+static constexpr float    TETRA_PIO_CLKDIV     = 6.0f;
+static constexpr uint32_t TETRA_PDM_CLK_HZ     = 3072000u;
+static constexpr uint     TETRA_PDM_AUTOPUSH_BITS = 30u;
+
+static inline void tetra_pdm_3lane_program_init(
+    PIO pio,
+    uint sm,
+    uint offset,
+    uint pin_data_base,   /* GP2: DATA0=GP2, DATA1=GP3, DATA2=GP4 */
+    uint pin_clk,         /* GP5: shared 3.072 MHz PDM_CLK */
+    float clkdiv
+) {
+    pio_sm_config c = tetra_pdm_3lane_program_get_default_config(offset);
+
+    for (uint lane = 0; lane < 3u; ++lane) {
+        pio_gpio_init(pio, pin_data_base + lane);
+        gpio_pull_down(pin_data_base + lane);
+    }
+    pio_gpio_init(pio, pin_clk);
+
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_data_base, 3u, false);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_clk, 1u, true);
+
+    sm_config_set_in_pins(&c, pin_data_base);
+    sm_config_set_sideset_pins(&c, pin_clk);
+
+    /* Shift left (MSB-first), autopush enabled at 30 bits (5 PDM clocks x 6 bits/clk) */
+    sm_config_set_in_shift(&c, false, true, TETRA_PDM_AUTOPUSH_BITS);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+    sm_config_set_clkdiv(&c, clkdiv);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_clear_fifos(pio, sm);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}
