@@ -534,6 +534,8 @@ class Cortical5LobeAtlas:
                     )
         bridges.sort(key=lambda b: (-b["spectral_cosine_similarity"], b["source_lobe"], b["target_lobe"]))
 
+        tensor_5x5 = compute_5x5_cross_lobe_tensor(lobes_summary, lobe_vecs)
+
         total_erank_rounded = round(total_erank_modes, 2)
         overall_spec_pct = round((100.0 * total_erank_modes) / float(self.null_dim), 2)
         atlas = {
@@ -554,10 +556,134 @@ class Cortical5LobeAtlas:
             "lobes": lobes_summary,
             "cross_lobe_bridges": bridges,
             "cross_lobe_bridge_count": len(bridges),
+            "cross_lobe_affinity_5x5": tensor_5x5["affinity_5x5"],
+            "bridge_deficit_5x5": tensor_5x5["bridge_deficit_5x5"],
+            "top_underbridged_pairs": tensor_5x5["deficit_pairs"],
+            "lobe_order_5": tensor_5x5["lobe_ids"],
         }
         assert_no_nan_or_inf(atlas)
         scrub_payload(atlas)
         return atlas
+
+
+def compute_5x5_cross_lobe_tensor(
+    lobes_summary: Sequence[Mapping[str, Any]],
+    lobe_vecs: Mapping[str, np.ndarray],
+) -> dict[str, Any]:
+    """Compute symmetric 5x5 inter-lobe spectral affinity and bridge-deficit tensor."""
+    lobe_ids = [str(s["lobe_id"]) for s in CORTICAL_5_LOBES]
+    energies = {
+        str(entry.get("lobe_id", "")): float(entry.get("spectral_energy_l2", 0.0))
+        for entry in lobes_summary
+        if isinstance(entry, Mapping)
+    }
+    n = len(lobe_ids)
+    affinity: list[list[float]] = [[0.0] * n for _ in range(n)]
+    deficit: list[list[float]] = [[0.0] * n for _ in range(n)]
+    pairs: list[dict[str, Any]] = []
+    for i in range(n):
+        li = lobe_ids[i]
+        vi = np.asarray(lobe_vecs.get(li, np.zeros(1, dtype=np.float64)), dtype=np.float64)
+        ni = float(np.linalg.norm(vi))
+        ei = max(0.0, energies.get(li, 0.0))
+        for j in range(n):
+            if i == j:
+                affinity[i][j] = 1.0
+                deficit[i][j] = 0.0
+                continue
+            lj = lobe_ids[j]
+            vj = np.asarray(lobe_vecs.get(lj, np.zeros(1, dtype=np.float64)), dtype=np.float64)
+            nj = float(np.linalg.norm(vj))
+            ej = max(0.0, energies.get(lj, 0.0))
+            cos_ij = abs(float(np.dot(vi, vj) / (ni * nj))) if (ni > 1e-12 and nj > 1e-12 and vi.shape == vj.shape) else 0.0
+            aff_ij = round(min(1.0, max(0.0, cos_ij)), 4)
+            def_ij = round(math.sqrt(ei * ej) * (1.0 - aff_ij), 4)
+            affinity[i][j] = aff_ij
+            deficit[i][j] = def_ij
+            if i < j:
+                pairs.append(
+                    {
+                        "source_lobe": li,
+                        "target_lobe": lj,
+                        "affinity": aff_ij,
+                        "bridge_deficit": def_ij,
+                        "source_energy_l2": round(ei, 4),
+                        "target_energy_l2": round(ej, 4),
+                    }
+                )
+    pairs.sort(key=lambda p: (-float(p["bridge_deficit"]), p["source_lobe"], p["target_lobe"]))
+    return {
+        "lobe_ids": lobe_ids,
+        "affinity_5x5": affinity,
+        "bridge_deficit_5x5": deficit,
+        "deficit_pairs": pairs,
+    }
+
+
+def project_items_into_lobe5_orthogonal(
+    *,
+    u_core_512: np.ndarray,
+    b_r_512: np.ndarray,
+    a_r_512: np.ndarray,
+    novel_lobe5_blobs: Sequence[str],
+    d_in: int = V90_D_IN,
+    d_core: int = V90_D_CORE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Append orthogonal Lobe-5 modes strictly inside Q_perp_480[:, 384:480] with zero Lobes 1..4 drift."""
+    u = np.asarray(u_core_512, dtype=np.float64)
+    b_old = np.asarray(b_r_512, dtype=np.float64)
+    a_old = np.asarray(a_r_512, dtype=np.float64)
+    blobs = [str(b) for b in novel_lobe5_blobs if str(b).strip()]
+    if not blobs:
+        return b_old.copy(), a_old.copy(), {"added_modes": 0, "core_drift_fro": 0.0, "lobes_1_to_4_drift_fro": 0.0}
+
+    atlas_builder = Cortical5LobeAtlas(d_in=d_in, d_core=d_core)
+    q_perp = atlas_builder.build_null_space_basis(u)
+    q_l5 = q_perp[:, 384:480]  # (512, 96) — strictly orthogonal to U_core and Lobes 1..4
+    l5_dim = int(q_l5.shape[1])
+
+    # Determine dominant spectral scale so new Lobe-5 modes meaningfully raise Shannon erank
+    b_norms_old = np.linalg.norm(b_old, axis=0) if b_old.shape[1] else np.array([1.0])
+    aq_old = (a_old @ q_perp) * b_norms_old[:, None] if a_old.shape[0] else np.zeros((1, 480))
+    l5_sv_old = np.linalg.svd(aq_old[:, 384:480], compute_uv=False)
+    scale_ref = float(np.max(l5_sv_old)) if l5_sv_old.size and float(np.max(l5_sv_old)) > 1e-6 else float(np.median(b_norms_old))
+    scale_ref = max(scale_ref, 0.5)
+
+    # Project deterministic hash coordinates into the 96-dim Lobe-5 frame
+    n_add = min(len(blobs), 24)
+    raw_k = np.zeros((l5_dim, n_add), dtype=np.float64)
+    raw_v = np.zeros((l5_dim, n_add), dtype=np.float64)
+    for j, blob in enumerate(blobs[:n_add]):
+        for row_idx in range(l5_dim):
+            dk = hashlib.sha256(f"l5k|{blob}|{row_idx}".encode("utf-8")).digest()
+            dv = hashlib.sha256(f"l5v|{blob}|{row_idx}".encode("utf-8")).digest()
+            raw_k[row_idx, j] = (int.from_bytes(dk[:4], "big") / float(1 << 32)) - 0.5
+            raw_v[row_idx, j] = (int.from_bytes(dv[:4], "big") / float(1 << 32)) - 0.5
+    # Remove projection onto existing Lobe-5 row span so new modes are genuinely orthogonal
+    if aq_old.shape[0] > 0:
+        u_l5, s_l5, vt_l5 = np.linalg.svd(aq_old[:, 384:480], full_matrices=False)
+        keep_r = int(np.sum(s_l5 > 1e-6))
+        if 0 < keep_r < l5_dim - n_add:
+            v_span = vt_l5[:keep_r, :]  # (keep_r, 96)
+            raw_k = raw_k - (v_span.T @ (v_span @ raw_k))
+    qk = _positive_diag_qr(raw_k)  # (96, n_add)
+    qv = _positive_diag_qr(raw_v)  # (96, n_add)
+    scales = np.array([scale_ref * (0.94 ** idx) for idx in range(qk.shape[1])], dtype=np.float64)
+
+    a_new = (q_l5 @ qk).T  # (n_add, 512)
+    b_new = (q_l5 @ qv) * scales[None, :]  # (512, n_add)
+
+    b_out = np.hstack([b_old, b_new])
+    a_out = np.vstack([a_old, a_new])
+
+    core_drift = float(np.linalg.norm(b_out @ (a_out @ u), ord="fro"))
+    lobes_14_drift = float(np.linalg.norm(a_new @ q_perp[:, :384], ord="fro"))
+    return b_out, a_out, {
+        "added_modes": int(qk.shape[1]),
+        "core_drift_fro": float(f"{core_drift:.3e}"),
+        "lobes_1_to_4_drift_fro": float(f"{lobes_14_drift:.3e}"),
+        "orthogonal_verified": bool(core_drift < 1e-11 and lobes_14_drift < 1e-11),
+    }
 
 
 __all__ = [
@@ -574,4 +700,6 @@ __all__ = [
     "V90_D_IN",
     "V90_NULL_SPACE_CAPACITY",
     "classify_item_to_lobe",
+    "compute_5x5_cross_lobe_tensor",
+    "project_items_into_lobe5_orthogonal",
 ]

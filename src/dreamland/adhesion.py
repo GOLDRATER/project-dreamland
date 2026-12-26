@@ -1119,7 +1119,7 @@ def _encode_structural_features(
     return out.copy()
 
 
-_LIFT_KEY_CACHE: dict[tuple[int, int, str, bytes], np.ndarray] = {}
+_LIFT_KEY_CACHE: dict[tuple[int, int, int, str, bytes], np.ndarray] = {}
 _ASSOC_BASE_CACHE: dict[
     tuple[int, int, int],
     tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray],
@@ -1171,12 +1171,12 @@ class AssociativeContextBridge:
             )
 
         # Store positive items (capped strictly below null-space capacity d_in - d_core)
-        cap = max(1, self.d_in - self.d_core)
+        cap = max(1, self.d_in - self.d_core - 2)
         self._positive_records = [dict(r) for r in positive_records[:cap]]
         self._scar_records = [dict(r) for r in scar_records]
 
         def _lift_key(feat: np.ndarray, item_id: str) -> np.ndarray:
-            lk_key = (self.seed, self.d_in, item_id, feat.tobytes())
+            lk_key = (self.seed, self.d_in, self.d_core, item_id, feat.tobytes())
             cached_k = _LIFT_KEY_CACHE.get(lk_key)
             if cached_k is not None:
                 return cached_k

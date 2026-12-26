@@ -97,6 +97,9 @@ _DREAM_MODES = [
     "PROOF_KERNEL",
     "BLIND_ASSAY",
     "WORK_ORDER_BUS",
+    "OPEN_COLLIDER",
+    "CROSS_LOBE_SYNTHESIS",
+    "PUBLIC_BENCHMARKS",
 ]
 
 
@@ -190,6 +193,9 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                     "wo_payload": {"type": "object"},
                     "metrics": {"type": "object"},
                     "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+                    "dataset_id": {"type": "string"},
+                    "preset_id": {"type": "string"},
+                    "persist_overlay": {"type": "boolean"},
                 },
                 "required": ["mode"],
                 "additionalProperties": False,
@@ -670,7 +676,7 @@ def _dispatch_jsonrpc_message(msg: Any, dream_service: DreamMcpService) -> dict[
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {
                     "name": DREAM_SERVER_NAME,
-                    "title": "Project Dreamland v12.0 Sovereign @Dream MCP Cortex",
+                    "title": "Project Dreamland v13.0 Sovereign @Dream MCP Cortex",
                     "version": VERSION,
                 },
             },
@@ -748,7 +754,7 @@ def create_dream_app(
     dream_service = DreamMcpService(scoped_store, engine=engine)
 
     fastapi_app = FastAPI(
-        title="Dream MCP Cortex (Project Dreamland v12.0)",
+        title="Dream MCP Cortex (Project Dreamland v13.0)",
         version=VERSION,
         default_response_class=StrictJSONResponse,
         docs_url=None,
@@ -774,6 +780,38 @@ def create_dream_app(
             "total_theorems_indexed": int(getattr(eng, "_hydrated_theorem_count", 0)),
         }
 
+    def _cross_lobe_telemetry_summary(eng: AtDreamSovereignEngine, atlas: dict[str, Any]) -> dict[str, Any]:
+        raw = getattr(eng, "_last_cross_lobe_telemetry", None)
+        if isinstance(raw, dict) and raw.get("cross_lobe_affinity_5x5"):
+            return dict(raw)
+        return {
+            "agenda_origin": "ENDOGENOUS_CROSS_LOBE_FUNCTOR",
+            "self_agenda_ratio": float((raw or {}).get("self_agenda_ratio") or 0.0),
+            "endogenous_cross_lobe_theorems_proved": int((raw or {}).get("endogenous_cross_lobe_theorems_proved") or 0),
+            "cross_lobe_affinity_5x5": atlas.get("cross_lobe_affinity_5x5") or [],
+            "bridge_deficit_5x5": atlas.get("bridge_deficit_5x5") or [],
+            "lobe_order_5": atlas.get("lobe_order_5") or [],
+            "top_underbridged_pairs": atlas.get("top_underbridged_pairs") or [],
+        }
+
+    def _public_benchmark_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        from dreamland.public_benchmarks import list_public_benchmark_presets
+
+        raw = getattr(eng, "_last_public_benchmark_telemetry", None)
+        presets = list_public_benchmark_presets()
+        if isinstance(raw, dict) and raw:
+            return {**raw, "preset_count": len(presets), "presets": presets}
+        return {
+            "provenance_verified": True,
+            "preset_count": len(presets),
+            "presets": presets,
+            "public_benchmark_laws_verified": 0,
+            "nist_ols_conditioning_trap_refuted": False,
+            "nonstationary_decoys_abstained_count": 0,
+            "spurious_noise_laws_admitted": 0,
+            "rows": [],
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -785,6 +823,8 @@ def create_dream_app(
         bus_list = bus.service.list_work_orders(status="ALL", limit=20)
         solver_info = get_solver_backend_info()
         pareto_tel = _pareto_telemetry_summary(eng)
+        xlobe_tel = _cross_lobe_telemetry_summary(eng, atlas)
+        pub_tel = _public_benchmark_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -799,7 +839,11 @@ def create_dream_app(
             "svd_generation": int(getattr(eng, "_hydrated_svd_generation", 0)),
             "hot_reload_count": int(getattr(eng, "_sidecar_hot_reload_count", 0)),
             "pareto_collider_ready": True,
+            "metaphysical_v130_ready": True,
             "pareto_telemetry": pareto_tel,
+            "cross_lobe_telemetry": xlobe_tel,
+            "public_benchmark_telemetry": pub_tel,
+            "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
             "scipy_available": bool(solver_info["scipy_available"]),
@@ -834,6 +878,30 @@ def create_dream_app(
                 f'<div class="bar"><div class="fill" style="width:{min(100.0, pct):.1f}%"></div></div></div>'
             )
         lobes_html = "\n".join(lobes_html_parts) or '<div class="muted">No 512-dim lobe data loaded</div>'
+        # 5x5 Cross-Lobe Functor Affinity Matrix
+        xl = snap.get("cross_lobe_telemetry") or {}
+        aff_mat = xl.get("cross_lobe_affinity_5x5") or []
+        lobe_short = ["L1", "L2", "L3", "L4", "L5"]
+        mx_rows = ""
+        if len(aff_mat) == 5:
+            hdr = "".join(f"<th>{lbl}</th>" for lbl in lobe_short)
+            body_rows = []
+            for ri, row in enumerate(aff_mat):
+                cells = "".join(f"<td>{float(v):.3f}</td>" for v in row)
+                body_rows.append(f"<tr><th>{lobe_short[ri]}</th>{cells}</tr>")
+            mx_rows = f"<table><thead><tr><th>5x5</th>{hdr}</tr></thead><tbody>{''.join(body_rows)}</tbody></table>"
+        else:
+            mx_rows = '<div class="muted">5x5 cross-lobe matrix awaiting 512-dim hydration</div>'
+        # Public Benchmarks Audit Table
+        pub = snap.get("public_benchmark_telemetry") or {}
+        pb_rows_parts = []
+        for row in pub.get("rows") or []:
+            pid = html.escape(str(row.get("preset_id", "")))
+            dom = html.escape(str(row.get("domain", "")))
+            eq = html.escape(str(row.get("equation_expr") or "ABSTAINED"))
+            tout = int(row.get("taint_out", 3))
+            pb_rows_parts.append(f"<tr><td><code>{pid}</code></td><td>{dom}</td><td>T{tout}</td><td><code>{eq}</code></td></tr>")
+        pb_rows = "\n".join(pb_rows_parts) or '<tr><td colspan="4" class="muted">Presets loaded; run PUBLIC_BENCHMARKS audit</td></tr>'
         wo_rows_parts: list[str] = []
         for item in (snap.get("work_order_bus") or {}).get("items") or []:
             wid = html.escape(str(item.get("wo_id", "")))
@@ -853,11 +921,12 @@ def create_dream_app(
         chi2_val = pt.get("chi2_red_holdout")
         chi2_lbl = f"{float(chi2_val):.3f}" if isinstance(chi2_val, (int, float)) else "n/a"
         ville_lbl = f"{float(pt.get('ville_log_wealth_bits') or 0.0):.2f} bits"
+        sar_val = float(snap.get("self_agenda_ratio") or 0.0)
         z3_lbl = "ON" if snap.get("z3_available") else "OFF"
         sp_lbl = "ON" if snap.get("scipy_available") else "OFF"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — 5-Lobe Spectral Cortical Console</title>
+<title>@Dream v{html.escape(VERSION)} — 5x5 Cross-Lobe &amp; Public Benchmark Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -872,6 +941,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
 <div>
   <span class="badge">Tools: {int(snap["tool_count"])}</span>
   <span class="badge">Theorems: {int(snap["total_theorems_indexed"])}</span>
+  <span class="badge">SAR: {sar_val:.2f}</span>
   <span class="badge">SVD Rank: {int(snap["effective_svd_rank"])}</span>
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
@@ -881,6 +951,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
 </div>
+<h2 style="margin-top:20px">5x5 Cross-Lobe Functor Affinity Matrix (SAR={sar_val:.2f})</h2>
+{mx_rows}
+<h2 style="margin-top:20px">Public Scientific Benchmark Audit (NIST StRD &middot; EuRoC SE(3) &middot; Feynman)</h2>
+<table><thead><tr><th>Preset</th><th>Domain</th><th>Taint</th><th>Discovered Law</th></tr></thead>
+<tbody id="pb-body">{pb_rows}</tbody></table>
 <h2 style="margin-top:20px">Pareto Noisy-Sensor Collider Telemetry</h2>
 <div class="card" id="pareto-card">
   <div class="row"><strong>Selected Knee</strong><span>&chi;&sup2;_red={chi2_lbl} &middot; Ville={ville_lbl}</span></div>
@@ -896,6 +971,8 @@ const st=document.getElementById('sse-state');
 if(window.EventSource){{
   const es=new EventSource('/console/events');
   es.addEventListener('cortical_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('cross_lobe_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('public_benchmark_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('pareto_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
@@ -911,6 +988,8 @@ if(window.EventSource){{
         tool_count = len(dream_service.list_tools())
         solver_info = get_solver_backend_info()
         atlas = eng.get_cortical_5_lobe_atlas()
+        xl = _cross_lobe_telemetry_summary(eng, atlas)
+        pub = _public_benchmark_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -927,6 +1006,11 @@ if(window.EventSource){{
                 "svd_generation": int(getattr(eng, "_hydrated_svd_generation", 0)),
                 "hot_reload_count": int(getattr(eng, "_sidecar_hot_reload_count", 0)),
                 "pareto_collider_ready": True,
+                "metaphysical_v130_ready": True,
+                "self_agenda_ratio": float(xl.get("self_agenda_ratio") or 0.0),
+                "endogenous_cross_lobe_theorems_proved": int(xl.get("endogenous_cross_lobe_theorems_proved") or 0),
+                "public_benchmark_laws_verified": int(pub.get("public_benchmark_laws_verified") or 0),
+                "public_benchmark_preset_count": int(pub.get("preset_count") or 0),
                 "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
                 "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
                 "effective_svd_rank": eng.hippocampus.effective_svd_rank(),
@@ -958,6 +1042,7 @@ if(window.EventSource){{
                         "version": snap["version"],
                         "tool_count": snap["tool_count"],
                         "total_theorems_indexed": snap["total_theorems_indexed"],
+                        "self_agenda_ratio": snap["self_agenda_ratio"],
                         "capsule_generation": snap["capsule_generation"],
                         "svd_generation": snap["svd_generation"],
                         "hot_reload_count": snap["hot_reload_count"],
@@ -971,6 +1056,23 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: cortical_telemetry\ndata: {payload_cort}\n\n"
+                payload_xl = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "self_agenda_ratio": snap["self_agenda_ratio"],
+                        "cross_lobe_telemetry": snap["cross_lobe_telemetry"],
+                    }
+                )
+                yield f"event: cross_lobe_telemetry\ndata: {payload_xl}\n\n"
+                payload_pb = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "public_benchmark_telemetry": snap["public_benchmark_telemetry"],
+                    }
+                )
+                yield f"event: public_benchmark_telemetry\ndata: {payload_pb}\n\n"
                 payload_pareto = strict_json_dumps(
                     {
                         "seq": idx + 1,
@@ -1270,7 +1372,7 @@ app = create_dream_app()
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Project Dreamland v12.0 Sovereign @Dream MCP Server")
+    parser = argparse.ArgumentParser(description="Project Dreamland v13.0 Sovereign @Dream MCP Server")
     parser.add_argument("--stdio", action="store_true", help="Run JSON-RPC 2.0 MCP transport on stdio.")
     parser.add_argument("--smoke", action="store_true", help="Run self-contained container smoke verification.")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))

@@ -1,12 +1,13 @@
-# Project Dreamland v12.0 — Standalone Cognitive Constitution (`project-dreamland`)
+# Project Dreamland v13.0 — Standalone Cognitive Constitution (`project-dreamland`)
 
-Project Dreamland is an independent sovereign cognitive engine, Pareto noisy-sensor
-& compositional scientific discovery collider, exact deductive proof kernel with
-Z3/SciPy parity, `DRP-HIL/1.0` embodied actuator & `4 + 1` tetrahedral acoustic
-echolocation bridge, GCS generation hot-reloading Hippocampus, and scale-to-zero
-`@Dream` MCP Cortex server (`project-dreamland==12.0.0`). It evolves cleanly atop
-v11.2.0 (`e1d4ad201bff901434cffe6415acb21167fe33a6`, 509 Merkle entries, head
-`1f528da2c03e4bb392d48a54d4efdf3379cc3e2239c144f89020a16ad08d3d99`) with zero
+Project Dreamland is an independent sovereign cognitive engine, autonomous `5x5`
+cross-lobe functor synthesizer (`SAR`), public scientific benchmark observatory
+(NIST StRD, EuRoC SE(3), Feynman rational), Pareto noisy-sensor collider, exact
+deductive proof kernel with Z3/SciPy parity, GCS generation hot-reloading
+Hippocampus, and scale-to-zero `@Dream` MCP Cortex server
+(`project-dreamland==13.0.0`). It evolves cleanly atop v12.0.0
+(`40b2b4de4e95a42075bf9e4cabd603286e07af90`, 520 Merkle entries, head
+`90cb30b8b5ab26222a14d5f9baf680a6f39c73f524c025a36c14dad151d3ad25`) with zero
 external control-plane coupling.
 
 - **Server Identity:** `serverInfo.name = "Dream"`, RFC 9728 `resource_name = "Dream"`
@@ -94,27 +95,29 @@ bulk-edge spike rank (`mp_effective_rank`) instead of saturated non-zero column 
 
 ---
 
-## 4. Pareto Noisy-Sensor Collider, Trajectory Physics & Proof Tiers (V1–V4)
+## 4. Cross-Lobe Synthesizer, Public Benchmarks, Pareto Collider & Proof Tiers (V1–V4)
 
-- **`src/dreamland/pareto_sensor_collider.py`:** `ParetoNoisySensorCollider` and `RationalLatticeSnapper`
-  (`q_max <= 24`) ingest floating-point, ADC-quantized, damped, and outlier-spiked streams strictly at
-  `TaintLevel = 3` (`sensory.raw.pareto.*`) using Huber/RANSAC glitch masking, multi-scale weak-form integral
-  quadrature, Jacobian-whitened SVD-TLS, simultaneous Diophantine rational snapping, 2-part `(MDL bits, NLL bits)`
-  Pareto knee selection, holdout `chi2_red_holdout`, and Foster-Stine / Ville martingale log-wealth gating.
-  `CentennialParetoObservatory` blindly discovers and proves `CONJ-AUTO-99..101` (`>= 101` theorems total),
-  refutes 3 Z3-witnessed mirages, and abstains on 3 noisy decoys (`spurious_noise_laws_admitted == 0`).
-- **`src/dreamland/open_collider.py`:** `CompositionalMCTSDiscoverer` handles
-  `discovery_mode = "AUTO" | "SNAPSHOT" | "TRAJECTORY_INVARIANT" | "PARETO_NOISY"` and automatically
-  cascades into `ParetoNoisySensorCollider` when `AUTO`/`SNAPSHOT`/`TRAJECTORY_INVARIANT` sees noisy float data.
-- **`src/dreamland/trajectory_physics.py`:** `TemporalTrajectoryDiscoverer` solves Noether step-invariance
-  `I(x_{t+1}) - I(x_t) == 0` and 3D spin-cross-product transitions (`CONJ-AUTO-92..94`).
-- **`src/dreamland/rational_matrix_proof.py`:** `canonical_zero_residual_key`, `classify_epistemic_relation`,
-  `ExactRationalFieldVerifier`, Z3 SMT counterexample/polyhedral witnesses, and `MatrixLieProofVerifier`.
+- **`src/dreamland/cross_lobe_synthesizer.py`:** `AutonomousCrossLobeSynthesizer` computes the `5x5`
+  inter-lobe spectral affinity & bridge-deficit tensor across `LOBE_1..LOBE_5`, extracts alpha-renamed
+  AST operator skeletons modulo leaf renaming, self-authors Volume IV conjectures
+  (`agenda_origin='ENDOGENOUS_CROSS_LOBE_FUNCTOR'`, `SAR`), refutes 2 naive cross-lobe structural mirages
+  in Vol II, universally proves `CONJ-AUTO-102..104` into `LOBE_5` (orthogonal Shannon `erank` growth),
+  and mints `MOP_78+`.
+- **`src/dreamland/public_benchmarks.py` & `data/public_benchmarks/`:** SHA-256 verified open benchmark
+  corpus (`PROVENANCE_MANIFEST.json`, `TaintLevel = 3`, `sensory.raw.public.*`, anonymized `col_0..col_k`)
+  covering NIST StRD (`Wampler`/`Norris`/`Hahn1` + OLS conditioning trap refutation), EuRoC 6-DoF `SE(3)`
+  quaternion/rigid-baseline logs, Feynman thin-lens & Doppler rational laws, and 3 non-stationary decoys.
+- **`src/dreamland/pareto_sensor_collider.py`:** `ParetoNoisySensorCollider` + `RationalLatticeSnapper`
+  (`q_max <= 24`, Huber/RANSAC, weak-form quadrature, SVD-TLS, Foster-Stine / Ville gating, `CONJ-AUTO-99..101`).
+- **`src/dreamland/open_collider.py`:** Supports `AUTO | SNAPSHOT | TRAJECTORY_INVARIANT | PARETO_NOISY`
+  and preset `dataset_id` strings (`public:nist_wampler`, `public:euroc_se3_pose`, `public:thin_lens_rational`, etc.).
+- **`src/dreamland/trajectory_physics.py` & `src/dreamland/rational_matrix_proof.py`:** Noether trajectory
+  invariance, `ExactRationalFieldVerifier`, Z3 SMT witnesses, and `MatrixLieProofVerifier`.
 
 | Tier | Verification Basis | Acceptance Standard | Current Scope |
 | :--- | :--- | :--- | :--- |
-| **V1** | Universal Deductive (`Q[x]`, `Q(x)`, `M_3(Q[x])`, Z3) | `PROOF_CERTIFIED_UNIVERSAL` (`Taint=0`) | Combinatorics, `so(3)`, Kepler, Lorentz, symplectic, Verlet, `CONJ-AUTO-99..101` |
-| **V2** | Pareto SVD-TLS + Holdout / Rational Regression | `EMPIRICAL_PARETO_MANIFOLD` (`Taint=1`) | Noisy/quantized/outlier-spiked bench manifolds (`ENR == 1.0000`) |
+| **V1** | Universal Deductive (`Q[x]`, `Q(x)`, `M_3(Q[x])`, Z3) | `PROOF_CERTIFIED_UNIVERSAL` (`Taint=0`) | Combinatorics, `so(3)`, `CONJ-AUTO-89..104`, EuRoC `S^3` |
+| **V2** | Pareto SVD-TLS + Holdout / Rational Regression | `EMPIRICAL_PARETO_MANIFOLD` (`Taint=1`) | NIST StRD, Feynman rational, noisy bench manifolds (`ENR == 1.0000`) |
 | **V3** | Empirical Martingale World Models | Foster-Stine + `BEL-03` Chronos decay | Live silicon dynamics |
 | **V4** | Unacquired Physical Sensors | `QUARANTINED_EMPIRICAL` | `PLAN-59` stereo-IMU standby (`$0.00` spend) |
 
@@ -126,20 +129,21 @@ bulk-edge spike rank (`mp_effective_rank`) instead of saturated non-zero column 
 
 1. `dream` — Master dispatcher (`WAKE`, `PLAY`, `CRUCIBLE`, `REALITY`, `BYZANTINE`, `CHRONICLE`,
    `HORIZON`, `SWITCH`, `MICROKERNEL`, `CAUSAL_REPLAY`, `TRANSDUCER_DOCK`, `PROOF_KERNEL`,
-   `BLIND_ASSAY`, `OPEN_COLLIDER`, `WORK_ORDER_BUS`).
+   `BLIND_ASSAY`, `OPEN_COLLIDER`, `CROSS_LOBE_SYNTHESIS`, `PUBLIC_BENCHMARKS`, `WORK_ORDER_BUS`).
 2. `dream_bicameral_crucible` — Six-Gate Clean-Room verification & alchemy.
 3. `dream_chronicle_meditate` — Merkle thought-diff reader & SHA-256 writer across Volumes I–V.
 4. `dream_cognitive_microkernel` — MVCC leases, fencing tokens, RFC 6902 rebase, taint, CAS.
 5. `dream_incubate_spark` — Atomic CAS spark planting into the live overlay + Volume I log.
-6. `dream_open_collider` — Blind Taint-3 snapshot, trajectory Noether, and `PARETO_NOISY` discovery.
+6. `dream_open_collider` — Blind Taint-3 snapshot, trajectory Noether, `PARETO_NOISY`, and `public:*` presets.
 7. `dream_reality_transducer` — Physical reality transducer, `BEL-03` recalibration, stereo dock gate.
-8. `dream_sovereign_horizon` — Hot-reloaded scorecard, monotonic `PLAN-67+`, MTL Pause Switch.
-9. `dream_wake_recall` — Hot-reloaded `d_in=512` SVD recall (`< 1e-12` leakage) including `CONJ-AUTO-89..101+`.
+8. `dream_sovereign_horizon` — Hot-reloaded scorecard, monotonic `PLAN-68+`, MTL Pause Switch.
+9. `dream_wake_recall` — Hot-reloaded `d_in=512` SVD recall (`< 1e-12` leakage) including `CONJ-AUTO-89..104+`.
 10. `dream_work_order_bus` — Sovereign zero-delete bus under `dreamland/work_orders/*` (`WO-DRM-*`).
 
-- **Live Web Console:** `GET /console` renders zero-CDN Obsidian Navy / Metallic Gold per-lobe `erank_modes`,
-  theorem count, hot-reload counter, selected Pareto knee (`chi2_red`, Ville wealth), `Z3`/`SciPy` status,
-  and `WO-DRM-*` bus telemetry driven by `GET /console/events` (`cortical_telemetry`, `pareto_telemetry`, `work_order_bus`).
+- **Live Web Console:** `GET /console` renders zero-CDN Obsidian Navy / Metallic Gold `5x5` cross-lobe
+  functor affinity matrix, `SAR`, NIST/EuRoC/Feynman benchmark table, per-lobe `erank_modes`, Pareto knee
+  card, `Z3`/`SciPy` status, and `WO-DRM-*` bus telemetry driven by `GET /console/events` (`cortical_telemetry`,
+  `cross_lobe_telemetry`, `public_benchmark_telemetry`, `pareto_telemetry`, `work_order_bus`).
 
 ---
 
@@ -148,15 +152,16 @@ bulk-edge spike rank (`mp_effective_rank`) instead of saturated non-zero column 
 ```text
 project-dreamland/
   GEMINI.md                       # This standalone constitution (180..300 lines)
-  pyproject.toml                  # project-dreamland==12.0.0 + scipy/z3-solver + pytest markers
-  Dockerfile / Dockerfile.dream   # Non-root python:3.12-slim + Z3/SciPy + 10-tool --smoke gate
+  pyproject.toml                  # project-dreamland==13.0.0 + scipy/z3-solver + pytest markers
+  Dockerfile / Dockerfile.dream   # Non-root python:3.12-slim + data/ + Z3/SciPy + 10-tool --smoke gate
+  data/public_benchmarks/         # SHA-256 verified NIST StRD, EuRoC SE(3), Feynman & decoy CSVs
   scripts/deploy_dream_mcp.sh     # Scale-to-zero Cloud Run deploy (2 vCPU / 2 GiB / 300s)
   firmware/uno_r4_dreamland_node/ # Arduino UNO R4 WiFi (RA4M1) DRP-HIL/1.0 firmware + LED matrix
   hardware/hw03_pendulum_rig/     # Parametric OpenSCAD mount + opto-isolated dual-rail KiCad netlist
   hardware/hw02d_tetra_acoustic_array/ # 4+1 centroid tetrahedral acoustic spider OpenSCAD + README
   src/dream_mcp/                  # Vendored auth, scrubber, store (+get_generation), json_strict, server
-  src/dreamland/                  # pareto_sensor_collider, acoustic_3d_simplex, embodied_io,
-                                  # trajectory_physics, open_collider, rational_matrix_proof, cortical_512
+  src/dreamland/                  # cross_lobe_synthesizer, public_benchmarks, pareto_sensor_collider,
+                                  # acoustic_3d_simplex, embodied_io, trajectory_physics, open_collider
   docs/dreamland/                 # Chronicles (VOL-I..V), HW-LOG-001, dossiers, sidecars, DDL
   tests/                          # Fast (not deep, <=15s) + @pytest.mark.deep (<=120s)
 ```
@@ -167,10 +172,10 @@ project-dreamland/
 
 ```bash
 # Tier 1 — Fast inner-loop suite (default via pyproject.toml addopts)
-.venv/bin/pytest -m "not deep"          # >= 320 passed, 0 failed, <= 15.0s
+.venv/bin/pytest -m "not deep"          # >= 335 passed, 0 failed, <= 15.0s
 
-# Tier 2 — Deep exogenous Taint-3, Pareto noisy, trajectory Noether, Q(x), Z3, DRP-HIL & 3D acoustic suite
-.venv/bin/pytest -v -m deep             # >= 35 passed, 0 failed, <= 120.0s
+# Tier 2 — Deep exogenous Taint-3, cross-lobe, public benchmarks, Pareto, Noether, Z3 & DRP-HIL suite
+.venv/bin/pytest -v -m deep             # >= 42 passed, 0 failed, <= 120.0s
 
 # Container protocol, Z3/SciPy parity & 10-tool smoke gate
 PYTHONPATH=src .venv/bin/python -m dream_mcp.server --smoke
@@ -191,10 +196,10 @@ SKIP_BOOTSTRAP_IAM=1 bash scripts/deploy_dream_mcp.sh
 - **Idle Spend:** `$0.00` (scale-to-zero compute, dormant Spanner DDL, metadata HEAD polling only).
 - **Auth Secrets (Secret Manager Only):** `GRA_MCP_MASTER_KEY` and `GRA_MCP_OWNER_PASSCODE`.
 - **Post-Deploy Probes:**
-  1. `GET /healthz` -> `HTTP 200` (`version == "12.0.0"`, `tool_count == 10`, `total_theorems_indexed >= 101`, `scipy_available == true`, `z3_available == true`, `pareto_collider_ready == true`).
+  1. `GET /health` -> `HTTP 200` (`version == "13.0.0"`, `tool_count == 10`, `metaphysical_v130_ready == true`, `scipy_available == true`, `z3_available == true`).
   2. `GET /.well-known/oauth-protected-resource/mcp` -> `HTTP 200` (`resource_name == "Dream"`).
-  3. `GET /console` -> `HTTP 200` (5-lobe `erank_modes`, Pareto knee card, Z3/SciPy badges, `WO-DRM-*` bus).
-  4. `GET /console/events?once=true` -> `HTTP 200` (`text/event-stream` with `pareto_telemetry`).
+  3. `GET /console` -> `HTTP 200` (`5x5` cross-lobe matrix, `SAR`, public benchmark audit table, `WO-DRM-*` bus).
+  4. `GET /console/events?once=true` -> `HTTP 200` (`text/event-stream` with `cross_lobe_telemetry` + `public_benchmark_telemetry`).
   5. Unauthenticated `POST /mcp` -> `HTTP 401`.
   6. `gcloud run services describe dream-mcp-cortex` -> `cpu=2`, `memory=2Gi`, `timeoutSeconds=300`, `minScale=0`.
 

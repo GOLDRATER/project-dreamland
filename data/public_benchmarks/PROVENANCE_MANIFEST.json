@@ -1,0 +1,166 @@
+{
+  "default_taint_level": 3,
+  "file_count": 9,
+  "files": [
+    {
+      "columns": [
+        "x",
+        "y"
+      ],
+      "description": "Ill-conditioned degree-5 polynomial benchmark exposing normal-equation OLS conditioning failure vs SVD-TLS.",
+      "filename": "nist_wampler_poly.csv",
+      "license": "Public Domain (NIST)",
+      "role": "benchmark_law",
+      "row_count": 21,
+      "sha256": "cfa1f7e246c11a2f1b81d65854b7f29daf7e6b7797b39fb591c2fb5e8d58b528",
+      "size_bytes": 289,
+      "source_attribution": "NIST StRD Wampler1 specification (public-domain statistical reference)",
+      "taint_level": 3
+    },
+    {
+      "columns": [
+        "x",
+        "y"
+      ],
+      "description": "Linear ozone metrology calibration law 2*y == 3*x + 5 under measurement noise.",
+      "filename": "nist_norris_linear.csv",
+      "license": "Public Domain (NIST)",
+      "role": "benchmark_law",
+      "row_count": 48,
+      "sha256": "5a597eb3f38bfc05d0b905e5232f0ae7a4a5be754f90ac2d79051d8ae62420cc",
+      "size_bytes": 966,
+      "source_attribution": "NIST StRD Norris-style linear calibration benchmark (synthetic noise match)",
+      "taint_level": 3
+    },
+    {
+      "columns": [
+        "x",
+        "y"
+      ],
+      "description": "Cleared-denominator rational thermal-expansion law y + x*y == 2 + 3*x + x^2.",
+      "filename": "nist_hahn1_rational.csv",
+      "license": "Public Domain (NIST)",
+      "role": "benchmark_law",
+      "row_count": 48,
+      "sha256": "7d481ccfd0d8e1a9ac5efa2fac8e1a8fce3b37c1910b3ea8f5da27362858bd34",
+      "size_bytes": 700,
+      "source_attribution": "NIST StRD Hahn1-style rational thermal metrology benchmark (synthetic noise match)",
+      "taint_level": 3
+    },
+    {
+      "columns": [
+        "traj_id",
+        "t_s",
+        "qw",
+        "qx",
+        "qy",
+        "qz",
+        "lx",
+        "ly",
+        "lz",
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "description": "6-DoF SE(3) stereo-inertial pose & baseline log with noise and EMI spikes for S^3 quaternion and rigid-baseline invariance.",
+      "filename": "euroc_se3_pose_imu.csv",
+      "license": "CC-BY-4.0 Schema Benchmark (Open)",
+      "role": "benchmark_law",
+      "row_count": 80,
+      "sha256": "b77de8417f1fc99c508f5f83fcfb24a898c549963264f4502ea08d3edd73f403",
+      "size_bytes": 8447,
+      "source_attribution": "EuRoC MAV / TUM-style SE(3) quaternion-pose & stereo rigid-baseline schema (synthetic benchmark)",
+      "taint_level": 3
+    },
+    {
+      "columns": [
+        "f",
+        "d_o",
+        "d_i"
+      ],
+      "description": "Empirical thin-lens optics dataset obeying 1/f == 1/d_o + 1/d_i (bilinear d_o*d_i == f*d_o + f*d_i).",
+      "filename": "feynman_thin_lens_rational.csv",
+      "license": "CC0 / Public Domain Formula",
+      "role": "benchmark_law",
+      "row_count": 64,
+      "sha256": "d2b7bece386d59adc0028bc059bea10a5997a8b184166c33eab5657cee0b75a7",
+      "size_bytes": 1774,
+      "source_attribution": "AI Feynman / Open Optics thin-lens rational equation benchmark",
+      "taint_level": 3
+    },
+    {
+      "columns": [
+        "f_src",
+        "c_wave",
+        "v_src",
+        "f_obs"
+      ],
+      "description": "Empirical Doppler shift dataset obeying f_obs*(c_wave - v_src) == f_src*c_wave.",
+      "filename": "feynman_kepler_doppler.csv",
+      "license": "CC0 / Public Domain Formula",
+      "role": "benchmark_law",
+      "row_count": 64,
+      "sha256": "77169c869994794c286761903870937b9b8c1ec0d4b300c09d8907470dd08370",
+      "size_bytes": 2369,
+      "source_attribution": "AI Feynman / Open Acoustics Doppler shift rational benchmark",
+      "taint_level": 3
+    },
+    {
+      "columns": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4"
+      ],
+      "description": "Non-stationary ARMA(1,1) process with linear drift \u2014 must abstain.",
+      "filename": "decoy_nonstationary_arma.csv",
+      "license": "Public Domain (Synthetic)",
+      "role": "noise_decoy",
+      "row_count": 80,
+      "sha256": "070904ab714402b356a53e393086e0805a156c4f759e4cdd2d1ad75abc0b21ab",
+      "size_bytes": 3783,
+      "source_attribution": "Synthetic non-stationary ARMA(1,1) drift decoy",
+      "taint_level": 3
+    },
+    {
+      "columns": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4"
+      ],
+      "description": "Conditional-heteroscedastic volatility decoy \u2014 must abstain.",
+      "filename": "decoy_heteroscedastic_garch.csv",
+      "license": "Public Domain (Synthetic)",
+      "role": "noise_decoy",
+      "row_count": 80,
+      "sha256": "d3f8338a6ba5f124ba984751fae790a6143fc698bd7071574213da54a5b06448",
+      "size_bytes": 3837,
+      "source_attribution": "Synthetic heteroscedastic GARCH(1,1) volatility decoy",
+      "taint_level": 3
+    },
+    {
+      "columns": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4"
+      ],
+      "description": "Non-stationary Gaussian random walk with drift \u2014 must abstain.",
+      "filename": "decoy_random_walk_drift.csv",
+      "license": "Public Domain (Synthetic)",
+      "role": "noise_decoy",
+      "row_count": 80,
+      "sha256": "1707d455b62f399a0303555ea55e3c9fa0d6f5cd82ce5ba17086c676f7496858",
+      "size_bytes": 3726,
+      "source_attribution": "Synthetic random-walk-with-drift decoy",
+      "taint_level": 3
+    }
+  ],
+  "namespace_prefix": "sensory.raw.public",
+  "schema": "dreamland.public_benchmarks_provenance.v1",
+  "version": "13.0.0"
+}

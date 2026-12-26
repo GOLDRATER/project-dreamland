@@ -47,7 +47,7 @@ OWNER_PASSCODE = "dreamland-test-passcode-v12"
 
 
 def test_version_120_and_tool_count() -> None:
-    assert VERSION == "12.0.0"
+    assert VERSION == "13.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -218,7 +218,7 @@ def test_healthz_and_console_expose_pareto_and_hot_reload_fields() -> None:
     hz = client.get("/healthz")
     assert hz.status_code == 200
     hd = hz.json()
-    assert hd["version"] == "12.0.0"
+    assert hd["version"] == "13.0.0"
     assert hd["pareto_collider_ready"] is True
     assert "total_theorems_indexed" in hd
     assert "capsule_generation" in hd
@@ -311,9 +311,17 @@ def test_deep_three_noisy_decoys_abstain() -> None:
         assert res["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
 
 
+def _write_journal_prefix(dst_jdir: Path, count: int) -> Path:
+    dst_jdir.mkdir(parents=True, exist_ok=True)
+    src = REPO_ROOT / "docs/dreamland/journals/chronicles_ledger.jsonl"
+    lines = src.read_text(encoding="utf-8").splitlines()[:count]
+    (dst_jdir / "chronicles_ledger.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return dst_jdir
+
+
 @pytest.mark.deep
-def test_deep_centennial_pareto_observatory_conj_auto_100() -> None:
-    daemon = IncubationDaemon.boot_from_journals(REPO_ROOT / "docs/dreamland/journals", seed=42)
+def test_deep_centennial_pareto_observatory_conj_auto_100(tmp_path: Path) -> None:
+    daemon = IncubationDaemon.boot_from_journals(_write_journal_prefix(tmp_path / "j509", 509), seed=42)
     out = CentennialParetoObservatory(seed=20261200).execute_observatory(
         library=daemon.library,
         governor=daemon.governor,
@@ -340,6 +348,7 @@ def test_deep_centennial_pareto_observatory_conj_auto_100() -> None:
 def test_deep_pareto_centennial_v120_epoch_isolated(tmp_path: Path) -> None:
     dst_docs = tmp_path / "dreamland"
     shutil.copytree(REPO_ROOT / "docs/dreamland", dst_docs)
+    _write_journal_prefix(dst_docs / "journals", 509)
     mem_store = DreamScopedStore(InMemoryGcsStore())
     res = FreeRunningAutonomyHarness.run_pareto_centennial_v120_epoch(
         journals_dir=dst_docs / "journals",

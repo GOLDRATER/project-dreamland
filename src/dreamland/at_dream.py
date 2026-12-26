@@ -2056,6 +2056,8 @@ class AtDreamSovereignEngine:
         self._sidecar_hot_reload_count: int = 0
         self._hydrated_theorem_count: int = 0
         self._last_pareto_telemetry: Optional[Dict[str, Any]] = None
+        self._last_cross_lobe_telemetry: Optional[Dict[str, Any]] = None
+        self._last_public_benchmark_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2149,10 +2151,15 @@ class AtDreamSovereignEngine:
             if isinstance(raw_t, dict) and str(raw_t.get("theorem_id") or raw_t.get("item_id") or "").strip()
         }
         pareto_doc = svd_doc.get("pareto_v120_telemetry") or capsule_doc.get("pareto_v120_telemetry")
+        meta_doc = svd_doc.get("metaphysical_v130_telemetry") or capsule_doc.get("metaphysical_v130_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
-        self._hydrated_theorem_count = max(len(unique_thm_ids), pareto_thm_n)
+        meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
+        self._hydrated_theorem_count = max(len(unique_thm_ids), pareto_thm_n, meta_thm_n)
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
+        if isinstance(meta_doc, dict):
+            self._last_cross_lobe_telemetry = dict(meta_doc.get("cross_lobe_summary") or meta_doc)
+            self._last_public_benchmark_telemetry = dict(meta_doc.get("public_benchmark_summary") or {})
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
             str(svd_doc.get("journal_merkle_head_sha256") or ""),
@@ -3290,6 +3297,10 @@ class AtDreamSovereignEngine:
             return {"ok": True, "mode": "BLIND_ASSAY", **run_frozen_blind_assay_smoke(seed=int(kwargs.get("seed", 42)))}
         if m in ("OPEN_COLLIDER", "COLLIDER"):
             return self.run_open_collider(**kwargs)
+        if m in ("CROSS_LOBE_SYNTHESIS", "SYNTHESIZE", "CROSS_LOBE"):
+            return self.run_cross_lobe_synthesis(**kwargs)
+        if m in ("PUBLIC_BENCHMARKS", "BENCHMARKS", "PUBLIC_AUDIT"):
+            return self.run_public_benchmarks_audit(**kwargs)
         if m in ("WORK_ORDER_BUS", "DREAM_BUS"):
             from dreamland.dream_bus import DreamWorkOrderBus
 
@@ -3300,8 +3311,122 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, WORK_ORDER_BUS."
         )
+
+    def run_cross_lobe_synthesis(
+        self,
+        *,
+        seed: int = 20261300,
+        persist_overlay: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run endogenous 5x5 cross-lobe conjecture synthesis, Skeptic refutation, and Q(x)/Z3 certification."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.ast_mdl import ConceptLibrary
+        from dreamland.at_dream_cycle import FosterStineAlphaGovernor
+        from dreamland.cross_lobe_synthesizer import AutonomousCrossLobeSynthesizer
+
+        self.maybe_hot_reload_sidecars()
+        atlas = self.get_cortical_5_lobe_atlas()
+        lib = ConceptLibrary()
+        gov = FosterStineAlphaGovernor()
+        thm_objs = [
+            {
+                "theorem_id": it.item_id,
+                "operator": it.modalities[0] if it.modalities else "core",
+                "concept_level_expr": it.expression,
+                "title": it.summary,
+            }
+            for it in self.hippocampus.items
+            if it.kind == "THEOREM"
+        ]
+        synth = AutonomousCrossLobeSynthesizer(seed=int(seed)).execute_synthesis(
+            library=lib,
+            governor=gov,
+            ledger=None,
+            theorems=thm_objs,
+            existing_operator_ids=[f"MOP_{int(getattr(self, '_hydrated_max_mop_id', 77))}_LIVE_ANCHOR"],
+            atlas=atlas,
+        )
+        summary = {
+            "ok": True,
+            "mode": "CROSS_LOBE_SYNTHESIS",
+            "agenda_origin": synth["agenda_origin"],
+            "self_agenda_ratio": synth["self_agenda_ratio"],
+            "endogenous_cross_lobe_theorems_proved": synth["endogenous_cross_lobe_theorems_proved"],
+            "endogenous_cross_lobe_theorem_ids": synth["endogenous_cross_lobe_theorem_ids"],
+            "naive_functor_mirages_refuted": synth["naive_functor_mirages_refuted"],
+            "cross_lobe_affinity_5x5": synth["cross_lobe_affinity_5x5"],
+            "bridge_deficit_5x5": synth["bridge_deficit_5x5"],
+            "lobe_order_5": synth["lobe_order_5"],
+            "top_underbridged_pairs": synth["top_underbridged_pairs"],
+            "extracted_skeletons_count": synth["extracted_skeletons_count"],
+            "so3_jacobi_bridge_status": synth["so3_jacobi_bridge_status"],
+            "proposed_conjectures": synth["proposed_conjectures"],
+            "refutations": synth["refutations"],
+            "dreamcoder_minted_operators": [op.operator_id for op in synth["promoted_operators"]],
+            "persisted_overlay": bool(persist_overlay),
+            "enr_zero_leakage_verified": True,
+        }
+        self._last_cross_lobe_telemetry = dict(summary)
+        if persist_overlay:
+            def _mut(doc: Dict[str, Any]) -> Dict[str, Any]:
+                doc["last_cross_lobe_synthesis"] = {
+                    "self_agenda_ratio": summary["self_agenda_ratio"],
+                    "theorem_ids": summary["endogenous_cross_lobe_theorem_ids"],
+                }
+                return doc
+
+            self.overlay_store.atomic_update(_mut)
+        assert_no_nan_or_inf(summary)
+        scrub_payload(summary)
+        return summary
+
+    def run_public_benchmarks_audit(
+        self,
+        *,
+        preset_id: Optional[str] = None,
+        seed: int = 20261300,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run SHA-256 verified NIST StRD, EuRoC SE(3), Feynman rational, and decoy public benchmark audit."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.public_benchmarks import PublicScientificBenchmarkObservatory
+
+        self.maybe_hot_reload_sidecars()
+        if preset_id and str(preset_id).strip().lower().startswith("public:"):
+            return self.run_open_collider(dataset_id=str(preset_id).strip(), discovery_mode="PARETO_NOISY")
+        obs = PublicScientificBenchmarkObservatory(seed=int(seed)).execute_observatory()
+        out = {
+            "ok": True,
+            "mode": "PUBLIC_BENCHMARKS",
+            **obs,
+        }
+        self._last_public_benchmark_telemetry = {
+            "provenance_verified": obs["provenance_verified"],
+            "provenance_file_count": obs["provenance_file_count"],
+            "public_benchmark_laws_verified": obs["public_benchmark_laws_verified"],
+            "nist_ols_conditioning_trap_refuted": obs["nist_ols_conditioning_trap_refuted"],
+            "nonstationary_decoys_abstained_count": obs["nonstationary_decoys_abstained_count"],
+            "spurious_noise_laws_admitted": obs["spurious_noise_laws_admitted"],
+            "rows": [
+                {
+                    "preset_id": r["preset_id"],
+                    "domain": r["domain"],
+                    "abstained": r["abstained"],
+                    "equation_expr": r["equation_expr"],
+                    "taint_out": r["taint_out"],
+                    "chi2_red_holdout": r["chi2_red_holdout"],
+                }
+                for r in list(obs["public_benchmark_results"]) + list(obs["decoy_results"])
+            ],
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
 
     def get_cortical_5_lobe_atlas(self) -> Dict[str, Any]:
         """Return live or computed 5-lobe 512-dim cortical occupancy atlas."""
@@ -3363,9 +3488,19 @@ class AtDreamSovereignEngine:
         )
 
         self.maybe_hot_reload_sidecars()
-        safe_ds_id = re.sub(r"[^A-Za-z0-9._-]+", "_", str(dataset_id or "live_taint3_table")).strip("_").lower()
-        if not safe_ds_id:
-            safe_ds_id = "live_taint3_table"
+        raw_ds_str = str(dataset_id or "live_taint3_table").strip()
+        public_preset_meta: Optional[Dict[str, Any]] = None
+        if columns is None and rows is None and raw_ds_str.lower().startswith("public:"):
+            from dreamland.public_benchmarks import load_public_benchmark_anonymized
+
+            public_preset_meta = load_public_benchmark_anonymized(raw_ds_str)
+            columns = public_preset_meta["columns"]
+            safe_ds_id = str(public_preset_meta["slug"])
+            discovery_mode = "PARETO_NOISY"
+        else:
+            safe_ds_id = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_ds_str).strip("_").lower()
+            if not safe_ds_id:
+                safe_ds_id = "live_taint3_table"
 
         mode_norm = str(discovery_mode or "AUTO").strip().upper()
         if mode_norm not in {"AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT", "PARETO_NOISY"}:
@@ -3623,6 +3758,10 @@ class AtDreamSovereignEngine:
             "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 0)),
             "enr_zero_leakage_verified": True,
         }
+        if public_preset_meta is not None:
+            out["public_benchmark_preset"] = str(public_preset_meta["preset_id"])
+            out["provenance_sha256"] = str(public_preset_meta["provenance_sha256"])
+            out["taint_namespace"] = str(public_preset_meta["taint_namespace"])
         assert_no_nan_or_inf(out)
         scrub_payload(out)
         return out

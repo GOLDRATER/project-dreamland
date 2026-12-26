@@ -13,6 +13,7 @@ WORKDIR /app
 
 COPY requirements.txt pyproject.toml ./
 COPY src/ /app/src/
+COPY data/ /app/data/
 COPY docs/dreamland/sidecars ./docs/dreamland/sidecars
 
 RUN pip install --no-cache-dir -r requirements.txt \
@@ -23,9 +24,9 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 USER dreamuser
 
-# Build-time deterministic 10-tool MCP protocol, Z3/SciPy parity & 512-dim SVD invariance smoke gate
+# Build-time deterministic 10-tool MCP protocol, Z3/SciPy parity, public benchmarks & 512-dim SVD smoke gate
 RUN python3 -m dream_mcp.server --smoke \
-    && python3 -c "from dream_mcp import DREAM_RESOURCE_NAME, VERSION; from dream_mcp.server import app, DREAM_TOOL_NAMES; from dreamland.rational_matrix_proof import get_solver_backend_info, verify_polyhedral_feasibility_z3; bi = get_solver_backend_info(); assert bi['scipy_available'] is True and bi['z3_available'] is True, bi; zres = verify_polyhedral_feasibility_z3(['x >= 1', 'x + y == 3'], ['x', 'y']); assert zres['backend'] == 'z3_smt' and zres['feasible'] is True, zres; assert app is not None and VERSION == '12.0.0' and DREAM_RESOURCE_NAME == 'Dream' and len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES) and 'dream_open_collider' in DREAM_TOOL_NAMES"
+    && python3 -c "from dream_mcp import DREAM_RESOURCE_NAME, VERSION; from dream_mcp.server import app, DREAM_TOOL_NAMES; from dreamland.rational_matrix_proof import get_solver_backend_info, verify_polyhedral_feasibility_z3; from dreamland.public_benchmarks import load_public_benchmark_anonymized; bi = get_solver_backend_info(); assert bi['scipy_available'] is True and bi['z3_available'] is True, bi; zres = verify_polyhedral_feasibility_z3(['x >= 1', 'x + y == 3'], ['x', 'y']); assert zres['backend'] == 'z3_smt' and zres['feasible'] is True, zres; pb = load_public_benchmark_anonymized('public:nist_wampler'); assert pb['row_count'] == 21; assert app is not None and VERSION == '13.0.0' and DREAM_RESOURCE_NAME == 'Dream' and len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES) and 'dream_open_collider' in DREAM_TOOL_NAMES"
 
 EXPOSE 8080
 

@@ -187,17 +187,32 @@ class RationalLatticeSnapper:
         fracs: list[Fraction] = []
         max_err = 0.0
         found_common = False
-        for q_try in range(1, self.q_max + 1):
+        # First prefer exact simple ratios (q in 1..4) within 0.045 over overfit high denominators (e.g. 22/23)
+        for q_try in (1, 2, 3, 4):
+            if q_try > self.q_max:
+                break
             cand_ints = [int(round(float(norm_w[i]) * q_try)) for i in active]
             if any(ci == 0 for ci in cand_ints):
                 continue
             errs = [abs(float(norm_w[i]) - (ci / float(q_try))) for i, ci in zip(active, cand_ints)]
             worst = max(errs)
-            if worst <= min(0.02, self.snap_rel_tol):
+            if worst <= min(0.045, self.snap_rel_tol):
                 fracs = [Fraction(ci, q_try) for ci in cand_ints]
                 max_err = worst
                 found_common = True
                 break
+        if not found_common:
+            for q_try in range(1, self.q_max + 1):
+                cand_ints = [int(round(float(norm_w[i]) * q_try)) for i in active]
+                if any(ci == 0 for ci in cand_ints):
+                    continue
+                errs = [abs(float(norm_w[i]) - (ci / float(q_try))) for i, ci in zip(active, cand_ints)]
+                worst = max(errs)
+                if worst <= min(0.02, self.snap_rel_tol):
+                    fracs = [Fraction(ci, q_try) for ci in cand_ints]
+                    max_err = worst
+                    found_common = True
+                    break
 
         if not found_common:
             for i in active:
@@ -328,14 +343,20 @@ def _build_monomial_basis(
     *,
     include_degree1: bool = True,
     include_cross: bool = True,
+    include_const: bool = False,
 ) -> tuple[np.ndarray, list[str], list[int], list[tuple[str, int, int]]]:
-    """Return ``(Phi, names, degrees, spec)`` for deg-1, squared, and cross-product terms."""
+    """Return ``(Phi, names, degrees, spec)`` for optional const, deg-1, squared, and cross-product terms."""
     n_rows, n_cols = x_mat.shape
     cols_out: list[np.ndarray] = []
     names: list[str] = []
     degrees: list[int] = []
     specs: list[tuple[str, int, int]] = []
 
+    if include_const:
+        cols_out.append(np.ones(n_rows, dtype=np.float64))
+        names.append("1")
+        degrees.append(0)
+        specs.append(("const", -1, -1))
     if include_degree1:
         for j in range(n_cols):
             cols_out.append(x_mat[:, j])
@@ -358,6 +379,37 @@ def _build_monomial_basis(
     return np.column_stack(cols_out), names, degrees, specs
 
 
+def _build_univariate_poly_rational_basis(
+    x_mat: np.ndarray,
+    col_names: Sequence[str],
+    *,
+    max_poly_deg: int = 3,
+) -> tuple[np.ndarray, list[str], list[int], list[tuple[str, int, int]]]:
+    """Generic 2-column univariate polynomial / cleared-denominator rational basis."""
+    n_rows = x_mat.shape[0]
+    x = x_mat[:, 0]
+    y = x_mat[:, 1]
+    c0, c1 = str(col_names[0]), str(col_names[1])
+    cols_out: list[np.ndarray] = [np.ones(n_rows, dtype=np.float64)]
+    names: list[str] = ["1"]
+    degrees: list[int] = [0]
+    specs: list[tuple[str, int, int]] = [("const", -1, -1)]
+    for d in range(1, max_poly_deg + 1):
+        cols_out.append(np.power(x, d))
+        names.append(c0 if d == 1 else f"{c0}**{d}")
+        degrees.append(d)
+        specs.append(("pow", 0, d))
+    cols_out.append(y)
+    names.append(c1)
+    degrees.append(1)
+    specs.append(("lin", 1, -1))
+    cols_out.append(x * y)
+    names.append(f"{c0}*{c1}")
+    degrees.append(2)
+    specs.append(("cross", 0, 1))
+    return np.column_stack(cols_out), names, degrees, specs
+
+
 def _jacobian_sigma_sq(
     x_mat: np.ndarray,
     col_sigmas: np.ndarray,
@@ -371,10 +423,17 @@ def _jacobian_sigma_sq(
     for idx, coef in zip(indices, int_coeffs):
         cf = float(coef)
         kind, i, j = specs[idx]
-        if kind == "lin":
+        if kind == "const":
+            continue
+        elif kind == "lin":
             grad[:, i] += cf
         elif kind == "sq":
             grad[:, i] += 2.0 * cf * x_mat[:, i]
+        elif kind == "pow":
+            if j == 1:
+                grad[:, i] += cf
+            elif j > 1:
+                grad[:, i] += cf * float(j) * np.power(x_mat[:, i], j - 1)
         else:
             grad[:, i] += cf * x_mat[:, j]
             grad[:, j] += cf * x_mat[:, i]
@@ -762,6 +821,29 @@ class ParetoNoisySensorCollider:
                 x_ho, col_names, include_degree1=use_d1, include_cross=use_cross
             )
             basis_variants.append((p_tr, p_ho, fn_v, fd_v, sp_v))
+        if n_cols == 2:
+            for mdeg in (1, 2, 3, 5):
+                p_tr_u, fn_u, fd_u, sp_u = _build_univariate_poly_rational_basis(x_tr, col_names, max_poly_deg=mdeg)
+                p_ho_u, _, _, _ = _build_univariate_poly_rational_basis(x_ho, col_names, max_poly_deg=mdeg)
+                basis_variants.append((p_tr_u, p_ho_u, fn_u, fd_u, sp_u))
+        elif n_cols >= 3 and n_cols <= 6:
+            p_tr_c, fn_c, fd_c, sp_c = _build_monomial_basis(
+                x_tr, col_names, include_degree1=False, include_cross=False, include_const=True
+            )
+            p_ho_c, _, _, _ = _build_monomial_basis(
+                x_ho, col_names, include_degree1=False, include_cross=False, include_const=True
+            )
+            basis_variants.append((p_tr_c, p_ho_c, fn_c, fd_c, sp_c))
+            if include_cross and n_cols <= 5:
+                tr_xcols, ho_xcols, xnames, xdegs, xspecs = [], [], [], [], []
+                for ii in range(n_cols):
+                    for jj in range(ii + 1, n_cols):
+                        tr_xcols.append(x_tr[:, ii] * x_tr[:, jj])
+                        ho_xcols.append(x_ho[:, ii] * x_ho[:, jj])
+                        xnames.append(f"{col_names[ii]}*{col_names[jj]}")
+                        xdegs.append(2)
+                        xspecs.append(("cross", ii, jj))
+                basis_variants.append((np.column_stack(tr_xcols), np.column_stack(ho_xcols), xnames, xdegs, xspecs))
 
         evaluated: list[dict[str, Any]] = []
         seen_eqs: set[str] = set()
