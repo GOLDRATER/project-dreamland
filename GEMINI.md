@@ -1,11 +1,12 @@
-# Project Dreamland v11.1 — Standalone Cognitive Constitution (`project-dreamland`)
+# Project Dreamland v11.2 — Standalone Cognitive Constitution (`project-dreamland`)
 
 Project Dreamland is an independent sovereign cognitive engine, temporal trajectory
 & compositional scientific discovery collider, exact deductive proof kernel with
-Z3/SciPy parity, `DRP-HIL/1.0` embodied actuator bridge, and scale-to-zero `@Dream`
-MCP Cortex server (`project-dreamland==11.1.0`). It evolves cleanly atop v11.0.0
-(`b97cf6fd6575ac6e2ab917fa7fba826b81b28b0b`, 492 Merkle entries, head
-`03c8bcfe73ad04e38c5eea3de64d95b02b61817f58170b9b5dac0ff61b2b5a74`) with zero
+Z3/SciPy parity, `DRP-HIL/1.0` embodied actuator & `4 + 1` tetrahedral acoustic
+echolocation bridge, and scale-to-zero `@Dream` MCP Cortex server
+(`project-dreamland==11.2.0`). It evolves cleanly atop v11.1.0
+(`ad28efb15e6a239987256f020895a760fa261f2e`, 499 Merkle entries, head
+`3c3ed9a5a69ca1ccc6cc6bea3aa0c8b7e03dbed5d4b8aef56d7951a0fd3a79df`) with zero
 external control-plane coupling.
 
 - **Server Identity:** `serverInfo.name = "Dream"`, RFC 9728 `resource_name = "Dream"`
@@ -142,14 +143,15 @@ bulk-edge spike rank (`mp_effective_rank`) instead of saturated non-zero column 
 ```text
 project-dreamland/
   GEMINI.md                       # This standalone constitution (180..300 lines)
-  pyproject.toml                  # project-dreamland==11.1.0 + scipy/z3-solver + pytest markers
+  pyproject.toml                  # project-dreamland==11.2.0 + scipy/z3-solver + pytest markers
   Dockerfile / Dockerfile.dream   # Non-root python:3.12-slim + Z3/SciPy + 10-tool --smoke gate
   scripts/deploy_dream_mcp.sh     # Scale-to-zero Cloud Run deploy (2 vCPU / 2 GiB / 300s)
   firmware/uno_r4_dreamland_node/ # Arduino UNO R4 WiFi (RA4M1) DRP-HIL/1.0 firmware + LED matrix
   hardware/hw03_pendulum_rig/     # Parametric OpenSCAD mount + opto-isolated dual-rail KiCad netlist
+  hardware/hw02d_tetra_acoustic_array/ # 4+1 centroid tetrahedral acoustic spider OpenSCAD + README
   src/dream_mcp/                  # Vendored auth, scrubber, store, json_strict, server + /console
-  src/dreamland/                  # embodied_io, trajectory_physics, open_collider,
-                                  # rational_matrix_proof, cortical_512, dream_bus, autonomy
+  src/dreamland/                  # acoustic_3d_simplex, embodied_io, trajectory_physics,
+                                  # open_collider, rational_matrix_proof, cortical_512, dream_bus
   docs/dreamland/                 # Chronicles (VOL-I..V), HW-LOG-001, dossiers, sidecars, DDL
   tests/                          # Fast (not deep, <=15s) + @pytest.mark.deep (<=120s)
 ```
@@ -160,10 +162,10 @@ project-dreamland/
 
 ```bash
 # Tier 1 — Fast inner-loop suite (default via pyproject.toml addopts)
-.venv/bin/pytest -m "not deep"          # >= 290 passed, 0 failed, <= 15.0s
+.venv/bin/pytest -m "not deep"          # >= 305 passed, 0 failed, <= 15.0s
 
-# Tier 2 — Deep exogenous Taint-3, trajectory Noether, Q(x), Z3 & DRP-HIL active assay suite
-.venv/bin/pytest -v -m deep             # >= 17 passed, 0 failed, <= 120.0s
+# Tier 2 — Deep exogenous Taint-3, trajectory Noether, Q(x), Z3, DRP-HIL & 3D acoustic suite
+.venv/bin/pytest -v -m deep             # >= 25 passed, 0 failed, <= 120.0s
 
 # Container protocol, Z3/SciPy parity & 10-tool smoke gate
 PYTHONPATH=src .venv/bin/python -m dream_mcp.server --smoke
@@ -184,7 +186,7 @@ SKIP_BOOTSTRAP_IAM=1 bash scripts/deploy_dream_mcp.sh
 - **Idle Spend:** `$0.00` (scale-to-zero compute, dormant Spanner DDL, metadata HEAD polling only).
 - **Auth Secrets (Secret Manager Only):** `GRA_MCP_MASTER_KEY` and `GRA_MCP_OWNER_PASSCODE`.
 - **Post-Deploy Probes:**
-  1. `GET /health` -> `HTTP 200` (`version == "11.1.0"`, `tool_count == 10`, `scipy_available == true`, `z3_available == true`, `overall_spectral_occupancy_pct < 100`).
+  1. `GET /health` -> `HTTP 200` (`version == "11.2.0"`, `tool_count == 10`, `scipy_available == true`, `z3_available == true`, `overall_spectral_occupancy_pct < 100`).
   2. `GET /.well-known/oauth-protected-resource/mcp` -> `HTTP 200` (`resource_name == "Dream"`).
   3. `GET /console` -> `HTTP 200` (5-lobe `erank_modes`, Z3/SciPy badges, `WO-DRM-*` bus).
   4. `GET /console/events?once=true` -> `HTTP 200` (`text/event-stream`).

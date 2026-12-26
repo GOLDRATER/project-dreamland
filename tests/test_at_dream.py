@@ -793,6 +793,7 @@ def test_dream_mcp_cli_smoke_and_module_helpers(monkeypatch: pytest.MonkeyPatch,
     assert handle_jsonrpc_message({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
 
 
+@pytest.mark.deep
 def test_dockerfile_dream_and_deploy_script_mocked_gcloud(tmp_path: pathlib.Path) -> None:
     dockerfile_dream = (REPO_ROOT / "Dockerfile.dream").read_text(encoding="utf-8")
     assert "FROM python:3.12-slim" in dockerfile_dream

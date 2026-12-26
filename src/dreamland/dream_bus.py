@@ -30,6 +30,35 @@ _WO_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$")
 _VALID_WO_STATUSES = frozenset({"PENDING", "COMPLETED", "FAILED", "BLOCKED", "IN_PROGRESS"})
 _VALID_BUS_ACTIONS = ("PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS")
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
+MAX_COMPLETION_RECEIPT_BYTES = 24_576
+
+
+def build_compact_completion_metrics(
+    snapshot: Mapping[str, Any],
+    *,
+    snapshot_gcs_uri: str,
+    commit_sha: str,
+    tag: str,
+    merkle_head_sha256: str,
+    telemetry_key: str = "acoustic_3d_v112_telemetry",
+) -> dict[str, Any]:
+    """Build an O(1) <= 24 KB DRP/5.0 delta completion receipt pointing at the full GCS snapshot."""
+    compact: dict[str, Any] = {
+        "schema": str(snapshot.get("schema") or "dreamland.drp5_compact_receipt.v112"),
+        "protocol": str(snapshot.get("protocol") or "DRP/5.0-STANDALONE-V112"),
+        "commit_sha": str(commit_sha),
+        "tag": str(tag),
+        "merkle_head_sha256": str(merkle_head_sha256),
+        "snapshot_gcs_uri": str(snapshot_gcs_uri),
+        "human_fiduciary_signoff_required": bool(snapshot.get("human_fiduciary_signoff_required", True)),
+    }
+    if isinstance(snapshot.get("live_autonomy_score"), Mapping):
+        compact["live_autonomy_score"] = dict(snapshot["live_autonomy_score"])
+    if isinstance(snapshot.get("simd_pytest_telemetry"), Mapping):
+        compact["simd_pytest_telemetry"] = dict(snapshot["simd_pytest_telemetry"])
+    if isinstance(snapshot.get(telemetry_key), Mapping):
+        compact[telemetry_key] = dict(snapshot[telemetry_key])
+    return compact
 
 
 def _utc_now_iso() -> str:
@@ -455,6 +484,7 @@ class StandaloneWorkOrderStoreService:
         files_changed: Sequence[str] | None = None,
         verification_passed: bool = True,
         metrics: Mapping[str, Any] | None = None,
+        max_completion_bytes: int | None = None,
     ) -> dict[str, Any]:
         if spec is not None:
             if not isinstance(spec, Mapping):
@@ -518,6 +548,11 @@ class StandaloneWorkOrderStoreService:
         }
         assert_no_nan_or_inf(updated)
         scrub_payload(updated)
+        completion_encoded = strict_json_dumps(updated["completion"]).encode("utf-8")
+        if max_completion_bytes is not None and len(completion_encoded) > int(max_completion_bytes):
+            raise PayloadTooLargeError(
+                f"{blob_path}#completion", len(completion_encoded), int(max_completion_bytes)
+            )
         new_gen, byte_len = self.store.write_json(
             blob_path,
             updated,
@@ -544,6 +579,7 @@ class StandaloneWorkOrderStoreService:
             "status": target_status,
             "generation": new_gen,
             "size_bytes": byte_len,
+            "completion_bytes": len(completion_encoded),
             "blob_path": blob_path,
             "acceptance_predicate_report": pred_report,
             "completion": updated["completion"],
@@ -663,6 +699,7 @@ class DreamWorkOrderBus:
                 files_changed=kwargs.get("files_changed") or [],
                 verification_passed=bool(kwargs.get("verification_passed", True)),
                 metrics=kwargs.get("metrics") or {},
+                max_completion_bytes=MAX_COMPLETION_RECEIPT_BYTES,
             )
         # HEARTBEAT
         return self.write_heartbeat(
@@ -783,7 +820,9 @@ __all__ = [
     "DREAM_WORK_ORDERS_PREFIX",
     "DreamWorkOrderBus",
     "INAUGURAL_DREAM_WO_ID",
+    "MAX_COMPLETION_RECEIPT_BYTES",
     "StandaloneWorkOrderStoreService",
+    "build_compact_completion_metrics",
     "seed_and_complete_inaugural_wo_drm_001",
     "validate_acceptance_predicates",
 ]

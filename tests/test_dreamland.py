@@ -3797,6 +3797,7 @@ def _copy_v42_prefix_journals(dst: pathlib.Path, count: int = 279) -> pathlib.Pa
     return dst
 
 
+@pytest.mark.deep
 def test_v43_lease_watcher_dag_firewall_expiry_revoke_agent_cmd_and_idle_chronos(
     tmp_path: pathlib.Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -4071,6 +4072,7 @@ def test_v43_committed_artifacts_gen8_drp5_uplink_and_cli_revoke_smoke(
     assert rev_doc["revoked"] is True and rev_doc["mode"] == "MANUAL_STANDBY"
 
 
+@pytest.mark.deep
 def test_v44_bus_watch_legacy_filter_cli_aliases_and_chain_dispatch(tmp_path: pathlib.Path) -> None:
     import shutil
     from dreamland.bus_relay import MAX_DRP50_INLINE_BYTES, validate_awakening_packet

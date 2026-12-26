@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `192` · **Merkle Head:** `3c3ed9a5a69ca1cc`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `195` · **Merkle Head:** `1f528da2c03e4bb3`
 
 ---
 
@@ -2115,5 +2115,38 @@ Status `ACTIVE` for `PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111` (`ENR=1.0000`
 - **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
 
 Status `FULFILLED` for `PLAN-65_EMBODIED_ACTUATOR_BRIDGE_HW_LOG_V111` (`ENR=1.0000`, `spurious=0`, `hw_log_pii_scrub_verified=true`, `watchdog_deadman_cutoff_verified=true`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0506` — PROPOSED — PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112
+
+- **Cycle:** `CYCLE-V11.2-TETRAHEDRAL-ACOUSTIC` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `506`
+- **Valid Time:** `2026-12-26T21:20:20Z` | **Tx Time:** `2026-12-26T21:20:20Z`
+- **Merkle Link:** `3906a0f38822` → `ff266f59c8c5`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112` (`ENR=1.0000`, `spurious=0`, `hw02d_logged_and_pii_scrubbed=true`, `openscad_tetra_spider_verified=true`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0507` — ACTIVE — PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112
+
+- **Cycle:** `CYCLE-V11.2-TETRAHEDRAL-ACOUSTIC` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `507`
+- **Valid Time:** `2026-12-26T21:20:20Z` | **Tx Time:** `2026-12-26T21:20:20Z`
+- **Merkle Link:** `ff266f59c8c5` → `27647a3bc898`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112` (`ENR=1.0000`, `spurious=0`, `hw02d_logged_and_pii_scrubbed=true`, `openscad_tetra_spider_verified=true`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0508` — FULFILLED — PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112
+
+- **Cycle:** `CYCLE-V11.2-TETRAHEDRAL-ACOUSTIC` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `508`
+- **Valid Time:** `2026-12-26T21:20:20Z` | **Tx Time:** `2026-12-26T21:20:20Z`
+- **Merkle Link:** `27647a3bc898` → `bca001c29cd3`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-66_TETRAHEDRAL_3D_ACOUSTIC_ECHOLOCATION_V112` (`ENR=1.0000`, `spurious=0`, `hw02d_logged_and_pii_scrubbed=true`, `openscad_tetra_spider_verified=true`, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
 
 ---

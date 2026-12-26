@@ -7,11 +7,11 @@
         "_v2",
         "_v3"
       ],
-      "ast_expr": "_v0(_v1, _v2, _v3) - _v1 ** 2",
+      "ast_expr": "_v0(_v1, _v2, _v3)",
       "generation": 22,
-      "operator_id": "MOP_65_DC_MACRO_265F71",
-      "registered_concept_id": "DC_macro_265f71",
-      "resonance_score": 0.7965
+      "operator_id": "MOP_67_DC_MACRO_407B45",
+      "registered_concept_id": "DC_macro_407b45",
+      "resonance_score": 0.2826
     },
     {
       "arg_names": [
@@ -20,11 +20,11 @@
         "_v2",
         "_v3"
       ],
-      "ast_expr": "_v0(_v1, _v2, _v3) - _v1 ** 2",
+      "ast_expr": "_v0(_v1, _v2, _v3)",
       "generation": 22,
-      "operator_id": "MOP_65_DC_MACRO_265F71",
-      "registered_concept_id": "DC_macro_265f71",
-      "resonance_score": 0.7965
+      "operator_id": "MOP_67_DC_MACRO_407B45",
+      "registered_concept_id": "DC_macro_407b45",
+      "resonance_score": 0.2826
     },
     {
       "arg_names": [
@@ -33,53 +33,51 @@
         "_v2",
         "_v3"
       ],
-      "ast_expr": "_v0(_v1, _v2, _v3) - _v1 ** 2",
+      "ast_expr": "_v0(_v1, _v2, _v3)",
       "generation": 22,
-      "operator_id": "MOP_65_DC_MACRO_265F71",
-      "registered_concept_id": "DC_macro_265f71",
-      "resonance_score": 0.7965
-    },
-    {
-      "arg_names": [
-        "q",
-        "w",
-        "J",
-        "k"
-      ],
-      "ast_expr": "J * w * w + k * q * q",
-      "generation": 24,
-      "operator_id": "MOP_71_ACTIVE_FISHER_WORK_ENERGY_BRIDGE",
-      "registered_concept_id": "DYN_rotary_energy",
-      "resonance_score": 0.7882
+      "operator_id": "MOP_67_DC_MACRO_407B45",
+      "registered_concept_id": "DC_macro_407b45",
+      "resonance_score": 0.2826
     },
     {
       "arg_names": [
         "_v0",
         "_v1",
-        "_v2"
+        "_v2",
+        "_v3"
       ],
-      "ast_expr": "_v0 ** 2 + _v1 ** 2 + _v2 ** 2",
-      "generation": 23,
-      "operator_id": "MOP_68_DC_MACRO_5CCF7F",
-      "registered_concept_id": "DC_macro_5ccf7f",
-      "resonance_score": 0.7852
+      "ast_expr": "_v0(_v1, _v2, _v3)",
+      "generation": 22,
+      "operator_id": "MOP_67_DC_MACRO_407B45",
+      "registered_concept_id": "DC_macro_407b45",
+      "resonance_score": 0.2826
+    },
+    {
+      "arg_names": [
+        "_v0"
+      ],
+      "ast_expr": "_v0 ** 2",
+      "generation": 22,
+      "operator_id": "MOP_66_DC_MACRO_58425F",
+      "registered_concept_id": "DC_macro_58425f",
+      "resonance_score": 0.2485
     }
   ],
   "autonomy_scorecard_summary": {
-    "A_dreamland": 0.9512,
+    "A_dreamland": 0.9554,
     "CPRR": 0.72,
     "ENR": 1.0,
-    "H_free": 64,
-    "H_free_epochs": 64,
+    "H_free": 65,
+    "H_free_epochs": 65,
     "OGSI": 1.0,
-    "PSC": 27.6,
-    "PSC_bits": 27.6,
+    "PSC": 28.4,
+    "PSC_bits": 28.4,
     "WADR": 0.985,
     "in_cycle_h_free": 3,
     "prompt_leakage_audit_passed": true
   },
-  "calibrated_at_utc": "2026-12-26T20:51:53Z",
-  "capsule_sha256": "27172ff892d4f7378c47dfd62c5830d0a0750aa9334814e6a3ff8244afdcf6e8",
+  "calibrated_at_utc": "2026-12-26T21:20:19Z",
+  "capsule_sha256": "fa02e838f4a5329368b1f882779cb4d87e4032550f5b1d6c0ba7d73cb3c23686",
   "chronos_belief_uncertainty_intervals": [
     {
       "belief_id": "BEL-01_DEDUCTIVE_THEOREMS",
@@ -119,31 +117,31 @@
       {
         "projected_into": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
         "source_lobe": "LOBE_1_DISCRETE",
-        "spectral_cosine_similarity": 0.3298,
-        "target_lobe": "LOBE_3_HAMILTONIAN_DYNAMICAL"
-      },
-      {
-        "projected_into": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
-        "source_lobe": "LOBE_2_LIE_PROJECTIVE",
-        "spectral_cosine_similarity": 0.181,
+        "spectral_cosine_similarity": 0.3121,
         "target_lobe": "LOBE_3_HAMILTONIAN_DYNAMICAL"
       },
       {
         "projected_into": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
         "source_lobe": "LOBE_3_HAMILTONIAN_DYNAMICAL",
-        "spectral_cosine_similarity": 0.1806,
+        "spectral_cosine_similarity": 0.1834,
+        "target_lobe": "LOBE_4_SILICON_POMDP"
+      },
+      {
+        "projected_into": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
+        "source_lobe": "LOBE_2_LIE_PROJECTIVE",
+        "spectral_cosine_similarity": 0.1726,
+        "target_lobe": "LOBE_3_HAMILTONIAN_DYNAMICAL"
+      },
+      {
+        "projected_into": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
+        "source_lobe": "LOBE_1_DISCRETE",
+        "spectral_cosine_similarity": 0.1491,
         "target_lobe": "LOBE_4_SILICON_POMDP"
       },
       {
         "projected_into": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
         "source_lobe": "LOBE_1_DISCRETE",
-        "spectral_cosine_similarity": 0.1508,
-        "target_lobe": "LOBE_4_SILICON_POMDP"
-      },
-      {
-        "projected_into": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
-        "source_lobe": "LOBE_1_DISCRETE",
-        "spectral_cosine_similarity": 0.1104,
+        "spectral_cosine_similarity": 0.1091,
         "target_lobe": "LOBE_2_LIE_PROJECTIVE"
       }
     ],
@@ -152,10 +150,10 @@
     "lobe_count": 5,
     "lobes": [
       {
-        "active_modes": 20,
+        "active_modes": 21,
         "capacity": 96,
-        "erank_modes": 20.39,
-        "item_count": 45,
+        "erank_modes": 20.71,
+        "item_count": 48,
         "label": "Discrete & Combinatorial",
         "lobe_id": "LOBE_1_DISCRETE",
         "mode_range": [
@@ -163,7 +161,7 @@
           96
         ],
         "mp_effective_rank": 0,
-        "occupancy_pct": 21.24,
+        "occupancy_pct": 21.57,
         "sample_items": [
           "CONJ-AUTO-01",
           "CONJ-AUTO-03",
@@ -172,14 +170,14 @@
           "CONJ-AUTO-07",
           "CONJ-AUTO-08"
         ],
-        "shannon_effective_rank": 20.39,
-        "spectral_energy_l2": 46.4774,
-        "spectral_occupancy_pct": 21.24
+        "shannon_effective_rank": 20.71,
+        "spectral_energy_l2": 46.8952,
+        "spectral_occupancy_pct": 21.57
       },
       {
-        "active_modes": 24,
+        "active_modes": 23,
         "capacity": 96,
-        "erank_modes": 23.86,
+        "erank_modes": 23.41,
         "item_count": 16,
         "label": "Lie Algebra & Projective",
         "lobe_id": "LOBE_2_LIE_PROJECTIVE",
@@ -188,7 +186,7 @@
           192
         ],
         "mp_effective_rank": 2,
-        "occupancy_pct": 24.85,
+        "occupancy_pct": 24.39,
         "sample_items": [
           "CONJ-AUTO-38",
           "CONJ-AUTO-39",
@@ -197,15 +195,15 @@
           "CONJ-AUTO-47",
           "CONJ-AUTO-49"
         ],
-        "shannon_effective_rank": 23.86,
-        "spectral_energy_l2": 48.2523,
-        "spectral_occupancy_pct": 24.85
+        "shannon_effective_rank": 23.41,
+        "spectral_energy_l2": 47.8743,
+        "spectral_occupancy_pct": 24.39
       },
       {
-        "active_modes": 28,
+        "active_modes": 29,
         "capacity": 96,
-        "erank_modes": 28.4,
-        "item_count": 17,
+        "erank_modes": 28.64,
+        "item_count": 18,
         "label": "Hamiltonian & Dynamical",
         "lobe_id": "LOBE_3_HAMILTONIAN_DYNAMICAL",
         "mode_range": [
@@ -213,7 +211,7 @@
           288
         ],
         "mp_effective_rank": 4,
-        "occupancy_pct": 29.58,
+        "occupancy_pct": 29.83,
         "sample_items": [
           "CONJ-AUTO-14",
           "CONJ-AUTO-20",
@@ -222,14 +220,14 @@
           "CONJ-AUTO-37",
           "CONJ-AUTO-41"
         ],
-        "shannon_effective_rank": 28.4,
-        "spectral_energy_l2": 59.1206,
-        "spectral_occupancy_pct": 29.58
+        "shannon_effective_rank": 28.64,
+        "spectral_energy_l2": 59.254,
+        "spectral_occupancy_pct": 29.83
       },
       {
         "active_modes": 19,
         "capacity": 96,
-        "erank_modes": 19.06,
+        "erank_modes": 18.88,
         "item_count": 13,
         "label": "Silicon, POMDP & Microkernel",
         "lobe_id": "LOBE_4_SILICON_POMDP",
@@ -238,7 +236,7 @@
           384
         ],
         "mp_effective_rank": 0,
-        "occupancy_pct": 19.85,
+        "occupancy_pct": 19.67,
         "sample_items": [
           "CONJ-AUTO-19",
           "CONJ-AUTO-25",
@@ -247,15 +245,15 @@
           "CONJ-AUTO-59",
           "CONJ-AUTO-60"
         ],
-        "shannon_effective_rank": 19.06,
-        "spectral_energy_l2": 42.5627,
-        "spectral_occupancy_pct": 19.85
+        "shannon_effective_rank": 18.88,
+        "spectral_energy_l2": 42.3988,
+        "spectral_occupancy_pct": 19.67
       },
       {
         "active_modes": 21,
         "capacity": 96,
-        "erank_modes": 21.21,
-        "item_count": 19,
+        "erank_modes": 21.12,
+        "item_count": 26,
         "label": "Cross-Lobe Isomorphisms",
         "lobe_id": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
         "mode_range": [
@@ -263,7 +261,7 @@
           480
         ],
         "mp_effective_rank": 1,
-        "occupancy_pct": 22.09,
+        "occupancy_pct": 22.0,
         "sample_items": [
           "CONJ-AUTO-02",
           "CONJ-AUTO-05",
@@ -272,19 +270,19 @@
           "CONJ-AUTO-72",
           "MOP_65_DC_MACRO_265F71"
         ],
-        "shannon_effective_rank": 21.21,
-        "spectral_energy_l2": 46.9825,
-        "spectral_occupancy_pct": 22.09
+        "shannon_effective_rank": 21.12,
+        "spectral_energy_l2": 46.9341,
+        "spectral_occupancy_pct": 22.0
       }
     ],
     "modes_per_lobe": 96,
     "mutually_orthogonal_verified": true,
-    "overall_occupancy_pct": 23.53,
-    "overall_spectral_occupancy_pct": 23.53,
+    "overall_occupancy_pct": 23.49,
+    "overall_spectral_occupancy_pct": 23.49,
     "schema": "dreamland.cortical_5_lobe_atlas.v2",
     "spectral_rank_method": "shannon_erank_and_marchenko_pastur",
-    "total_active_modes": 112,
-    "total_erank_modes": 112.92,
+    "total_active_modes": 113,
+    "total_erank_modes": 112.76,
     "total_mp_effective_rank": 7,
     "total_null_space_capacity": 480
   },
@@ -373,119 +371,155 @@
       "precondition_expr": "(h**2*k + 4*J) != 0 and (h**4*k**2 + 8*J*h**2*k + 16*J**2) != 0",
       "sha12": "5268150437b5",
       "theorem_id": "CONJ-AUTO-95"
+    },
+    {
+      "concept_level_expr": "TET_d1_sq(sx,sy,sz,a)+TET_d2_sq(sx,sy,sz,a)+TET_d3_sq(sx,sy,sz,a)+TET_d4_sq(sx,sy,sz,a)-4*TET_d0_sq(sx,sy,sz) == 12*a*a",
+      "epistemic_taste_score": 0.4371,
+      "expanded_expr": "4 * col_0 + 12 * ((col_5 ** 2)) == col_1 + col_2 + col_3 + col_4",
+      "falsifier_probes_checked": 80,
+      "mutants_killed": 1,
+      "mutants_total": 1,
+      "operator": "acoustic_v112:tetra_centroid_dot_product_cancellation",
+      "precondition_expr": "True",
+      "sha12": "069fec51ff6c",
+      "theorem_id": "CONJ-AUTO-96"
+    },
+    {
+      "concept_level_expr": "TET_hx(sx,sy,sz,a)^2 + TET_hy(sx,sy,sz,a)^2 + TET_hz(sx,sy,sz,a)^2 == 64*a^2*TET_d0_sq(sx,sy,sz)",
+      "epistemic_taste_score": 0.2824,
+      "expanded_expr": "(col_0 ** 2) + (col_1 ** 2) + (col_2 ** 2) == 64 * ((col_3 ** 2))",
+      "falsifier_probes_checked": 80,
+      "mutants_killed": 1,
+      "mutants_total": 1,
+      "operator": "acoustic_v112:active_chirp_spherical_range_closure",
+      "precondition_expr": "(a**2) != 0",
+      "sha12": "8cd6fa7a9387",
+      "theorem_id": "CONJ-AUTO-97"
+    },
+    {
+      "concept_level_expr": "TET_pw_tau1(ux,uy,uz,a) + TET_pw_tau2(ux,uy,uz,a) + TET_pw_tau3(ux,uy,uz,a) + TET_pw_tau4(ux,uy,uz,a) == 0",
+      "epistemic_taste_score": 0.3935,
+      "expanded_expr": "(col_0 ** 2) + (col_0 * col_1) + (col_0 * col_2) + (col_0 * col_3) == 0",
+      "falsifier_probes_checked": 80,
+      "mutants_killed": 1,
+      "mutants_total": 1,
+      "operator": "acoustic_v112:plane_wave_zero_sum_echo_parity",
+      "precondition_expr": "(a) != 0",
+      "sha12": "11e7d6e58626",
+      "theorem_id": "CONJ-AUTO-98"
     }
   ],
-  "generated_at_utc": "2026-12-26T20:51:54Z",
-  "journal_merkle_head_sha256": "3c3ed9a5a69ca1ccc6cc6bea3aa0c8b7e03dbed5d4b8aef56d7951a0fd3a79df",
-  "max_mop_id": 71,
-  "max_plan_id": 65,
-  "prev_capsule_sha256": "bbbde3bb62bfba812ed8ae5ce350a0603591b46fa8114200a414bbf927e0cf45",
-  "query": "DRP-HIL/1.0 embodied rotary pendulum Fisher torque work energy watchdog CONJ-AUTO-95 UNO R4 WiFi",
+  "generated_at_utc": "2026-12-26T21:20:21Z",
+  "journal_merkle_head_sha256": "1f528da2c03e4bb392d48a54d4efdf3379cc3e2239c144f89020a16ad08d3d99",
+  "max_mop_id": 74,
+  "max_plan_id": 66,
+  "prev_capsule_sha256": "27172ff892d4f7378c47dfd62c5830d0a0750aa9334814e6a3ff8244afdcf6e8",
+  "query": "HW-02D tetrahedral 4+1 centroid IM72D128V01 active chirp echo parity CONJ-AUTO-96 CONJ-AUTO-97 CONJ-AUTO-98",
   "scar_tissue_traps_to_avoid": [
     {
-      "entry_id": "JRN-0004",
-      "pre_speech_guardrail": "Verify against witness `40` before generalizing.",
-      "scar_id": "JRN-0004",
-      "sha256": "6e13f0a427cc9246",
-      "similarity": 0.8879,
-      "title": "Euler's Forty-Step Prime Illusion",
-      "witness": "40"
+      "entry_id": "JRN-0396",
+      "pre_speech_guardrail": "Verify against witness `a=1, b=1, c=2 (12 != 10)` before generalizing.",
+      "scar_id": "V61_REF_TRI_WEDGE_UNSCALED_PARITY",
+      "sha256": "786cde4c14474a59",
+      "similarity": 0.8165,
+      "title": "Refuted V61_REF_TRI_WEDGE_UNSCALED_PARITY (v6.1 Sovereign Play Skeptic)",
+      "witness": "a=1, b=1, c=2 (12 != 10)"
     },
     {
-      "entry_id": "JRN-0054",
-      "pre_speech_guardrail": "Verify against witness `recorded` before generalizing.",
-      "scar_id": "JRN-0054",
-      "sha256": "000ab37070fc5c40",
-      "similarity": 0.8547,
-      "title": "Self-Audit Refutation of v2.4 15-Item First-Allowance Cart",
-      "witness": "recorded"
+      "entry_id": "JRN-0003",
+      "pre_speech_guardrail": "Verify against witness `3` before generalizing.",
+      "scar_id": "JRN-0003",
+      "sha256": "5c9fd3038f6e9366",
+      "similarity": 0.7071,
+      "title": "Pentagonal Prefix Mirage vs. Pyramidal Odd Sum",
+      "witness": "3"
     },
     {
-      "entry_id": "JRN-0213",
-      "pre_speech_guardrail": "Verify against witness `FIXED_SLICE_OF_HIGHER_VARIATE_LAW` before generalizing.",
-      "scar_id": "TASTE_PRUNE_EP2_FIXED_D2_SLICE",
-      "sha256": "0e864707885888de",
-      "similarity": 0.7443,
-      "title": "Ep 2 Taste-Pruned \u2014 TASTE_PRUNE_EP2_FIXED_D2_SLICE",
-      "witness": "FIXED_SLICE_OF_HIGHER_VARIATE_LAW"
+      "entry_id": "JRN-0308",
+      "pre_speech_guardrail": "Verify against witness `lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (-1 != 1)` before generalizing.",
+      "scar_id": "G10_SYMMETRIC_EXTERIOR_PRIOR",
+      "sha256": "3f990cfc60ebfa23",
+      "similarity": 0.5,
+      "title": "Refuted G10_SYMMETRIC_EXTERIOR_PRIOR",
+      "witness": "lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (-1 != 1)"
     },
     {
-      "entry_id": "JRN-0317",
-      "pre_speech_guardrail": "Verify against witness `Rank-42 plateau across 275->342 writes; E_innov(Gen-11)=0.0164 < tau_innov=0.1595 < E_innov(pivot)=1.0000` before generalizing.",
-      "scar_id": "PLAN-50_RANK42_TREADMILL_VETO",
-      "sha256": "f4990268f1ecf160",
-      "similarity": 0.7314,
-      "title": "Vetoed PLAN-50_RECURSIVE_CHAIN6_SEMIGROUP_CLOSURE (Rank-42 Spectral Treadmill)",
-      "witness": "Rank-42 plateau across 275->342 writes; E_innov(Gen-11)=0.0164 < tau_innov=0.1595 < E_innov(pivot)=1.0000"
+      "entry_id": "JRN-0296",
+      "pre_speech_guardrail": "Verify against witness `lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (-1 != 1)` before generalizing.",
+      "scar_id": "G9_SYMMETRIC_EXTERIOR_PRIOR",
+      "sha256": "77d395405822db77",
+      "similarity": 0.5,
+      "title": "Refuted G9_SYMMETRIC_EXTERIOR_PRIOR",
+      "witness": "lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (-1 != 1)"
     },
     {
-      "entry_id": "JRN-0220",
-      "pre_speech_guardrail": "Verify against witness `SCALAR_DUPLICATE_COROLLARY` before generalizing.",
-      "scar_id": "TASTE_PRUNE_EP3_SCALAR_DUP",
-      "sha256": "6ff42a88f8c7d221",
-      "similarity": 0.697,
-      "title": "Ep 3 Taste-Pruned \u2014 TASTE_PRUNE_EP3_SCALAR_DUP",
-      "witness": "SCALAR_DUPLICATE_COROLLARY"
+      "entry_id": "JRN-0093",
+      "pre_speech_guardrail": "Verify against witness `1` before generalizing.",
+      "scar_id": "MOP05_NAIVE_PHASE_SIGN_PRIOR",
+      "sha256": "7e29109145540972",
+      "similarity": 0.5,
+      "title": "Epoch 5 Refuted Naive Prior \u2014 MOP05_NAIVE_PHASE_SIGN_PRIOR",
+      "witness": "1"
     }
   ],
   "schema": "goldrater.dreamland.wake_intuition_capsule.v1",
   "svd_core_telemetry": {
     "compressed_effective_rank": 64,
-    "core_drift_fro": 1.451e-14,
-    "core_subspace_leakage_l2": 2.38e-16,
+    "core_drift_fro": 1.394e-14,
+    "core_subspace_leakage_l2": 1.499e-16,
     "d_core": 32,
     "d_in": 512,
-    "rank_reduction_pct": 90.3,
-    "raw_writes_count": 598,
-    "recall_error_fro": 2.22e-15,
+    "rank_reduction_pct": 90.72,
+    "raw_writes_count": 625,
+    "recall_error_fro": 1.776e-15,
     "spectral_energy_retained_pct": 100.0,
-    "svd_projection_energy_l2": 9.4446
+    "svd_projection_energy_l2": 8.6459
   },
   "taste_weighted_analogies": [
     {
-      "combined_wake_score": 0.7984,
-      "concept_level_expr": "DYN_cayley_spin_sq(wx, wy, wz, vx, vy, vz) == VEC3_norm_sq(vx, vy, vz) + 2 * ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz))) + ((VEC3_norm_sq(wx, wy, wz) ** 2) * VEC3_norm_sq(vx, vy, vz))",
-      "delta_r_svd": 5.3142,
-      "epistemic_taste_score": 0.7872,
-      "operator": "spatial_kinematics:cayley_rodrigues_norm_conservation",
-      "svd_eigen_resonance": 0.8088,
-      "theorem_id": "CONJ-AUTO-87"
+      "combined_wake_score": 0.7089,
+      "concept_level_expr": "TET_pw_tau1(ux,uy,uz,a) + TET_pw_tau2(ux,uy,uz,a) + TET_pw_tau3(ux,uy,uz,a) + TET_pw_tau4(ux,uy,uz,a) == 0",
+      "delta_r_svd": 1.46,
+      "epistemic_taste_score": 0.3935,
+      "operator": "acoustic_v112:plane_wave_zero_sum_echo_parity",
+      "svd_eigen_resonance": 1.0,
+      "theorem_id": "CONJ-AUTO-98"
     },
     {
-      "combined_wake_score": 0.661,
-      "concept_level_expr": "DYN_g10_chain5_wedge(lam1, lam2, lam3, q1, p1, q2, p2) == lam1 * (lam2 * lam2) * (lam3 * lam3) * (q1 * p2 - p1 * q2)",
-      "delta_r_svd": 0.4693,
-      "epistemic_taste_score": 0.4736,
-      "operator": "gen10_chain:chain5_jacobian_area_scaling",
-      "svd_eigen_resonance": 0.834,
-      "theorem_id": "CONJ-AUTO-53"
+      "combined_wake_score": 0.6315,
+      "concept_level_expr": "U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r",
+      "delta_r_svd": 0.298,
+      "epistemic_taste_score": 0.5382,
+      "operator": "blind_assay:kinematic_galilean_symplectic_action",
+      "svd_eigen_resonance": 0.7176,
+      "theorem_id": "CONJ-AUTO-83"
     },
     {
-      "combined_wake_score": 0.648,
-      "concept_level_expr": "DYN_g10_block5_wedge(lam1, lam2, lam3, q1, p1, q2, p2) == DYN_g10_chain5_wedge(lam1, lam2, lam3, q1, p1, q2, p2)",
-      "delta_r_svd": 0.2446,
-      "epistemic_taste_score": 0.4199,
-      "operator": "gen10_chain:chain5_block_associativity",
-      "svd_eigen_resonance": 0.8586,
-      "theorem_id": "CONJ-AUTO-54"
+      "combined_wake_score": 0.6063,
+      "concept_level_expr": "G6_regime_class(lam, mu, q, p) == (-1 if (lam < mu) else (0 if (lam == mu) else 1))",
+      "delta_r_svd": 1.46,
+      "epistemic_taste_score": 0.4858,
+      "operator": "gen6_dynamical:conservative_vs_dissipative_regime_trichotomy",
+      "svd_eigen_resonance": 0.7176,
+      "theorem_id": "CONJ-AUTO-41"
     },
     {
-      "combined_wake_score": 0.6269,
-      "concept_level_expr": "ISO_tri_silicon_env(n) == (1 if (n <= 3) else 0)",
-      "delta_r_svd": 0.6688,
-      "epistemic_taste_score": 0.459,
-      "operator": "bicameral_isomorphism:algebraic_to_trichannel_silicon_meet",
-      "svd_eigen_resonance": 0.7819,
-      "theorem_id": "CONJ-AUTO-31"
+      "combined_wake_score": 0.6032,
+      "concept_level_expr": "U_byz_tri_isolation(a, b, c) == 2 * a * a + 2 * b * b + 2 * c * c",
+      "delta_r_svd": 0.1891,
+      "epistemic_taste_score": 0.4792,
+      "operator": "sovereign_play:byzantine_tri_channel_energy_closure",
+      "svd_eigen_resonance": 0.7176,
+      "theorem_id": "CONJ-AUTO-73"
     },
     {
-      "combined_wake_score": 0.6118,
-      "concept_level_expr": "DYN_rotary_energy(q1, w1, J, k) == DYN_rotary_energy(q0, w0, J, k) + 2 * u * (q1 - q0)",
-      "delta_r_svd": 0.0,
-      "epistemic_taste_score": 0.2744,
-      "operator": "embodied_v111:active_rotary_pendulum_work_energy",
-      "svd_eigen_resonance": 0.9232,
-      "theorem_id": "CONJ-AUTO-95"
+      "combined_wake_score": 0.6012,
+      "concept_level_expr": "DYN_g8_session3_wedge(lam1, lam2, lam3, q1, p1, q2, p2) == lam1 * lam2 * lam3 * (q1 * p2 - p1 * q2)",
+      "delta_r_svd": 0.7177,
+      "epistemic_taste_score": 0.4751,
+      "operator": "gen8_semigroup:trisession_jacobian_area_scaling",
+      "svd_eigen_resonance": 0.7176,
+      "theorem_id": "CONJ-AUTO-47"
     }
   ]
 }

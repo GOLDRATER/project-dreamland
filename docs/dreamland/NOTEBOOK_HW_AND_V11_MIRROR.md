@@ -1,22 +1,23 @@
-# Project Dreamland v9.0–v11.1 Consolidated Research & Hardware Mirror
+# Project Dreamland v9.0–v11.2 Consolidated Research & Hardware Mirror
 
-- **Scope:** Standalone `project-dreamland` mirror spanning `v9.0.0` → `v10.0.0` → `v11.0.0` → `v11.1.0`
+- **Scope:** Standalone `project-dreamland` mirror spanning `v9.0.0` → `v10.0.0` → `v11.0.0` → `v11.1.0` → `v11.2.0`
 - **Privacy & Firewall:** Scrubbed — zero personal PII, addresses, Drive IDs, secrets, or external control-plane imports.
 
 ---
 
-## 1. Release Trajectory (`v9.0.0` → `v11.1.0`)
+## 1. Release Trajectory (`v9.0.0` → `v11.2.0`)
 
 | Version | Work Order | Core Milestone | New Theorems / Macros | Key Verification |
 | :--- | :--- | :--- | :--- | :--- |
 | **`v9.0.0`** | `WO-DRM-001` | Standalone repository sovereignty, `d_in=512 / d_core=32` SVD Hippocampus (`480` modes), 3D `so(3)` kinematics, 9 `@Dream` tools | `MOP_45..47` (later re-indexed to `MOP_62..64`) | `469` Merkle entries |
 | **`v10.0.0`** | `WO-DRM-002` | Compositional MCTS & Wake-Sleep Learner, exact `Q(x)` & `3x3` Lie-matrix proofs, blind Taint-3 observatory, 5-lobe cartography, Tool #10 `dream_open_collider`, `/console` SSE | `CONJ-AUTO-89..91`, `MOP_65..67` | `481` Merkle entries, `262` fast / `11` deep, Cloud Run `dream-mcp-cortex-00008-985` |
 | **`v11.0.0`** | `WO-DRM-004` | Ideal-quotient zero-residual canonicalizer, epistemic relation classifier, `PUBLISH`-time bus predicate validator, temporal trajectory Noether collider, Z3/SciPy Cloud Run parity, `CONJ-AUTO-89+` wake-recall indexing, true Shannon/MP spectral lobe `erank` (`23.54%`) | `CONJ-AUTO-92..94`, `MOP_68..70` | `492` Merkle entries, `279` fast / `15` deep, Cloud Run `dream-mcp-cortex-00009-hl2` (`scipy=1.18.1`, `z3=5.5.0`) |
-| **`v11.1.0`** | `WO-DRM-005` | PII-scrubbed `HW-LOG-001` + Jan 10, 2027 seeding dossiers, `DRP-HIL/1.0` CRC-16-CCITT Taint-3 sensory bridge, `<= 100 ms` watchdog actuator safety hypervisor, UNO R4 WiFi `12x8` firmware, OpenSCAD/KiCad rig, active Fisher torque causal discovery | `CONJ-AUTO-95`, `MOP_71+` | Fast `>= 290` (`<= 15.0s`), deep `>= 17` (`<= 120.0s`), `10/10` predicates |
+| **`v11.1.0`** | `WO-DRM-005` | PII-scrubbed `HW-LOG-001` + Jan 10, 2027 seeding dossiers, `DRP-HIL/1.0` CRC-16-CCITT Taint-3 sensory bridge, `<= 100 ms` watchdog actuator safety hypervisor, UNO R4 WiFi `12x8` firmware, OpenSCAD/KiCad rig, active Fisher torque causal discovery | `CONJ-AUTO-95`, `MOP_71` | `499` Merkle entries, `293` fast (`13.49s`) / `23` deep (`12.81s`), `10/10` predicates |
+| **`v11.2.0`** | `WO-DRM-006` | `HW-02D` (`KIT_IM72D128V01_FLEX` `4 + 1` centroid tetrahedral PDM array + `JRN-0054` closure), element14/Infineon RoadTest Open Call dossier, parametric OpenSCAD spider mount (`L = 80 mm`, `a = 28.284 mm`), 3D tetrahedral dot-product cancellation & echo-rejection parity proofs, active `t_0` chirp range closure, `<= 24 KB` bus completion receipt enforcement | `CONJ-AUTO-96..98`, `MOP_72+` | Fast `>= 305` (`<= 15.0s`), deep `>= 25` (`<= 120.0s`), `11/11` predicates, inline receipt `<= 24,576 B` |
 
 ---
 
-## 2. Theorem Registry Summary (`CONJ-AUTO-89..95`)
+## 2. Theorem Registry Summary (`CONJ-AUTO-89..98`)
 
 - **`CONJ-AUTO-89` (`v10.0`):** Rational Keplerian central-force angular momentum conservation over `Q(t)` with pole safety.
 - **`CONJ-AUTO-90` (`v10.0`):** Asymmetric Euler top Cayley-`SO(3)` Casimir norm conservation over `Q(ux, uy, uz, l0x, l0y, l0z)`.
@@ -25,23 +26,28 @@
 - **`CONJ-AUTO-93` (`v11.0`):** Parametric Cayley-`SO(3)` rigid-body spin precession Casimir integral & 3D spin-cross-product transition (`Q` + Z3).
 - **`CONJ-AUTO-94` (`v11.0`):** Parametric Störmer-Verlet central-force orbital Noether angular momentum (`Q(x, y, vx, vy, h, a0, a1)` + Z3).
 - **`CONJ-AUTO-95` (`v11.1`):** Driven rotary pendulum/flywheel midpoint work-energy conservation law discovered after active Fisher-information-maximizing torque intervention shatters the passive small-angle linear mirage (`Q(q0, w0, u, h, J, k)` + Z3).
+- **`CONJ-AUTO-96` (`v11.2`):** `4 + 1` centroid tetrahedral dot-product cancellation & curvature sum law (`sum_{i=1..4} (||s - r_i||^2 - ||s||^2) == 12 * a^2`) proved over `Q(sx, sy, sz, a)` + Z3.
+- **`CONJ-AUTO-97` (`v11.2`):** Active `t_0` chirp 3D spherical range closure & Hadamard linearization law (`hx^2 + hy^2 + hz^2 == 64 * a^2 * d0^2`) proved over `Q(sx, sy, sz, a)` + Z3.
+- **`CONJ-AUTO-98` (`v11.2`):** Zero-sum plane-wave echo-rejection parity & tetrahedral wavevector norm law (`sum_{i=1..4} tau_i == 0` under zero centroid `sum r_i == 0`) proved over `Q(ux, uy, uz, a)` + Z3.
 
 ---
 
 ## 3. Hardware Roadmap Mirror (`HW-LOG-001`)
 
 - **Tier A (`$0.00` out-of-pocket):**
-  - Hackster / Renesas / Arduino **"Emotion in Motion"** UNO R4 WiFi seeding (`HW-01`, `HW-02`, deadline **Jan 10, 2027**).
-  - **PCBWay Open-Source Sponsorship** (`HW-03` 2-layer opto-isolated PCB + OpenSCAD frame).
+  - Hackster / Renesas / Arduino **"Emotion in Motion"** UNO R4 WiFi seeding (`HW-01`, `HW-02`, deadline **January 10, 2027**).
+  - **element14 RoadTest Open Call (`<= $175`) & Infineon Sample Evaluation** (`HW-02D` `KIT_IM72D128V01_FLEX` / `KITIM72D128V01FLEXTOBO1` 5-flex PDM array, `72 dB(A) SNR`, `128 dB SPL AOP`, `1.62–3.6 V VDD`).
+  - **PCBWay Open-Source Sponsorship** (`HW-03` 2-layer opto-isolated PCB + OpenSCAD frame, and `HW-02D` `tetra_4plus1_mic_spider.scad` 3D print).
   - **element14 RoadTests** (`HW-02`, `HW-05` evaluation kits).
-  - **Hackster Holidays / Junk Drawer** (`HW-01`, `HW-03`, deadline **Jan 10, 2027**).
-- **Tier B (Human Allocation Review Log):** `REV-HW03-BENCH`, `REV-HW04-PLAN59` (`QUARANTINED_EMPIRICAL`), and `REV-HW05-ISO` (`DEFERRED_0USD`).
+  - **Hackster Holidays / Junk Drawer** (`HW-01`, `HW-03`, deadline **January 10, 2027**).
+- **Tier B (Human Allocation Review Log):** `REV-HW02D-JRN0054` (4 extra 6-pin `0.5 mm` ZIF breakouts, `15 cm` FFC ribbons, synchronous 3-lane RP2350 PIO PDM bridge, central `25–40 kHz` chirp emitter), `REV-HW03-BENCH`, `REV-HW04-PLAN59` (`QUARANTINED_EMPIRICAL`), and `REV-HW05-ISO` (`DEFERRED_0USD`).
 
 ---
 
 ## 4. Key Architectural Invariants
 
-1. **Zero Hardcoded Target Formulas (`ENR == 1.0000`):** Every law in `CONJ-AUTO-89..95` is discovered blindly from anonymous columns `col_0..col_k` at `TaintLevel = 3`.
-2. **Noise Abstention (`spurious_noise_laws_admitted == 0`):** Hash/PRNG, chaotic logistic, Brownian, AR(1), noisy-oscillator, and sensor-noise decoys are all rejected.
-3. **Physical Safety Envelope (`HW-03`):** Bounded torque (`|u_pwm| <= 0.65`), angular-rate cutoff (`|omega_rad_s| <= 18.0`), monotonic frame sequence IDs, and `<= 100 ms` deadman watchdog auto-coast-to-zero.
-4. **Zero Idle Cloud Spend (`$0.00`):** `dream-mcp-cortex` scales to zero (`2 vCPU / 2 GiB / 300s / --min-instances=0`).
+1. **Zero Hardcoded Target Formulas (`ENR == 1.0000`):** Every law in `CONJ-AUTO-89..98` is discovered blindly from anonymous columns `col_0..col_k` at `TaintLevel = 3`.
+2. **Noise Abstention (`spurious_noise_laws_admitted == 0`):** Hash/PRNG, chaotic logistic, Brownian, AR(1), noisy-oscillator, sensor-noise, reverberant-multipath, and impulse-glitch decoys are all rejected.
+3. **Physical Safety Envelope (`HW-03` / `HW-02D`):** Bounded torque (`|u_pwm| <= 0.65`), angular-rate cutoff (`|omega_rad_s| <= 18.0`), monotonic frame sequence IDs, and `<= 100 ms` deadman watchdog auto-coast-to-zero.
+4. **Compact Bus Receipts (`<= 24,576 B`):** `DreamWorkOrderBus` enforces `MAX_COMPLETION_RECEIPT_BYTES = 24_576` on inline completion receipts while archiving full snapshots to immutable GCS sidecars.
+5. **Zero Idle Cloud Spend (`$0.00`):** `dream-mcp-cortex` scales to zero (`2 vCPU / 2 GiB / 300s / --min-instances=0`).

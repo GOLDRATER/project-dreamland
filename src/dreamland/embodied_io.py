@@ -203,6 +203,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/hardware_campaigns",
         "firmware/uno_r4_dreamland_node",
         "hardware/hw03_pendulum_rig",
+        "hardware/hw02d_tetra_acoustic_array",
     ):
         d = root / rel_dir
         if d.is_dir():

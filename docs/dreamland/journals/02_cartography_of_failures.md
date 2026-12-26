@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `143` · **Merkle Head:** `3c3ed9a5a69ca1cc`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `145` · **Merkle Head:** `1f528da2c03e4bb3`
 
 ---
 
@@ -1612,5 +1612,27 @@ Wrong-sign spin update L' = L + w*(L) breaks Casimir norm ||L||^2. Witness: `{'l
 - **Metadata:** `{"certificate_sha256":"9e6f2e148bc07970e170800f4ffc771a8c0e92416df3ba432278366254d490ea","description":"Passive unforced small-angle law fails under active bounded torque excitation","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V111-MIRAGE-SMALL-ANGLE-UNFORCED","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'J': '0', 'h': '-1', 'k': '-1', 'q': '0', 'u': '-1', 'w': '0'}","z3_used":true}`
 
 Passive unforced small-angle law fails under active bounded torque excitation. Witness: `{'J': '0', 'h': '-1', 'k': '-1', 'q': '0', 'u': '-1', 'w': '0'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0501` — Refuted RES-V112-MIRAGE-1D-STEREO-CONE-OF-CONFUSION (v11.2 Acoustic Geometric Illusion)
+
+- **Cycle:** `CYCLE-V11.2-TETRAHEDRAL-ACOUSTIC` | **Volume:** `VOL-II_FAILURES` | **Seq:** `501`
+- **Valid Time:** `2026-12-26T21:20:20Z` | **Tx Time:** `2026-12-26T21:20:20Z`
+- **Merkle Link:** `014f9274f52c` → `8a66d53d5048`
+- **Metadata:** `{"certificate_sha256":"c49adf3e51bd90cc1754c6b1ab896aec41355b4b49e697f05f658cf0dc7f013a","description":"1D stereo TDOA cannot resolve cone-of-confusion elevation/azimuth (depends only on sx, blind to sy,sz)","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V112-MIRAGE-1D-STEREO-CONE-OF-CONFUSION","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'a': '1', 'sx': '0', 'sy': '1'}","z3_used":true}`
+
+1D stereo TDOA cannot resolve cone-of-confusion elevation/azimuth (depends only on sx, blind to sy,sz). Witness: `{'a': '1', 'sx': '0', 'sy': '1'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
+
+---
+
+### `JRN-0502` — Refuted RES-V112-MIRAGE-2D-PLANAR-MIRROR-FLIP (v11.2 Acoustic Geometric Illusion)
+
+- **Cycle:** `CYCLE-V11.2-TETRAHEDRAL-ACOUSTIC` | **Volume:** `VOL-II_FAILURES` | **Seq:** `502`
+- **Valid Time:** `2026-12-26T21:20:20Z` | **Tx Time:** `2026-12-26T21:20:20Z`
+- **Merkle Link:** `8a66d53d5048` → `769f2b79c609`
+- **Metadata:** `{"certificate_sha256":"3c3ef3094befb65eaae233e8355c14f0ccae900eb693331a9d4eb33a08e867db","description":"2D planar array suffers exact z -> -z mirror-flip symmetry (zero sensitivity to sign of sz)","proof_strategy":"EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS","residual_id":"RES-V112-MIRAGE-2D-PLANAR-MIRROR-FLIP","status":"REFUTED_WITH_COUNTEREXAMPLE","witness":"{'a': '1', 'sz': '1'}","z3_used":true}`
+
+2D planar array suffers exact z -> -z mirror-flip symmetry (zero sensitivity to sign of sz). Witness: `{'a': '1', 'sz': '1'}` (`strategy=EXACT_QRATIONAL_CROSS_MULT+Z3_WITNESS`).
 
 ---

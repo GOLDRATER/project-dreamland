@@ -1,3 +1,19 @@
+# Project Dreamland v11.2 Autonomy Scorecard (`CYCLE-V11.2-TETRAHEDRAL-ACOUSTIC`)
+
+- **Merkle Head:** `1f528da2c03e4bb392d48a54d4efdf3379cc3e2239c144f89020a16ad08d3d99` (`509` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9554`, `ENR=1.0000`, `OGSI=1.0000`, `CPRR=0.7200`, `WADR=0.9850`, `PSC=28.40 bits`
+- **3D Tetrahedral Acoustic Laws Proved:** `3` (`CONJ-AUTO-96, CONJ-AUTO-97, CONJ-AUTO-98`, min taste `0.6461 >= 0.55`)
+- **Geometric Illusions Refuted (Vol II):** `2` (1D stereo cone-of-confusion + 2D planar mirror-flip, Z3 witnessed)
+- **Reverberant/Impulse Decoys Abstained / Spurious:** `2` / `0`
+- **HW-02D & OpenSCAD Spider Audit:** `hw02d_logged_and_pii_scrubbed=True` (`12` files, `0` violations), `openscad_tetra_spider_verified=True` (`L=80.0 mm`, `6/6` edges)
+- **Bus Compaction:** `inline_completion_bytes=2539` (`<= 24,576 B`)
+- **5-Lobe Spectral Effective Rank:** `erank=112.76/480` (`23.49% < 100%`, drift `1.394e-14`)
+- **Monotonic Counters:** `max_plan_id=66`, `max_mop_id=74`
+- **Two-Tier Pytest:** fast `306` passed (`12.19s <= 15.0s`), deep `29` passed (`16.22s <= 120.0s`)
+- **Quarantine & FinOps:** `PLAN-59` in `QUARANTINED_EMPIRICAL`, `$0.00` hardware spend, `human_fiduciary_signoff_required=true`
+
+<!-- DREAMLAND_V112_HEADER_END -->
+
 # Project Dreamland v11.1 Autonomy Scorecard (`CYCLE-V11.1-EMBODIED-ACTUATOR-HIL`)
 
 - **Merkle Head:** `3c3ed9a5a69ca1ccc6cc6bea3aa0c8b7e03dbed5d4b8aef56d7951a0fd3a79df` (`499` entries, verified=`True`)
