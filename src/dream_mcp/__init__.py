@@ -1,0 +1,28 @@
+"""Standalone Project Dreamland v9.0 @Dream MCP Cortex server package."""
+
+DREAM_SERVER_NAME = "Dream"
+DREAM_RESOURCE_NAME = "Dream"
+DREAM_SERVICE_NAME = "dream-mcp-cortex"
+DREAM_SUPPORTED_SCOPES = ("mcp:tools", "dream:cortex")
+DEFAULT_STATE_BUCKET = "goldrater-aurora-artifacts"
+MAX_WORK_ORDER_BYTES = 262_144
+PROTOCOL_VERSION = "2025-11-25"
+SUPPORTED_PROTOCOL_VERSIONS = (
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05",
+)
+VERSION = "9.0.0"
+
+__all__ = [
+    "DEFAULT_STATE_BUCKET",
+    "DREAM_RESOURCE_NAME",
+    "DREAM_SERVER_NAME",
+    "DREAM_SERVICE_NAME",
+    "DREAM_SUPPORTED_SCOPES",
+    "MAX_WORK_ORDER_BYTES",
+    "PROTOCOL_VERSION",
+    "SUPPORTED_PROTOCOL_VERSIONS",
+    "VERSION",
+]

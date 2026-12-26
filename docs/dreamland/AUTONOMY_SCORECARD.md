@@ -1,0 +1,84 @@
+# Project Dreamland v9.0 — Standalone Autonomy Scorecard (`d_in=512 Isometric Cortex & 3D so(3) Kinematics`)
+
+- **Cycle ID:** `CYCLE-V9.0-STANDALONE-SPINOUT-512`
+- **Composite Geometric Autonomy Score (`A_dreamland`):** `0.9309`
+- **Prompt Non-Leakage Audit Passed:** `True` (`ENR = 1.0000`, checked `3`, leaked `0`)
+- **Standalone Spin-Out:** `zero_gra_imports_verified=True`, `gemini_md_lines=215`, `dream_tools=9`, `inaugural_wo=WO-DRM-001-STANDALONE-CORTEX-V90`, `cloud_run_spec=2vCPU-2Gi-300s-min0`, `spanner_0usd=True`, `tier_v4_stereo_quarantine_preserved=True`
+- **Isometric Cortical Expansion:** `d_in=512`, `d_core=32`, `null_space_modes=480`, `rank=61`, `core_drift=1.42e-14`, `hist_recall_diff=2.22e-15`
+- **Two-Tier Pytest Gate:** `235` passed, `0` failed, `fast_s=12.85s` (`<= 15.0s`), `deep_passed=4`, `deep_s=1.29s` (`<= 120.0s`)
+- **DRP/5.0 Sidecars:** `snapshot=gs://goldrater-aurora-artifacts/dreamland/snapshots/c17d70f0b5ba50ff.json, latest_capsule=gs://goldrater-aurora-artifacts/dreamland/hippocampus/latest_capsule.json, latest_svd_core=gs://goldrater-aurora-artifacts/dreamland/hippocampus/latest_svd_core.json, live_overlay=gs://goldrater-aurora-artifacts/dreamland/live_overlay/overlay_state.json`
+
+## 1. Twenty-First Generation 3D Kinematic Meta-Operators (`gen=21`)
+
+| Operator ID | Concept Symbol | Theorem | Epoch | MDL Gain |
+| :--- | :--- | :--- | ---: | ---: |
+| `MOP_47_STEREO_DUAL_BASELINE_CROSS_INVARIANT` | `DYN_parallax_cross_gap` | `CONJ-AUTO-86` | `1` | `+79.62b` |
+| `MOP_46_SO3_CAYLEY_RODRIGUES_ISOMETRY` | `DYN_cayley_spin_sq` | `CONJ-AUTO-87` | `1` | `+200.13b` |
+| `MOP_45_SO3_HAT_LAGRANGE_ENERGY_PARTITION` | `DYN_skew_orbit_sq` | `CONJ-AUTO-88` | `1` | `+210.52b` |
+
+## 2. Zero-Leakage 3D `so(3)` & Stereo Conservation Laws (`CONJ-AUTO-86..88`)
+
+- **`CONJ-AUTO-86`**: `DYN_parallax_cross_gap(f_px, base_mm, xl1, xr1, xl2, xr2) == -(STEREO_triang_prod(xl1, xr1, f_px * base_mm)) + STEREO_triang_prod(xl2, xr2, f_px * base_mm)` (probes=`74`, mutants=`4/4`, `ENR=1.0000`)
+- **`CONJ-AUTO-87`**: `DYN_cayley_spin_sq(wx, wy, wz, vx, vy, vz) == VEC3_norm_sq(vx, vy, vz) + 2 * ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz))) + ((VEC3_norm_sq(wx, wy, wz) ** 2) * VEC3_norm_sq(vx, vy, vz))` (probes=`84`, mutants=`7/7`, `ENR=1.0000`)
+- **`CONJ-AUTO-88`**: `DYN_skew_orbit_sq(wx, wy, wz, vx, vy, vz) == (VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz)) - (VEC3_dot(wx, wy, wz, vx, vy, vz) ** 2)` (probes=`84`, mutants=`3/3`, `ENR=1.0000`)
+
+---
+
+## Historical Lineage (v1.0–v8.1 Preserved)
+
+# Project Dreamland v8.1 — Autonomy Scorecard (`Frozen-Kernel Exogenous Blind Assay & Auto-Interoperability Bus v2`)
+
+- **Cycle ID:** `CYCLE-V8.1-FROZEN-BLIND-ASSAY`
+- **Composite Geometric Autonomy Score (`A_dreamland`):** `0.9306` (arithmetic mean `0.9401`)
+- **Prompt Non-Leakage Audit Passed:** `True` (`ENR = 1.0000`, checked `3`, leaked `0`)
+- **Frozen-Kernel Blind Assay (`PLAN-61`):** `frozen_solver_hash_preserved=True`, `streams_evaluated=9`, `blind_laws_discovered=3`, `deep_horizon_250_mirages_refuted=3`, `noise_decoys_abstained=3`, `spurious_noise_laws_admitted=0`, `min_taste=0.7596`, `u_simplex_http500_fixed=True`, `lease_double_prefix_fixed=True`, `acceptance_predicates_passed=True`, `tier_v4_stereo_quarantine_preserved=True`, `dream_tools=8`, `gra_tools=12`, `spanner_0usd=True`, `human_fiduciary_signoff_required=True`
+- **SIMD AST & Pytest Gate:** `228` passed, `0` failed, `full_suite_s=14.27s` (`<= 15.0s`), `overflow_fallback_verified=True`
+- **SVD Hippocampus Core:** `530` raw writes → rank `58` (`-89.1%`, energy `100.0000%`, `recall_err=1.37e-12`, `core_drift=1.80e-13`)
+- **DRP/5.0 Sidecars:** `snapshot=gs://goldrater-aurora-artifacts/dreamland/snapshots/40790d840917c53a.json, latest_capsule=gs://goldrater-aurora-artifacts/dreamland/hippocampus/latest_capsule.json, latest_svd_core=gs://goldrater-aurora-artifacts/dreamland/hippocampus/latest_svd_core.json, live_overlay=gs://goldrater-aurora-artifacts/dreamland/live_overlay/overlay_state.json, mvcc_head=gs://goldrater-aurora-artifacts/dreamland/microkernel/mvcc_head.json`
+- **Prior Lineage:** `v3.0` (`CONJ-AUTO-14`, `MOP_05_ALTERNATING_PHASE_CONV`); `v3.1` expanded `d_in: 64 -> 128` (`CONJ-AUTO-15`..`CONJ-AUTO-20`, `MOP_06_DODGSON_3X3_CONDENSATION`); `v3.2` (`CONJ-AUTO-21`, `MOP_12_DODGSON_4X4_HYPERDETERMINANT`); `v3.3` (`CONJ-AUTO-26`..`CONJ-AUTO-31`, `MOP_15_DODGSON_5X5_HYPERDETERMINANT`, `ISO-ALG-TO-SILICON-01`); `v4.0` (`CONJ-AUTO-32`..`CONJ-AUTO-37`, `MOP_18_DODGSON_6X6_HYPERDETERMINANT`); `v4.1` (`CONJ-AUTO-38`..`CONJ-AUTO-43`, `MOP_23`..`MOP_27`, `PLAN-40`); `v4.2` (`CONJ-AUTO-44`..`CONJ-AUTO-46`, `MOP_28_MULTISESSION_JACOBIAN_SEMIGROUP`, `PLAN-46`); `v4.3` (`CONJ-AUTO-47`..`CONJ-AUTO-49`, `MOP_29_TRISESSION_SEMIGROUP_RECURRENCE`, `PLAN-47`); `v4.4` (`CONJ-AUTO-50`..`CONJ-AUTO-52`, `MOP_30_CHAIN4_SEMIGROUP_RECURRENCE`); `v4.5` (`CONJ-AUTO-53`..`CONJ-AUTO-55`, `MOP_31_CHAIN5_SEMIGROUP_RECURRENCE`); `v5.0` (`CONJ-AUTO-56`..`CONJ-AUTO-58`, `MOP_32`..`MOP_34`, `PLAN-50` veto, `PLAN-51`); `v5.1` (`CONJ-AUTO-59`..`CONJ-AUTO-61`, `MOP_35`..`MOP_37`, `PLAN-52`); `v5.2` (`CONJ-AUTO-62`..`CONJ-AUTO-64`, `MOP_38`..`MOP_40`, `PLAN-53`); `v5.3` (`CONJ-AUTO-65`..`CONJ-AUTO-67`, `MOP_41`..`MOP_43`, `PLAN-54`); `v6.0` (`CONJ-AUTO-68`..`CONJ-AUTO-70`, `MOP_44`..`MOP_46`, `PLAN-55`); `v6.1` (`CONJ-AUTO-71`..`CONJ-AUTO-73`, `MOP_47`..`MOP_49`, `PLAN-56`); `v7.0` (`CONJ-AUTO-74`..`CONJ-AUTO-76`, `MOP_50`..`MOP_52`, `PLAN-57`); `v7.1` (`CONJ-AUTO-77`..`CONJ-AUTO-79`, `MOP_53`..`MOP_55`, `PLAN-58`, `PLAN-59` standby); `v8.0` (`CONJ-AUTO-80`..`CONJ-AUTO-82`, `MOP_56`..`MOP_58`, `PLAN-60`)
+
+## 1. Retroactive Trajectory (`v1.0..v8.1`)
+
+| Cycle | ENR | H_free | OGSI | CPRR | WADR | PSC (bits) | A_dreamland | Arith. Mean |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `v1.0` | `0.4200` | `1` | `0.0000` | `1.0000` | `0.0000` | `0.0000` | **`0.0000`** | `0.2700` |
+| `v2.0` | `0.5000` | `1` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | **`0.0000`** | `0.1167` |
+| `v2.1` | `0.5400` | `1` | `0.0000` | `0.5000` | `0.0000` | `0.0000` | **`0.0000`** | `0.2067` |
+| `v2.2` | `0.6000` | `1` | `0.0000` | `0.5000` | `0.0000` | `0.0000` | **`0.0000`** | `0.2167` |
+| `v2.3` | `0.6200` | `1` | `0.0000` | `0.8333` | `0.0000` | `0.0000` | **`0.0000`** | `0.2756` |
+| `v2.4` | `0.6600` | `1` | `0.0000` | `0.6667` | `0.0000` | `0.0000` | **`0.0000`** | `0.2545` |
+| `v2.5` | `0.6800` | `1` | `0.0000` | `0.8333` | `0.0000` | `1.1500` | **`0.0000`** | `0.3335` |
+| `v3.0` | `1.0000` | `5` | `1.0000` | `0.5455` | `0.9304` | `5.1088` | **`0.8931`** | `0.9127` |
+| `v3.1` | `1.0000` | `11` | `1.0000` | `0.5385` | `0.9505` | `10.6880` | **`0.8944`** | `0.9148` |
+| `v3.2` | `1.0000` | `15` | `1.0000` | `0.5455` | `0.7177` | `16.8192` | **`0.8553`** | `0.8772` |
+| `v3.3` | `1.0000` | `20` | `1.0000` | `0.6667` | `0.9964` | `16.8698` | **`0.9341`** | `0.9438` |
+| `v4.0` | `1.0000` | `25` | `1.0000` | `0.7391` | `0.9960` | `16.4718` | **`0.9502`** | `0.9558` |
+| `v4.1` | `1.0000` | `30` | `1.0000` | `0.7692` | `0.9964` | `17.5069` | **`0.9566`** | `0.9609` |
+| `v4.2` | `1.0000` | `31` | `1.0000` | `0.6667` | `0.9500` | `10.4533` | **`0.9267`** | `0.9361` |
+| `v4.3` | `1.0000` | `32` | `1.0000` | `0.5714` | `0.9773` | `10.0288` | **`0.9075`** | `0.9248` |
+| `v4.4` | `1.0000` | `33` | `1.0000` | `0.5714` | `0.9657` | `10.2817` | **`0.9057`** | `0.9229` |
+| `v4.5` | `1.0000` | `34` | `1.0000` | `0.5714` | `0.9665` | `10.6911` | **`0.9058`** | `0.9230` |
+| `v5.0` | `1.0000` | `36` | `1.0000` | `0.5714` | `0.9550` | `22.0715` | **`0.9040`** | `0.9211` |
+| `v5.1` | `1.0000` | `38` | `1.0000` | `0.5000` | `0.9600` | `18.5973` | **`0.8849`** | `0.9100` |
+| `v5.2` | `1.0000` | `40` | `1.0000` | `0.6250` | `0.9600` | `19.4747` | **`0.9184`** | `0.9308` |
+| `v5.3` | `1.0000` | `42` | `1.0000` | `0.6667` | `0.9600` | `19.9480` | **`0.9283`** | `0.9378` |
+| `v6.0` | `1.0000` | `0` | `1.0000` | `0.5000` | `0.9500` | `0.0000` | **`0.0000`** | `0.5750` |
+| `v6.1` | `1.0000` | `46` | `1.0000` | `0.6667` | `0.9650` | `24.2840` | **`0.9291`** | `0.9386` |
+| `v7.0` | `1.0000` | `48` | `1.0000` | `0.6667` | `0.9680` | `22.7068` | **`0.9296`** | `0.9391` |
+| `v7.1` | `1.0000` | `0` | `1.0000` | `0.5000` | `0.9500` | `0.0000` | **`0.0000`** | `0.5750` |
+| `v8.0` | `1.0000` | `52` | `1.0000` | `0.6667` | `0.9720` | `25.6987` | **`0.9302`** | `0.9398` |
+| **`v8.1`** | `1.0000` | `54` | `1.0000` | `0.6667` | `0.9740` | `21.2491` | **`0.9306`** | `0.9401` |
+
+## 2. Twentieth-Generation Frozen-Kernel Blind Assay Meta-Operators (`gen=20`)
+
+| Operator ID | Concept Symbol | Parent Operators | Theorem | Epoch | MDL Gain |
+| :--- | :--- | :--- | :--- | ---: | ---: |
+| `MOP_61_BLIND_KINEMATIC_GALILEAN_SYMPLECTIC_ACTION` | `U_galilean_symp_action` | `MOP_58_NICOMACHUS_SYMPLECTIC_QUARTIC_BRIDGE`, `MOP_23_SYMPLECTIC_PHASE_CONSERVATION` | `CONJ-AUTO-83` | `1` | `+133.85b` |
+| `MOP_59_BLIND_SPATIAL_PYRAMIDAL_CROSS_SHELL` | `U_pyr_cross_shell` | `MOP_56_CHU_VANDERMONDE_TETRAHEDRAL_SHELL`, `MOP_57_POLYHEDRAL_L1_SIMPLEX_ENERGY` | `CONJ-AUTO-84` | `1` | `+375.41b` |
+| `MOP_60_BLIND_PROJECTIVE_WORPITZKY_SHEAR` | `U_worpitzky_cross_cube` | `MOP_56_CHU_VANDERMONDE_TETRAHEDRAL_SHELL`, `MOP_57_POLYHEDRAL_L1_SIMPLEX_ENERGY` | `CONJ-AUTO-85` | `1` | `+245.04b` |
+
+## 3. Zero-Leakage Frozen-Kernel Blind Laws (`CONJ-AUTO-83..85`)
+
+- **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
+- **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
+- **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)

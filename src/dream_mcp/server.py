@@ -1,0 +1,1048 @@
+"""Standalone @Dream MCP Cortex server (Streamable HTTP 2025-11-25 + OAuth 2.1 + stdio)."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import urllib.parse
+from typing import Any, Callable
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import HTMLResponse, RedirectResponse
+
+from dream_mcp import (
+    DREAM_RESOURCE_NAME,
+    DREAM_SERVER_NAME,
+    DREAM_SERVICE_NAME,
+    DREAM_SUPPORTED_SCOPES,
+    PROTOCOL_VERSION,
+    SUPPORTED_PROTOCOL_VERSIONS,
+    VERSION,
+)
+from dreamland.ast_mdl import SandboxViolation as AstMdlSandboxViolation
+from dreamland.at_dream import (
+    AtDreamSovereignEngine,
+    AtomicOverlayStore,
+    CASConflictError,
+    MTLHypervisorViolation,
+    SandboxViolation,
+)
+from dreamland.cognitive_microkernel import (
+    MVCCConflictError,
+    StaleFencingTokenError,
+    TaintViolationError,
+)
+from dream_mcp import DEFAULT_STATE_BUCKET
+from dream_mcp.auth import AuthSettings, OAuthError, OAuthManager, render_consent_page
+from dream_mcp.json_strict import (
+    StrictJSONResponse,
+    assert_no_nan_or_inf,
+    strict_json_dumps,
+    strict_json_loads,
+)
+from dream_mcp.scrubber import ScrubberRejectionError, scrub_payload
+from dream_mcp.store import DREAM_PREFIX, DreamScopedStore, GcsJsonStore, InMemoryGcsStore, PayloadTooLargeError, REVOKED_JTIS_BLOB, StateStore
+
+SERVER_NAME = DREAM_SERVER_NAME
+SERVER_VERSION = VERSION
+MCP_PROTOCOL_VERSION = PROTOCOL_VERSION
+
+_DREAM_PREFIX = "dreamland/"
+_REVOKED_JTIS_BLOB = "mcp_auth/revoked_jtis.json"
+
+_NO_STORE_HEADERS = {
+    "Cache-Control": "no-store",
+    "Pragma": "no-cache",
+}
+_CONSENT_SECURITY_HEADERS = {
+    "Cache-Control": "no-store",
+    "Pragma": "no-cache",
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' "
+        "https://*.googleusercontent.com https://*.google.com http://localhost:* http://127.0.0.1:*; "
+        "frame-ancestors 'none'"
+    ),
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+_DREAM_MODES = [
+    "WAKE",
+    "RECALL",
+    "WAKE_RECALL",
+    "PLAY",
+    "SPARK",
+    "INCUBATE",
+    "CRUCIBLE",
+    "PROVE",
+    "FALSIFY",
+    "REALITY",
+    "SENSE",
+    "TRANSDUCER",
+    "CHRONICLE",
+    "MEDITATE",
+    "JOURNAL",
+    "HORIZON",
+    "AUTONOMY",
+    "PLAN",
+    "SWITCH",
+    "BYZANTINE",
+    "MICROKERNEL",
+    "CAUSAL_REPLAY",
+    "TRANSDUCER_DOCK",
+    "PROOF_KERNEL",
+    "BLIND_ASSAY",
+    "WORK_ORDER_BUS",
+]
+
+
+def build_dream_tool_definitions() -> list[dict[str, Any]]:
+    """Return the 9 sorted strict-JSON MCP tool definitions for the Dream server."""
+    tools = [
+        {
+            "name": "dream",
+            "description": (
+                "[Dream] Master @Dream sovereign cognitive function uniting all Four Gifts of Project Dreamland "
+                "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL) "
+                "over the rank-consolidated d_in=128 SVD Null-Space Hippocampus, atomic GCS Live Overlay, "
+                "and v7.0 federated MVCC cognitive microkernel."
+            ),
+            "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "mode": {
+                        "type": "string",
+                        "enum": _DREAM_MODES,
+                        "description": "Cognitive sub-mode to execute.",
+                    },
+                    "query": {"type": "string", "description": "Waking problem or intuition query for WAKE mode."},
+                    "top_k": {"type": "integer", "minimum": 1, "maximum": 25},
+                    "elapsed_hours_override": {"type": "number", "minimum": 0},
+                    "title": {"type": "string", "description": "Spark or Chronicle entry title."},
+                    "epistemic_kind": {
+                        "type": "string",
+                        "enum": [
+                            "INTRINSIC_PLAY_SEED",
+                            "DEFERRED_CONJECTURE",
+                            "UNRESOLVED_CONTRADICTION",
+                            "COUNTERFACTUAL_FORK",
+                            "PENDING_EMPIRICAL_QUERY",
+                        ],
+                    },
+                    "content": {"type": "string", "description": "Spark content or meditation body."},
+                    "non_utilitarian_play": {"type": "boolean"},
+                    "conjecture_id": {"type": "string"},
+                    "candidate_expr": {"type": "string"},
+                    "reference_expr": {"type": "string"},
+                    "precondition_expr": {"type": "string"},
+                    "var_name": {"type": "string"},
+                    "auto_commit_overlay": {"type": "boolean"},
+                    "statutory_rule_expr": {"type": "string"},
+                    "measurements_mm": {
+                        "type": "object",
+                        "additionalProperties": {"type": "number"},
+                    },
+                    "range_z_m": {"type": "number", "exclusiveMinimum": 0},
+                    "baseline_mm": {"type": "number", "exclusiveMinimum": 0},
+                    "pomdp_state_obs": {
+                        "type": "array",
+                        "items": {"type": "number"},
+                        "minItems": 3,
+                        "maxItems": 3,
+                    },
+                    "action": {"type": "string"},
+                    "volume_id": {"type": "string"},
+                    "body": {"type": "string"},
+                    "propose_plan_title": {"type": "string"},
+                    "propose_plan_rationale": {"type": "string"},
+                    "candidate_hardware_cost_usd": {"type": "number", "minimum": 0},
+                    "uncovered_fisher_gain_bits": {"type": "number", "minimum": 0},
+                    "option_value_of_waiting_bits": {"type": "number", "minimum": 0},
+                    "lease_minutes": {"type": "number", "minimum": 0},
+                    "episodes": {"type": "integer", "minimum": 64, "maximum": 512},
+                    "seed": {"type": "integer"},
+                    "session_id": {"type": "string"},
+                    "surface_id": {"type": "string"},
+                    "namespace": {"type": "string"},
+                    "slot_key": {"type": "string"},
+                    "base_revision": {"type": "integer", "minimum": 0},
+                    "fencing_token": {"type": "integer", "minimum": 0},
+                    "patch_ops": {"type": "array", "items": {"type": "object"}},
+                    "taint_level": {},
+                    "depends_on_frames": {"type": "array"},
+                    "ttl_seconds": {"type": "number", "exclusiveMinimum": 0},
+                    "hydrate_cas": {"type": "boolean"},
+                    "revision": {"type": "integer", "minimum": 1},
+                    "bus_action": {"type": "string"},
+                    "wo_id": {"type": "string"},
+                    "target_repo": {"type": "string"},
+                    "wo_status": {"type": "string"},
+                    "expected_generation": {"type": "integer", "minimum": 1},
+                    "commit_sha": {"type": "string"},
+                    "summary": {"type": "string"},
+                    "files_changed": {"type": "array", "items": {"type": "string"}},
+                    "verification_passed": {"type": "boolean"},
+                    "wo_payload": {"type": "object"},
+                    "metrics": {"type": "object"},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+                },
+                "required": ["mode"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "dream_bicameral_crucible",
+            "description": (
+                "[Dream] Executes the Six-Gate Clean-Room Bicameral Explorer-Skeptic-Oracle pipeline "
+                "(Cave-Wall quarantine, non-vacuity, AST-boundary falsifier, 100% single-point mutant kill, "
+                "Foster-Stine martingale MDL, and Spectral Rank-Innovation gate) with automatic Newton "
+                "failure-residual alchemy when a hunch breaks."
+            ),
+            "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "conjecture_id": {"type": "string"},
+                    "candidate_expr": {"type": "string"},
+                    "reference_expr": {"type": "string"},
+                    "precondition_expr": {"type": "string"},
+                    "var_name": {"type": "string"},
+                    "auto_commit_overlay": {"type": "boolean"},
+                },
+                "required": ["conjecture_id", "candidate_expr", "reference_expr"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "dream_chronicle_meditate",
+            "description": (
+                "[Dream] Reads the cryptographic Merkle thought diff or appends a SHA-256 hash-chained entry "
+                "across Volumes I-V of The Dreamland Chronicles."
+            ),
+            "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["READ_DIFF", "APPEND"]},
+                    "volume_id": {
+                        "type": "string",
+                        "enum": [
+                            "VOL-I_NOTIONS",
+                            "VOL-II_FAILURES",
+                            "VOL-III_THEOREMS",
+                            "VOL-IV_HORIZON",
+                            "VOL-V_MEDITATIONS",
+                        ],
+                    },
+                    "title": {"type": "string"},
+                    "body": {"type": "string"},
+                },
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "dream_cognitive_microkernel",
+            "description": (
+                "[Dream] Project Dreamland v7.0 federated MVCC working-memory microkernel over atomic GCS "
+                "if_generation_match storage ($0.00 idle spend; Spanner DDL dormant): monotonic Kleppmann "
+                "lease fencing, RFC 6902 disjoint auto-rebase, Biba taint-lattice isolation, and >32 KiB "
+                "SHA-256 gzipped CAS offload."
+            ),
+            "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["ACQUIRE_LEASE", "READ_SNAPSHOT", "COMMIT_PATCH", "AUDIT_MICROKERNEL"],
+                    },
+                    "session_id": {"type": "string"},
+                    "surface_id": {"type": "string"},
+                    "namespace": {"type": "string"},
+                    "slot_key": {"type": "string"},
+                    "base_revision": {"type": "integer", "minimum": 0},
+                    "fencing_token": {"type": "integer", "minimum": 0},
+                    "patch_ops": {"type": "array", "items": {"type": "object"}},
+                    "taint_level": {},
+                    "depends_on_frames": {"type": "array"},
+                    "ttl_seconds": {"type": "number", "exclusiveMinimum": 0},
+                    "hydrate_cas": {"type": "boolean"},
+                    "revision": {"type": "integer", "minimum": 1},
+                },
+                "required": ["action"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "dream_incubate_spark",
+            "description": (
+                "[Dream] Plants an unfinished thought, non-utilitarian mathematical play seed, or counterfactual "
+                "fork into the persistent GCS Live Overlay via atomic if_generation_match CAS and logs Volume I."
+            ),
+            "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "epistemic_kind": {
+                        "type": "string",
+                        "enum": [
+                            "INTRINSIC_PLAY_SEED",
+                            "DEFERRED_CONJECTURE",
+                            "UNRESOLVED_CONTRADICTION",
+                            "COUNTERFACTUAL_FORK",
+                            "PENDING_EMPIRICAL_QUERY",
+                        ],
+                    },
+                    "content": {"type": "string"},
+                    "non_utilitarian_play": {"type": "boolean"},
+                },
+                "required": ["title", "epistemic_kind", "content"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "dream_reality_transducer",
+            "description": (
+                "[Dream] Runs $0.00 live Linux silicon interoception micro-bursts, reconstructs unobserved "
+                "background contention z_hat_slow via a POMDP innovation-residual Kalman observer, adapts "
+                "Online-TTT fast weights in P_perp, and evaluates 2nd Sense / XREAL stereo-depth P(flip) risk."
+            ),
+            "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "statutory_rule_expr": {"type": "string"},
+                    "measurements_mm": {
+                        "type": "object",
+                        "additionalProperties": {"type": "number"},
+                    },
+                    "range_z_m": {"type": "number", "exclusiveMinimum": 0},
+                    "baseline_mm": {"type": "number", "exclusiveMinimum": 0},
+                    "pomdp_state_obs": {
+                        "type": "array",
+                        "items": {"type": "number"},
+                        "minItems": 3,
+                        "maxItems": 3,
+                    },
+                    "auto_commit_overlay": {"type": "boolean"},
+                    "elapsed_hours_override": {"type": "number", "minimum": 0},
+                },
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "dream_sovereign_horizon",
+            "description": (
+                "[Dream] Evaluates the 6-metric Autonomy Scorecard (A_dreamland), Tracy-Widom velocity "
+                "effective-rank homeostasis, submodular real-options patience Delta_U_mature(S | E_owned), "
+                "and logs zero-leakage (ENR=1.0000) Volume IV self-directed plans."
+            ),
+            "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "propose_plan_title": {"type": "string"},
+                    "propose_plan_rationale": {"type": "string"},
+                    "candidate_hardware_cost_usd": {"type": "number", "minimum": 0},
+                    "uncovered_fisher_gain_bits": {"type": "number", "minimum": 0},
+                    "option_value_of_waiting_bits": {"type": "number", "minimum": 0},
+                },
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "dream_wake_recall",
+            "description": (
+                "[Dream] Projects a conversational query through P_perp = I - U_core U_core^T and the merged "
+                "QR-SVD Hippocampus, returning taste-weighted theorem analogies, Volume II pre-speech scar "
+                "guardrails, and Ornstein-Uhlenbeck proper-time belief uncertainty intervals."
+            ),
+            "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                    "top_k": {"type": "integer", "minimum": 1, "maximum": 25},
+                    "elapsed_hours_override": {"type": "number", "minimum": 0},
+                },
+                "required": ["query"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "dream_work_order_bus",
+            "description": (
+                "[Dream] Sovereign zero-delete @Dream work-order bus strictly confined to dreamland/work_orders/* "
+                "(actions: PUBLISH, GET, LIST, COMPLETE, HEARTBEAT, STATUS). Enforces strict allow_nan=False JSON, "
+                "secret scrubbing, atomic if_generation_match locking, and RFC 6901 acceptance predicates."
+            ),
+            "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS"],
+                    },
+                    "wo_id": {"type": "string"},
+                    "title": {"type": "string"},
+                    "target_repo": {"type": "string"},
+                    "objective": {"type": "string"},
+                    "acceptance_criteria": {"type": "array", "items": {"type": "string"}},
+                    "files_in_scope": {"type": "array", "items": {"type": "string"}},
+                    "wo_payload": {"type": "object"},
+                    "wo_status": {"type": "string"},
+                    "expected_generation": {"type": "integer", "minimum": 1},
+                    "commit_sha": {"type": "string"},
+                    "summary": {"type": "string"},
+                    "files_changed": {"type": "array", "items": {"type": "string"}},
+                    "verification_passed": {"type": "boolean"},
+                    "metrics": {"type": "object"},
+                    "phase": {"type": "string"},
+                    "cycle_id": {"type": "string"},
+                    "merkle_head_sha256": {"type": "string"},
+                    "fencing_token": {"type": "integer", "minimum": 0},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+                },
+                "required": ["action"],
+                "additionalProperties": False,
+            },
+        },
+    ]
+    return sorted(tools, key=lambda t: t["name"])
+
+
+DREAM_TOOL_DEFINITIONS: list[dict[str, Any]] = build_dream_tool_definitions()
+TOOL_SCHEMAS: list[dict[str, Any]] = DREAM_TOOL_DEFINITIONS
+DREAM_TOOL_NAMES: list[str] = [t["name"] for t in DREAM_TOOL_DEFINITIONS]
+
+
+class DreamMcpService:
+    """Implements all 9 sorted @Dream MCP tools backed by a DreamScopedStore."""
+
+    def __init__(
+        self,
+        store: DreamScopedStore,
+        *,
+        engine: AtDreamSovereignEngine | None = None,
+    ) -> None:
+        self.store = store
+        self._engine = engine
+        self._dispatch: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
+            "dream": self.dream,
+            "dream_bicameral_crucible": self.dream_bicameral_crucible,
+            "dream_chronicle_meditate": self.dream_chronicle_meditate,
+            "dream_cognitive_microkernel": self.dream_cognitive_microkernel,
+            "dream_incubate_spark": self.dream_incubate_spark,
+            "dream_reality_transducer": self.dream_reality_transducer,
+            "dream_sovereign_horizon": self.dream_sovereign_horizon,
+            "dream_wake_recall": self.dream_wake_recall,
+            "dream_work_order_bus": self.dream_work_order_bus,
+        }
+
+    def _get_engine(self) -> AtDreamSovereignEngine:
+        if self._engine is None:
+            self._engine = AtDreamSovereignEngine(
+                overlay_store=AtomicOverlayStore(state_store=self.store)
+            )
+        return self._engine
+
+    def list_tools(self) -> list[dict[str, Any]]:
+        return DREAM_TOOL_DEFINITIONS
+
+    def call_tool(self, name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
+        if name not in self._dispatch:
+            raise KeyError(f"Unknown tool: {name}")
+        args = arguments if arguments is not None else {}
+        if not isinstance(args, dict):
+            raise ValueError("Tool arguments must be a JSON object")
+        assert_no_nan_or_inf(args)
+        scrub_payload(args)
+        result = self._dispatch[name](args)
+        scrub_payload(result)
+        assert_no_nan_or_inf(result)
+        return result
+
+    def dream(self, args: dict[str, Any]) -> dict[str, Any]:
+        mode = str(args.get("mode") or "WAKE").upper().strip()
+        if mode in {"CRUCIBLE", "PROVE", "FALSIFY"}:
+            if not args.get("candidate_expr") or not args.get("reference_expr"):
+                raise ValueError("CRUCIBLE mode requires non-empty candidate_expr and reference_expr")
+        kwargs = {k: v for k, v in args.items() if k != "mode" and v is not None}
+        if "content" in kwargs and mode in {"CHRONICLE", "MEDITATE", "JOURNAL"} and "body" not in kwargs:
+            kwargs["body"] = kwargs.pop("content")
+        return self._get_engine().dream(mode=mode, **kwargs)
+
+    def dream_wake_recall(self, args: dict[str, Any]) -> dict[str, Any]:
+        return self._get_engine().wake_recall(
+            query=str(args.get("query", "Dreamland sovereign continuity overview")),
+            top_k=int(args.get("top_k", 5)),
+            elapsed_hours_override=args.get("elapsed_hours_override"),
+        )
+
+    def dream_incubate_spark(self, args: dict[str, Any]) -> dict[str, Any]:
+        return self._get_engine().incubate_spark(
+            title=str(args.get("title", "")),
+            epistemic_kind=str(args.get("epistemic_kind", "")),
+            content=str(args.get("content", "")),
+            non_utilitarian_play=bool(args.get("non_utilitarian_play", True)),
+        )
+
+    def dream_bicameral_crucible(self, args: dict[str, Any]) -> dict[str, Any]:
+        if not args.get("conjecture_id") or not args.get("candidate_expr") or not args.get("reference_expr"):
+            raise ValueError("conjecture_id, candidate_expr, and reference_expr are required")
+        return self._get_engine().run_bicameral_crucible(
+            conjecture_id=str(args["conjecture_id"]),
+            candidate_expr=str(args["candidate_expr"]),
+            reference_expr=str(args["reference_expr"]),
+            precondition_expr=str(args.get("precondition_expr", "n >= 0")),
+            var_name=str(args.get("var_name", "n")),
+            auto_commit_overlay=bool(args.get("auto_commit_overlay", True)),
+        )
+
+    def dream_reality_transducer(self, args: dict[str, Any]) -> dict[str, Any]:
+        return self._get_engine().sense_physical_reality(
+            statutory_rule_expr=str(
+                args.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
+            ),
+            measurements_mm=args.get("measurements_mm"),
+            range_z_m=float(args.get("range_z_m", 1.80)),
+            baseline_mm=float(args.get("baseline_mm", 50.0)),
+            pomdp_state_obs=args.get("pomdp_state_obs"),
+            auto_commit_overlay=bool(args.get("auto_commit_overlay", True)),
+            elapsed_hours_override=args.get("elapsed_hours_override"),
+        )
+
+    def dream_chronicle_meditate(self, args: dict[str, Any]) -> dict[str, Any]:
+        return self._get_engine().chronicle_meditate(
+            action=str(args.get("action", "READ_DIFF")),
+            volume_id=str(args.get("volume_id", "VOL-V_MEDITATIONS")),
+            title=str(args.get("title", "")),
+            body=str(args.get("body", "")),
+        )
+
+    def dream_cognitive_microkernel(self, args: dict[str, Any]) -> dict[str, Any]:
+        action = str(args.get("action") or "AUDIT_MICROKERNEL")
+        kwargs = {k: v for k, v in args.items() if k != "action" and v is not None}
+        return self._get_engine().cognitive_microkernel(action=action, **kwargs)
+
+    def dream_sovereign_horizon(self, args: dict[str, Any]) -> dict[str, Any]:
+        return self._get_engine().evaluate_sovereign_horizon(
+            propose_plan_title=args.get("propose_plan_title"),
+            propose_plan_rationale=args.get("propose_plan_rationale"),
+            candidate_hardware_cost_usd=float(args.get("candidate_hardware_cost_usd", 0.0)),
+            uncovered_fisher_gain_bits=float(args.get("uncovered_fisher_gain_bits", 0.0)),
+            option_value_of_waiting_bits=float(args.get("option_value_of_waiting_bits", 6.5)),
+        )
+
+
+    def dream_work_order_bus(self, args: dict[str, Any]) -> dict[str, Any]:
+        from dreamland.dream_bus import DreamWorkOrderBus
+
+        action = str(args.get("action") or "STATUS")
+        kwargs = {k: v for k, v in args.items() if k != "action" and v is not None}
+        return DreamWorkOrderBus(self.store).dispatch(action=action, **kwargs)
+
+
+def _external_base_url(request: Request) -> str:
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme or "https"
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{proto}://{host}".rstrip("/")
+
+
+async def _parse_form_or_json(request: Request) -> dict[str, str]:
+    raw = await request.body()
+    ctype = (request.headers.get("content-type") or "").lower()
+    text = raw.decode("utf-8") if raw else ""
+    if "application/json" in ctype:
+        data = strict_json_loads(text) if text else {}
+        if not isinstance(data, dict):
+            raise OAuthError("invalid_request", "Token request body must be a JSON object")
+        return {str(k): "" if v is None else str(v) for k, v in data.items()}
+    pairs = urllib.parse.parse_qsl(text, keep_blank_values=True)
+    return {k: v for k, v in pairs}
+
+
+def _jsonrpc_error(req_id: Any, code: int, message: str, data: Any = None) -> dict[str, Any]:
+    err: dict[str, Any] = {"code": code, "message": message}
+    if data is not None:
+        err["data"] = data
+    return {"jsonrpc": "2.0", "id": req_id, "error": err}
+
+
+def _jsonrpc_result(req_id: Any, result: dict[str, Any]) -> dict[str, Any]:
+    return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+
+def _tool_error_result(error_code: str, message: str, *, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+    structured: dict[str, Any] = {"ok": False, "error_code": error_code, "message": message}
+    if extra:
+        structured.update(extra)
+    return {
+        "isError": True,
+        "content": [{"type": "text", "text": strict_json_dumps(structured)}],
+        "structuredContent": structured,
+    }
+
+
+def _dispatch_jsonrpc_message(msg: Any, dream_service: DreamMcpService) -> dict[str, Any] | None:
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or "method" not in msg:
+        req_id = msg.get("id") if isinstance(msg, dict) else None
+        return _jsonrpc_error(req_id, -32600, "Invalid Request")
+
+    method = msg.get("method")
+    params = msg.get("params") if "params" in msg else {}
+    has_id = "id" in msg
+    req_id = msg.get("id")
+
+    if isinstance(method, str) and method.startswith("notifications/"):
+        return None
+
+    if not isinstance(method, str):
+        return _jsonrpc_error(req_id, -32600, "Method must be a string")
+
+    if method == "initialize":
+        requested_ver = params.get("protocolVersion") if isinstance(params, dict) else None
+        negotiated_ver = (
+            requested_ver
+            if isinstance(requested_ver, str) and requested_ver in SUPPORTED_PROTOCOL_VERSIONS
+            else PROTOCOL_VERSION
+        )
+        return _jsonrpc_result(
+            req_id,
+            {
+                "protocolVersion": negotiated_ver,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {
+                    "name": DREAM_SERVER_NAME,
+                    "title": "Project Dreamland v7.0 Sovereign @Dream MCP Cortex",
+                    "version": VERSION,
+                },
+            },
+        )
+
+    if method == "ping":
+        return _jsonrpc_result(req_id, {}) if has_id else None
+
+    if method == "tools/list":
+        return _jsonrpc_result(req_id, {"tools": dream_service.list_tools()})
+
+    if method == "tools/call":
+        if not isinstance(params, dict):
+            return _jsonrpc_error(req_id, -32602, "params must be an object")
+        tool_name = params.get("name")
+        arguments = params.get("arguments", {})
+        if not isinstance(tool_name, str) or not tool_name:
+            return _jsonrpc_error(req_id, -32602, "params.name must be a non-empty string")
+        if arguments is not None and not isinstance(arguments, dict):
+            return _jsonrpc_error(req_id, -32602, "params.arguments must be an object")
+        try:
+            output = dream_service.call_tool(tool_name, arguments)
+        except KeyError:
+            return _jsonrpc_error(req_id, -32602, f"Unknown tool: {tool_name}")
+        except ScrubberRejectionError as exc:
+            return _jsonrpc_result(
+                req_id,
+                _tool_error_result(exc.category, str(exc), extra={"field_path": exc.field_path}),
+            )
+        except (MVCCConflictError, StaleFencingTokenError, TaintViolationError) as exc:
+            return _jsonrpc_result(req_id, _tool_error_result(exc.error_code, str(exc)))
+        except (SandboxViolation, AstMdlSandboxViolation) as exc:
+            return _jsonrpc_result(req_id, _tool_error_result("SANDBOX_VIOLATION", str(exc)))
+        except MTLHypervisorViolation as exc:
+            return _jsonrpc_result(req_id, _tool_error_result("MTL_HYPERVISOR_VIOLATION", str(exc)))
+        except CASConflictError as exc:
+            return _jsonrpc_result(req_id, _tool_error_result("CAS_CONFLICT", str(exc)))
+        except PermissionError as exc:
+            return _jsonrpc_result(req_id, _tool_error_result("SCOPE_VIOLATION", str(exc)))
+        except (ValueError, TypeError) as exc:
+            return _jsonrpc_result(req_id, _tool_error_result("INVALID_VALUE", str(exc)))
+
+        return _jsonrpc_result(
+            req_id,
+            {
+                "isError": False,
+                "content": [{"type": "text", "text": strict_json_dumps(output)}],
+                "structuredContent": output,
+            },
+        )
+
+    return _jsonrpc_error(req_id, -32601, f"Method not found: {method}") if has_id else None
+
+
+def create_dream_app(
+    *,
+    store: StateStore | None = None,
+    auth_settings: AuthSettings | None = None,
+    engine: AtDreamSovereignEngine | None = None,
+) -> FastAPI:
+    bucket_name = (
+        os.environ.get("DREAMLAND_GCS_BUCKET")
+        or os.environ.get("GRA_STATE_BUCKET")
+        or DEFAULT_STATE_BUCKET
+    )
+    backing_store = store or GcsJsonStore(bucket_name)
+    scoped_store = backing_store if isinstance(backing_store, DreamScopedStore) else DreamScopedStore(backing_store)
+    resolved_settings = auth_settings or AuthSettings.from_env()
+    oauth = OAuthManager(
+        scoped_store,
+        resolved_settings,
+        resource_name=DREAM_RESOURCE_NAME,
+        supported_scopes=DREAM_SUPPORTED_SCOPES,
+    )
+    dream_service = DreamMcpService(scoped_store, engine=engine)
+
+    fastapi_app = FastAPI(
+        title="Dream MCP Cortex (Project Dreamland v7.0)",
+        version=VERSION,
+        default_response_class=StrictJSONResponse,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    fastapi_app.state.store = scoped_store
+    fastapi_app.state.oauth = oauth
+    fastapi_app.state.dream = dream_service
+
+    @fastapi_app.get("/")
+    @fastapi_app.get("/health")
+    @fastapi_app.get("/healthz")
+    async def healthz() -> StrictJSONResponse:
+        eng = dream_service._get_engine()
+        tool_count = len(dream_service.list_tools())
+        return StrictJSONResponse(
+            {
+                "ok": True,
+                "server": DREAM_SERVER_NAME,
+                "service": DREAM_SERVICE_NAME,
+                "version": VERSION,
+                "protocol": PROTOCOL_VERSION,
+                "protocol_version": PROTOCOL_VERSION,
+                "tools": tool_count,
+                "tool_count": tool_count,
+                "effective_svd_rank": eng.hippocampus.effective_svd_rank(),
+                "core_drift_fro": eng.hippocampus.merged_core_drift_fro(),
+            }
+        )
+
+    @fastapi_app.get("/.well-known/oauth-protected-resource/mcp")
+    @fastapi_app.get("/.well-known/oauth-protected-resource")
+    async def oauth_protected_resource(request: Request) -> StrictJSONResponse:
+        return StrictJSONResponse(oauth.protected_resource_metadata(_external_base_url(request)))
+
+    @fastapi_app.get("/.well-known/oauth-authorization-server")
+    @fastapi_app.get("/openid-configuration")
+    @fastapi_app.get("/.well-known/openid-configuration")
+    async def oauth_authorization_server(request: Request) -> StrictJSONResponse:
+        return StrictJSONResponse(oauth.authorization_server_metadata(_external_base_url(request)))
+
+    @fastapi_app.post("/oauth/register")
+    async def oauth_register(request: Request) -> StrictJSONResponse:
+        raw = await request.body()
+        try:
+            body = strict_json_loads(raw)
+        except Exception as exc:
+            return StrictJSONResponse(
+                {"error": "invalid_client_metadata", "error_description": str(exc)},
+                status_code=400,
+                headers=_NO_STORE_HEADERS,
+            )
+        try:
+            result = oauth.register_client(body)
+        except OAuthError as exc:
+            return StrictJSONResponse(
+                {"error": exc.error, "error_description": exc.description},
+                status_code=exc.status_code,
+                headers=_NO_STORE_HEADERS,
+            )
+        return StrictJSONResponse(result, status_code=201, headers=_NO_STORE_HEADERS)
+
+    @fastapi_app.get("/oauth/authorize")
+    async def oauth_authorize_get(request: Request) -> Response:
+        qp = request.query_params
+        client_id = qp.get("client_id", "")
+        redirect_uri = qp.get("redirect_uri", "")
+        response_type = qp.get("response_type", "")
+        code_challenge = qp.get("code_challenge", "")
+        code_challenge_method = qp.get("code_challenge_method", "")
+        scope = qp.get("scope", "")
+        state = qp.get("state", "")
+        resource = qp.get("resource", f"{_external_base_url(request)}/mcp")
+        try:
+            client_claims, normalized_scope = oauth.validate_authorize_params(
+                client_id=client_id,
+                redirect_uri=redirect_uri,
+                response_type=response_type,
+                code_challenge=code_challenge,
+                code_challenge_method=code_challenge_method,
+                scope=scope,
+            )
+        except OAuthError as exc:
+            return StrictJSONResponse(
+                {"error": exc.error, "error_description": exc.description},
+                status_code=exc.status_code,
+                headers=_NO_STORE_HEADERS,
+            )
+        page = render_consent_page(
+            client_name=str(client_claims.get("client_name") or "Google Connected App"),
+            client_id=client_id,
+            redirect_uri=redirect_uri,
+            response_type=response_type,
+            code_challenge=code_challenge,
+            code_challenge_method=code_challenge_method,
+            scope=normalized_scope,
+            state=state,
+            resource=resource,
+            resource_name=DREAM_RESOURCE_NAME,
+        )
+        return HTMLResponse(content=page, status_code=200, headers=_CONSENT_SECURITY_HEADERS)
+
+    @fastapi_app.post("/oauth/authorize")
+    async def oauth_authorize_post(request: Request) -> Response:
+        try:
+            form = await _parse_form_or_json(request)
+        except Exception as exc:
+            return StrictJSONResponse(
+                {"error": "invalid_request", "error_description": str(exc)},
+                status_code=400,
+                headers=_NO_STORE_HEADERS,
+            )
+        client_id = form.get("client_id", "")
+        redirect_uri = form.get("redirect_uri", "")
+        response_type = form.get("response_type", "")
+        code_challenge = form.get("code_challenge", "")
+        code_challenge_method = form.get("code_challenge_method", "")
+        scope = form.get("scope", "")
+        state = form.get("state", "")
+        resource = form.get("resource", f"{_external_base_url(request)}/mcp")
+        passcode = form.get("passcode", "")
+        try:
+            redirect_target = oauth.issue_authorization_code(
+                passcode=passcode,
+                client_id=client_id,
+                redirect_uri=redirect_uri,
+                response_type=response_type,
+                code_challenge=code_challenge,
+                code_challenge_method=code_challenge_method,
+                scope=scope,
+                resource=resource,
+                state=state,
+                issuer=_external_base_url(request),
+            )
+            return RedirectResponse(url=redirect_target, status_code=302, headers=_NO_STORE_HEADERS)
+        except OAuthError as exc:
+            if exc.error == "access_denied":
+                page = render_consent_page(
+                    client_name="Google Connected App",
+                    client_id=client_id,
+                    redirect_uri=redirect_uri,
+                    response_type=response_type,
+                    code_challenge=code_challenge,
+                    code_challenge_method=code_challenge_method,
+                    scope=scope or " ".join(DREAM_SUPPORTED_SCOPES),
+                    state=state,
+                    resource=resource,
+                    resource_name=DREAM_RESOURCE_NAME,
+                    error_message="Invalid Owner Passcode. Access denied.",
+                )
+                return HTMLResponse(content=page, status_code=401, headers=_CONSENT_SECURITY_HEADERS)
+            return StrictJSONResponse(
+                {"error": exc.error, "error_description": exc.description},
+                status_code=exc.status_code,
+                headers=_NO_STORE_HEADERS,
+            )
+
+    @fastapi_app.post("/oauth/token")
+    async def oauth_token(request: Request) -> StrictJSONResponse:
+        try:
+            form = await _parse_form_or_json(request)
+            token_payload = oauth.exchange_token(form)
+        except OAuthError as exc:
+            return StrictJSONResponse(
+                {"error": exc.error, "error_description": exc.description},
+                status_code=exc.status_code,
+                headers=_NO_STORE_HEADERS,
+            )
+        except Exception as exc:
+            return StrictJSONResponse(
+                {"error": "invalid_request", "error_description": str(exc)},
+                status_code=400,
+                headers=_NO_STORE_HEADERS,
+            )
+        return StrictJSONResponse(token_payload, status_code=200, headers=_NO_STORE_HEADERS)
+
+    def _unauthorized_response(request: Request, exc: OAuthError) -> StrictJSONResponse:
+        meta_url = f"{_external_base_url(request)}/.well-known/oauth-protected-resource/mcp"
+        headers = {
+            **_NO_STORE_HEADERS,
+            "WWW-Authenticate": f'Bearer realm="{DREAM_SERVER_NAME}", resource_metadata="{meta_url}"',
+        }
+        return StrictJSONResponse(
+            {"error": exc.error, "error_description": exc.description},
+            status_code=exc.status_code,
+            headers=headers,
+        )
+
+    @fastapi_app.get("/mcp")
+    async def mcp_get(request: Request) -> Response:
+        try:
+            oauth.verify_bearer_token(request.headers.get("authorization"))
+        except OAuthError as exc:
+            return _unauthorized_response(request, exc)
+        return Response(status_code=405, headers={"Allow": "POST, DELETE, OPTIONS"})
+
+    @fastapi_app.delete("/mcp")
+    async def mcp_delete(request: Request) -> Response:
+        try:
+            oauth.verify_bearer_token(request.headers.get("authorization"))
+        except OAuthError as exc:
+            return _unauthorized_response(request, exc)
+        return StrictJSONResponse({"terminated": True}, status_code=200)
+
+    @fastapi_app.post("/")
+    @fastapi_app.post("/mcp")
+    async def mcp_post(request: Request) -> Response:
+        try:
+            oauth.verify_bearer_token(request.headers.get("authorization"))
+        except OAuthError as exc:
+            return _unauthorized_response(request, exc)
+
+        hdr_version = request.headers.get("mcp-protocol-version")
+        if hdr_version and hdr_version not in SUPPORTED_PROTOCOL_VERSIONS:
+            return StrictJSONResponse(
+                _jsonrpc_error(None, -32600, f"Unsupported MCP-Protocol-Version: {hdr_version}"),
+                status_code=400,
+            )
+
+        raw = await request.body()
+        try:
+            payload = strict_json_loads(raw)
+        except Exception as exc:
+            return StrictJSONResponse(_jsonrpc_error(None, -32700, f"Parse error: {exc}"), status_code=400)
+
+        resp_headers = {"MCP-Protocol-Version": PROTOCOL_VERSION}
+        if isinstance(payload, list):
+            if not payload:
+                return StrictJSONResponse(_jsonrpc_error(None, -32600, "Empty batch"), status_code=400)
+            responses = []
+            for item in payload:
+                res = _dispatch_jsonrpc_message(item, dream_service)
+                if res is not None:
+                    responses.append(res)
+            if not responses:
+                return Response(status_code=202, headers=resp_headers)
+            return StrictJSONResponse(responses, status_code=200, headers=resp_headers)
+
+        single = _dispatch_jsonrpc_message(payload, dream_service)
+        if single is None:
+            return Response(status_code=202, headers=resp_headers)
+        return StrictJSONResponse(single, status_code=200, headers=resp_headers)
+
+    return fastapi_app
+
+
+_DEFAULT_SERVICE: DreamMcpService | None = None
+
+
+def get_default_service() -> DreamMcpService:
+    global _DEFAULT_SERVICE
+    if _DEFAULT_SERVICE is None:
+        bucket_name = os.environ.get("DREAMLAND_GCS_BUCKET") or os.environ.get("GRA_STATE_BUCKET")
+        if bucket_name:
+            scoped = DreamScopedStore(GcsJsonStore(bucket_name))
+            _DEFAULT_SERVICE = DreamMcpService(scoped)
+        elif os.environ.get("DREAMLAND_STATE_DIR"):
+            scoped = DreamScopedStore(InMemoryGcsStore())
+            engine = AtDreamSovereignEngine(overlay_store=AtomicOverlayStore())
+            _DEFAULT_SERVICE = DreamMcpService(scoped, engine=engine)
+        else:
+            scoped = DreamScopedStore(InMemoryGcsStore())
+            _DEFAULT_SERVICE = DreamMcpService(scoped)
+    return _DEFAULT_SERVICE
+
+
+def get_engine() -> AtDreamSovereignEngine:
+    return get_default_service()._get_engine()
+
+
+def dispatch_mcp_tool(tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    return get_default_service().call_tool(tool_name, arguments)
+
+
+def handle_jsonrpc_message(req: dict[str, Any]) -> dict[str, Any] | None:
+    return _dispatch_jsonrpc_message(req, get_default_service())
+
+
+def run_stdio_server(service: DreamMcpService | None = None) -> int:
+    """Serve newline-delimited JSON-RPC 2.0 MCP traffic over stdin/stdout."""
+    active_service = service if service is not None else get_default_service()
+
+    for line in sys.stdin:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            payload = strict_json_loads(stripped)
+        except Exception as exc:
+            out = _jsonrpc_error(None, -32700, f"Parse error: {exc}")
+            sys.stdout.write(strict_json_dumps(out) + "\n")
+            sys.stdout.flush()
+            continue
+        response = _dispatch_jsonrpc_message(payload, active_service)
+        if response is not None:
+            sys.stdout.write(strict_json_dumps(response) + "\n")
+            sys.stdout.flush()
+    return 0
+
+
+def run_stdio_loop() -> None:
+    run_stdio_server()
+
+
+app = create_dream_app()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Project Dreamland v9.0 Sovereign @Dream MCP Server")
+    parser.add_argument("--stdio", action="store_true", help="Run JSON-RPC 2.0 MCP transport on stdio.")
+    parser.add_argument("--smoke", action="store_true", help="Run self-contained container smoke verification.")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))
+    args = parser.parse_args(argv)
+
+    if args.smoke:
+        smoke_service = DreamMcpService(DreamScopedStore(InMemoryGcsStore()))
+        init_res = _dispatch_jsonrpc_message(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize"}, smoke_service
+        )
+        list_res = _dispatch_jsonrpc_message(
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, smoke_service
+        )
+        tools_n = len(list_res["result"]["tools"]) if list_res else 0
+        eng = smoke_service._get_engine()
+        drift = eng.hippocampus.merged_core_drift_fro()
+        rank = eng.hippocampus.effective_svd_rank()
+        assert init_res is not None
+        assert tools_n == 9, f"Expected 9 tools, got {tools_n}"
+        assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES), "Tool list must be sorted"
+        assert DREAM_TOOL_NAMES[-1] == "dream_work_order_bus", f"Unexpected tool #9: {DREAM_TOOL_NAMES[-1]}"
+        bus_stat = smoke_service.call_tool("dream_work_order_bus", {"action": "STATUS"})
+        assert bus_stat.get("sovereign_dream_bus_active") is True
+        assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
+        print(f"SMOKE_OK {DREAM_SERVER_NAME} {PROTOCOL_VERSION} {tools_n} rank={rank} drift={drift:.2e}")
+        return 0
+
+    if args.stdio:
+        return run_stdio_server()
+
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0", port=args.port, access_log=False)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

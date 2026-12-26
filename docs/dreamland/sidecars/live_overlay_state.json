@@ -1,0 +1,32 @@
+{
+  "autonomy_scorecard_summary": {
+    "A_dreamland": 0.9309,
+    "CPRR": 0.6667,
+    "ENR": 1.0,
+    "H_free": 56,
+    "H_free_epochs": 56,
+    "OGSI": 1.0,
+    "PSC": 22.0546,
+    "PSC_bits": 22.0546,
+    "WADR": 0.976,
+    "in_cycle_h_free": 2,
+    "prompt_leakage_audit_passed": true
+  },
+  "base_entry_offset": 469,
+  "base_merkle_head_sha256": "c17d70f0b5ba50ff4702966a83a012ffaa50f1f92571a27e455c185ff2fe885b",
+  "calibrated_at_utc": "2026-12-26T18:45:43Z",
+  "chronicle_entries": [],
+  "drained_entry_shas": [],
+  "horizon_plans": [],
+  "merkle_head_sha256": "c17d70f0b5ba50ff4702966a83a012ffaa50f1f92571a27e455c185ff2fe885b",
+  "open_sparks_count": 0,
+  "overlay_epoch": 1,
+  "overlay_memories": [],
+  "posterior_sigma2_overrides": {
+    "BEL-02_SILICON_CLIFF_CALIBRATION": 0.0022,
+    "BEL-03_VOLATILE_HOST_TIMING": 0.001123
+  },
+  "schema": "goldrater.dreamland.live_overlay_crdt.v1",
+  "sparks": [],
+  "updated_at_utc": "2026-12-26T18:45:46Z"
+}

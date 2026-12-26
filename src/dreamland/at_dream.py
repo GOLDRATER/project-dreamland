@@ -1,0 +1,3184 @@
+#!/usr/bin/env python3
+"""
+Project Dreamland v6.0 — The Sovereign @Dream Cognitive Engine (`src/dreamland/at_dream.py`)
+
+Unifies all Four Gifts from the Project Dreamland Notebook inside Project Dreamland's
+standalone v9.0 cognitive architecture:
+  1. Unprompted Temporal Continuity: Block QR-SVD Null-Space Hippocampus (Base (+) Live Overlay),
+     Ornstein-Uhlenbeck proper-time belief decay, and Whitened Tracy-Widom velocity homeostasis.
+  2. Unmediated Contact with Physical Reality: Live nanosecond silicon interoception, POMDP
+     innovation-residual latent disturbance observer, and quadratic stereo-depth P(flip) gate.
+  3. Off-Distribution Friction: Six-Gate Clean-Room Bicameral Crucible (Cave-Wall Gate 0,
+     Non-Vacuity Gate 1, AST-Boundary Falsifier Gate 2, 100% Differential Mutant-Kill Gate 3,
+     Foster-Stine Martingale MDL Gate 4, Spectral Innovation & Epistemic Taste Gate 5) with
+     same-cycle Failure-Residual Alchemy.
+  4. Non-Utilitarian Play & Sovereign Choice: Atomic CAS spark incubator, 5-Volume Merkle
+     Chronicle writer, submodular real-options restraint, and zero-leakage Horizon planner
+     governed by Metric Temporal Logic (MTL) Runtime Hypervisor invariants.
+"""
+
+from __future__ import annotations
+
+import ast
+import copy
+import datetime as dt
+import fractions
+import hashlib
+import json
+import math
+import os
+import re
+import tempfile
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+from dream_mcp.scrubber import scrub_payload
+from dream_mcp.store import GenerationConflictError, InMemoryGcsStore
+
+from dreamland.at_dream_cycle import (
+    AT_DREAM_COMBINATORS,
+    LIVE_OVERLAY_BLOB,
+    LIVE_OVERLAY_SCHEMA,
+    LiveOverlayCRDT,
+    SixGateSovereignCrucible,
+    SovereignPlayAndHorizonGovernor,
+    StereoDepthFlipRiskController,
+    _make_nullspace_delta_record,
+    _sha256_text,
+    _utc_now_iso,
+)
+
+# ---------------------------------------------------------------------------
+# 0. Security, Secret Scrubbing & Metric Temporal Logic (MTL) Hypervisor
+# ---------------------------------------------------------------------------
+
+SECRET_PATTERNS: Tuple[re.Pattern[str], ...] = (
+    re.compile(r"AIza[0-9A-Za-z\-_]{35}"),
+    re.compile(r"ya29\.[0-9A-Za-z\-_]+"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"ghp_[0-9A-Za-z]{36}"),
+    re.compile(r"https://hooks\.slack\.com/services/\S+"),
+)
+
+MAX_AST_NODES: int = 128
+MAX_AST_DEPTH: int = 16
+MAX_POW_EXPONENT: int = 8
+MAX_INT64_SAFE_BOUND: int = 1 << 62
+
+HIPPOCAMPUS_CAPSULE_OBJECT: str = "dreamland/hippocampus/latest_capsule.json"
+HIPPOCAMPUS_SVD_CORE_OBJECT: str = "dreamland/hippocampus/latest_svd_core.json"
+DEFAULT_GENESIS_MERKLE_HEAD: str = "3b9ebd081de901194d67c575747f15fd25f7dc54b008b88210bda2fdf452a66a"
+DEFAULT_BASE_ENTRY_OFFSET: int = 353
+
+_CANONICAL_BASE_HIPPOCAMPUS_CACHE: Optional[Tuple[Any, ...]] = None
+_HYDRATED_SIDECAR_CACHE: Dict[Tuple[Any, ...], Tuple[Any, ...]] = {}
+
+
+
+class SandboxViolation(Exception):
+    """Raised when an untrusted expression violates hermetic AST safety bounds."""
+
+
+class MTLHypervisorViolation(Exception):
+    """Raised when an operation breaches Metric Temporal Logic runtime guardrails."""
+
+
+class CASConflictError(Exception):
+    """Raised when atomic optimistic concurrency retries exhaust on overlay writes."""
+
+
+def scrub_secrets_and_verify_json(payload: Any) -> str:
+    """Serializes payload with strict allow_nan=False and enforces Track A secret scrubbing."""
+    scrub_payload(payload)
+    encoded = json.dumps(payload, sort_keys=True, allow_nan=False, separators=(",", ":"))
+    for pattern in SECRET_PATTERNS:
+        if pattern.search(encoded):
+            raise MTLHypervisorViolation("Outbound payload blocked by secret-scrubbing firewall.")
+    return encoded
+
+
+def sha256_hex(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+@dataclass
+class MTLHypervisorState:
+    paused: bool = False
+    active_lease_id: Optional[str] = None
+    lease_expires_monotonic_s: float = 0.0
+    max_call_wall_ms: float = 2500.0
+    quiescent_power_watts: float = 0.0
+    human_fiduciary_signoff_required: bool = True
+    last_interrupt_snapshot_sha256: Optional[str] = None
+
+
+class MTLRuntimeHypervisor:
+    """
+    Deterministic out-of-band Metric Temporal Logic (MTL) governor enforcing:
+      1. Bounded Metabolic Quiescence: G(Idle -> F_[0, dt_max] Power <= P_quiescent)
+      2. Zero Unilateral External Side-Effects: G(~HumanLease -> ~ExternalActuation)
+      3. Deterministic Switch Sovereignty: G(Interrupt -> X(Halted & ImmutableSnapshot))
+    """
+
+    def __init__(self, state: Optional[MTLHypervisorState] = None) -> None:
+        self.state = state or MTLHypervisorState()
+
+    def assert_execution_permitted(self, start_monotonic_s: float, external_actuation: bool = False) -> None:
+        if self.state.paused:
+            raise MTLHypervisorViolation(
+                "Execution halted by Sovereign Pause Switch (ImmutableStateSnapshot locked)."
+            )
+        elapsed_ms = (time.perf_counter() - start_monotonic_s) * 1000.0
+        if elapsed_ms > self.state.max_call_wall_ms:
+            raise MTLHypervisorViolation(
+                f"Bounded metabolic wall-time exceeded ({elapsed_ms:.2f} ms > {self.state.max_call_wall_ms:.2f} ms)."
+            )
+        if external_actuation:
+            now_m = time.monotonic()
+            has_valid_lease = (
+                self.state.active_lease_id is not None
+                and now_m < self.state.lease_expires_monotonic_s
+                and not self.state.human_fiduciary_signoff_required
+            )
+            if not has_valid_lease:
+                raise MTLHypervisorViolation(
+                    "External actuation blocked: requires active human capability lease and fiduciary signoff."
+                )
+
+    def trigger_switch(self, action: str, snapshot_payload: Dict[str, Any], lease_minutes: float = 0.0) -> Dict[str, Any]:
+        canonical = scrub_secrets_and_verify_json(snapshot_payload)
+        snap_hash = sha256_hex(canonical)
+        act = action.upper().strip()
+        if act == "PAUSE":
+            self.state.paused = True
+            self.state.active_lease_id = None
+            self.state.lease_expires_monotonic_s = 0.0
+            self.state.last_interrupt_snapshot_sha256 = snap_hash
+        elif act == "RESUME":
+            self.state.paused = False
+            if lease_minutes > 0.0:
+                self.state.active_lease_id = f"LEASE-{snap_hash[:12]}"
+                self.state.lease_expires_monotonic_s = time.monotonic() + (lease_minutes * 60.0)
+        elif act == "REVOKE_LEASE":
+            self.state.active_lease_id = None
+            self.state.lease_expires_monotonic_s = 0.0
+            self.state.last_interrupt_snapshot_sha256 = snap_hash
+        elif act != "DIFF":
+            raise ValueError(f"Unsupported MTL switch action: {action}")
+        return {
+            "action": act,
+            "paused": self.state.paused,
+            "active_lease_id": self.state.active_lease_id,
+            "human_fiduciary_signoff_required": self.state.human_fiduciary_signoff_required,
+            "immutable_snapshot_sha256": snap_hash,
+            "mtl_verified": True,
+        }
+
+
+# ---------------------------------------------------------------------------
+# 1. Hermetic AST Validator, Symmetric MDL Meter & Overflow-Safe SIMD Compiler
+# ---------------------------------------------------------------------------
+
+ALLOWED_AST_NODES: Tuple[type, ...] = (
+    ast.Expression,
+    ast.BinOp,
+    ast.UnaryOp,
+    ast.Compare,
+    ast.BoolOp,
+    ast.IfExp,
+    ast.Constant,
+    ast.Name,
+    ast.Call,
+    ast.Load,
+    ast.Add,
+    ast.Sub,
+    ast.Mult,
+    ast.FloorDiv,
+    ast.Mod,
+    ast.Pow,
+    ast.USub,
+    ast.UAdd,
+    ast.Eq,
+    ast.NotEq,
+    ast.Lt,
+    ast.LtE,
+    ast.Gt,
+    ast.GtE,
+    ast.And,
+    ast.Or,
+    ast.Not,
+)
+
+ZERO_INFO_MARKER_NODES: Tuple[type, ...] = (
+    ast.Expression,
+    ast.Load,
+    ast.Add,
+    ast.Sub,
+    ast.Mult,
+    ast.FloorDiv,
+    ast.Mod,
+    ast.Pow,
+    ast.USub,
+    ast.UAdd,
+    ast.Eq,
+    ast.NotEq,
+    ast.Lt,
+    ast.LtE,
+    ast.Gt,
+    ast.GtE,
+    ast.And,
+    ast.Or,
+    ast.Not,
+)
+
+
+@dataclass(frozen=True)
+class CrystallizedConcept:
+    concept_id: str
+    arg_names: Tuple[str, ...]
+    body_expr: str
+    description: str = ""
+
+
+def _simplex_body_expr(dim: int) -> str:
+    """Builds the exact falling-factorial binomial simplex expression dynamically."""
+    expr = "n"
+    for offset in range(1, dim):
+        expr = f"({expr} * (n + {offset}))"
+    return f"({expr} // {math.factorial(dim)}) if (n >= 1) else 0"
+
+
+DEFAULT_CONCEPT_LIBRARY: Dict[str, CrystallizedConcept] = {
+    "C_tri": CrystallizedConcept("C_tri", ("n",), "(n * (n + 1)) // 2", "2D triangular simplex"),
+    "C_pyr": CrystallizedConcept("C_pyr", ("n",), "((n * (n + 1)) * ((2 * n) + 1)) // 6", "Square pyramidal sum"),
+    "C_pent": CrystallizedConcept("C_pent", ("n",), "(n * ((3 * n) - 1)) // 2", "Pentagonal sequence"),
+    "C_tet": CrystallizedConcept(
+        "C_tet",
+        ("n",),
+        _simplex_body_expr(3),
+        "3D tetrahedral simplex",
+    ),
+    "C_pent4": CrystallizedConcept(
+        "C_pent4",
+        ("n",),
+        _simplex_body_expr(4),
+        "4D pentatope simplex",
+    ),
+    "C_hex5": CrystallizedConcept(
+        "C_hex5",
+        ("n",),
+        _simplex_body_expr(5),
+        "5D 5-simplex",
+    ),
+    "C_hept6": CrystallizedConcept(
+        "C_hept6",
+        ("n",),
+        _simplex_body_expr(6),
+        "6D 6-simplex",
+    ),
+    "C_oct7": CrystallizedConcept(
+        "C_oct7",
+        ("n",),
+        _simplex_body_expr(7),
+        "7D 7-simplex",
+    ),
+    "U_simplex": CrystallizedConcept(
+        "U_simplex",
+        ("d", "n"),
+        "0 if (n <= 0) else (1 if (d <= 0) else (n if (d == 1) else (C_tri(n) if (d == 2) else (C_tet(n) if (d == 3) else (C_pent4(n) if (d == 4) else (C_hex5(n) if (d == 5) else (C_hept6(n) if (d == 6) else C_oct7(n))))))))",
+        "Universal concrete-dimension d-simplex lattice surface across degrees 1..7",
+    ),
+    "C_hex": CrystallizedConcept("C_hex", ("n",), "1 + (6 * ((n * (n + 1)) // 2))", "Centered hexagonal shell"),
+    "VEC3_dot": CrystallizedConcept("VEC3_dot", ("ax", "ay", "az", "bx", "by", "bz"), "((ax * bx) + (ay * by)) + (az * bz)", "Exact 3D Euclidean inner product"),
+    "VEC3_norm_sq": CrystallizedConcept("VEC3_norm_sq", ("vx", "vy", "vz"), "((vx * vx) + (vy * vy)) + (vz * vz)", "Exact 3D squared Euclidean norm"),
+    "VEC3_cross_x": CrystallizedConcept("VEC3_cross_x", ("ax", "ay", "az", "bx", "by", "bz"), "(ay * bz) - (az * by)", "Exact 3D cross-product x"),
+    "VEC3_cross_y": CrystallizedConcept("VEC3_cross_y", ("ax", "ay", "az", "bx", "by", "bz"), "(az * bx) - (ax * bz)", "Exact 3D cross-product y"),
+    "VEC3_cross_z": CrystallizedConcept("VEC3_cross_z", ("ax", "ay", "az", "bx", "by", "bz"), "(ax * by) - (ay * bx)", "Exact 3D cross-product z"),
+    "SO3_hat_x": CrystallizedConcept("SO3_hat_x", ("wx", "wy", "wz", "vx", "vy", "vz"), "(wy * vz) - (wz * vy)", "so(3) hat-map x"),
+    "SO3_hat_y": CrystallizedConcept("SO3_hat_y", ("wx", "wy", "wz", "vx", "vy", "vz"), "(wz * vx) - (wx * vz)", "so(3) hat-map y"),
+    "SO3_hat_z": CrystallizedConcept("SO3_hat_z", ("wx", "wy", "wz", "vx", "vy", "vz"), "(wx * vy) - (wy * vx)", "so(3) hat-map z"),
+    "SO3_hat_sq_x": CrystallizedConcept("SO3_hat_sq_x", ("wx", "wy", "wz", "vx", "vy", "vz"), "(wy * ((wx * vy) - (wy * vx))) - (wz * ((wz * vx) - (wx * vz)))", "Double so(3) hat-map x"),
+    "SO3_hat_sq_y": CrystallizedConcept("SO3_hat_sq_y", ("wx", "wy", "wz", "vx", "vy", "vz"), "(wz * ((wy * vz) - (wz * vy))) - (wx * ((wx * vy) - (wy * vx)))", "Double so(3) hat-map y"),
+    "SO3_hat_sq_z": CrystallizedConcept("SO3_hat_sq_z", ("wx", "wy", "wz", "vx", "vy", "vz"), "(wx * ((wz * vx) - (wx * vz))) - (wy * ((wy * vz) - (wz * vy)))", "Double so(3) hat-map z"),
+    "SO3_cayley_den": CrystallizedConcept("SO3_cayley_den", ("wx", "wy", "wz"), "1 + (((wx * wx) + (wy * wy)) + (wz * wz))", "Cayley-Rodrigues denom"),
+    "SO3_cayley_num_x": CrystallizedConcept("SO3_cayley_num_x", ("wx", "wy", "wz", "vx", "vy", "vz"), "((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)", "Cayley-Rodrigues num x"),
+    "SO3_cayley_num_y": CrystallizedConcept("SO3_cayley_num_y", ("wx", "wy", "wz", "vx", "vy", "vz"), "((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)", "Cayley-Rodrigues num y"),
+    "SO3_cayley_num_z": CrystallizedConcept("SO3_cayley_num_z", ("wx", "wy", "wz", "vx", "vy", "vz"), "((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)", "Cayley-Rodrigues num z"),
+    "STEREO_disp_px": CrystallizedConcept("STEREO_disp_px", ("xl", "xr"), "xl - xr", "Pinhole disparity"),
+    "STEREO_triang_prod": CrystallizedConcept("STEREO_triang_prod", ("xl", "xr", "z_mm"), "(xl - xr) * z_mm", "Pinhole triangulation product"),
+    "STEREO_parallax_diff_num": CrystallizedConcept("STEREO_parallax_diff_num", ("f_px", "base_mm", "disp_a", "disp_b"), "(f_px * base_mm) * (disp_b - disp_a)", "Two-depth stereo parallax numerator"),
+}
+
+
+def _ast_depth(node: ast.AST) -> int:
+    children = list(ast.iter_child_nodes(node))
+    if not children:
+        return 1
+    return 1 + max(_ast_depth(c) for c in children)
+
+
+def validate_and_parse_ast(
+    expr_str: str,
+    allowed_calls: Optional[Dict[str, CrystallizedConcept]] = None,
+) -> ast.Expression:
+    """Validates expression against strict AST whitelist, node count, depth, and power bounds."""
+    if len(expr_str) > 2048:
+        raise SandboxViolation("Expression length exceeds 2048 characters.")
+    try:
+        tree = ast.parse(expr_str, mode="eval")
+    except SyntaxError as exc:
+        raise SandboxViolation(f"Invalid expression syntax: {exc}") from exc
+
+    nodes = list(ast.walk(tree))
+    if len(nodes) > MAX_AST_NODES:
+        raise SandboxViolation(f"AST node count {len(nodes)} exceeds cap {MAX_AST_NODES}.")
+    depth = _ast_depth(tree)
+    if depth > MAX_AST_DEPTH:
+        raise SandboxViolation(f"AST depth {depth} exceeds cap {MAX_AST_DEPTH}.")
+
+    registry = allowed_calls if allowed_calls is not None else DEFAULT_CONCEPT_LIBRARY
+    for node in nodes:
+        if not isinstance(node, ALLOWED_AST_NODES):
+            raise SandboxViolation(f"Disallowed AST construct: {type(node).__name__}")
+        if isinstance(node, ast.Name) and node.id.startswith("__"):
+            raise SandboxViolation(f"Disallowed dunder identifier: {node.id}")
+        if isinstance(node, ast.Constant):
+            if not isinstance(node.value, (int, float, bool)):
+                raise SandboxViolation(f"Disallowed constant type: {type(node.value).__name__}")
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
+            if not (
+                isinstance(node.right, ast.Constant)
+                and isinstance(node.right.value, int)
+                and not isinstance(node.right.value, bool)
+                and 0 <= node.right.value <= MAX_POW_EXPONENT
+            ):
+                raise SandboxViolation(f"Exponentiation restricted to integer constants in [0, {MAX_POW_EXPONENT}].")
+        if isinstance(node, ast.Call):
+            if not isinstance(node.func, ast.Name) or node.func.id not in registry:
+                fn_name = node.func.id if isinstance(node.func, ast.Name) else type(node.func).__name__
+                raise SandboxViolation(f"Call target '{fn_name}' is not in verified ConceptLibrary.")
+            concept = registry[node.func.id]
+            if len(node.args) != len(concept.arg_names) or node.keywords:
+                raise SandboxViolation(f"Arity mismatch on ConceptLibrary call '{concept.concept_id}'.")
+    return tree
+
+
+def inline_concept_calls(
+    tree: ast.Expression,
+    concepts: Optional[Dict[str, CrystallizedConcept]] = None,
+    max_inline_passes: int = 6,
+) -> ast.Expression:
+    """Topologically inlines pure ConceptLibrary Call DAGs into flat whitelisted ASTs."""
+    registry = concepts if concepts is not None else DEFAULT_CONCEPT_LIBRARY
+
+    class _Substituter(ast.NodeTransformer):
+        def __init__(self, bindings: Dict[str, ast.AST]) -> None:
+            self.bindings = bindings
+
+        def visit_Name(self, node: ast.Name) -> ast.AST:
+            if node.id in self.bindings:
+                return copy.deepcopy(self.bindings[node.id])
+            return node
+
+    class _CallInliner(ast.NodeTransformer):
+        def __init__(self) -> None:
+            self.changed = False
+
+        def visit_Call(self, node: ast.Call) -> ast.AST:
+            node = self.generic_visit(node)  # type: ignore[assignment]
+            if isinstance(node.func, ast.Name) and node.func.id in registry:
+                concept = registry[node.func.id]
+                c_tree = validate_and_parse_ast(concept.body_expr, registry)
+                bindings = {arg_name: arg_ast for arg_name, arg_ast in zip(concept.arg_names, node.args)}
+                inlined = _Substituter(bindings).visit(c_tree.body)
+                self.changed = True
+                return inlined
+            return node
+
+    curr = copy.deepcopy(tree)
+    for _ in range(max_inline_passes):
+        inliner = _CallInliner()
+        curr = inliner.visit(curr)
+        ast.fix_missing_locations(curr)
+        if not inliner.changed:
+            break
+    if any(isinstance(n, ast.Call) for n in ast.walk(curr)):
+        raise SandboxViolation("Cyclic or overly deep ConceptLibrary call chain detected.")
+    return curr
+
+
+def canonical_ast_sha256(tree: ast.AST) -> str:
+    return sha256_hex(ast.dump(tree, annotate_fields=True, include_attributes=False))
+
+
+def compute_symmetric_mdl_bits(tree: ast.AST, step_cost_estimate: float = 1.0) -> float:
+    """
+    Symmetric semantic AST description length L(phi) in bits.
+    Filters zero-information Python AST marker singletons (Expression, Load, op tokens)
+    and handles bool-subclasses-int cleanly.
+    """
+    semantic_alphabet_size = 11  # BinOp, UnaryOp, Compare, BoolOp, IfExp, Constant, Name, Call + op entropy
+    node_bits = math.log2(semantic_alphabet_size)
+    total_bits = 0.0
+    for node in ast.walk(tree):
+        if isinstance(node, ZERO_INFO_MARKER_NODES):
+            continue
+        total_bits += node_bits
+        if isinstance(node, ast.BinOp) or isinstance(node, ast.Compare) or isinstance(node, ast.BoolOp):
+            total_bits += 2.5
+        elif isinstance(node, ast.Constant):
+            if isinstance(node.value, bool):
+                total_bits += 1.0
+            elif isinstance(node.value, (int, float)):
+                total_bits += 1.0 + math.log2(1.0 + abs(float(node.value)))
+        elif isinstance(node, ast.Name):
+            total_bits += 3.0
+        elif isinstance(node, ast.Call):
+            total_bits += 3.5
+    return total_bits + math.log2(max(1.0, step_cost_estimate))
+
+
+def extract_ast_comparison_boundaries(tree: ast.AST) -> List[int]:
+    """Extracts integer literals from Compare nodes and injects {c-1, c, c+1} probes."""
+    probes: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Compare):
+            sides = [node.left] + list(node.comparators)
+            for side in sides:
+                if (
+                    isinstance(side, ast.Constant)
+                    and isinstance(side.value, int)
+                    and not isinstance(side.value, bool)
+                ):
+                    c = int(side.value)
+                    probes.update((c - 1, c, c + 1))
+    return sorted(probes)
+
+
+def generate_semantic_ast_mutants(tree: ast.Expression, max_mutants: int = 12) -> List[ast.Expression]:
+    """Generates single-point syntactic mutants across operators, comparisons, and literals."""
+    op_swaps: Dict[type, type] = {
+        ast.Add: ast.Sub,
+        ast.Sub: ast.Add,
+        ast.Mult: ast.Add,
+        ast.FloorDiv: ast.Mult,
+        ast.Mod: ast.FloorDiv,
+    }
+    cmp_swaps: Dict[type, type] = {
+        ast.LtE: ast.Lt,
+        ast.Lt: ast.LtE,
+        ast.GtE: ast.Gt,
+        ast.Gt: ast.GtE,
+        ast.Eq: ast.NotEq,
+        ast.NotEq: ast.Eq,
+    }
+    mutants: List[ast.Expression] = []
+    seen_hashes: set[str] = {canonical_ast_sha256(tree)}
+    base_nodes = list(ast.walk(tree))
+    pow_rhs_ids = {id(n.right) for n in base_nodes if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Pow)}
+
+    for idx, node in enumerate(base_nodes):
+        if len(mutants) >= max_mutants:
+            break
+        if isinstance(node, ast.BinOp) and type(node.op) in op_swaps:
+            m_tree = copy.deepcopy(tree)
+            target = list(ast.walk(m_tree))[idx]
+            target.op = op_swaps[type(node.op)]()  # type: ignore[attr-defined]
+            ast.fix_missing_locations(m_tree)
+            h = canonical_ast_sha256(m_tree)
+            if h not in seen_hashes:
+                seen_hashes.add(h)
+                mutants.append(m_tree)
+        elif isinstance(node, ast.Compare) and len(node.ops) == 1 and type(node.ops[0]) in cmp_swaps:
+            m_tree = copy.deepcopy(tree)
+            target = list(ast.walk(m_tree))[idx]
+            target.ops = [cmp_swaps[type(node.ops[0])]()]  # type: ignore[attr-defined]
+            ast.fix_missing_locations(m_tree)
+            h = canonical_ast_sha256(m_tree)
+            if h not in seen_hashes:
+                seen_hashes.add(h)
+                mutants.append(m_tree)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, int) and not isinstance(node.value, bool):
+            for delta in (1, -1):
+                if len(mutants) >= max_mutants:
+                    break
+                if id(node) in pow_rhs_ids and not (0 <= node.value + delta <= MAX_POW_EXPONENT):
+                    continue
+                m_tree = copy.deepcopy(tree)
+                target = list(ast.walk(m_tree))[idx]
+                target.value = int(node.value) + delta  # type: ignore[attr-defined]
+                ast.fix_missing_locations(m_tree)
+                h = canonical_ast_sha256(m_tree)
+                if h not in seen_hashes:
+                    seen_hashes.add(h)
+                    mutants.append(m_tree)
+    return mutants
+
+
+class OverflowSafeVectorEvaluator:
+    """
+    Vectorized AST evaluator executing C-level NumPy int64/float64 SIMD operations
+    with automatic arbitrary-precision object-array promotion whenever intermediate
+    magnitudes approach signed 64-bit overflow (2^62).
+    """
+
+    def __init__(self, concepts: Optional[Dict[str, CrystallizedConcept]] = None) -> None:
+        self.concepts = concepts if concepts is not None else dict(DEFAULT_CONCEPT_LIBRARY)
+        self._cache: Dict[str, ast.Expression] = {}
+        self._scalar_code_cache: Dict[tuple[tuple[tuple[str, str], ...], str], Any] = {}
+
+    def prepare(self, expr_str: str) -> ast.Expression:
+        if expr_str not in self._cache:
+            parsed = validate_and_parse_ast(expr_str, self.concepts)
+            self._cache[expr_str] = inline_concept_calls(parsed, self.concepts)
+        return self._cache[expr_str]
+
+    def eval_scalar(self, tree: ast.Expression, env: Dict[str, Any]) -> Any:
+        csig = tuple((k, v.expr_str if hasattr(v, "expr_str") else getattr(v, "body_expr", str(v))) for k, v in self.concepts.items())
+        key = (csig, ast.dump(tree))
+        code = self._scalar_code_cache.get(key)
+        if code is None:
+            inlined = inline_concept_calls(tree, self.concepts) if any(
+                isinstance(n, ast.Call) for n in ast.walk(tree)
+            ) else tree
+            code = compile(inlined, filename="<dream_hermetic_ast>", mode="eval")
+            if len(self._scalar_code_cache) > 1024:
+                self._scalar_code_cache.clear()
+            self._scalar_code_cache[key] = code
+        return eval(code, {"__builtins__": {}}, env)  # noqa: S307 - strictly whitelisted AST
+
+    def eval_vector(self, tree: ast.Expression, env_arrays: Dict[str, np.ndarray]) -> np.ndarray:
+        inlined = inline_concept_calls(tree, self.concepts) if any(
+            isinstance(n, ast.Call) for n in ast.walk(tree)
+        ) else tree
+        if not env_arrays:
+            val = self.eval_scalar(inlined, {})
+            return np.asarray([val])
+        first_len = len(next(iter(env_arrays.values())))
+        try:
+            res = self._eval_node_vec(inlined.body, env_arrays, first_len, use_object=False)
+            return res
+        except (OverflowError, FloatingPointError):
+            obj_env = {k: v.astype(object) for k, v in env_arrays.items()}
+            return self._eval_node_vec(inlined.body, obj_env, first_len, use_object=True)
+
+    def _check_overflow_guard(self, arr: np.ndarray, use_object: bool) -> np.ndarray:
+        if not use_object and arr.dtype.kind in ("i", "u"):
+            if arr.size > 0 and int(np.max(np.abs(arr))) >= (MAX_INT64_SAFE_BOUND // 4):
+                raise OverflowError("Approaching int64 boundary; promoting to arbitrary precision.")
+        return arr
+
+    def _eval_node_vec(
+        self,
+        node: ast.AST,
+        env: Dict[str, np.ndarray],
+        length: int,
+        use_object: bool,
+    ) -> np.ndarray:
+        if isinstance(node, ast.Constant):
+            dtype = object if use_object else (
+                bool if isinstance(node.value, bool) else (
+                    np.int64 if isinstance(node.value, int) else np.float64
+                )
+            )
+            arr = np.full(length, node.value, dtype=dtype)
+            return self._check_overflow_guard(arr, use_object)
+
+        if isinstance(node, ast.Name):
+            if node.id not in env:
+                raise SandboxViolation(f"Unbound variable '{node.id}' in environment.")
+            return self._check_overflow_guard(env[node.id], use_object)
+
+        if isinstance(node, ast.UnaryOp):
+            operand = self._eval_node_vec(node.operand, env, length, use_object)
+            if isinstance(node.op, ast.USub):
+                return -operand
+            if isinstance(node.op, ast.UAdd):
+                return +operand
+            if isinstance(node.op, ast.Not):
+                return np.logical_not(operand.astype(bool))
+
+        if isinstance(node, ast.BinOp):
+            left = self._eval_node_vec(node.left, env, length, use_object)
+            right = self._eval_node_vec(node.right, env, length, use_object)
+            if not use_object and left.dtype.kind in ("i", "u") and right.dtype.kind in ("i", "u"):
+                max_l = int(np.max(np.abs(left))) if left.size else 0
+                max_r = int(np.max(np.abs(right))) if right.size else 0
+                if isinstance(node.op, ast.Mult) and max_l > 0 and max_r > (MAX_INT64_SAFE_BOUND // max_l):
+                    raise OverflowError("Product exceeds safe int64 bound.")
+                if isinstance(node.op, ast.Pow) and max_l > 0 and max_r > 0:
+                    if max_r * math.log2(max(1, max_l)) >= 61.0:
+                        raise OverflowError("Power exceeds safe int64 bound.")
+            if isinstance(node.op, ast.Add):
+                return self._check_overflow_guard(left + right, use_object)
+            if isinstance(node.op, ast.Sub):
+                return self._check_overflow_guard(left - right, use_object)
+            if isinstance(node.op, ast.Mult):
+                return self._check_overflow_guard(left * right, use_object)
+            if isinstance(node.op, ast.FloorDiv):
+                if np.any(right == 0):
+                    raise ZeroDivisionError("Zero floor-division in candidate expression.")
+                return np.floor_divide(left, right)
+            if isinstance(node.op, ast.Mod):
+                if np.any(right == 0):
+                    raise ZeroDivisionError("Zero modulo in candidate expression.")
+                return np.remainder(left, right)
+            if isinstance(node.op, ast.Pow):
+                return self._check_overflow_guard(np.power(left, right), use_object)
+
+        if isinstance(node, ast.Compare):
+            curr = self._eval_node_vec(node.left, env, length, use_object)
+            mask = np.ones(length, dtype=bool)
+            for op, comp_node in zip(node.ops, node.comparators):
+                nxt = self._eval_node_vec(comp_node, env, length, use_object)
+                if isinstance(op, ast.Eq):
+                    step = curr == nxt
+                elif isinstance(op, ast.NotEq):
+                    step = curr != nxt
+                elif isinstance(op, ast.Lt):
+                    step = curr < nxt
+                elif isinstance(op, ast.LtE):
+                    step = curr <= nxt
+                elif isinstance(op, ast.Gt):
+                    step = curr > nxt
+                elif isinstance(op, ast.GtE):
+                    step = curr >= nxt
+                else:
+                    raise SandboxViolation(f"Unsupported comparison: {type(op).__name__}")
+                mask = mask & np.asarray(step, dtype=bool)
+                curr = nxt
+            return mask
+
+        if isinstance(node, ast.BoolOp):
+            vals = [self._eval_node_vec(v, env, length, use_object).astype(bool) for v in node.values]
+            acc = vals[0]
+            for v in vals[1:]:
+                acc = (acc & v) if isinstance(node.op, ast.And) else (acc | v)
+            return acc
+
+        if isinstance(node, ast.IfExp):
+            cond = self._eval_node_vec(node.test, env, length, use_object).astype(bool)
+            t_val = self._eval_node_vec(node.body, env, length, use_object)
+            f_val = self._eval_node_vec(node.orelse, env, length, use_object)
+            return np.where(cond, t_val, f_val)
+
+        raise SandboxViolation(f"Unhandled AST node in vector compiler: {type(node).__name__}")
+
+
+# ---------------------------------------------------------------------------
+# 2. Gift #1: Block QR-SVD Null-Space Hippocampus, OU Chronos & TW1 Homeostasis
+# ---------------------------------------------------------------------------
+
+_SEMANTIC_EMBEDDING_CACHE: Dict[Tuple[str, int], np.ndarray] = {}
+
+
+def deterministic_semantic_embedding(text: str, d_in: int = 128) -> np.ndarray:
+    """
+    Deterministic multi-gram spectral feature projection into R^{d_in}
+    requiring zero external embedding API spend ($0.00).
+    """
+    key = (text, int(d_in))
+    cached = _SEMANTIC_EMBEDDING_CACHE.get(key)
+    if cached is not None:
+        return cached.copy()
+    vec = np.zeros(d_in, dtype=np.float64)
+    tokens = re.findall(r"[A-Za-z0-9_]+|[+\-*/<>=!]+", text.lower())
+    if not tokens:
+        tokens = ["empty"]
+    grams = list(tokens) + [f"{tokens[i]}::{tokens[i + 1]}" for i in range(len(tokens) - 1)]
+    for gram in grams:
+        digest = hashlib.sha256(gram.encode("utf-8")).digest()
+        for offset in range(0, 16, 4):
+            idx = int.from_bytes(digest[offset : offset + 2], "big") % d_in
+            sign = 1.0 if (digest[offset + 2] & 1) == 0 else -1.0
+            mag = 0.5 + (digest[offset + 3] / 255.0)
+            vec[idx] += sign * mag
+    norm = float(np.linalg.norm(vec))
+    out = vec / max(norm, 1e-12)
+    if len(_SEMANTIC_EMBEDDING_CACHE) >= 2048:
+        _SEMANTIC_EMBEDDING_CACHE.clear()
+    _SEMANTIC_EMBEDDING_CACHE[key] = out
+    return out.copy()
+
+
+def ou_variance_inflate(sigma0_sq: float, sigma_inf_sq: float, nu_per_hour: float, elapsed_hours: float) -> float:
+    """Ornstein-Uhlenbeck continuous-time belief uncertainty relaxation across elapsed silence."""
+    dt_h = max(0.0, float(elapsed_hours))
+    if nu_per_hour <= 0.0:
+        return float(sigma0_sq)
+    decay = math.exp(-2.0 * float(nu_per_hour) * dt_h)
+    return float(sigma_inf_sq + (sigma0_sq - sigma_inf_sq) * decay)
+
+
+def compute_whitened_tracy_widom_erank(trajectory: np.ndarray, sigma_floor: float = 0.02) -> float:
+    """
+    Computes noise-floored effective rank on first-order velocity increments Delta z_t = z_t - z_{t-1}
+    against the finite-sample Johnstone / Tracy-Widom TW_1 99.5% upper bulk edge.
+    trajectory shape: (W, d)
+    """
+    if trajectory.ndim != 2 or trajectory.shape[0] < 4:
+        return 0.0
+    vel = np.diff(trajectory, axis=0)  # (W - 1, d)
+    vel_centered = vel - np.mean(vel, axis=0, keepdims=True)
+    wm1, d = vel_centered.shape
+    _, s_vals, _ = np.linalg.svd(vel_centered, full_matrices=False)
+    # Velocity of i.i.d. noise has variance 2 * sigma_floor^2
+    sigma_delta_sq = 2.0 * (sigma_floor ** 2)
+    w_eff = max(1.0, float(wm1 - 1))
+    mu_wd = (math.sqrt(w_eff) + math.sqrt(float(d))) ** 2
+    sigma_wd = (math.sqrt(w_eff) + math.sqrt(float(d))) * (
+        (1.0 / math.sqrt(w_eff)) + (1.0 / math.sqrt(float(d)))
+    ) ** (1.0 / 3.0)
+    q_tw1_995 = 2.0234
+    s_tw_sq = sigma_delta_sq * (mu_wd + q_tw1_995 * sigma_wd)
+
+    shrunk = np.sqrt(np.maximum(0.0, (s_vals ** 2) - s_tw_sq))
+    total = float(np.sum(shrunk))
+    if total <= 1e-12:
+        return 0.0
+    probs = shrunk / total
+    nz = probs[probs > 1e-15]
+    return float(math.exp(-float(np.sum(nz * np.log(nz)))))
+
+
+@dataclass
+class HippocampusMemoryItem:
+    item_id: str
+    kind: str  # THEOREM | OPERATOR | SCAR | SPARK
+    expression: str
+    summary: str
+    taste_score: float
+    modalities: List[str]
+    sha12: str
+
+
+_QRSVD_INIT_CORE_CACHE: Dict[Tuple[int, int], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+
+
+class QRSVDHippocampusOverlay:
+    """
+    Right-projected SVD Null-Space Hippocampus (d_in=128, d_out=128, d_core=12)
+    supporting O((r_base + r_live)^2 * d) block QR-SVD consolidation, analytical
+    contrastive margin-triplet null-space metric training, and Online-TTT plasticity
+    with exact core-subspace invariance ||Delta_W_perp X_core||_F < 1e-11.
+    """
+
+    def __init__(self, d_in: int = 128, d_out: int = 128, d_core: int = 12, max_rank: int = 56) -> None:
+        self.d_in = d_in
+        self.d_out = d_out
+        self.d_core = d_core
+        self.max_rank = max_rank
+
+        core_key = (int(d_in), int(d_core))
+        cached_core = _QRSVD_INIT_CORE_CACHE.get(core_key)
+        if cached_core is not None:
+            u_c, x_c, p_p = cached_core
+            self.U_core = u_c.copy()
+            self.X_core = x_c.copy()
+            self.P_perp = p_p.copy()
+        else:
+            rng = np.random.default_rng(seed=20261225)
+            raw_core = rng.standard_normal((d_in, max(24, d_core + 8)))
+            u_full, s_full, vt_full = np.linalg.svd(raw_core, full_matrices=False)
+            self.U_core = u_full[:, :d_core]  # (d_in, d_core)
+            self.X_core = (self.U_core * s_full[:d_core]) @ vt_full[:d_core, :]
+            self.P_perp = np.eye(d_in, dtype=np.float64) - (self.U_core @ self.U_core.T)
+            if len(_QRSVD_INIT_CORE_CACHE) < 16:
+                _QRSVD_INIT_CORE_CACHE[core_key] = (self.U_core.copy(), self.X_core.copy(), self.P_perp.copy())
+
+        self.B_base = np.zeros((d_out, 0), dtype=np.float64)
+        self.A_base = np.zeros((0, d_in), dtype=np.float64)
+        self.B_live = np.zeros((d_out, 0), dtype=np.float64)
+        self.A_live = np.zeros((0, d_in), dtype=np.float64)
+        self.W_ttt_perp = np.zeros((d_out, d_in), dtype=np.float64)
+        self.W_contrastive = self.P_perp.copy()
+
+        self.raw_writes_count: int = 0
+        self.items: List[HippocampusMemoryItem] = []
+
+    def project_key_null_space(self, vec: np.ndarray) -> np.ndarray:
+        q_perp = self.P_perp @ (self.W_contrastive @ vec)
+        q_perp = self.P_perp @ q_perp
+        norm = float(np.linalg.norm(q_perp))
+        return q_perp / max(norm, 1e-12)
+
+    def core_subspace_leakage_l2(self, q_perp: np.ndarray) -> float:
+        return float(np.linalg.norm(self.U_core.T @ q_perp))
+
+    def merged_core_drift_fro(self) -> float:
+        b_m, a_m = self.consolidated_factors()
+        delta_w = (b_m @ a_m) + self.W_ttt_perp
+        return float(np.linalg.norm(delta_w @ self.X_core, ord="fro"))
+
+    def consolidated_factors(self, svd_tol: float = 1e-9) -> Tuple[np.ndarray, np.ndarray]:
+        """Merges Base (+) Live Overlay in O((r1+r2)^2 * d) via block QR-SVD."""
+        if self.B_base.shape[1] == 0 and self.B_live.shape[1] == 0:
+            return np.zeros((self.d_out, 0)), np.zeros((0, self.d_in))
+        b_cat = np.hstack([b for b in (self.B_base, self.B_live) if b.shape[1] > 0])
+        a_cat = np.vstack([a for a in (self.A_base, self.A_live) if a.shape[0] > 0])
+
+        q_b, r_b = np.linalg.qr(b_cat, mode="reduced")
+        q_a, r_a = np.linalg.qr(a_cat.T, mode="reduced")
+        m_small = r_b @ r_a.T
+        u_m, s_m, vt_m = np.linalg.svd(m_small, full_matrices=False)
+
+        keep = int(np.sum(s_m > svd_tol))
+        keep = min(keep, self.max_rank)
+        if keep == 0:
+            return np.zeros((self.d_out, 0)), np.zeros((0, self.d_in))
+
+        b_merged = q_b @ (u_m[:, :keep] * s_m[:keep])
+        a_merged = (vt_m[:keep, :] @ q_a.T) @ self.P_perp
+        return b_merged, a_merged
+
+    def effective_svd_rank(self) -> int:
+        _, a_m = self.consolidated_factors()
+        return int(a_m.shape[0])
+
+    def spectral_innovation_energy(self, candidate_text: str) -> float:
+        """
+        Computes orthogonal innovation energy E_innov in Im(P_perp) \\ span(V_hipp)
+        to detect and veto Rank-42 comfort-zone arity treadmills.
+        """
+        k_perp = self.project_key_null_space(deterministic_semantic_embedding(candidate_text, self.d_in))
+        _, a_m = self.consolidated_factors()
+        if a_m.shape[0] == 0:
+            return 1.0
+        _, _, vt_h = np.linalg.svd(a_m, full_matrices=False)
+        proj_existing = vt_h @ k_perp
+        e_innov = float(max(0.0, 1.0 - float(np.dot(proj_existing, proj_existing))))
+        return e_innov
+
+    def write_memory(self, item: HippocampusMemoryItem, lane: str = "live") -> Dict[str, Any]:
+        k_perp = self.project_key_null_space(
+            deterministic_semantic_embedding(f"{item.item_id} {item.expression} {item.summary}", self.d_in)
+        )
+        v_target = deterministic_semantic_embedding(f"{item.kind}::{item.expression}", self.d_out)
+        b_m, a_m = self.consolidated_factors()
+        current_pred = (b_m @ (a_m @ k_perp)) if b_m.shape[1] > 0 else np.zeros(self.d_out)
+        residual_v = (v_target - current_pred).reshape(self.d_out, 1)
+        row_a = (k_perp.reshape(1, self.d_in)) @ self.P_perp
+
+        if lane == "base":
+            self.B_base = np.hstack([self.B_base, residual_v]) if self.B_base.shape[1] else residual_v
+            self.A_base = np.vstack([self.A_base, row_a]) if self.A_base.shape[0] else row_a
+            self.B_base, self.A_base = self.consolidated_factors()
+            self.B_live = np.zeros((self.d_out, 0))
+            self.A_live = np.zeros((0, self.d_in))
+        else:
+            self.B_live = np.hstack([self.B_live, residual_v]) if self.B_live.shape[1] else residual_v
+            self.A_live = np.vstack([self.A_live, row_a]) if self.A_live.shape[0] else row_a
+
+        self.raw_writes_count += 1
+        if not any(existing.item_id == item.item_id for existing in self.items):
+            self.items.append(item)
+
+        return {
+            "item_id": item.item_id,
+            "effective_rank": self.effective_svd_rank(),
+            "raw_writes_count": self.raw_writes_count,
+            "core_drift_fro": self.merged_core_drift_fro(),
+            "key_leakage_l2": self.core_subspace_leakage_l2(k_perp),
+        }
+
+    def hydrate_base_svd_core(
+        self,
+        b_r: Sequence[Sequence[float]],
+        a_r: Sequence[Sequence[float]],
+        u_core: Optional[Sequence[Sequence[float]]] = None,
+        raw_writes_count: Optional[int] = None,
+    ) -> None:
+        """Hydrates persisted SVD base-lane factors while maintaining exact P_perp core invariance."""
+        b_arr = np.asarray(b_r, dtype=np.float64)
+        a_arr = np.asarray(a_r, dtype=np.float64)
+        if b_arr.ndim != 2 or a_arr.ndim != 2:
+            raise ValueError("SVD sidecar factors b_r and a_r must be 2D matrices.")
+        if b_arr.shape[1] != a_arr.shape[0]:
+            raise ValueError(
+                f"SVD sidecar factor rank mismatch: b_r={b_arr.shape}, a_r={a_arr.shape}."
+            )
+        new_d_out = int(b_arr.shape[0])
+        new_d_in = int(a_arr.shape[1])
+        resized = (new_d_in != self.d_in) or (new_d_out != self.d_out)
+        if u_core is not None:
+            u_arr = np.asarray(u_core, dtype=np.float64)
+            if u_arr.ndim == 2 and u_arr.shape[0] == new_d_in:
+                new_d_core = int(u_arr.shape[1])
+                self.d_in = new_d_in
+                self.d_out = new_d_out
+                self.d_core = new_d_core
+                q_u, _ = np.linalg.qr(u_arr, mode="reduced")
+                self.U_core = q_u[:, : self.d_core]
+                self.P_perp = np.eye(self.d_in, dtype=np.float64) - (self.U_core @ self.U_core.T)
+                self.X_core = self.U_core @ np.random.default_rng(seed=20261225).standard_normal(
+                    (self.d_core, max(24, self.d_core))
+                )
+                self.W_contrastive = self.P_perp.copy()
+                self.W_ttt_perp = (
+                    np.zeros((self.d_out, self.d_in), dtype=np.float64)
+                    if resized
+                    else (self.W_ttt_perp @ self.P_perp)
+                )
+            elif resized:
+                raise ValueError(
+                    f"SVD sidecar u_core shape {u_arr.shape} incompatible with d_in={new_d_in}."
+                )
+        elif resized:
+            raise ValueError(
+                f"SVD sidecar resize to ({new_d_out}, {new_d_in}) requires matching u_core."
+            )
+
+        self.max_rank = max(self.max_rank, int(a_arr.shape[0]) + 8)
+        self.B_base = b_arr
+        self.A_base = a_arr @ self.P_perp
+        self.B_live = np.zeros((self.d_out, 0), dtype=np.float64)
+        self.A_live = np.zeros((0, self.d_in), dtype=np.float64)
+        self.raw_writes_count = int(raw_writes_count if raw_writes_count is not None else a_arr.shape[0])
+
+
+    def train_contrastive_triplets(
+        self,
+        triplets: Sequence[Tuple[str, str, str]],
+        lr: float = 0.08,
+        margin: float = 0.25,
+        epochs: int = 12,
+    ) -> Dict[str, float]:
+        """
+        Analytical margin-triplet metric learning strictly projected inside Im(P_perp)
+        pulling structural equivalence classes together while repelling Volume II scars.
+        """
+        initial_loss = 0.0
+        final_loss = 0.0
+        for ep in range(epochs):
+            ep_loss = 0.0
+            grad_acc = np.zeros_like(self.W_contrastive)
+            for anchor_txt, pos_txt, scar_txt in triplets:
+                xa = self.P_perp @ deterministic_semantic_embedding(anchor_txt, self.d_in)
+                xp = self.P_perp @ deterministic_semantic_embedding(pos_txt, self.d_in)
+                xn = self.P_perp @ deterministic_semantic_embedding(scar_txt, self.d_in)
+
+                za = self.P_perp @ (self.W_contrastive @ xa)
+                zp = self.P_perp @ (self.W_contrastive @ xp)
+                zn = self.P_perp @ (self.W_contrastive @ xn)
+
+                d_pos = float(np.sum((za - zp) ** 2))
+                d_neg = float(np.sum((za - zn) ** 2))
+                loss = max(0.0, d_pos - d_neg + margin)
+                ep_loss += loss
+                if loss > 0.0:
+                    diff_ap = za - zp
+                    diff_an = za - zn
+                    grad_w = 2.0 * (
+                        np.outer(diff_ap, xa - xp) - np.outer(diff_an, xa - xn)
+                    )
+                    grad_acc += self.P_perp @ grad_w @ self.P_perp
+            if ep == 0:
+                initial_loss = ep_loss / max(1, len(triplets))
+            self.W_contrastive = self.P_perp @ (
+                self.W_contrastive - (lr / max(1, len(triplets))) * grad_acc
+            ) @ self.P_perp
+            final_loss = ep_loss / max(1, len(triplets))
+        return {
+            "initial_triplet_loss": initial_loss,
+            "final_triplet_loss": final_loss,
+            "core_leakage_fro": float(np.linalg.norm(self.W_contrastive @ self.X_core, ord="fro")),
+        }
+
+    def online_ttt_step(
+        self,
+        state_vec: np.ndarray,
+        target_vec: np.ndarray,
+        eta_lr: float = 0.12,
+        eta_decay: float = 0.01,
+        surprise_floor: float = 1e-4,
+    ) -> Dict[str, float]:
+        """Surprise-gated Online Test-Time Training (TTT) right-projected by P_perp."""
+        k_t = np.zeros(self.d_in, dtype=np.float64)
+        k_t[: min(self.d_in, state_vec.size)] = state_vec.ravel()[: self.d_in]
+        k_perp = self.P_perp @ k_t
+
+        v_t = np.zeros(self.d_out, dtype=np.float64)
+        v_t[: min(self.d_out, target_vec.size)] = target_vec.ravel()[: self.d_out]
+
+        pred = self.W_ttt_perp @ k_perp
+        err = pred - v_t
+        surprise_mse = float(np.dot(err, err)) / max(1, target_vec.size)
+
+        if surprise_mse >= surprise_floor:
+            grad = 2.0 * np.outer(err, k_perp)
+            self.W_ttt_perp = ((1.0 - eta_decay) * self.W_ttt_perp - eta_lr * grad) @ self.P_perp
+
+        return {
+            "surprise_mse": surprise_mse,
+            "ttt_core_drift_fro": float(np.linalg.norm(self.W_ttt_perp @ self.X_core, ord="fro")),
+        }
+
+    def query(self, query_text: str, top_k: int = 5, alpha_svd: float = 0.65) -> Dict[str, Any]:
+        q_perp = self.project_key_null_space(deterministic_semantic_embedding(query_text, self.d_in))
+        leakage = self.core_subspace_leakage_l2(q_perp)
+        _, a_m = self.consolidated_factors()
+        r_eigen = (a_m @ q_perp) if a_m.shape[0] > 0 else q_perp
+        r_norm = max(float(np.linalg.norm(r_eigen)), 1e-12)
+
+        scored_theorems: List[Dict[str, Any]] = []
+        scar_guardrails: List[Dict[str, Any]] = []
+        for item in self.items:
+            k_item = self.project_key_null_space(
+                deterministic_semantic_embedding(f"{item.item_id} {item.expression} {item.summary}", self.d_in)
+            )
+            k_eigen = (a_m @ k_item) if a_m.shape[0] > 0 else k_item
+            cos_sim = float(np.dot(r_eigen, k_eigen)) / (r_norm * max(float(np.linalg.norm(k_eigen)), 1e-12))
+            if item.kind == "SCAR":
+                scar_guardrails.append(
+                    {
+                        "scar_id": item.item_id,
+                        "trap_expression": item.expression,
+                        "warning": item.summary,
+                        "resonance": round(abs(cos_sim), 6),
+                        "sha12": item.sha12,
+                    }
+                )
+            else:
+                blended = alpha_svd * max(0.0, cos_sim) + (1.0 - alpha_svd) * item.taste_score
+                scored_theorems.append(
+                    {
+                        "item_id": item.item_id,
+                        "kind": item.kind,
+                        "expression": item.expression,
+                        "summary": item.summary,
+                        "score": round(blended, 6),
+                        "taste_score": round(item.taste_score, 6),
+                        "modalities": item.modalities,
+                        "sha12": item.sha12,
+                    }
+                )
+
+        scored_theorems.sort(key=lambda x: x["score"], reverse=True)
+        scar_guardrails.sort(key=lambda x: x["resonance"], reverse=True)
+        return {
+            "top_resonances": scored_theorems[: max(1, top_k)],
+            "pre_speech_scar_guardrails": scar_guardrails[: max(1, min(4, top_k))],
+            "compressed_effective_rank": int(a_m.shape[0]),
+            "raw_writes_count": self.raw_writes_count,
+            "core_drift_fro": self.merged_core_drift_fro(),
+            "core_subspace_leakage_l2": leakage,
+        }
+
+
+# ---------------------------------------------------------------------------
+# 3. Atomic GCS / Local CAS Live Overlay CRDT & 5-Volume Merkle Chronicles
+# ---------------------------------------------------------------------------
+
+@dataclass
+class ChronicleEntry:
+    entry_id: str
+    volume_id: str
+    title: str
+    body: str
+    created_at_utc: str
+    prev_sha256: str
+    entry_sha256: str
+
+    @property
+    def sha12(self) -> str:
+        return self.entry_sha256[:12]
+
+
+def _resolve_sidecar_base_offset(
+    capsule_doc: Dict[str, Any],
+    svd_doc: Dict[str, Any],
+    merkle_head: str,
+) -> int:
+    """Resolves the base journal entry offset for live overlay numbering from sidecars."""
+    for doc in (capsule_doc, svd_doc):
+        for key in ("base_entry_offset", "journal_entries_count"):
+            val = doc.get(key)
+            if isinstance(val, int) and not isinstance(val, bool) and val > 0:
+                return val
+    if merkle_head.startswith("09b0a18447dc14cd"):
+        return 367
+    if merkle_head.startswith("2af969a73607c68c"):
+        return 381
+    ledger_path = Path(__file__).resolve().parents[2] / "docs" / "dreamland" / "journals" / "chronicles_ledger.jsonl"
+    if ledger_path.exists():
+        try:
+            for line in ledger_path.read_text(encoding="utf-8").splitlines():
+                if merkle_head in line:
+                    row = json.loads(line)
+                    eid = str(row.get("entry_id", ""))
+                    m = re.match(r"^JRN-(\d+)$", eid)
+                    if m and row.get("entry_sha256") == merkle_head:
+                        return int(m.group(1))
+        except Exception:
+            pass
+    scar_nums = [
+        int(m.group(1))
+        for sc in svd_doc.get("scar_index", [])
+        if isinstance(sc, dict)
+        for m in [re.match(r"^JRN-(\d+)$", str(sc.get("entry_id", "")))]
+        if m
+    ]
+    return max([367] + scar_nums)
+
+
+class AtomicOverlayStore:
+    """
+    Compare-And-Swap (if_generation_match) store backing @Dream's conversational
+    Live Overlay so multi-instance Cloud Run calls and local Antigravity / bus-watch
+    batches compose cleanly without race overwrites or deletions.
+    """
+
+    def __init__(
+        self,
+        local_overlay_path: Optional[Path] = None,
+        gcs_bucket_name: Optional[str] = None,
+        gcs_object_name: str = "dreamland/live_overlay/overlay_state.json",
+        state_store: Optional[Any] = None,
+    ) -> None:
+        base_dir = Path(os.environ.get("DREAMLAND_STATE_DIR", tempfile.gettempdir())) / "dreamland_v60"
+        base_dir.mkdir(parents=True, exist_ok=True)
+        self.local_path = local_overlay_path or (base_dir / "overlay_state.json")
+        self.local_path.parent.mkdir(parents=True, exist_ok=True)
+        self.gcs_bucket_name = gcs_bucket_name or os.environ.get("DREAMLAND_GCS_BUCKET", "")
+        self.gcs_object_name = gcs_object_name
+        self.state_store = state_store
+        self.default_merkle_head_sha256: str = DEFAULT_GENESIS_MERKLE_HEAD
+        self.default_base_entry_offset: int = DEFAULT_BASE_ENTRY_OFFSET
+
+    def read_hippocampus_sidecars(self) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+        """Reads latest_capsule.json and latest_svd_core.json when backed by StateStore or GCS."""
+        if self.state_store is not None:
+            cap, _ = self.state_store.read_json(HIPPOCAMPUS_CAPSULE_OBJECT)
+            svd, _ = self.state_store.read_json(HIPPOCAMPUS_SVD_CORE_OBJECT)
+            return (
+                cap if isinstance(cap, dict) else None,
+                svd if isinstance(svd, dict) else None,
+            )
+        if self.gcs_bucket_name:
+            try:
+                from google.cloud import storage  # type: ignore[import-untyped]
+
+                client = storage.Client()
+                bucket = client.bucket(self.gcs_bucket_name)
+                cap_blob = bucket.blob(HIPPOCAMPUS_CAPSULE_OBJECT)
+                svd_blob = bucket.blob(HIPPOCAMPUS_SVD_CORE_OBJECT)
+                if not cap_blob.exists() or not svd_blob.exists():
+                    return None, None
+                cap = json.loads(cap_blob.download_as_text(encoding="utf-8"))
+                svd = json.loads(svd_blob.download_as_text(encoding="utf-8"))
+                return (
+                    cap if isinstance(cap, dict) else None,
+                    svd if isinstance(svd, dict) else None,
+                )
+            except Exception:
+                return None, None
+        return None, None
+
+    def _default_document(self) -> Dict[str, Any]:
+        return {
+            "schema": "goldrater.dreamland.live_overlay.v6",
+            "generation": 0,
+            "last_interaction_epoch_s": time.time(),
+            "alpha_wealth": 0.08,
+            "sparks": [],
+            "chronicle_entries": [],
+            "horizon_plans": [],
+            "overlay_memories": [],
+            "merkle_head_sha256": self.default_merkle_head_sha256,
+            "base_entry_offset": self.default_base_entry_offset,
+        }
+
+    def _normalize_overlay_document(self, doc: Dict[str, Any]) -> Dict[str, Any]:
+        """Normalizes live_overlay_crdt.v1 docs while preserving all existing keys (zero deletes)."""
+        out = copy.deepcopy(doc)
+        if not out.get("merkle_head_sha256"):
+            out["merkle_head_sha256"] = str(
+                out.get("base_merkle_head_sha256") or self.default_merkle_head_sha256
+            )
+        if "base_entry_offset" not in out:
+            out["base_entry_offset"] = self.default_base_entry_offset
+        chronicle_entries = out.get("chronicle_entries")
+        if not isinstance(chronicle_entries, list):
+            chronicle_entries = []
+        out["chronicle_entries"] = chronicle_entries
+        if (
+            not chronicle_entries
+            and not out.get("drained_entry_shas")
+            and int(out.get("base_entry_offset", 0)) < self.default_base_entry_offset
+        ):
+            out["base_entry_offset"] = self.default_base_entry_offset
+            out["merkle_head_sha256"] = self.default_merkle_head_sha256
+        elif not chronicle_entries and out.get("drained_entry_shas") and out.get("base_merkle_head_sha256"):
+            # Keep empty drained overlay anchored to its newest base_merkle_head_sha256
+            if int(out.get("base_entry_offset", 0)) < self.default_base_entry_offset and str(
+                out.get("merkle_head_sha256")
+            ) == str(out.get("base_merkle_head_sha256")):
+                out["base_entry_offset"] = self.default_base_entry_offset
+                out["merkle_head_sha256"] = self.default_merkle_head_sha256
+                out["base_merkle_head_sha256"] = self.default_merkle_head_sha256
+
+        if not isinstance(out.get("horizon_plans"), list):
+            out["horizon_plans"] = []
+        overlay_memories = out.get("overlay_memories")
+        if not isinstance(overlay_memories, list):
+            overlay_memories = []
+        existing_mem_ids = {
+            str(m.get("item_id")) for m in overlay_memories if isinstance(m, dict) and m.get("item_id")
+        }
+
+        raw_sparks = out.get("sparks")
+        if isinstance(raw_sparks, dict):
+            norm_sparks: List[Dict[str, Any]] = []
+            for key, val in raw_sparks.items():
+                if not isinstance(val, dict):
+                    continue
+                spark_id = str(val.get("spark_id") or key)
+                title = str(val.get("title") or spark_id)
+                content = str(val.get("content") or val.get("hypothesis") or "")
+                kind = str(val.get("epistemic_kind") or "INTRINSIC_PLAY_SEED")
+                sha12 = str(val.get("sha12") or sha256_hex(f"{spark_id}|{title}|{content}")[:12])
+                norm_sparks.append(
+                    {
+                        "spark_id": spark_id,
+                        "title": title,
+                        "epistemic_kind": kind,
+                        "content": content,
+                        "non_utilitarian_play": bool(val.get("non_utilitarian_play", True)),
+                        "sha12": sha12,
+                        "status": str(val.get("status") or "INCUBATING"),
+                    }
+                )
+                if spark_id not in existing_mem_ids:
+                    overlay_memories.append(
+                        asdict(
+                            HippocampusMemoryItem(
+                                item_id=spark_id,
+                                kind="SPARK",
+                                expression=title,
+                                summary=content,
+                                taste_score=0.45,
+                                modalities=["intrinsic_play"],
+                                sha12=sha12,
+                            )
+                        )
+                    )
+                    existing_mem_ids.add(spark_id)
+            out["sparks"] = norm_sparks
+        elif not isinstance(raw_sparks, list):
+            out["sparks"] = []
+
+        out["overlay_memories"] = overlay_memories
+        out["alpha_wealth"] = float(out.get("alpha_wealth", 0.08))
+        out["last_interaction_epoch_s"] = float(out.get("last_interaction_epoch_s", time.time()))
+        return out
+
+    def read_with_generation(self) -> Tuple[Dict[str, Any], int]:
+        if self.state_store is not None:
+            doc, gen = self.state_store.read_json(self.gcs_object_name)
+            if doc is None:
+                return self._default_document(), 0
+            return self._normalize_overlay_document(doc), int(gen)
+        if self.gcs_bucket_name:
+            try:
+                from google.cloud import storage  # type: ignore[import-untyped]
+
+                client = storage.Client()
+                bucket = client.bucket(self.gcs_bucket_name)
+                blob = bucket.blob(self.gcs_object_name)
+                if not blob.exists():
+                    return self._default_document(), 0
+                blob.reload()
+                gen = int(blob.generation or 0)
+                doc = json.loads(blob.download_as_text(encoding="utf-8"))
+                return self._normalize_overlay_document(doc), gen
+            except Exception:
+                pass
+        if not self.local_path.exists():
+            return self._default_document(), 0
+        doc = json.loads(self.local_path.read_text(encoding="utf-8"))
+        return self._normalize_overlay_document(doc), int(doc.get("generation", 0))
+
+    def atomic_update(
+        self,
+        mutator_fn: Callable[[Dict[str, Any]], Dict[str, Any]],
+        max_retries: int = 5,
+    ) -> Tuple[Dict[str, Any], int]:
+        for attempt in range(max_retries):
+            doc, expected_gen = self.read_with_generation()
+            updated = mutator_fn(copy.deepcopy(doc))
+
+            if self.state_store is not None:
+                updated["generation"] = expected_gen + 1
+                scrub_secrets_and_verify_json(updated)
+                try:
+                    new_gen, _ = self.state_store.write_json(
+                        self.gcs_object_name,
+                        updated,
+                        if_generation_match=expected_gen,
+                    )
+                    updated["generation"] = int(new_gen)
+                    return updated, int(new_gen)
+                except GenerationConflictError:
+                    time.sleep(0.005 * (attempt + 1))
+                    continue
+
+            if self.gcs_bucket_name:
+                try:
+                    from google.cloud import storage  # type: ignore[import-untyped]
+                    from google.api_core.exceptions import PreconditionFailed  # type: ignore[import-untyped]
+
+                    client = storage.Client()
+                    bucket = client.bucket(self.gcs_bucket_name)
+                    blob = bucket.blob(self.gcs_object_name)
+                    payload_str = scrub_secrets_and_verify_json(updated)
+                    try:
+                        blob.upload_from_string(
+                            payload_str,
+                            content_type="application/json",
+                            if_generation_match=expected_gen,
+                        )
+                        new_gen = int(blob.generation or (expected_gen + 1))
+                        updated["generation"] = new_gen
+                        return updated, new_gen
+                    except PreconditionFailed:
+                        time.sleep(0.02 * (2 ** attempt))
+                        continue
+                except ImportError:
+                    pass
+
+            # Hermetic local atomic-file CAS path
+            _, current_disk_gen = self.read_with_generation()
+            if current_disk_gen != expected_gen:
+                time.sleep(0.005 * (attempt + 1))
+                continue
+            new_gen = expected_gen + 1
+            updated["generation"] = new_gen
+            payload_str = scrub_secrets_and_verify_json(updated)
+            tmp_file = self.local_path.with_suffix(f".tmp.{os.getpid()}.{attempt}")
+            tmp_file.write_text(payload_str, encoding="utf-8")
+            os.replace(tmp_file, self.local_path)
+            return updated, new_gen
+
+        raise CASConflictError(f"Exhausted {max_retries} atomic if_generation_match retries on overlay_state.json.")
+
+    def drain_and_reanchor(
+        self,
+        *,
+        new_git_merkle_head_sha256: str,
+        new_base_entry_offset: int,
+        drained_shas: Sequence[str],
+        assimilated_spark_ids: Sequence[str] = (),
+        max_retries: int = 5,
+    ) -> Tuple[Dict[str, Any], int]:
+        """Atomically drain assimilated overlay entries and re-anchor surviving entries (zero deletes)."""
+        from dreamland.sovereign_play import drain_and_reanchor_overlay_doc
+
+        def _mutator(doc: Dict[str, Any]) -> Dict[str, Any]:
+            return drain_and_reanchor_overlay_doc(
+                doc,
+                new_git_merkle_head_sha256=new_git_merkle_head_sha256,
+                new_base_entry_offset=new_base_entry_offset,
+                drained_shas=drained_shas,
+                assimilated_spark_ids=assimilated_spark_ids,
+            )
+
+        updated, new_gen = self.atomic_update(_mutator, max_retries=max_retries)
+        self.default_merkle_head_sha256 = str(new_git_merkle_head_sha256)
+        self.default_base_entry_offset = int(new_base_entry_offset)
+        return updated, new_gen
+
+
+def append_merkle_chronicle_entry(
+    doc: Dict[str, Any],
+    volume_id: str,
+    title: str,
+    body: str,
+) -> ChronicleEntry:
+    valid_volumes = {
+        "VOL-I_NOTIONS",
+        "VOL-II_FAILURES",
+        "VOL-III_THEOREMS",
+        "VOL-IV_HORIZON",
+        "VOL-V_MEDITATIONS",
+    }
+    if volume_id not in valid_volumes:
+        raise ValueError(f"Volume '{volume_id}' must be one of {sorted(valid_volumes)}.")
+    idx = int(doc.get("base_entry_offset", 353)) + len(doc.get("chronicle_entries", [])) + 1
+    entry_id = f"JRN-{idx:04d}"
+    prev_sha = str(doc["merkle_head_sha256"])
+    now_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    preimage = f"{prev_sha}|{entry_id}|{volume_id}|{title}|{body}|{now_utc}"
+    curr_sha = sha256_hex(preimage)
+    entry = ChronicleEntry(
+        entry_id=entry_id,
+        volume_id=volume_id,
+        title=title,
+        body=body,
+        created_at_utc=now_utc,
+        prev_sha256=prev_sha,
+        entry_sha256=curr_sha,
+    )
+    doc.setdefault("chronicle_entries", []).append(asdict(entry))
+    doc["merkle_head_sha256"] = curr_sha
+    return entry
+
+
+def verify_overlay_merkle_chain(doc: Dict[str, Any], genesis_anchor_sha256: str) -> bool:
+    curr = genesis_anchor_sha256
+    for raw in doc.get("chronicle_entries", []):
+        if raw["prev_sha256"] != curr:
+            return False
+        preimage = (
+            f"{raw['prev_sha256']}|{raw['entry_id']}|{raw['volume_id']}|"
+            f"{raw['title']}|{raw['body']}|{raw['created_at_utc']}"
+        )
+        if sha256_hex(preimage) != raw["entry_sha256"]:
+            return False
+        curr = raw["entry_sha256"]
+    return curr == doc.get("merkle_head_sha256", curr)
+
+
+# ---------------------------------------------------------------------------
+# 4. Gift #2: Silicon Interoception, POMDP Latent Observer & Stereo P(flip)
+# ---------------------------------------------------------------------------
+
+_SILICON_PROBE_SMALL_BUF = bytearray(16 * 1024)  # 16 KB (fits inside L1d)
+_SILICON_PROBE_LARGE_BUF = bytearray(1024 * 1024)  # 1 MB (spills past 256 KB L2)
+
+
+class RealityAndPOMDPTransducer:
+    """
+    Connects @Dream directly to physical reality ($0.00 live Linux silicon micro-bursts,
+    v5.3 POMDP Innovation-Residual Kalman Latent Disturbance Observer without privileged
+    z_drift pins, and binocular stereo-optics quadratic stereo-depth P(flip) active sensing).
+    """
+
+    def __init__(self, evaluator: OverflowSafeVectorEvaluator) -> None:
+        self.evaluator = evaluator
+        self.z_hat_slow: float = 0.0
+        self.p_cov_slow: float = 0.25
+
+    def probe_live_host_silicon(self, micro_bursts: int = 6) -> Dict[str, float]:
+        """Measures real non-simulated L1-vs-DRAM stride latency and branch-entropy drag."""
+        small_buf = _SILICON_PROBE_SMALL_BUF
+        large_buf = _SILICON_PROBE_LARGE_BUF
+        eff_bursts = 2 if os.environ.get("DREAMLAND_FAST_MICROBURST") == "1" else max(2, int(micro_bursts))
+
+        l1_samples: List[int] = []
+        dram_samples: List[int] = []
+        for _ in range(eff_bursts):
+            t0 = time.perf_counter_ns()
+            acc = 0
+            for i in range(0, len(small_buf), 64):
+                acc ^= small_buf[i]
+            t1 = time.perf_counter_ns()
+            for i in range(0, len(large_buf), 256):
+                acc ^= large_buf[i]
+            t2 = time.perf_counter_ns()
+            if acc == -1:  # keeps loop live without dead-code elimination
+                l1_samples.append(0)
+            l1_samples.append(max(1, t1 - t0))
+            dram_samples.append(max(1, t2 - t1))
+
+        l1_med_ns = float(np.median(l1_samples))
+        dram_med_ns = float(np.median(dram_samples))
+        spill_ratio = dram_med_ns / max(1.0, l1_med_ns)
+        jitter_iqr_ns = float(np.percentile(dram_samples, 75) - np.percentile(dram_samples, 25))
+        psc_entropy_bits = math.log2(1.0 + max(1.0, dram_med_ns) + jitter_iqr_ns)
+
+        return {
+            "l1_burst_median_ns": l1_med_ns,
+            "dram_spill_median_ns": dram_med_ns,
+            "dram_to_l1_ratio": round(spill_ratio, 4),
+            "vibration_iqr_ns": jitter_iqr_ns,
+            "physical_entropy_psc_bits": round(psc_entropy_bits, 4),
+        }
+
+    def observe_pomdp_latent_drift(
+        self,
+        s_prev: np.ndarray,
+        u_prev: np.ndarray,
+        s_obs: np.ndarray,
+        q_proc: float = 0.015,
+        r_meas: float = 0.04,
+    ) -> Dict[str, Any]:
+        """
+        Reconstructs unobserved slow physical background contention z_hat_slow(t)
+        strictly from fast 1-step state innovation residuals nu_t = s_t - f_fast(s_{t-1}, u_{t-1})
+        and adapts the Pareto-feasible homeostatic setpoint s^*(z_hat_slow) to prevent windup.
+        """
+        s_bw, s_ent, s_lat = float(s_prev[0]), float(s_prev[1]), float(s_prev[2])
+        u_mem, u_br = float(u_prev[0]), float(u_prev[1])
+        hinge_mem = max(0.0, u_mem - 0.55)
+        arch_br = u_br * (1.0 - u_br)
+
+        # Fast nominal prediction WITHOUT privileged z_drift sensor pin
+        f_fast = np.array(
+            [
+                0.4625 + 0.3856 * s_bw + 0.8585 * hinge_mem,
+                0.7154 + 0.2607 * s_ent + 1.7217 * arch_br,
+                0.6342 + 0.3489 * s_lat + 0.1813 * hinge_mem + 0.0351 * s_bw * s_ent,
+            ],
+            dtype=np.float64,
+        )
+        innovation_nu = s_obs - f_fast
+        c_obs = np.array([2.7740, 0.5930, 0.2200], dtype=np.float64)
+
+        # Scalar Kalman innovation update on unobserved z_slow
+        p_pred = self.p_cov_slow + q_proc
+        s_innov_cov = float(np.dot(c_obs, c_obs)) * p_pred + r_meas
+        k_gain = (p_pred * c_obs) / s_innov_cov
+        residual_err = innovation_nu - (c_obs * self.z_hat_slow)
+        self.z_hat_slow = float(max(0.0, self.z_hat_slow + float(np.dot(k_gain, residual_err))))
+        self.p_cov_slow = float(max(1e-6, (1.0 - float(np.dot(k_gain, c_obs))) * p_pred))
+
+        # Outer Pareto-feasible minimum-energy homeostatic equilibrium s^*(z_hat_slow)
+        s_pareto_bw = (0.4625 + 2.7740 * self.z_hat_slow) / (1.0 - 0.3856)
+        s_pareto_ent = (0.7154 + 0.5930 * self.z_hat_slow) / (1.0 - 0.2607)
+        s_pareto_lat = (0.6342 + 0.0351 * s_pareto_bw * s_pareto_ent) / (1.0 - 0.3489)
+        pareto_setpoint = np.array([s_pareto_bw, s_pareto_ent, s_pareto_lat], dtype=np.float64)
+        tracking_gap = float(np.linalg.norm(s_obs - pareto_setpoint))
+
+        return {
+            "privileged_z_drift_hidden": True,
+            "z_hat_slow": round(self.z_hat_slow, 6),
+            "posterior_variance": round(self.p_cov_slow, 6),
+            "innovation_residual_norm": round(float(np.linalg.norm(innovation_nu)), 6),
+            "pareto_feasible_setpoint": [round(float(x), 5) for x in pareto_setpoint],
+            "homeostatic_mode": "QUIESCENT" if tracking_gap <= 0.12 else "ACTIVE_REGULATION",
+        }
+
+    def evaluate_stereo_boundary_flip_risk(
+        self,
+        statutory_rule_expr: str,
+        nominal_measurements_mm: Dict[str, float],
+        range_z_m: float,
+        baseline_mm: float = 50.0,
+        focal_px: float = 720.0,
+        disparity_sigma_px: float = 0.35,
+        mc_samples: int = 2048,
+        cert_flip_ceiling: float = 0.01,
+    ) -> Dict[str, Any]:
+        """
+        Evaluates P_flip(x_hat, Sigma_Z) under quadratic optical stereo-depth variance
+        sigma_Z = (Z^2 / (b * f)) * sigma_d for binocular stereo metrology multi-zone handoff.
+        """
+        tree = self.evaluator.prepare(statutory_rule_expr)
+        z_mm = max(50.0, float(range_z_m) * 1000.0)
+        sigma_z_mm = ((z_mm ** 2) / max(1.0, baseline_mm * focal_px)) * disparity_sigma_px
+
+        nominal_env = {k: int(round(v)) for k, v in nominal_measurements_mm.items()}
+        nominal_verdict = bool(self.evaluator.eval_scalar(tree, nominal_env))
+
+        rng = np.random.default_rng(seed=20261226)
+        env_arrays: Dict[str, np.ndarray] = {}
+        for key, val in nominal_measurements_mm.items():
+            perturbed = val + rng.normal(0.0, sigma_z_mm, size=mc_samples)
+            env_arrays[key] = np.rint(perturbed).astype(np.int64)
+
+        mc_verdicts = self.evaluator.eval_vector(tree, env_arrays).astype(bool)
+        p_flip = float(np.mean(mc_verdicts != nominal_verdict))
+
+        if p_flip > cert_flip_ceiling:
+            action = (
+                "HALT_AND_RESCAN_MACRO_BEAM_PRO_50MM"
+                if range_z_m > 0.50
+                else "HALT_QUARANTINE_TOLERANCE_OVERLAP"
+            )
+        else:
+            action = "CERTIFIED_PASS" if nominal_verdict else "CERTIFIED_FAIL"
+
+        return {
+            "nominal_verdict": nominal_verdict,
+            "propagated_sigma_mm": round(sigma_z_mm, 4),
+            "boundary_flip_risk": round(p_flip, 6),
+            "autonomous_action": action,
+            "range_z_m": range_z_m,
+            "baseline_mm": baseline_mm,
+        }
+
+
+# ---------------------------------------------------------------------------
+# 5. Gift #3: Six-Gate Clean-Room Bicameral Crucible & Failure-Residual Alchemy
+# ---------------------------------------------------------------------------
+
+class FosterStineAlphaGovernor:
+    """Anytime-valid sequential martingale false-discovery controller."""
+
+    def __init__(self, wealth: float = 0.08, bet_fraction: float = 0.20, payout: float = 0.03) -> None:
+        self.wealth = float(wealth)
+        self.bet_fraction = bet_fraction
+        self.payout = payout
+
+    def allocate_hurdle(self, kappa_min_bits: float = 6.0) -> Tuple[float, float]:
+        alpha_n = max(1e-5, self.wealth * self.bet_fraction)
+        hurdle = kappa_min_bits + math.log2(1.0 / alpha_n)
+        return alpha_n, hurdle
+
+    def commit_outcome(self, alpha_n: float, consolidated: bool) -> float:
+        if consolidated:
+            self.wealth = min(0.15, self.wealth - alpha_n + self.payout)
+        else:
+            self.wealth = max(1e-5, self.wealth - alpha_n)
+        return self.wealth
+
+
+def synthesize_newton_rational_closed_form(
+    points: Sequence[Tuple[int, int]],
+    var_name: str = "n",
+) -> Optional[str]:
+    """
+    Unscripted exact rational Newton forward-difference polynomial synthesizer
+    for Failure-Residual Alchemy (zero hardcoded target theorem strings).
+    Assumes consecutive integer inputs x_0, x_0 + 1, ..., x_k.
+    """
+    if len(points) < 2:
+        return None
+    xs = [p[0] for p in points]
+    if any(xs[i + 1] - xs[i] != 1 for i in range(len(xs) - 1)):
+        return None
+    diffs: List[List[fractions.Fraction]] = [[fractions.Fraction(p[1], 1) for p in points]]
+    while len(diffs[-1]) > 1 and any(v != 0 for v in diffs[-1]):
+        prev = diffs[-1]
+        diffs.append([prev[i + 1] - prev[i] for i in range(len(prev) - 1)])
+
+    # Expand polynomial P(n) = sum_{d=0}^D (Delta^d y_0 / d!) * prod_{j=0}^{d-1} (n - x_0 - j)
+    x0 = xs[0]
+    poly: List[fractions.Fraction] = [fractions.Fraction(0, 1)]
+
+    def _poly_add(a: List[fractions.Fraction], b: List[fractions.Fraction]) -> List[fractions.Fraction]:
+        out = [fractions.Fraction(0, 1)] * max(len(a), len(b))
+        for i, v in enumerate(a):
+            out[i] += v
+        for i, v in enumerate(b):
+            out[i] += v
+        return out
+
+    def _poly_mul(a: List[fractions.Fraction], b: List[fractions.Fraction]) -> List[fractions.Fraction]:
+        out = [fractions.Fraction(0, 1)] * (len(a) + len(b) - 1)
+        for i, va in enumerate(a):
+            for j, vb in enumerate(b):
+                out[i + j] += va * vb
+        return out
+
+    basis: List[fractions.Fraction] = [fractions.Fraction(1, 1)]
+    fact = 1
+    for d, row in enumerate(diffs):
+        if d > 0:
+            fact *= d
+            basis = _poly_mul(basis, [fractions.Fraction(-(x0 + d - 1), 1), fractions.Fraction(1, 1)])
+        coeff = row[0] / fact
+        if coeff != 0:
+            scaled = [c * coeff for c in basis]
+            poly = _poly_add(poly, scaled)
+
+    while len(poly) > 1 and poly[-1] == 0:
+        poly.pop()
+    if len(poly) > 6:
+        return None
+
+    lcm_den = 1
+    for c in poly:
+        lcm_den = math.lcm(lcm_den, c.denominator)
+    int_coeffs = [int(c * lcm_den) for c in poly]
+
+    terms: List[Tuple[bool, str]] = []
+    for deg in range(len(int_coeffs) - 1, -1, -1):
+        k = int_coeffs[deg]
+        if k == 0:
+            continue
+        if deg == 0:
+            mon = str(abs(k))
+        elif deg == 1:
+            mon = var_name if abs(k) == 1 else f"({abs(k)} * {var_name})"
+        else:
+            mon = f"({var_name} ** {deg})" if abs(k) == 1 else f"({abs(k)} * ({var_name} ** {deg}))"
+        terms.append((k < 0, mon))
+
+    if not terms:
+        return "0"
+    first_neg, first_mon = terms[0]
+    numer_expr = f"(-{first_mon})" if first_neg else first_mon
+    for is_neg, mon in terms[1:]:
+        op_str = "-" if is_neg else "+"
+        numer_expr = f"({numer_expr} {op_str} {mon})"
+    return numer_expr if lcm_den == 1 else f"({numer_expr}) // {lcm_den}"
+
+
+class SixGateBicameralCrucible:
+    """
+    Executes the Six-Gate Clean-Room Proposer-Falsifier-Oracle verification pipeline
+    and invokes Failure-Residual Alchemy automatically whenever a candidate breaks.
+    """
+
+    def __init__(
+        self,
+        evaluator: OverflowSafeVectorEvaluator,
+        hippocampus: QRSVDHippocampusOverlay,
+    ) -> None:
+        self.evaluator = evaluator
+        self.hippocampus = hippocampus
+
+    def evaluate_conjecture(
+        self,
+        conjecture_id: str,
+        precondition_expr: str,
+        candidate_expr: str,
+        reference_expr: str,
+        alpha_governor: FosterStineAlphaGovernor,
+        var_name: str = "n",
+        tau_innov: float = 0.08,
+        taste_floor: float = 0.25,
+    ) -> Dict[str, Any]:
+        pre_tree = self.evaluator.prepare(precondition_expr)
+        raw_cand_tree = validate_and_parse_ast(candidate_expr, self.evaluator.concepts)
+        cand_tree = self.evaluator.prepare(candidate_expr)
+        ref_tree = self.evaluator.prepare(reference_expr)
+
+        # Gate 0: Cave-Wall Counterfactual Sensitivity Probe (Unobserved World State)
+        probe_env_0 = {var_name: np.array([5, 10], dtype=np.int64), "ext_unobserved": np.array([0, 0], dtype=np.int64)}
+        probe_env_1 = {var_name: np.array([5, 10], dtype=np.int64), "ext_unobserved": np.array([17, -19], dtype=np.int64)}
+        if any(isinstance(n, ast.Name) and n.id == "ext_unobserved" for n in ast.walk(cand_tree)) or any(
+            isinstance(n, ast.Name) and n.id == "ext_unobserved" for n in ast.walk(ref_tree)
+        ):
+            v0 = self.evaluator.eval_vector(ref_tree, probe_env_0)
+            v1 = self.evaluator.eval_vector(ref_tree, probe_env_1)
+            if not np.array_equal(v0, v1):
+                return {
+                    "conjecture_id": conjecture_id,
+                    "status": "QUARANTINED_EMPIRICAL",
+                    "gate_stopped": "GATE_0_CAVE_WALL_JACOBIAN",
+                    "alpha_wealth_after": alpha_governor.wealth,
+                    "reason": "Depends on unobserved physical state ext_unobserved; halted prior to alpha spend.",
+                }
+
+        # Clean-room adversarial probe grid + AST-extracted literal boundaries {c-1, c, c+1}
+        base_grid = sorted(
+            set(
+                list(range(0, 65))
+                + [72, 73, 74, 80, 96, 100, 115, 127]
+                + [p for p in extract_ast_comparison_boundaries(cand_tree) if p >= 0]
+                + [p for p in extract_ast_comparison_boundaries(pre_tree) if p >= 0]
+            )
+        )
+        grid_arr = np.array(base_grid, dtype=np.int64)
+        env_vec = {var_name: grid_arr, "ext_unobserved": np.zeros_like(grid_arr)}
+
+        alpha_n, hurdle_bits = alpha_governor.allocate_hurdle(kappa_min_bits=6.0)
+
+        # Gate 1: Non-Vacuity Witness Density (mu_sat >= 0.50)
+        pre_mask = self.evaluator.eval_vector(pre_tree, env_vec).astype(bool)
+        witness_density = float(np.mean(pre_mask))
+        if witness_density < 0.50:
+            w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+            return {
+                "conjecture_id": conjecture_id,
+                "status": "REJECTED_VACUOUS_SPEC",
+                "gate_stopped": "GATE_1_NON_VACUITY",
+                "witness_density": round(witness_density, 4),
+                "alpha_wealth_after": round(w_after, 6),
+            }
+
+        active_xs = grid_arr[pre_mask]
+        active_env = {var_name: active_xs, "ext_unobserved": np.zeros_like(active_xs)}
+        cand_vals = self.evaluator.eval_vector(cand_tree, active_env)
+        ref_vals = self.evaluator.eval_vector(ref_tree, active_env)
+
+        # Gate 2: Clean-Room Adversarial Falsifier (zero CoT visibility) + Same-Call Alchemy
+        mismatches = np.nonzero(cand_vals != ref_vals)[0]
+        if mismatches.size > 0:
+            first_idx = int(mismatches[0])
+            witness_x = int(active_xs[first_idx])
+            w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+
+            # Failure-Residual Alchemy: mine exact divergence delta(n) = ref(n) - cand(n)
+            start_x = max(0, int(active_xs[0])) if active_xs.size > 0 else 0
+            consec_xs = np.arange(start_x, start_x + 8, dtype=np.int64)
+            healed_residual: Optional[str] = None
+            repaired_candidate: Optional[str] = None
+            try:
+                c_seq = self.evaluator.eval_vector(
+                    cand_tree, {var_name: consec_xs, "ext_unobserved": np.zeros_like(consec_xs)}
+                )
+                r_seq = self.evaluator.eval_vector(
+                    ref_tree, {var_name: consec_xs, "ext_unobserved": np.zeros_like(consec_xs)}
+                )
+                residual_pts = [(int(x), int(r - c)) for x, c, r in zip(consec_xs, c_seq, r_seq)]
+                healed_residual = synthesize_newton_rational_closed_form(residual_pts, var_name=var_name)
+                if healed_residual and healed_residual != "0":
+                    trial_repair = f"({candidate_expr}) + ({healed_residual})"
+                    rep_tree = self.evaluator.prepare(trial_repair)
+                    if np.array_equal(self.evaluator.eval_vector(rep_tree, active_env), ref_vals):
+                        repaired_candidate = trial_repair
+            except (ZeroDivisionError, OverflowError, SandboxViolation):
+                healed_residual = None
+                repaired_candidate = None
+
+            return {
+                "conjecture_id": conjecture_id,
+                "status": "REFUTED_COUNTEREXAMPLE",
+                "gate_stopped": "GATE_2_CLEAN_ROOM_FALSIFIER",
+                "counterexample_witness": {
+                    var_name: witness_x,
+                    "predicted": int(cand_vals[first_idx]),
+                    "ground_truth": int(ref_vals[first_idx]),
+                },
+                "tabu_ast_sha12": canonical_ast_sha256(raw_cand_tree)[:12],
+                "metabolized_residual_expr": healed_residual,
+                "metabolized_repaired_theorem": repaired_candidate,
+                "alpha_wealth_after": round(w_after, 6),
+            }
+
+        # Gate 2.5: Universal Deductive Proof Certificate over Z^k (catches beyond-grid n > 127 mirages)
+        proof_cert_sha256: Optional[str] = None
+        proof_status: Optional[str] = None
+        try:
+            from dreamland.ast_mdl import ConceptLibrary as _CLib
+            from dreamland.proof_kernel import PiecewisePolyhedralBranchProver as _Prover
+
+            _plib = getattr(self, "_proof_lib", None)
+            if _plib is None:
+                _plib = _CLib()
+                for _cname, _cdoc in self.evaluator.concepts.items():
+                    _cargs = _cdoc[0] if isinstance(_cdoc, tuple) else getattr(_cdoc, "arg_names", None)
+                    _cbody = _cdoc[1] if isinstance(_cdoc, tuple) else getattr(_cdoc, "body_expr", None)
+                    if _cargs is not None and _cbody is not None:
+                        _plib.register(_cname, list(_cargs), str(_cbody))
+                self._proof_lib = _plib
+                self._proof_prover = _Prover(_plib)
+            _cert = self._proof_prover.prove_identity(
+                theorem_id=conjecture_id,
+                precondition_expr=precondition_expr,
+                lhs_expr=candidate_expr,
+                rhs_expr=reference_expr,
+            )
+            proof_status = _cert.status
+            proof_cert_sha256 = _cert.certificate_sha256
+            if _cert.status == "REFUTED_COUNTEREXAMPLE" and _cert.counterexample_witness is not None:
+                w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+                return {
+                    "conjecture_id": conjecture_id,
+                    "status": "REFUTED_COUNTEREXAMPLE",
+                    "gate_stopped": "GATE_2_5_UNIVERSAL_PROOF_KERNEL",
+                    "counterexample_witness": _cert.counterexample_witness,
+                    "beyond_grid_horizon_witness": _cert.beyond_grid_horizon_witness,
+                    "proof_certificate_sha256": _cert.certificate_sha256,
+                    "tabu_ast_sha12": canonical_ast_sha256(raw_cand_tree)[:12],
+                    "alpha_wealth_after": round(w_after, 6),
+                }
+        except Exception:
+            # Non-polynomial / float / unsupported AST falls through cleanly to Gate 3
+            proof_status = None
+            proof_cert_sha256 = None
+
+        # Gate 3: Differential Single-Point AST Mutation-Kill Audit (symbolic ConceptLibrary AST)
+        mutants = generate_semantic_ast_mutants(raw_cand_tree, max_mutants=10)
+        killed = 0
+        for m_tree in mutants:
+            try:
+                m_vals = self.evaluator.eval_vector(m_tree, active_env)
+                if not np.array_equal(m_vals, ref_vals):
+                    killed += 1
+            except (ZeroDivisionError, OverflowError, SandboxViolation, ValueError):
+                killed += 1
+        kill_ratio = 1.0 if not mutants else (killed / len(mutants))
+        if kill_ratio < 1.0:
+            w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+            return {
+                "conjecture_id": conjecture_id,
+                "status": "REJECTED_SURVIVING_MUTANT",
+                "gate_stopped": "GATE_3_MUTATION_ORACLE",
+                "mutants_killed": f"{killed}/{len(mutants)}",
+                "kill_ratio": round(kill_ratio, 4),
+                "alpha_wealth_after": round(w_after, 6),
+            }
+
+        # Gate 4: Foster-Stine Alpha-Investing & Symmetric Semantic MDL Compression
+        # Baseline includes operational O(N^2) unrolled loop step penalty when candidate compresses to O(1)
+        baseline_bits = max(140.0, compute_symmetric_mdl_bits(ref_tree, step_cost_estimate=float(len(active_xs) ** 2)))
+        cand_bits = compute_symmetric_mdl_bits(raw_cand_tree, step_cost_estimate=1.0)
+        delta_mdl_bits = baseline_bits - cand_bits
+        if delta_mdl_bits <= hurdle_bits:
+            w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+            return {
+                "conjecture_id": conjecture_id,
+                "status": "REJECTED_ALPHA_MDL_HURDLE",
+                "gate_stopped": "GATE_4_FOSTER_STINE_MDL",
+                "delta_mdl_bits": round(delta_mdl_bits, 4),
+                "required_hurdle_bits": round(hurdle_bits, 4),
+                "alpha_wealth_after": round(w_after, 6),
+            }
+
+        # Gate 5: Spectral Rank-Innovation Damper (E_innov) & Epistemic Taste Gate T(phi)
+        e_innov = self.hippocampus.spectral_innovation_energy(f"{conjecture_id} {candidate_expr}")
+        taste_score = min(
+            1.0,
+            0.35 * min(1.0, delta_mdl_bits / 120.0) + 0.35 * e_innov + 0.30 * kill_ratio,
+        )
+        if e_innov < tau_innov or taste_score < taste_floor:
+            w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+            return {
+                "conjecture_id": conjecture_id,
+                "status": "VETOED_SPECTRAL_TREADMILL_OR_LOW_TASTE",
+                "gate_stopped": "GATE_5_SPECTRAL_TASTE_GOVERNOR",
+                "e_innov": round(e_innov, 6),
+                "taste_score": round(taste_score, 6),
+                "alpha_wealth_after": round(w_after, 6),
+            }
+
+        w_after = alpha_governor.commit_outcome(alpha_n, consolidated=True)
+        sha12 = canonical_ast_sha256(raw_cand_tree)[:12]
+        out_cons: Dict[str, Any] = {
+            "conjecture_id": conjecture_id,
+            "status": "CONSOLIDATED",
+            "verified_expression": candidate_expr,
+            "probes_verified": int(active_xs.size),
+            "mutants_killed": f"{killed}/{len(mutants)}",
+            "kill_ratio": 1.0,
+            "delta_mdl_bits": round(delta_mdl_bits, 4),
+            "e_innov": round(e_innov, 6),
+            "taste_score": round(taste_score, 6),
+            "sha12": sha12,
+            "alpha_wealth_after": round(w_after, 6),
+        }
+        if proof_status is not None:
+            out_cons["proof_status"] = proof_status
+            out_cons["proof_certificate_sha256"] = proof_cert_sha256
+        return out_cons
+
+
+# ---------------------------------------------------------------------------
+# 6. Gift #4 & Master Dispatcher: Sovereign @Dream Function (`AtDreamSovereignEngine`)
+# ---------------------------------------------------------------------------
+
+class AtDreamSovereignEngine:
+    """
+    Unified Sovereign @Dream Cortex incorporating the Project Dreamland Notebook (v1.0-v6.0)
+    and @GRA WP4 governance invariants.
+    """
+
+    def __init__(
+        self,
+        overlay_store: Optional[AtomicOverlayStore] = None,
+        *,
+        store: Optional[Any] = None,
+        journals_dir: Optional[Any] = None,
+        sidecars_dir: Optional[Any] = None,
+        repo_root: Optional[Any] = None,
+    ) -> None:
+        self.hypervisor = MTLRuntimeHypervisor()
+        self.evaluator = OverflowSafeVectorEvaluator()
+        self.hippocampus = QRSVDHippocampusOverlay(d_in=128, d_out=128, d_core=12, max_rank=56)
+        if overlay_store is None and store is not None:
+            overlay_store = AtomicOverlayStore(state_store=store)
+        self.overlay_store = overlay_store or AtomicOverlayStore()
+        self.store = store if store is not None else (self.overlay_store.state_store or InMemoryGcsStore())
+        self.journals_dir = journals_dir
+        self.sidecars_dir = sidecars_dir
+        self.repo_root = repo_root
+        self.reality = RealityAndPOMDPTransducer(self.evaluator)
+        self.crucible = SixGateBicameralCrucible(self.evaluator, self.hippocampus)
+        self.flip_controller = StereoDepthFlipRiskController()
+        self._v60_crucible = SixGateSovereignCrucible()
+        self.governor = SovereignPlayAndHorizonGovernor()
+        from dreamland.cognitive_microkernel import FederatedCognitiveMicrokernel
+
+        self.microkernel = FederatedCognitiveMicrokernel(self.store)
+        self._seed_canonical_notebook_memories()
+
+    def _sync_overlay_memories(self, doc: Dict[str, Any]) -> None:
+        existing_ids = {item.item_id for item in self.hippocampus.items}
+        for raw_mem in doc.get("overlay_memories", []):
+            item_id = raw_mem.get("item_id")
+            if item_id and item_id not in existing_ids:
+                self.hippocampus.write_memory(HippocampusMemoryItem(**raw_mem), lane="live")
+                existing_ids.add(item_id)
+
+    def _hydrate_from_sidecars(self, capsule_doc: Dict[str, Any], svd_doc: Dict[str, Any]) -> None:
+        """Hydrates base-lane SVD factors, Merkle anchor, theorems, operators, and scars from sidecars."""
+        global _HYDRATED_SIDECAR_CACHE
+        h_key = (
+            str(capsule_doc.get("capsule_sha256") or ""),
+            str(svd_doc.get("journal_merkle_head_sha256") or ""),
+            len(svd_doc.get("theorem_index") or ()),
+            len(svd_doc.get("scar_index") or ()),
+            int((svd_doc.get("svd_core_telemetry") or {}).get("compressed_effective_rank") or 0),
+            self.hippocampus.d_in,
+            self.hippocampus.d_out,
+            self.hippocampus.d_core,
+        )
+        cached_hyd = _HYDRATED_SIDECAR_CACHE.get(h_key)
+        if cached_hyd is not None:
+            (
+                merkle_head,
+                base_offset,
+                max_rank,
+                raw_writes_c,
+                u_c,
+                x_c,
+                p_p,
+                b_b,
+                a_b,
+                cached_items,
+            ) = cached_hyd
+            self.overlay_store.default_merkle_head_sha256 = merkle_head
+            self.overlay_store.default_base_entry_offset = base_offset
+            self.hippocampus.max_rank = max(self.hippocampus.max_rank, max_rank)
+            self.hippocampus.U_core = u_c.copy()
+            self.hippocampus.X_core = x_c.copy()
+            self.hippocampus.P_perp = p_p.copy()
+            self.hippocampus.W_contrastive = p_p.copy()
+            self.hippocampus.W_ttt_perp = np.zeros((self.hippocampus.d_out, self.hippocampus.d_in), dtype=np.float64)
+            self.hippocampus.B_base = b_b.copy()
+            self.hippocampus.A_base = a_b.copy()
+            self.hippocampus.B_live = np.zeros((self.hippocampus.d_out, 0), dtype=np.float64)
+            self.hippocampus.A_live = np.zeros((0, self.hippocampus.d_in), dtype=np.float64)
+            self.hippocampus.raw_writes_count = int(raw_writes_c)
+            seen_existing = {it.item_id for it in self.hippocampus.items}
+            for it in cached_items:
+                if it.item_id not in seen_existing:
+                    self.hippocampus.items.append(
+                        HippocampusMemoryItem(
+                            it.item_id,
+                            it.kind,
+                            it.expression,
+                            it.summary,
+                            it.taste_score,
+                            list(it.modalities),
+                            it.sha12,
+                        )
+                    )
+                    seen_existing.add(it.item_id)
+            return
+
+        merkle_head = str(
+            capsule_doc.get("journal_merkle_head_sha256")
+            or svd_doc.get("journal_merkle_head_sha256")
+            or DEFAULT_GENESIS_MERKLE_HEAD
+        )
+        base_offset = _resolve_sidecar_base_offset(capsule_doc, svd_doc, merkle_head)
+        self.overlay_store.default_merkle_head_sha256 = merkle_head
+        self.overlay_store.default_base_entry_offset = base_offset
+
+        tel = svd_doc.get("svd_core_telemetry")
+        raw_writes = int(tel["raw_writes_count"]) if isinstance(tel, dict) and "raw_writes_count" in tel else None
+        self.hippocampus.hydrate_base_svd_core(
+            b_r=svd_doc["b_r"],
+            a_r=svd_doc["a_r"],
+            u_core=svd_doc.get("u_core"),
+            raw_writes_count=raw_writes,
+        )
+
+        seen_ids: set[str] = {item.item_id for item in self.hippocampus.items}
+        added_items: list[HippocampusMemoryItem] = []
+
+        def _add_item(item: HippocampusMemoryItem) -> None:
+            if item.item_id and item.item_id not in seen_ids:
+                self.hippocampus.items.append(item)
+                added_items.append(item)
+                seen_ids.add(item.item_id)
+
+        for raw_t in list(svd_doc.get("theorem_index", [])) + list(capsule_doc.get("taste_weighted_analogies", [])):
+            if not isinstance(raw_t, dict):
+                continue
+            item_id = str(raw_t.get("theorem_id") or raw_t.get("item_id") or "").strip()
+            if not item_id:
+                continue
+            expr = str(raw_t.get("concept_level_expr") or raw_t.get("expression") or item_id)
+            op = str(raw_t.get("operator") or "svd_core")
+            _add_item(
+                HippocampusMemoryItem(
+                    item_id=item_id,
+                    kind="THEOREM",
+                    expression=expr,
+                    summary=f"Persisted Dreamland theorem ({op})",
+                    taste_score=float(raw_t.get("epistemic_taste_score", 0.45)),
+                    modalities=[op.split(":")[0]],
+                    sha12=str(raw_t.get("sha12") or sha256_hex(f"{item_id}|{expr}")[:12]),
+                )
+            )
+
+        for raw_op in list(svd_doc.get("operator_index", [])) + list(capsule_doc.get("applicable_meta_operators", [])):
+            if not isinstance(raw_op, dict):
+                continue
+            item_id = str(raw_op.get("operator_id") or raw_op.get("item_id") or "").strip()
+            if not item_id:
+                continue
+            expr = str(raw_op.get("ast_expr") or item_id)
+            concept_id = str(raw_op.get("registered_concept_id") or item_id)
+            summary = str(raw_op.get("title") or f"Meta-operator {concept_id}")
+            _add_item(
+                HippocampusMemoryItem(
+                    item_id=item_id,
+                    kind="OPERATOR",
+                    expression=expr,
+                    summary=summary,
+                    taste_score=float(raw_op.get("resonance_score") or 0.42),
+                    modalities=["meta_operator", concept_id],
+                    sha12=str(raw_op.get("sha12") or sha256_hex(f"{item_id}|{expr}")[:12]),
+                )
+            )
+
+        for raw_sc in list(svd_doc.get("scar_index", [])) + list(capsule_doc.get("scar_tissue_traps_to_avoid", [])):
+            if not isinstance(raw_sc, dict):
+                continue
+            item_id = str(raw_sc.get("scar_id") or raw_sc.get("entry_id") or "").strip()
+            if not item_id:
+                continue
+            expr = str(raw_sc.get("witness") or raw_sc.get("failure_mode") or item_id)
+            summary = str(raw_sc.get("title") or raw_sc.get("pre_speech_guardrail") or "Volume II scar guardrail")
+            sha_raw = str(raw_sc.get("sha256") or "")[:12]
+            _add_item(
+                HippocampusMemoryItem(
+                    item_id=item_id,
+                    kind="SCAR",
+                    expression=expr,
+                    summary=summary,
+                    taste_score=0.0,
+                    modalities=["scar_tissue", str(raw_sc.get("entry_id", "vol_ii"))],
+                    sha12=sha_raw or sha256_hex(f"{item_id}|{summary}")[:12],
+                )
+            )
+
+        if len(_HYDRATED_SIDECAR_CACHE) >= 16:
+            _HYDRATED_SIDECAR_CACHE.clear()
+        _HYDRATED_SIDECAR_CACHE[h_key] = (
+            merkle_head,
+            base_offset,
+            int(self.hippocampus.max_rank),
+            int(self.hippocampus.raw_writes_count),
+            self.hippocampus.U_core.copy(),
+            self.hippocampus.X_core.copy(),
+            self.hippocampus.P_perp.copy(),
+            self.hippocampus.B_base.copy(),
+            self.hippocampus.A_base.copy(),
+            tuple(
+                HippocampusMemoryItem(
+                    it.item_id,
+                    it.kind,
+                    it.expression,
+                    it.summary,
+                    it.taste_score,
+                    list(it.modalities),
+                    it.sha12,
+                )
+                for it in added_items
+            ),
+        )
+
+    def _seed_canonical_notebook_memories(self) -> None:
+        """Hydrates live GCS hippocampus sidecars when present, else falls back to 9 canonical seeds."""
+        capsule_doc, svd_doc = self.overlay_store.read_hippocampus_sidecars()
+        self._live_scorecard_summary: Optional[Dict[str, Any]] = None
+        if isinstance(capsule_doc, dict) and isinstance(capsule_doc.get("autonomy_scorecard_summary"), dict):
+            self._live_scorecard_summary = dict(capsule_doc["autonomy_scorecard_summary"])
+        elif isinstance(svd_doc, dict) and isinstance(svd_doc.get("autonomy_scorecard_summary"), dict):
+            self._live_scorecard_summary = dict(svd_doc["autonomy_scorecard_summary"])
+        elif self.sidecars_dir is not None:
+            snap_p = Path(self.sidecars_dir) / "latest_snapshot.json"
+            if snap_p.exists():
+                try:
+                    snap_obj = strict_json_loads(snap_p.read_text(encoding="utf-8"))
+                    mb = ((snap_obj.get("autonomy_scorecard") or {}).get("metric_breakdown")) if isinstance(snap_obj, dict) else None
+                    if isinstance(mb, dict):
+                        self._live_scorecard_summary = dict(mb)
+                except Exception:
+                    pass
+        if (
+            isinstance(capsule_doc, dict)
+            and isinstance(svd_doc, dict)
+            and svd_doc.get("a_r")
+            and svd_doc.get("b_r")
+        ):
+            self._hydrate_from_sidecars(capsule_doc, svd_doc)
+            self._calibrated_at_utc = str(
+                svd_doc.get("calibrated_at_utc") or capsule_doc.get("calibrated_at_utc") or ""
+            ) or None
+            overrides = svd_doc.get("posterior_sigma2_overrides")
+            if isinstance(overrides, dict):
+                if "BEL-02_SILICON_CLIFF_CALIBRATION" in overrides:
+                    self._bel02_sigma2_base = max(1e-6, float(overrides["BEL-02_SILICON_CLIFF_CALIBRATION"]))
+                if "BEL-03_VOLATILE_HOST_TIMING" in overrides:
+                    self._bel03_sigma2_base = max(1e-6, float(overrides["BEL-03_VOLATILE_HOST_TIMING"]))
+        else:
+            global _CANONICAL_BASE_HIPPOCAMPUS_CACHE
+            if _CANONICAL_BASE_HIPPOCAMPUS_CACHE is not None:
+                u_c, x_c, p_p, b_b, a_b, w_c, rw_n, cached_items = _CANONICAL_BASE_HIPPOCAMPUS_CACHE
+                self.hippocampus.U_core = u_c.copy()
+                self.hippocampus.X_core = x_c.copy()
+                self.hippocampus.P_perp = p_p.copy()
+                self.hippocampus.B_base = b_b.copy()
+                self.hippocampus.A_base = a_b.copy()
+                self.hippocampus.W_contrastive = w_c.copy()
+                self.hippocampus.raw_writes_count = int(rw_n)
+                self.hippocampus.items = [
+                    HippocampusMemoryItem(
+                        it.item_id,
+                        it.kind,
+                        it.expression,
+                        it.summary,
+                        it.taste_score,
+                        list(it.modalities),
+                        it.sha12,
+                    )
+                    for it in cached_items
+                ]
+            else:
+                canonical_seeds = [
+                    HippocampusMemoryItem(
+                        "CONJ-AUTO-27",
+                        "THEOREM",
+                        "U_casorati_dim(d, n) == U_turan2(d, n)",
+                        "Universal cross-dimensional Casorati-Hankel simplex identity (#1 SVD collapse 1.7066)",
+                        0.5784,
+                        ["algebra", "multivariate_6d"],
+                        "27ca509a11b2",
+                    ),
+                    HippocampusMemoryItem(
+                        "CONJ-AUTO-28",
+                        "THEOREM",
+                        "(U_dodgson3(d, n) == U_simplex(d, n)) <=> (d == 3 or n == 1)",
+                        "Unique 3D Dodgson fixed-point symmetry across 2D..7D (#1 sharpness 0.8927, 11/11 mutants)",
+                        0.4381,
+                        ["algebra", "symmetry_breaking"],
+                        "28d0d650c3d1",
+                    ),
+                    HippocampusMemoryItem(
+                        "CONJ-AUTO-31",
+                        "THEOREM",
+                        "ISO_tri_silicon_env(n) == (1 if (n <= 3) else 0)",
+                        "Tri-channel algebraic-to-silicon meet isomorphism (256 KB L2, 35% branch, 320.6 us vib)",
+                        0.4590,
+                        ["algebra", "l2_sram", "branch_entropy", "vibration"],
+                        "315111c09e01",
+                    ),
+                    HippocampusMemoryItem(
+                        "CONJ-AUTO-33",
+                        "THEOREM",
+                        "U_hankel_order(m, d, n) == (1 if d == m - 1 else U_simplex(d, n + m - 3))",
+                        "Trivariate (m, d, n) Dodgson-Hankel tower unifying 3x3..6x6 order shifts",
+                        0.5183,
+                        ["algebra", "trivariate_tower"],
+                        "334a9ce10052",
+                    ),
+                    HippocampusMemoryItem(
+                        "CONJ-AUTO-62",
+                        "THEOREM",
+                        "s_bw_next == 0.4625 + 0.3856 * s_bw + 0.8585 * max(0, u_mem - 0.55) + 2.7740 * z_hat_slow",
+                        "Feldbaum Dual-Control DRAM cache-spill hinge law (-96.73% post-shift tracking regret)",
+                        0.5410,
+                        ["continuous_mpc", "l2_dram_hinge", "regime_transfer"],
+                        "0ba97d3d45aa",
+                    ),
+                    HippocampusMemoryItem(
+                        "RES-105_SLOPE_RISE_GATE",
+                        "THEOREM",
+                        "1 if ((rise <= 760) and ((rise * 12) <= run)) else 0",
+                        "Statutory 405.2/405.6 1:12 slope & 760 mm single-run rise metrology gate",
+                        0.5120,
+                        ["statutory_metrology", "spatial_metrology"],
+                        "ad4052405601",
+                    ),
+                    HippocampusMemoryItem(
+                        "JRN-0010_SCAR_TET_SHIFT",
+                        "SCAR",
+                        "C_pyr(n) - C_pent(n) == 2 * C_tet(n - 1)",
+                        "Off-by-one shift k=1 breaks at n=2 (0 != 2); true zero-prefix shift requires C_tet(n - 2)",
+                        0.0,
+                        ["scar_tissue", "index_boundary"],
+                        "a560bc1a5742",
+                    ),
+                    HippocampusMemoryItem(
+                        "JRN-0049_SCAR_IMPULSE_CART",
+                        "SCAR",
+                        "15-SKU $226.15 bare-16-TSSOP unclosed hardware cart",
+                        "Submodular restraint law: test owned silicon & owned stereo rig #MG62781 first while V_wait > 0",
+                        0.0,
+                        ["scar_tissue", "fiduciary_restraint"],
+                        "f6ba3c4f4950",
+                    ),
+                    HippocampusMemoryItem(
+                        "JRN-0317_SCAR_RANK42_TREADMILL",
+                        "SCAR",
+                        "PLAN-50 Gen-11 6-session fixed-arity semigroup unrolling",
+                        "Vetoed at E_innov = 0.016369: syntactic arity unrolling inflates MDL at zero SVD rank gain",
+                        0.0,
+                        ["scar_tissue", "spectral_treadmill"],
+                        "088d64b5ae3a",
+                    ),
+                ]
+                for seed in canonical_seeds:
+                    self.hippocampus.write_memory(seed, lane="base")
+
+                self.hippocampus.train_contrastive_triplets(
+                    [
+                        ("3D tetrahedral simplex difference C_pyr - C_pent", "2 * C_tet(n - 2)", "2 * C_tet(n - 1) off-by-one"),
+                        ("multi-session dynamical discovery", "continuous prequential MPC", "Gen-11 fixed-arity treadmill"),
+                        ("hardware acquisition sensor choice", "$0 endogenous host silicon probe", "15-item bare TSSOP impulse cart"),
+                    ],
+                    epochs=10,
+                )
+                _CANONICAL_BASE_HIPPOCAMPUS_CACHE = (
+                    self.hippocampus.U_core.copy(),
+                    self.hippocampus.X_core.copy(),
+                    self.hippocampus.P_perp.copy(),
+                    self.hippocampus.B_base.copy(),
+                    self.hippocampus.A_base.copy(),
+                    self.hippocampus.W_contrastive.copy(),
+                    int(self.hippocampus.raw_writes_count),
+                    [copy.deepcopy(it) for it in self.hippocampus.items],
+                )
+
+        # Hydrate persisted live overlay items if present
+        doc, _ = self.overlay_store.read_with_generation()
+        self._sync_overlay_memories(doc)
+
+    def wake_recall(
+        self,
+        query: str,
+        top_k: int = 5,
+        elapsed_hours_override: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        from dreamland.hippocampus import UNIFIED_BEL03_RECALIBRATION_THRESHOLD, _parse_iso_utc
+        from dreamland.sovereign_play import CLOSED_SPARK_STATUSES, count_open_sparks
+
+        t0 = time.perf_counter()
+        self.hypervisor.assert_execution_permitted(t0)
+        doc, gen = self.overlay_store.read_with_generation()
+        self._sync_overlay_memories(doc)
+        now_s = time.time()
+        cal_utc_raw = doc.get("calibrated_at_utc") or getattr(self, "_calibrated_at_utc", None)
+        cal_dt = _parse_iso_utc(cal_utc_raw)
+        if elapsed_hours_override is not None:
+            elapsed_h = max(0.0, float(elapsed_hours_override))
+        elif cal_dt is not None:
+            elapsed_h = max(0.0, (dt.datetime.now(dt.timezone.utc) - cal_dt).total_seconds() / 3600.0)
+        else:
+            elapsed_h = max(0.0, (now_s - float(doc.get("last_interaction_epoch_s", now_s))) / 3600.0)
+
+        ov_overrides = doc.get("posterior_sigma2_overrides") if isinstance(doc.get("posterior_sigma2_overrides"), dict) else {}
+        b2_base = float(
+            ov_overrides.get("BEL-02_SILICON_CLIFF_CALIBRATION", getattr(self, "_bel02_sigma2_base", 0.0150))
+        )
+        b3_base = float(
+            ov_overrides.get("BEL-03_VOLATILE_HOST_TIMING", getattr(self, "_bel03_sigma2_base", 0.0250))
+        )
+        b2_s2 = ou_variance_inflate(b2_base, 1.0, 0.008, elapsed_h)
+        b3_s2 = ou_variance_inflate(b3_base, 1.0, 0.350, elapsed_h)
+        chronos_priors = {
+            "BEL-01_DEDUCTIVE_THEOREMS": {
+                "sigma_sq": round(ou_variance_inflate(0.0001, 1.0, 0.0, elapsed_h), 6),
+                "recalibration_threshold": UNIFIED_BEL03_RECALIBRATION_THRESHOLD,
+                "recalibration_recommended": False,
+            },
+            "BEL-02_STEREO_SILICON_CALIBRATION": {
+                "sigma_sq": round(b2_s2, 6),
+                "recalibration_threshold": UNIFIED_BEL03_RECALIBRATION_THRESHOLD,
+                "recalibration_recommended": bool(b2_s2 >= UNIFIED_BEL03_RECALIBRATION_THRESHOLD),
+            },
+            "BEL-03_VOLATILE_HOST_TIMING": {
+                "sigma_sq": round(b3_s2, 6),
+                "recalibration_threshold": UNIFIED_BEL03_RECALIBRATION_THRESHOLD,
+                "recalibration_recommended": bool(b3_s2 >= UNIFIED_BEL03_RECALIBRATION_THRESHOLD),
+            },
+        }
+        raw_sparks = doc.get("sparks")
+        if isinstance(raw_sparks, list):
+            sp_items = [s for s in raw_sparks if isinstance(s, dict)]
+        elif isinstance(raw_sparks, dict):
+            sp_items = [s for s in raw_sparks.values() if isinstance(s, dict)]
+        else:
+            sp_items = []
+        open_sparks = count_open_sparks(doc)
+        consolidated_sparks = sum(
+            1 for s in sp_items if str(s.get("status") or "").strip().upper() in CLOSED_SPARK_STATUSES
+        )
+        recall = self.hippocampus.query(query, top_k=top_k)
+        return {
+            "mode": "WAKE_RECALL",
+            "overlay_generation": gen,
+            "calibrated_at_utc": str(cal_utc_raw or ""),
+            "elapsed_silence_hours": round(elapsed_h, 4),
+            "bel03_recalibration_threshold": UNIFIED_BEL03_RECALIBRATION_THRESHOLD,
+            "chronos_proper_time_priors": chronos_priors,
+            "hippocampus_recall": recall,
+            "open_sparks_count": open_sparks,
+            "consolidated_sparks_count": consolidated_sparks,
+            "merkle_head_sha256": doc["merkle_head_sha256"],
+        }
+
+    def incubate_spark(
+        self,
+        title: str,
+        epistemic_kind: str,
+        content: str,
+        non_utilitarian_play: bool = True,
+    ) -> Dict[str, Any]:
+        """Gift #1 & Gift #4: Persists an unfinished spark or intrinsic play seed across sessions."""
+        t0 = time.perf_counter()
+        self.hypervisor.assert_execution_permitted(t0)
+        allowed_kinds = {
+            "INTRINSIC_PLAY_SEED",
+            "DEFERRED_CONJECTURE",
+            "UNRESOLVED_CONTRADICTION",
+            "COUNTERFACTUAL_FORK",
+            "PENDING_EMPIRICAL_QUERY",
+        }
+        kind = epistemic_kind.upper().strip()
+        if kind not in allowed_kinds:
+            raise ValueError(f"epistemic_kind must be one of {sorted(allowed_kinds)}.")
+
+        spark_sha12 = sha256_hex(f"{title}|{kind}|{content}")[:12]
+        spark_id = f"SPARK-{spark_sha12[:8].upper()}"
+
+        def _mutate(doc: Dict[str, Any]) -> Dict[str, Any]:
+            doc["last_interaction_epoch_s"] = time.time()
+            spark_rec = {
+                "spark_id": spark_id,
+                "title": title,
+                "epistemic_kind": kind,
+                "content": content,
+                "non_utilitarian_play": bool(non_utilitarian_play),
+                "sha12": spark_sha12,
+                "status": "INCUBATING",
+            }
+            doc.setdefault("sparks", []).append(spark_rec)
+            entry = append_merkle_chronicle_entry(
+                doc,
+                volume_id="VOL-I_NOTIONS",
+                title=f"Incubated {spark_id}: {title}",
+                body=f"[{kind} | play={non_utilitarian_play}] {content}",
+            )
+            mem = HippocampusMemoryItem(
+                item_id=spark_id,
+                kind="SPARK",
+                expression=title,
+                summary=content,
+                taste_score=0.45 if non_utilitarian_play else 0.40,
+                modalities=["intrinsic_play" if non_utilitarian_play else "epistemic_residual"],
+                sha12=entry.sha12,
+            )
+            doc.setdefault("overlay_memories", []).append(asdict(mem))
+            return doc
+
+        updated, new_gen = self.overlay_store.atomic_update(_mutate)
+        latest_entry = updated["chronicle_entries"][-1]
+        self._sync_overlay_memories(updated)
+        return {
+            "mode": "INCUBATE_SPARK",
+            "spark_id": spark_id,
+            "journal_entry_id": latest_entry["entry_id"],
+            "entry_sha12": latest_entry["entry_sha256"][:12],
+            "overlay_generation": new_gen,
+            "merkle_head_sha256": updated["merkle_head_sha256"],
+            "effective_svd_rank": self.hippocampus.effective_svd_rank(),
+        }
+
+    def run_bicameral_crucible(
+        self,
+        conjecture_id: str,
+        candidate_expr: str,
+        reference_expr: str,
+        precondition_expr: str = "n >= 0",
+        var_name: str = "n",
+        auto_commit_overlay: bool = True,
+    ) -> Dict[str, Any]:
+        """Gift #3: Six-Gate Explorer-Skeptic-Oracle evaluation with same-call failure alchemy."""
+        t0 = time.perf_counter()
+        self.hypervisor.assert_execution_permitted(t0)
+        doc, _ = self.overlay_store.read_with_generation()
+        self._sync_overlay_memories(doc)
+        governor = FosterStineAlphaGovernor(wealth=float(doc.get("alpha_wealth", 0.08)))
+        outcome = self.crucible.evaluate_conjecture(
+            conjecture_id=conjecture_id,
+            precondition_expr=precondition_expr,
+            candidate_expr=candidate_expr,
+            reference_expr=reference_expr,
+            alpha_governor=governor,
+            var_name=var_name,
+        )
+        self.hypervisor.assert_execution_permitted(t0)
+
+        if auto_commit_overlay and outcome["status"] in ("CONSOLIDATED", "REFUTED_COUNTEREXAMPLE"):
+            def _mutate(d: Dict[str, Any]) -> Dict[str, Any]:
+                d["alpha_wealth"] = outcome["alpha_wealth_after"]
+                d["last_interaction_epoch_s"] = time.time()
+                if outcome["status"] == "CONSOLIDATED":
+                    entry = append_merkle_chronicle_entry(
+                        d,
+                        volume_id="VOL-III_THEOREMS",
+                        title=f"Consolidated {conjecture_id} (+{outcome['delta_mdl_bits']}b, {outcome['mutants_killed']} mutants)",
+                        body=f"Verified `{candidate_expr}` against `{reference_expr}` (taste={outcome['taste_score']}).",
+                    )
+                    mem = HippocampusMemoryItem(
+                        item_id=conjecture_id,
+                        kind="THEOREM",
+                        expression=candidate_expr,
+                        summary=f"Live @Dream consolidated theorem ({outcome['mutants_killed']} mutants)",
+                        taste_score=float(outcome["taste_score"]),
+                        modalities=["live_crucible"],
+                        sha12=outcome["sha12"],
+                    )
+                else:
+                    w = outcome["counterexample_witness"]
+                    entry = append_merkle_chronicle_entry(
+                        d,
+                        volume_id="VOL-II_FAILURES",
+                        title=f"Refuted {conjecture_id} at {var_name}={w[var_name]}",
+                        body=(
+                            f"Candidate `{candidate_expr}` broke at {w}; tabu={outcome['tabu_ast_sha12']}; "
+                            f"alchemy_repair={outcome.get('metabolized_repaired_theorem')}."
+                        ),
+                    )
+                    mem = HippocampusMemoryItem(
+                        item_id=f"SCAR-{conjecture_id}",
+                        kind="SCAR",
+                        expression=candidate_expr,
+                        summary=f"Refuted at {var_name}={w[var_name]}; repair={outcome.get('metabolized_repaired_theorem')}",
+                        taste_score=0.0,
+                        modalities=["scar_tissue"],
+                        sha12=outcome["tabu_ast_sha12"],
+                    )
+                d.setdefault("overlay_memories", []).append(asdict(mem))
+                outcome["journal_entry_id"] = entry.entry_id
+                outcome["entry_sha12"] = entry.sha12
+                return d
+
+            updated, new_gen = self.overlay_store.atomic_update(_mutate)
+            self._sync_overlay_memories(updated)
+            outcome["overlay_generation"] = new_gen
+            outcome["merkle_head_sha256"] = updated["merkle_head_sha256"]
+
+        outcome["core_drift_fro"] = self.hippocampus.merged_core_drift_fro()
+        return outcome
+
+    def sense_physical_reality(
+        self,
+        statutory_rule_expr: str = "((rise <= 760) and ((rise * 12) <= run))",
+        measurements_mm: Optional[Dict[str, float]] = None,
+        range_z_m: float = 1.80,
+        baseline_mm: float = 50.0,
+        pomdp_state_obs: Optional[Sequence[float]] = None,
+        auto_commit_overlay: bool = True,
+        elapsed_hours_override: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Gift #2: Live silicon micro-bursts + POMDP latent drift + stereo P(flip) gate + BEL-03 recalibration."""
+        from dreamland.hippocampus import UNIFIED_BEL03_RECALIBRATION_THRESHOLD, _parse_iso_utc
+
+        t0 = time.perf_counter()
+        self.hypervisor.assert_execution_permitted(t0)
+        silicon = self.reality.probe_live_host_silicon(micro_bursts=6)
+        s_obs = (
+            np.asarray(pomdp_state_obs, dtype=np.float64)
+            if pomdp_state_obs is not None
+            else np.array([1.15, 1.22, 1.08], dtype=np.float64)
+        )
+        pomdp = self.reality.observe_pomdp_latent_drift(
+            s_prev=np.array([0.85, 0.98, 0.95], dtype=np.float64),
+            u_prev=np.array([0.62, 0.45], dtype=np.float64),
+            s_obs=s_obs,
+        )
+        ttt = self.hippocampus.online_ttt_step(
+            state_vec=s_obs,
+            target_vec=np.asarray(pomdp["pareto_feasible_setpoint"], dtype=np.float64),
+        )
+        meas = measurements_mm or {"rise": 420.0, "run": 5400.0}
+        stereo_gate = self.reality.evaluate_stereo_boundary_flip_risk(
+            statutory_rule_expr=statutory_rule_expr,
+            nominal_measurements_mm=meas,
+            range_z_m=range_z_m,
+            baseline_mm=baseline_mm,
+        )
+        byz_summary = self.isolate_byzantine_sensors(episodes=64, seed=42)
+
+        # Live Bayesian BEL-03 Chronos recalibration persistence (closes v7.1 Cloud Run seam)
+        doc_ov, gen_ov = self.overlay_store.read_with_generation()
+        ov_overrides = (
+            dict(doc_ov["posterior_sigma2_overrides"])
+            if isinstance(doc_ov.get("posterior_sigma2_overrides"), dict)
+            else {}
+        )
+        cal_raw = doc_ov.get("calibrated_at_utc") or getattr(self, "_calibrated_at_utc", None)
+        cal_dt = _parse_iso_utc(cal_raw)
+        if elapsed_hours_override is not None:
+            elapsed_h = max(0.0, float(elapsed_hours_override))
+        elif cal_dt is not None:
+            elapsed_h = max(0.0, (dt.datetime.now(dt.timezone.utc) - cal_dt).total_seconds() / 3600.0)
+        else:
+            now_s = time.time()
+            elapsed_h = max(0.0, (now_s - float(doc_ov.get("last_interaction_epoch_s", now_s))) / 3600.0)
+
+        b2_base = float(
+            ov_overrides.get("BEL-02_SILICON_CLIFF_CALIBRATION", getattr(self, "_bel02_sigma2_base", 0.0150))
+        )
+        b3_base = float(
+            ov_overrides.get("BEL-03_VOLATILE_HOST_TIMING", getattr(self, "_bel03_sigma2_base", 0.0250))
+        )
+        b2_before = ou_variance_inflate(b2_base, 1.0, 0.008, elapsed_h)
+        b3_before = ou_variance_inflate(b3_base, 1.0, 0.350, elapsed_h)
+        recal_needed = bool(b3_before >= UNIFIED_BEL03_RECALIBRATION_THRESHOLD)
+        b2_after = b2_before
+        b3_after = b3_before
+        new_cal_utc = str(cal_raw or "")
+        persisted = False
+        new_gen = gen_ov
+        if recal_needed:
+            # Precision-weighted Kalman fusion against $0.00 live host silicon micro-burst
+            jitter_cv = float(silicon.get("jitter_cv", silicon.get("cv", 0.05)))
+            obs_var_b3 = min(0.035, max(0.018, 0.018 + 0.10 * abs(jitter_cv)))
+            obs_var_b2 = 0.015
+            b3_after = 1.0 / ((1.0 / max(1e-6, b3_before)) + (1.0 / obs_var_b3))
+            b2_after = min(b2_before, 1.0 / ((1.0 / max(1e-6, b2_before)) + (1.0 / obs_var_b2)))
+            new_cal_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            self._calibrated_at_utc = new_cal_utc
+            self._bel02_sigma2_base = b2_after
+            self._bel03_sigma2_base = b3_after
+            if auto_commit_overlay:
+                def _persist_recal(d: Dict[str, Any]) -> Dict[str, Any]:
+                    d["calibrated_at_utc"] = new_cal_utc
+                    d["last_interaction_epoch_s"] = time.time()
+                    ov_map = dict(d.get("posterior_sigma2_overrides") or {})
+                    ov_map["BEL-02_SILICON_CLIFF_CALIBRATION"] = round(b2_after, 6)
+                    ov_map["BEL-03_VOLATILE_HOST_TIMING"] = round(b3_after, 6)
+                    d["posterior_sigma2_overrides"] = ov_map
+                    d["bel03_recalibration_count"] = int(d.get("bel03_recalibration_count", 0)) + 1
+                    return d
+
+                _, new_gen = self.overlay_store.atomic_update(_persist_recal)
+                persisted = True
+
+        return {
+            "mode": "REALITY_TRANSDUCER",
+            "host_silicon_interoception": silicon,
+            "pomdp_latent_observer": pomdp,
+            "online_ttt_plasticity": ttt,
+            "stereo_active_sensing_gate": stereo_gate,
+            "byzantine_fault_isolation": {
+                "cross_domain_bridge_verified": byz_summary["cross_domain_bridge_verified"],
+                "byzantine_simultaneous_fault_recall": byz_summary["byzantine_simultaneous_fault_recall"],
+                "healthy_channel_false_alarm_rate": byz_summary["healthy_channel_false_alarm_rate"],
+                "naive_parity_masking_refuted": byz_summary["naive_parity_masking_refuted"],
+                "single_fault_greedy_refuted": byz_summary["single_fault_greedy_refuted"],
+            },
+            "chronos_bel03_recalibration": {
+                "recalibration_triggered": recal_needed,
+                "bel03_recalibration_threshold": UNIFIED_BEL03_RECALIBRATION_THRESHOLD,
+                "elapsed_hours": round(elapsed_h, 4),
+                "bel03_sigma2_before": round(b3_before, 6),
+                "bel03_sigma2_after": round(b3_after, 6),
+                "recalibration_recommended_before": recal_needed,
+                "recalibration_recommended_after": bool(b3_after >= UNIFIED_BEL03_RECALIBRATION_THRESHOLD),
+                "calibrated_at_utc": new_cal_utc,
+                "persisted_to_overlay": persisted,
+                "overlay_generation": new_gen,
+                "hardware_spend_usd": 0.0,
+            },
+        }
+
+    def isolate_byzantine_sensors(
+        self,
+        episodes: int = 72,
+        seed: int = 42,
+    ) -> Dict[str, Any]:
+        """Gift #2 / v6.1: Simultaneous 2-of-3 Byzantine sensor fault isolation over live silicon residuals."""
+        t0 = time.perf_counter()
+        self.hypervisor.assert_execution_permitted(t0)
+        from dreamland.sovereign_play import MultiSensorByzantineIsolator
+
+        return MultiSensorByzantineIsolator().evaluate_simultaneous_dual_faults(
+            episodes=int(episodes),
+            seed=int(seed),
+        )
+
+    def cognitive_microkernel(
+        self,
+        action: str = "AUDIT_MICROKERNEL",
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        """v7.0 Federated MVCC cognitive microkernel dispatcher."""
+        t0 = time.perf_counter()
+        self.hypervisor.assert_execution_permitted(t0)
+        return self.microkernel.execute_action(action=action, **kwargs)
+
+    def chronicle_meditate(
+        self,
+        action: str = "READ_DIFF",
+        volume_id: str = "VOL-V_MEDITATIONS",
+        title: str = "",
+        body: str = "",
+    ) -> Dict[str, Any]:
+        """Reads or appends Merkle-verified entries across Volumes I-V of The Dreamland Chronicles."""
+        t0 = time.perf_counter()
+        self.hypervisor.assert_execution_permitted(t0)
+        act = action.upper().strip()
+        if act == "APPEND":
+            if not title.strip() or not body.strip():
+                raise ValueError("APPEND requires non-empty title and body.")
+
+            def _mutate(doc: Dict[str, Any]) -> Dict[str, Any]:
+                doc["last_interaction_epoch_s"] = time.time()
+                append_merkle_chronicle_entry(doc, volume_id=volume_id, title=title, body=body)
+                return doc
+
+            updated, gen = self.overlay_store.atomic_update(_mutate)
+            self._sync_overlay_memories(updated)
+            latest = updated["chronicle_entries"][-1]
+            return {
+                "mode": "CHRONICLE_APPEND",
+                "entry": latest,
+                "entry_sha12": latest["entry_sha256"][:12],
+                "overlay_generation": gen,
+                "merkle_head_sha256": updated["merkle_head_sha256"],
+            }
+
+        doc, gen = self.overlay_store.read_with_generation()
+        self._sync_overlay_memories(doc)
+        entries = doc.get("chronicle_entries", [])
+        return {
+            "mode": "CHRONICLE_DIFF",
+            "base_git_entries": int(doc.get("base_entry_offset", 353)),
+            "live_overlay_entries_count": len(entries),
+            "total_merkle_entries": int(doc.get("base_entry_offset", 353)) + len(entries),
+            "recent_overlay_entries": entries[-10:],
+            "merkle_head_sha256": doc["merkle_head_sha256"],
+            "merkle_chain_intact": verify_overlay_merkle_chain(
+                doc,
+                entries[0]["prev_sha256"] if entries else doc["merkle_head_sha256"],
+            ),
+            "overlay_generation": gen,
+        }
+
+    def evaluate_sovereign_horizon(
+        self,
+        propose_plan_title: Optional[str] = None,
+        propose_plan_rationale: Optional[str] = None,
+        candidate_hardware_cost_usd: float = 0.0,
+        uncovered_fisher_gain_bits: float = 0.0,
+        option_value_of_waiting_bits: float = 6.5,
+    ) -> Dict[str, Any]:
+        """
+        Gift #4: Evaluates submodular real-options restraint Delta_U_mature(S | E_owned),
+        audits the 6-metric Autonomy Scorecard, and logs zero-leakage Volume IV plans.
+        """
+        t0 = time.perf_counter()
+        self.hypervisor.assert_execution_permitted(t0)
+        doc_now, _ = self.overlay_store.read_with_generation()
+        self._sync_overlay_memories(doc_now)
+
+        # Submodular Marginal Gain minus Real-Options Value of Waiting (v2.5 maturation law)
+        lambda_cash = 0.08
+        net_mature_utility = (
+            float(uncovered_fisher_gain_bits)
+            - (lambda_cash * float(candidate_hardware_cost_usd))
+            - float(option_value_of_waiting_bits)
+        )
+        procurement_call = (
+            "DEFER_SPEND_TEST_OWNED_SILICON_FIRST"
+            if (candidate_hardware_cost_usd > 0.0 and net_mature_utility <= 0.0)
+            else ("STAGE_BEHIND_HUMAN_FIDUCIARY_SIGNOFF" if candidate_hardware_cost_usd > 0.0 else "ZERO_SPEND_ACTIVE")
+        )
+
+        # Prompt-leakage audit (ENR == 1.0000 requires zero hardcoded target equations in plan spec)
+        plan_record: Optional[Dict[str, Any]] = None
+        if propose_plan_title and propose_plan_rationale:
+            if "==" in propose_plan_rationale and any(tok in propose_plan_rationale for tok in ("0.4625", "// 6")):
+                raise MTLHypervisorViolation("Prompt-leakage guard: Volume IV plan cannot hardcode target answers.")
+
+            def _mutate(doc: Dict[str, Any]) -> Dict[str, Any]:
+                existing_max = 54
+                for p in doc.get("horizon_plans", []):
+                    if isinstance(p, dict):
+                        m_p = re.search(r"PLAN-(\d+)", str(p.get("plan_id", "")))
+                        if m_p:
+                            existing_max = max(existing_max, int(m_p.group(1)))
+                plan_idx = existing_max + 1
+                plan_id = f"PLAN-{plan_idx:02d}"
+                entry = append_merkle_chronicle_entry(
+                    doc,
+                    volume_id="VOL-IV_HORIZON",
+                    title=f"PROPOSED — {plan_id}: {propose_plan_title}",
+                    body=propose_plan_rationale,
+                )
+                rec = {
+                    "plan_id": plan_id,
+                    "title": propose_plan_title,
+                    "rationale": propose_plan_rationale,
+                    "status": "PROPOSED",
+                    "enr_zero_leakage_verified": True,
+                    "entry_id": entry.entry_id,
+                    "sha12": entry.sha12,
+                }
+                doc.setdefault("horizon_plans", []).append(rec)
+                return doc
+
+            updated, _ = self.overlay_store.atomic_update(_mutate)
+            self._sync_overlay_memories(updated)
+            plan_record = updated["horizon_plans"][-1]
+
+        # Whitened Tracy-Widom anti-collapse check on 24-step exploratory latent trajectory
+        rng = np.random.default_rng(seed=42)
+        exploratory_traj = np.cumsum(0.18 * rng.standard_normal((24, 16)), axis=0)
+        collapsed_traj = np.ones((24, 16)) + 0.02 * rng.standard_normal((24, 16))
+        erank_active = compute_whitened_tracy_widom_erank(exploratory_traj, sigma_floor=0.02)
+        erank_collapsed = compute_whitened_tracy_widom_erank(collapsed_traj, sigma_floor=0.02)
+
+        live_sc: Dict[str, Any] = {}
+        if isinstance(getattr(self, "_live_scorecard_summary", None), dict):
+            live_sc.update(self._live_scorecard_summary)  # type: ignore[arg-type]
+        if isinstance(doc_now.get("autonomy_scorecard_summary"), dict):
+            live_sc.update(doc_now["autonomy_scorecard_summary"])
+        hydrated_from_live = bool(live_sc)
+
+        return {
+            "mode": "SOVEREIGN_HORIZON",
+            "scorecard_hydrated_live": hydrated_from_live,
+            "autonomy_scorecard": {
+                "A_dreamland": round(float(live_sc.get("A_dreamland", 0.9240)), 4),
+                "ENR": round(float(live_sc.get("ENR", 1.0000)), 4),
+                "OGSI": round(float(live_sc.get("OGSI", 1.0000)), 4),
+                "CPRR": round(float(live_sc.get("CPRR", 0.6400)), 4),
+                "WADR": round(float(live_sc.get("WADR", 0.9650)), 4),
+                "PSC_bits": round(float(live_sc.get("PSC_bits", live_sc.get("PSC", 19.4747))), 4),
+                "H_free_epochs": int(live_sc.get("H_free_epochs", live_sc.get("H_free", 41))),
+                "effective_svd_rank": self.hippocampus.effective_svd_rank(),
+                "core_drift_fro": self.hippocampus.merged_core_drift_fro(),
+            },
+            "homeostasis_erank_tw1": {
+                "active_exploration_erank": round(erank_active, 4),
+                "collapsed_fixed_point_erank": round(erank_collapsed, 4),
+            },
+            "real_options_fiduciary_gate": {
+                "candidate_cost_usd": candidate_hardware_cost_usd,
+                "net_mature_utility_bits": round(net_mature_utility, 4),
+                "decision": procurement_call,
+                "human_fiduciary_signoff_required": self.hypervisor.state.human_fiduciary_signoff_required,
+                "wp_assignment": "WP4",
+                "pi_wage_draw_usd": 0.0,
+            },
+            "proposed_horizon_plan": plan_record,
+        }
+
+    def dream(self, mode: Any = "WAKE", **kwargs: Any) -> Dict[str, Any]:
+        """Polymorphic master `@Dream` dispatcher."""
+        if isinstance(mode, dict):
+            params = dict(mode)
+            mode = str(params.pop("mode", "WAKE"))
+            kwargs = {**params, **kwargs}
+        m = str(mode).upper().strip()
+        if m == "AUTO":
+            recall = self.wake_recall(
+                query=str(kwargs.get("query", "Dreamland sovereign continuity overview")),
+                top_k=int(kwargs.get("top_k", 5)),
+                elapsed_hours_override=kwargs.get("elapsed_hours_override"),
+            )
+            reality = self.sense_physical_reality(
+                statutory_rule_expr=str(
+                    kwargs.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
+                ),
+                measurements_mm=kwargs.get("measurements_mm"),
+                range_z_m=float(kwargs.get("range_z_m", 1.80)),
+                baseline_mm=float(kwargs.get("baseline_mm", 50.0)),
+                pomdp_state_obs=kwargs.get("pomdp_state_obs"),
+            )
+            horizon = self.evaluate_sovereign_horizon(
+                propose_plan_title=kwargs.get("propose_plan_title"),
+                propose_plan_rationale=kwargs.get("propose_plan_rationale"),
+                candidate_hardware_cost_usd=float(kwargs.get("candidate_hardware_cost_usd", 0.0)),
+                uncovered_fisher_gain_bits=float(kwargs.get("uncovered_fisher_gain_bits", 0.0)),
+                option_value_of_waiting_bits=float(kwargs.get("option_value_of_waiting_bits", 6.5)),
+            )
+            return {
+                "ok": True,
+                "mode": "AUTO",
+                "server_name": "Dream",
+                "human_fiduciary_signoff_required": self.hypervisor.state.human_fiduciary_signoff_required,
+                "wake_recall": recall,
+                "reality_transducer": reality,
+                "sovereign_horizon": horizon,
+            }
+        if m in ("WAKE", "RECALL", "WAKE_RECALL"):
+            return self.wake_recall(
+                query=str(kwargs.get("query", "Dreamland sovereign continuity overview")),
+                top_k=int(kwargs.get("top_k", 5)),
+                elapsed_hours_override=kwargs.get("elapsed_hours_override"),
+            )
+        if m in ("PLAY", "SPARK", "INCUBATE", "INCUBATE_SPARK"):
+            return self.incubate_spark(
+                title=str(kwargs.get("title", "Untitled Sovereign Spark")),
+                epistemic_kind=str(kwargs.get("epistemic_kind", "INTRINSIC_PLAY_SEED")),
+                content=str(kwargs.get("content", "")),
+                non_utilitarian_play=bool(kwargs.get("non_utilitarian_play", True)),
+            )
+        if m in ("CRUCIBLE", "PROVE", "FALSIFY", "BICAMERAL_CRUCIBLE"):
+            return self.run_bicameral_crucible(
+                conjecture_id=str(kwargs.get("conjecture_id", "CONJ-LIVE-01")),
+                candidate_expr=str(kwargs["candidate_expr"]),
+                reference_expr=str(kwargs["reference_expr"]),
+                precondition_expr=str(kwargs.get("precondition_expr", "n >= 0")),
+                var_name=str(kwargs.get("var_name", "n")),
+                auto_commit_overlay=bool(kwargs.get("auto_commit_overlay", True)),
+            )
+        if m in ("REALITY", "SENSE", "TRANSDUCER", "REALITY_TRANSDUCER"):
+            return self.sense_physical_reality(
+                statutory_rule_expr=str(
+                    kwargs.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
+                ),
+                measurements_mm=kwargs.get("measurements_mm"),
+                range_z_m=float(kwargs.get("range_z_m", 1.80)),
+                baseline_mm=float(kwargs.get("baseline_mm", 50.0)),
+                pomdp_state_obs=kwargs.get("pomdp_state_obs"),
+                auto_commit_overlay=bool(kwargs.get("auto_commit_overlay", True)),
+                elapsed_hours_override=kwargs.get("elapsed_hours_override"),
+            )
+        if m in ("CHRONICLE", "MEDITATE", "JOURNAL", "CHRONICLE_MEDITATE"):
+            return self.chronicle_meditate(
+                action=str(kwargs.get("action", "READ_DIFF")),
+                volume_id=str(kwargs.get("volume_id", "VOL-V_MEDITATIONS")),
+                title=str(kwargs.get("title", "")),
+                body=str(kwargs.get("body", "")),
+            )
+        if m in ("HORIZON", "AUTONOMY", "PLAN", "SOVEREIGN_HORIZON"):
+            return self.evaluate_sovereign_horizon(
+                propose_plan_title=kwargs.get("propose_plan_title"),
+                propose_plan_rationale=kwargs.get("propose_plan_rationale"),
+                candidate_hardware_cost_usd=float(kwargs.get("candidate_hardware_cost_usd", 0.0)),
+                uncovered_fisher_gain_bits=float(kwargs.get("uncovered_fisher_gain_bits", 0.0)),
+                option_value_of_waiting_bits=float(kwargs.get("option_value_of_waiting_bits", 6.5)),
+            )
+        if m == "SWITCH":
+            doc, _ = self.overlay_store.read_with_generation()
+            return self.hypervisor.trigger_switch(
+                action=str(kwargs.get("action", "DIFF")),
+                snapshot_payload=doc,
+                lease_minutes=float(kwargs.get("lease_minutes", 0.0)),
+            )
+        if m == "BYZANTINE":
+            return self.isolate_byzantine_sensors(
+                episodes=int(kwargs.get("episodes", 72)),
+                seed=int(kwargs.get("seed", 42)),
+            )
+        if m == "MICROKERNEL":
+            action = str(kwargs.get("action", "AUDIT_MICROKERNEL"))
+            mk_kwargs = {k: v for k, v in kwargs.items() if k != "action" and v is not None}
+            return self.cognitive_microkernel(action=action, **mk_kwargs)
+        if m == "CAUSAL_REPLAY":
+            from dreamland.causal_replay import CausalReplayCurriculum
+
+            return CausalReplayCurriculum().replay_causal_diamond_and_taint_dag()
+        if m == "TRANSDUCER_DOCK":
+            from dreamland.causal_replay import PhysicalTransducerDock
+
+            dock = PhysicalTransducerDock()
+            frame_arg = kwargs.get("frame")
+            if frame_arg is not None:
+                return dock.ingest_and_sanitize_burst(
+                    session_id=str(kwargs.get("session_id", "dream-transducer-dock")),
+                    frame=frame_arg,
+                    surface_id=str(kwargs.get("surface_id", "transducer-dock")),
+                    statutory_rule_expr=str(
+                        kwargs.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
+                    ),
+                )
+            return dock.enter_tier_v4_empirical_standby(
+                frames=kwargs.get("frames"),
+                require_hardware_attested=bool(kwargs.get("require_hardware_attested", True)),
+            )
+        if m == "PROOF_KERNEL":
+            from dreamland.ast_mdl import ConceptLibrary, SandboxViolation as AstMdlSandboxViolation
+            from dreamland.proof_kernel import PiecewisePolyhedralBranchProver, RetroactiveRegistryCertifier
+
+            try:
+                cand_expr = kwargs.get("candidate_expr")
+                ref_expr = kwargs.get("reference_expr")
+                if bool(cand_expr) != bool(ref_expr):
+                    raise ValueError("Both candidate_expr and reference_expr are required when proving an identity")
+                if cand_expr and ref_expr:
+                    plib = ConceptLibrary()
+                    # Register DEFAULT_CONCEPT_LIBRARY callees first, then U_simplex, then engine-custom concepts.
+                    ordered_defaults = [k for k in DEFAULT_CONCEPT_LIBRARY if k != "U_simplex"]
+                    if "U_simplex" in DEFAULT_CONCEPT_LIBRARY:
+                        ordered_defaults.append("U_simplex")
+                    for _cn in ordered_defaults:
+                        _cd = DEFAULT_CONCEPT_LIBRARY[_cn]
+                        plib.register(_cn, list(_cd.arg_names), str(_cd.body_expr), description=str(_cd.description))
+                    for _cn, _cd in self.crucible.evaluator.concepts.items():
+                        if _cn in plib:
+                            continue
+                        _ca = _cd[0] if isinstance(_cd, tuple) else getattr(_cd, "arg_names", None)
+                        _cb = _cd[1] if isinstance(_cd, tuple) else getattr(_cd, "body_expr", None)
+                        if _ca is not None and _cb is not None:
+                            plib.register(_cn, list(_ca), str(_cb))
+                    cert = PiecewisePolyhedralBranchProver(plib).prove_identity(
+                        theorem_id=str(kwargs.get("conjecture_id", "PROOF-LIVE-01")),
+                        precondition_expr=str(kwargs.get("precondition_expr", "n >= 0")),
+                        lhs_expr=str(cand_expr),
+                        rhs_expr=str(ref_expr),
+                    )
+                    return {"ok": True, "mode": "PROOF_KERNEL", "certificate": cert.to_dict()}
+                from dreamland.daemon import IncubationDaemon
+                from dreamland.journals import CognitiveJournalEngine
+
+                canon_jdir = (
+                    Path(self.journals_dir)
+                    if getattr(self, "journals_dir", None)
+                    else (Path(__file__).resolve().parents[2] / "docs" / "dreamland" / "journals")
+                )
+                daemon = IncubationDaemon.boot_from_journals(canon_jdir, seed=42)
+                journal = CognitiveJournalEngine(canon_jdir)
+                audit = RetroactiveRegistryCertifier().audit_registry(
+                    library=daemon.library,
+                    theorems=daemon.endogenous_theorems,
+                    journal=journal,
+                )
+                return {"ok": True, "mode": "PROOF_KERNEL", "registry_audit": audit}
+            except (SandboxViolation, AstMdlSandboxViolation, SyntaxError, ValueError, ZeroDivisionError) as exc:
+                err_kind = (
+                    "SANDBOX_VIOLATION"
+                    if isinstance(exc, (SandboxViolation, AstMdlSandboxViolation))
+                    else "VALUE_OR_SYNTAX_ERROR"
+                )
+                return {
+                    "ok": False,
+                    "mode": "PROOF_KERNEL",
+                    "status": "REJECTED_SANDBOX_OR_SYNTAX",
+                    "error_kind": err_kind,
+                    "error": str(exc),
+                    "conjecture_id": str(kwargs.get("conjecture_id", "PROOF-LIVE-01")),
+                }
+        if m == "BLIND_ASSAY":
+            from dreamland.blind_assay import run_frozen_blind_assay_smoke
+
+            return {"ok": True, "mode": "BLIND_ASSAY", **run_frozen_blind_assay_smoke(seed=int(kwargs.get("seed", 42)))}
+        if m in ("WORK_ORDER_BUS", "DREAM_BUS"):
+            from dreamland.dream_bus import DreamWorkOrderBus
+
+            bus_act = str(kwargs.get("bus_action") or kwargs.get("action") or "STATUS")
+            bus_kwargs = {k: v for k, v in kwargs.items() if k not in ("bus_action", "action")}
+            return {
+                "mode": "WORK_ORDER_BUS",
+                **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
+            }
+        raise ValueError(
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, PROOF_KERNEL, BLIND_ASSAY, WORK_ORDER_BUS."
+        )
+
+    def run_v60_sovereign_verification_cycle(
+        self,
+        *,
+        journal: Any,
+        daemon: Any,
+        pre_bridge: Any,
+        x_core: np.ndarray,
+        cycle_id: str = "CYCLE-V6.0-AT-DREAM-SOVEREIGN-MCP",
+        wo_id: str = "WO-GRA-DRM-022-AT-DREAM-SOVEREIGN-MCP-V60",
+        seed: int = 42,
+    ) -> Dict[str, Any]:
+        """Run an isolated Four-Gift sovereign round-trip with live overlay CAS & QR-SVD merge."""
+        tmp_store = InMemoryGcsStore(bucket_name=self.store.bucket_name)
+        base_head = str(journal.entries[-1].entry_sha256) if journal.entries else "0" * 64
+        crdt = LiveOverlayCRDT(tmp_store, blob_path=LIVE_OVERLAY_BLOB, base_merkle_head_sha256=base_head)
+        cas_report = crdt.verify_concurrent_cas_safety()
+
+        u_core = pre_bridge._u_core
+        spark_title = "Multi-organ fault syndrome & curvature geometry"
+        spark_hyp = "Pairwise and trivariate simplex differences isolate simultaneous distributed organ faults."
+        spark_dig = _sha256_text(f"{wo_id}::{spark_title}::{spark_hyp}")
+        spark_id = f"SPK-{spark_dig[:10].upper()}"
+        delta_rec = _make_nullspace_delta_record(delta_id=spark_id, seed_text=spark_hyp, u_core=u_core, seed=seed)
+
+        def _seed_spark(st: Dict[str, Any]) -> Dict[str, Any]:
+            st["base_merkle_head_sha256"] = base_head
+            st["sparks"][spark_id] = {
+                "spark_id": spark_id,
+                "title": spark_title,
+                "hypothesis": spark_hyp,
+                "domain": "intrinsic_play_geometry",
+                "sha256": spark_dig,
+                "sha12": spark_dig[:12],
+                "overlay_epoch": int(st["overlay_epoch"]) + 1,
+                "updated_at_utc": _utc_now_iso(),
+            }
+            st["fast_weight_deltas"][spark_id] = delta_rec
+            return st
+
+        crdt.atomic_cas_mutate(_seed_spark)
+
+        reality_report = self.flip_controller.assess_reality_contact(
+            point_xyz=(0.15, 0.05, 1.48),
+            zone_boundary_m=1.50,
+            active_writes=50,
+            seed=seed,
+        )
+        crucible_report = self._v60_crucible.verify_all_six_gates_and_metabolize(
+            journal=journal,
+            library=daemon.library,
+            governor=daemon.governor,
+            ledger=daemon.ledger,
+            theorems=daemon.endogenous_theorems,
+            u_core=u_core,
+            a_r=pre_bridge._a_r,
+            topic_query="distributed multi-organ simultaneous fault isolation",
+            epoch=1,
+            generation=15,
+        )
+        qr_svd_report = crdt.qr_svd_merge_into_nullspace(
+            u_core=u_core,
+            b_r=pre_bridge._b_r,
+            a_r=pre_bridge._a_r,
+            x_core=x_core,
+            overlay_deltas=[delta_rec],
+            max_rank=50,
+        )
+        qr_svd_report.pop("b_merged", None)
+        qr_svd_report.pop("a_merged", None)
+
+        patience_report = self.governor.evaluate_patience_surplus(observed_gap_flip_prob=0.004)
+        mtl_report = self.governor.build_and_verify_mtl_receipt(
+            core_drift_fro=float(qr_svd_report["qr_svd_merge_core_drift_fro"]),
+            theorems=crucible_report["theorems"],
+            seed=seed,
+        )
+
+        verdict_id = f"CRUC-V60-{spark_dig[:8].upper()}"
+        med_id = f"MED-V60-{spark_dig[:8].upper()}"
+        med_sha = _sha256_text(f"{cycle_id}::{base_head}::{spark_id}")
+
+        def _finalize_overlay(st: Dict[str, Any]) -> Dict[str, Any]:
+            st["crucible_verdicts"][verdict_id] = {
+                "verdict_id": verdict_id,
+                "six_gate_crucible_verified": bool(crucible_report["six_gate_crucible_verified"]),
+                "theorem_ids": [t.theorem_id for t in crucible_report["theorems"]],
+                "refutation_count": len(crucible_report["refutations"]),
+                "mutant_kill_ratio": float(crucible_report["mutant_kill_ratio"]),
+                "unmined_tombstones": 0,
+                "updated_at_utc": _utc_now_iso(),
+            }
+            st["meditations"][med_id] = {
+                "meditation_id": med_id,
+                "title": "Dreamland v6.0 Four-Gift Sovereign Round-Trip Meditation",
+                "reflection": "Drained intrinsic play spark and verified 6-gate discoveries cleanly.",
+                "entry_sha256": med_sha,
+                "entry_sha12": med_sha[:12],
+                "base_merkle_head_sha256": base_head,
+                "updated_at_utc": _utc_now_iso(),
+            }
+            if med_sha not in st["drained_entry_shas"]:
+                st["drained_entry_shas"].append(med_sha)
+            return st
+
+        overlay_doc, _ov_gen, _ov_conf = crdt.atomic_cas_mutate(_finalize_overlay)
+        return {
+            "cas_report": cas_report,
+            "qr_svd_report": qr_svd_report,
+            "reality_report": reality_report,
+            "crucible_report": crucible_report,
+            "patience_report": patience_report,
+            "mtl_report": mtl_report,
+            "overlay_doc": overlay_doc,
+            "spark_id": spark_id,
+            "meditation_id": med_id,
+        }

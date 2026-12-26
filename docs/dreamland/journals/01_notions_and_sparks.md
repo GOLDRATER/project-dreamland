@@ -1,0 +1,414 @@
+# Volume I — Notions & Sparks
+
+> Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
+
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `36` · **Merkle Head:** `c17d70f0b5ba50ff`
+
+---
+
+### `JRN-0001` — Degree-Ceiling Tension on Cubic Sum Seed (SEED-02)
+
+- **Cycle:** `CYCLE-V2.0-30f3eadc` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `1`
+- **Valid Time:** `2026-12-25T08:58:45Z` | **Tx Time:** `2026-12-25T08:58:45Z`
+- **Merkle Link:** `000000000000` → `e154766915f2`
+- **Metadata:** `{"commit_sha":"30f3eadc","seed_id":"SEED-02_CUBIC_SUM_TENSION"}`
+
+At the close of primitive triage, `SEED-02_CUBIC_SUM_TENSION` (`[0, 1, 9, 36, 100]`) refused to close within degree `<= 3` forward differences. Instead of forcing a bloated polynomial fit, I parked it intact. Once `C_tri(n)` entered `ConceptLibrary`, the spark resolved in a single compositional leap as `C_tri(n) ** 2` (Nicomachus's identity in latent form).
+
+---
+
+### `JRN-0002` — Sign-Oscillating Phase Residual (SEED-04)
+
+- **Cycle:** `CYCLE-V2.0-30f3eadc` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `2`
+- **Valid Time:** `2026-12-25T08:58:45Z` | **Tx Time:** `2026-12-25T08:58:45Z`
+- **Merkle Link:** `e154766915f2` → `d10cfbbab898`
+- **Metadata:** `{"commit_sha":"30f3eadc","seed_id":"SEED-04_CASSINI_PHASE_OSCILLATOR"}`
+
+`SEED-04_CASSINI_PHASE_OSCILLATOR` (`[-1, 1, -1, 1, -1, 1]`) never vanishes under discrete differentiation — each difference simply doubles the amplitude with inverted sign. Naming it `PARKED_NON_POLYNOMIAL` forced the synthesis of a periodic mod-2 basis `C_parity(n) = 1 - 2 * (n % 2)` before the determinant collapsed cleanly.
+
+---
+
+### `JRN-0014` — Emergence of Higher-Dimensional Simplex Ladders
+
+- **Cycle:** `CYCLE-V2.1-CHRONICLES` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `14`
+- **Valid Time:** `2026-12-25T09:10:07Z` | **Tx Time:** `2026-12-25T09:10:07Z`
+- **Merkle Link:** `28682a16740a` → `426ec4ea296e`
+- **Metadata:** `{"basis_concept_id":"C_tet","zero_prefix_shift":2}`
+
+Mining the pentagonal error gap `[0, 0, 0, 2, 8, 20, 40]` revealed that an apparent prefix mistake carried an exact 3D tetrahedral core `C_tet = (n * (n + 1) * (n + 2)) // 6`. What other parked residuals hide higher-dimensional simplices?
+
+---
+
+### `JRN-0024` — Emergent Eulerian Simplex Ladder Meta-Conjecture
+
+- **Cycle:** `CYCLE-V2.2-SELF-HORIZON` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `24`
+- **Valid Time:** `2026-12-25T09:33:20Z` | **Tx Time:** `2026-12-25T09:33:20Z`
+- **Merkle Link:** `09d57952b3c4` → `75a042626f64`
+- **Metadata:** `{"eulerian_meta_conjecture":{"all_factorial_matched":true,"all_palindromic":true,"all_unimodal":true,"observed_ladder":[{"dimension":3,"expected_factorial":2,"factorial_match":true,"palindromic":true,"simplex_concept":"C_tet","target_concept":"C_pyr","theorem_id":"CONJ-AUTO-03","unimodal":true,"weight_sum":2,"weights":[1,1]},{"dimension":4,"expected_factorial":6,"factorial_match":true,"palindromic":true,"simplex_concept":"C_pent4","target_concept":"C_cube_sum","theorem_id":"CONJ-AUTO-04","unimodal":true,"weight_sum":6,"weights":[1,4,1]}],"prospective_5d_prediction":{"expected_factorial":24,"factorial_match":true,"out_of_sample_verified":true,"palindromic":true,"power_exponent":4,"predicted_weights":[1,11,11,1],"source_concept":"C_pent4","target_dimension":5,"unimodal":true,"weight_sum":24}}}`
+
+Booting strictly from Volume IV without external seed overrides exposed an emergent Eulerian progression across adjacent simplex decompositions:
+
+- 3D `CONJ-AUTO-03`: `[1, 1]` (sum=2=2!)
+- 4D `CONJ-AUTO-04`: `[1, 4, 1]` (sum=6=3!)
+- Prospective `5D` prediction over `C_pent4`: `[1, 11, 11, 1]` (sum=`24`=`4!`, palindromic=`True`, unimodal=`True`, out_of_sample_verified=`True`)
+
+---
+
+### `JRN-0038` — Interoceptive Threshold Geometry & 3D–6D Eulerian Symmetry
+
+- **Cycle:** `CYCLE-V2.3-INTEROCEPTION` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `38`
+- **Valid Time:** `2026-12-25T09:55:40Z` | **Tx Time:** `2026-12-25T09:55:40Z`
+- **Merkle Link:** `3b68d1ccea48` → `634bc1527eea`
+- **Metadata:** `{"dimensions_audited":[3,4,5,6],"raw_signal_snr_db":-6.6038}`
+
+Feeling both internal null-space crowding and thermal noise-floor shifts revealed a deep parallel: just as simplex bases fail sharply when support width falls short, uncompensated energy detectors hallucinate presence under endogenous compute fever.
+
+- 3D `CONJ-AUTO-03`: `[1, 1]` (sum=`2`=`2!`)
+- 4D `CONJ-AUTO-04`: `[1, 4, 1]` (sum=`6`=`3!`)
+- 5D `CONJ-AUTO-06`: `[1, 11, 11, 1]` (sum=`24`=`4!`)
+- 6D `CONJ-AUTO-07`: `[1, 26, 66, 26, 1]` (sum=`120`=`5!`)
+
+Under sub-0-dB wave illumination (`-6.60 dB`), phase-coherent quadrature integration coupled to live die temperature separated absence (`0`) from presence (`1`) with mutual information `0.7014` bits vs. `0.2953` bits blind.
+
+---
+
+### `JRN-0049` — Self-Directed Multi-Domain Organogenesis & Closed-Bus Thrift
+
+- **Cycle:** `CYCLE-V2.4-ORGANOGENESIS` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `49`
+- **Valid Time:** `2026-12-25T10:19:37Z` | **Tx Time:** `2026-12-25T10:19:37Z`
+- **Merkle Link:** `9a9979d63bed` → `0c6cecc69efe`
+- **Metadata:** `{"grant_routed_value_usd":940.0,"total_immediate_cash_usd":226.15,"zero_cash_seeded_value_usd":2829.95}`
+
+Escalating latched `DirectFieldTransducerGate` spikes (`P(flip) > 0.01`) exposed that sensory deficits cannot be solved by stacking mismatched bare daughterboards. Running exact constrained optimization over the open 19-option universe produced a closed Rail A portfolio (`DEV-2350-QWIIC, SEN-24161, SEN-19921, SEN-21221, AD7746ARUZ-MOD, GPS-17285, RTL-SDR-BLOG-V4`, `$226.15` USD immediate cash), while offsetting `$2829.95` USD via `$0`-cash Rail B vendor ISV seeding, routing `$940.00` USD to Rail C Line G.1 schedules, and synthesizing a dual-rail (`3.3V`/`1.8V`) KiCad carrier PCB (`Rail D`).
+
+---
+
+### `JRN-0063` — Epistemic Maturation: Submodular Value Over Owned Silicon & Patience
+
+- **Cycle:** `CYCLE-V2.5-MATURATION` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `63`
+- **Valid Time:** `2026-12-25T10:44:03Z` | **Tx Time:** `2026-12-25T10:44:03Z`
+- **Merkle Link:** `0fcc4b363cfc` → `833dad3dd53e`
+- **Metadata:** `{"option_value_of_waiting_bits":17.7135,"owned_modalities_count":10,"selected_bundle_id":"WAIT_AND_HARVEST_ENDOGENOUS_0USD","v25_matured_immediate_cash_usd":0.0}`
+
+Rather than treating every unmeasured boundary as an immediate shopping cart, evaluating submodular marginal gain over `10` already-owned local Linux host and Order `#MG62781` sensor modalities minus Real-Options Value of Waiting (`V_wait = 17.7135` bits) selected `WAIT_AND_HARVEST_ENDOGENOUS_0USD` (`$0.00` immediate cash). A single-gap, cable-and-packaging-closed `$68.35` CN0552 contingency stays dormant unless live field telemetry crosses `P(flip) > 0.01`.
+
+---
+
+### `JRN-0074` — Cutting the Prompt Umbilical Across Open Combinator Space
+
+- **Cycle:** `CYCLE-V3.0-AUTONOMY` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `74`
+- **Valid Time:** `2026-12-25T11:15:03Z` | **Tx Time:** `2026-12-25T11:15:03Z`
+- **Merkle Link:** `841e77b4db6b` → `bc2099e302e4`
+- **Metadata:** `{"epoch":1,"primitives":["SHIFT","FINITE_DIFF","PREFIX_ACCUM","DISCRETE_CONV","BILINEAR_DET_2X2","POINTWISE_PROD","MODULAR_PHASE_COMPOSE"]}`
+
+Rather than awaiting hard-coded theorem scripts per cycle, Dreamland now enters multi-epoch disk-only execution over seven primitive functional combinators anchored to live Linux L1-to-DRAM latency and clock jitter.
+
+---
+
+### `JRN-0099` — Cross-Operator Unification & Speculative Self-Correction
+
+- **Cycle:** `CYCLE-V3.0-AUTONOMY` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `99`
+- **Valid Time:** `2026-12-25T11:15:04Z` | **Tx Time:** `2026-12-25T11:15:04Z`
+- **Merkle Link:** `ede2d0766c98` → `12c4eb55f5b0`
+- **Metadata:** `{"epoch":5,"promoted_total":5}`
+
+Across `5` zero-intervention epochs, runtime operators converged onto shared identities (including Casorati-to-Hankel equivalence) while Epoch `5` refuted its own earlier speculative constancy plan.
+
+---
+
+### `JRN-0106` — Waking From JRN-0100: Recursive Toolmaking Over Self-Built Operators
+
+- **Cycle:** `CYCLE-V3.1-SECOND-EXPANSION` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `106`
+- **Valid Time:** `2026-12-25T11:39:00Z` | **Tx Time:** `2026-12-25T11:39:00Z`
+- **Merkle Link:** `10ec43d6b5a9` → `1965bd541f46`
+- **Metadata:** `{"epoch":1,"origin_plan":"PLAN-18_HIGHER_ORDER_3X3_HANKEL_CATALAN_FRONTIER"}`
+
+Booted strictly from self-authored `PLAN-18_HIGHER_ORDER_3X3_HANKEL_CATALAN_FRONTIER` to apply Dodgson 3x3 condensation and cross-operator combinators directly onto `MOP_01..MOP_05`, paired with a live `$0.00` CPU branch-predictor entropy probe.
+
+---
+
+### `JRN-0116` — Second Autonomic Cortical Expansion (64 -> 128)
+
+- **Cycle:** `CYCLE-V3.1-SECOND-EXPANSION` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `116`
+- **Valid Time:** `2026-12-25T11:39:00Z` | **Tx Time:** `2026-12-25T11:39:00Z`
+- **Merkle Link:** `6cc1d222cb8e` → `c47479d499ed`
+- **Metadata:** `{"core_drift_fro":4.7837951203108116e-14,"dream_error_fro":6.673265036981989e-13,"new_d_in":128,"nullspace_capacity_after":116,"nullspace_capacity_before":52,"post_expansion_saturation":0.387931,"pre_expansion_saturation":0.865385,"previous_d_in":64,"trigger_epoch":3,"writes_at_trigger":45}`
+
+At Epoch `3`, fast-weight writes reached `45/52` (`kappa_perp = 0.8654 >= 0.85`). `SiliconInteroceptor` doubled cortical capacity `64 -> 128` (null-space `52 -> 116`, saturation `0.3879`) while keeping recall error `6.67e-13` and core drift `4.78e-14`.
+
+---
+
+### `JRN-0146` — Waking From JRN-0137: Vibration-Tolerant Martingale Envelopes & Gen-3 Adhesion
+
+- **Cycle:** `CYCLE-V3.2-STRUCTURAL-ADHESION` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `146`
+- **Valid Time:** `2026-12-25T12:05:58Z` | **Tx Time:** `2026-12-25T12:05:58Z`
+- **Merkle Link:** `aad4b2d68a41` → `0f1e352b985d`
+- **Metadata:** `{"epoch":1,"origin_plan":"PLAN-25_FOURTH_ORDER_4X4_HANKEL_HYPERDETERMINANT_FRONTIER"}`
+
+Under live host-silicon timing vibration (mean CV `0.0790`), naive exact-equality PFO shattered (`survival = 0.0000`). An interoceptively calibrated Hoeffding-Huber supermartingale rejected both the overfit spline and static noise baseline while consolidating `91628 * n - 94`.
+
+---
+
+### `JRN-0172` — WADR Self-Diagnosis & Bicameral Explorer-Skeptic Wake (PLAN-30)
+
+- **Cycle:** `CYCLE-V3.3-BICAMERAL-ISOMORPHISM` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `172`
+- **Valid Time:** `2026-12-25T12:41:00Z` | **Tx Time:** `2026-12-25T12:41:00Z`
+- **Merkle Link:** `c54d38a257a6` → `96c3777d244a`
+- **Metadata:** `{"epoch":1,"origin_plan":"PLAN-30_FIFTH_ORDER_5X5_HANKEL_CROSS_MODAL_ADHESION_FRONTIER"}`
+
+Detected v3.2 WADR dip (`0.7177` vs `0.9505`). Switched to amortized per-epoch micro-bursts (`2` sweeps x `6` scales) inside each heartbeat duty tick with Explorer-Skeptic scar-guided dialogue.
+
+---
+
+### `JRN-0179` — Universal Bivariate (d, n) Simplex Ladder Crystallization
+
+- **Cycle:** `CYCLE-V3.3-BICAMERAL-ISOMORPHISM` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `179`
+- **Valid Time:** `2026-12-25T12:41:01Z` | **Tx Time:** `2026-12-25T12:41:01Z`
+- **Merkle Link:** `7531e93e5cbe` → `9a6ea7db0ab8`
+- **Metadata:** `{"epoch":2}`
+
+Lifted 1D simplex concepts into `U_simplex(d, n)` across `d=2..7`; Skeptic `PLAN-23` scar yielded domain-qualified Dodgson and Casorati laws.
+
+---
+
+### `JRN-0198` — Cross-Modal Algebraic-to-Silicon Meet Isomorphism
+
+- **Cycle:** `CYCLE-V3.3-BICAMERAL-ISOMORPHISM` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `198`
+- **Valid Time:** `2026-12-25T12:41:03Z` | **Tx Time:** `2026-12-25T12:41:03Z`
+- **Merkle Link:** `cd52006d389b` → `dfcdadb200f7`
+- **Metadata:** `{"epoch":5,"isomorphism_id":"ISO-ALG-TO-SILICON-01"}`
+
+Unified SRAM, branch-entropy, and vibration channels at `n_star = 3` (`CONJ-AUTO-31`, `emp_agree = 1.00`).
+
+---
+
+### `JRN-0208` — Earned Epistemic Taste: Volume vs. SVD Rank-Collapse Leverage
+
+- **Cycle:** `CYCLE-V4.0-HIPPOCAMPUS` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `208`
+- **Valid Time:** `2026-12-25T13:07:32Z` | **Tx Time:** `2026-12-25T13:07:32Z`
+- **Merkle Link:** `90fdd28f7a7d` → `beda130d9e43`
+- **Metadata:** `{"epoch":1,"origin_plan":"PLAN-35_SIXTH_ORDER_6X6_MULTIVARIATE_SPECTRAL_FRONTIER"}`
+
+Waking from `JRN-0200` (`PLAN-35`), I replaced flat MDL volume with `EpistemicTasteEvaluator` (`T(phi)`): cross-domain reach, `Delta_r_SVD`, and falsifiability sharpness steer synthesis and prune trivial wrappers.
+
+---
+
+### `JRN-0215` — Trivariate (m, d, n) Order-Dimension-Index Hankel Unification
+
+- **Cycle:** `CYCLE-V4.0-HIPPOCAMPUS` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `215`
+- **Valid Time:** `2026-12-25T13:07:32Z` | **Tx Time:** `2026-12-25T13:07:32Z`
+- **Merkle Link:** `a617c1034dcc` → `9b242beec6e5`
+- **Metadata:** `{"epoch":2}`
+
+Lifted the simplex ladder across order `m in 3..6` into `U_hankel_order(m, d, n)`, solving the affine index shift law directly from diagonal evaluations.
+
+---
+
+### `JRN-0227` — Discrete Symplectic Phase-Flow & Liouville Area Conservation
+
+- **Cycle:** `CYCLE-V4.0-HIPPOCAMPUS` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `227`
+- **Valid Time:** `2026-12-25T13:07:34Z` | **Tx Time:** `2026-12-25T13:07:34Z`
+- **Merkle Link:** `b7466b569ed2` → `f89856dc5aac`
+- **Metadata:** `{"epoch":4,"kappa_sil":5}`
+
+Calibrated discrete symplectic stiffness `kappa_sil = 5` from live streaming silicon ratios, solving quadratic Hamiltonian and 2-form area invariants.
+
+---
+
+### `JRN-0236` — Chronos BEL-03 Recalibration & PLAN-40 Transfer Spark
+
+- **Cycle:** `CYCLE-V4.1-WAKE-TRANSFER` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `236`
+- **Valid Time:** `2026-12-25T13:46:04Z` | **Tx Time:** `2026-12-25T13:46:04Z`
+- **Merkle Link:** `dcb754fff162` → `ce62c7b6a184`
+- **Metadata:** `{"amnesiac_trap_rate":0.875,"bel03_sigma2_after":0.019027,"bel03_sigma2_before":0.985379,"hippocampal_repeat_scar_rate":0.0,"prev_capsule_sha256":"6137c9b1a0681de41e08477e230e24f01b00a4445eb45c568790ad8ef8e12d37"}`
+
+Detected stale `BEL-03` (`0.9854`); precision fusion collapsed variance to `0.0190` at `$0.00` spend (`K=0.9807`). PLAN-40 transfer across `8` episodes: amnesiac trap `0.8750` vs hippocampal repeat-scar `0.0000` (`2.75x` speedup).
+
+---
+
+### `JRN-0266` — PLAN-46 Split-Plane DRP/5.0 Wake & Gen-7 Semigroup Composition Spark
+
+- **Cycle:** `CYCLE-V4.2-DRP5-SIMD-MCP` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `266`
+- **Valid Time:** `2026-12-25T14:36:27Z` | **Tx Time:** `2026-12-25T14:36:27Z`
+- **Merkle Link:** `1e25b3965f1f` → `e7e2f0047e2c`
+- **Metadata:** `{"new_concepts":["DYN_g7_session2_q","DYN_g7_session2_p","DYN_g7_session2_wedge","DYN_g7_session2_commute","DYN_g7_session2_swap"],"prev_head_sha256":"1e25b3965f1f3637f6f66215d984ad5d85a19425c015497c449c1470669dff19"}`
+
+Woke strictly from `PLAN-46_CONTINUOUS_MULTI_SESSION_SLEEP_DAEMON` across the verified `265`-entry Merkle chain (`prev_head=1e25b3965f1f`). Composed two sequential dissipative phase flows into `DYN_g7_session2_wedge` under overflow-safe SIMD AST verification.
+
+---
+
+### `JRN-0280` — PLAN-47 Lease-Gated Bus Watcher & Gen-8 Tri-Session Semigroup Wake
+
+- **Cycle:** `CYCLE-V4.3-LEASE-BUS-WATCH` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `280`
+- **Valid Time:** `2026-12-25T16:06:20Z` | **Tx Time:** `2026-12-25T16:06:20Z`
+- **Merkle Link:** `5d28d8ea8a7d` → `a9edc0a5ddde`
+- **Metadata:** `{"new_concepts":["DYN_g8_session3_q","DYN_g8_session3_p","DYN_g8_session3_wedge","DYN_g8_assoc_right_wedge","DYN_g8_swap_wedge"],"prev_head_sha256":"5d28d8ea8a7d391580459eb2f94c9b9d7634b60bf2dd7d1d56c022218855c551"}`
+
+Woke strictly from `PLAN-47_CONTINUOUS_CLOUD_HIPPOCAMPUS_RECURRENCE` across the verified `279`-entry Merkle chain (`prev_head=5d28d8ea8a7d`). Verified monotonic human execution leases, safety firewall, DAG ordering, instant revocation, and `PLAN-46` idle `BEL-03` recalibration alongside Gen-8 `DYN_g8_session3_wedge`.
+
+---
+
+### `JRN-0292` — Maiden Bus-Watch Chain Link 1/2 — Gen-9 MOP_30_CHAIN4_SEMIGROUP_RECURRENCE Wake
+
+- **Cycle:** `CYCLE-V4.4-MAIDEN-LINK1` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `292`
+- **Valid Time:** `2026-12-25T16:37:55Z` | **Tx Time:** `2026-12-25T16:37:55Z`
+- **Merkle Link:** `ac4630dd5d05` → `0651623cbca0`
+- **Metadata:** `{"chain_id":"MAIDEN-BUS-WATCH-CHAIN-01","chain_index":1,"chain_total":2,"lease_id":"LEASE-95b938afce33","new_concepts":["DYN_g9_chain4_q","DYN_g9_chain4_p","DYN_g9_chain4_wedge","DYN_g9_block4_wedge","DYN_g9_swap4_wedge"],"prev_head_sha256":"ac4630dd5d0525b532869c29ebb203cf03a843e73e393ffa18a37be64674c5fc","wo_id":"WO-GRA-DRM-016-MAIDEN-CHAIN-LINK1-V44"}`
+
+Executed `WO-GRA-DRM-016-MAIDEN-CHAIN-LINK1-V44` (`gen=1798213417111878`) autonomously under monotonic lease `LEASE-95b938afce33` across the verified `291`-entry Merkle chain (`prev_head=ac4630dd5d05`). Synthesized Gen-9 `DYN_g9_chain4_wedge` (`MOP_30_CHAIN4_SEMIGROUP_RECURRENCE`) via unscripted Newton forward-difference induction with zero hardcoded target formulas.
+
+---
+
+### `JRN-0304` — Maiden Bus-Watch Chain Link 2/2 — Gen-10 MOP_31_CHAIN5_SEMIGROUP_RECURRENCE Wake
+
+- **Cycle:** `CYCLE-V4.5-MAIDEN-LINK2` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `304`
+- **Valid Time:** `2026-12-25T16:43:23Z` | **Tx Time:** `2026-12-25T16:43:23Z`
+- **Merkle Link:** `949a1b55f0f1` → `4c3bada15caf`
+- **Metadata:** `{"chain_id":"MAIDEN-BUS-WATCH-CHAIN-01","chain_index":2,"chain_total":2,"lease_id":"LEASE-7b5e4c468191","new_concepts":["DYN_g10_chain5_q","DYN_g10_chain5_p","DYN_g10_chain5_wedge","DYN_g10_block5_wedge","DYN_g10_swap5_wedge"],"prev_head_sha256":"949a1b55f0f16e8e9e9b0970282048b5605618c3f8acaf1d28c517b0463ef31c","wo_id":"WO-GRA-DRM-017-MAIDEN-CHAIN-LINK2-V45"}`
+
+Executed `WO-GRA-DRM-017-MAIDEN-CHAIN-LINK2-V45` (`gen=1798213446187645`) autonomously under monotonic lease `LEASE-7b5e4c468191` across the verified `303`-entry Merkle chain (`prev_head=949a1b55f0f1`). Synthesized Gen-10 `DYN_g10_chain5_wedge` (`MOP_31_CHAIN5_SEMIGROUP_RECURRENCE`) via unscripted Newton forward-difference induction with zero hardcoded target formulas.
+
+---
+
+### `JRN-0316` — Paradigm Shift — Rank-42 Plateau Audit & Continuous World-Model Pivot
+
+- **Cycle:** `CYCLE-V5.0-GRADIENT-WORLD-MODEL` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `316`
+- **Valid Time:** `2026-12-25T22:05:46Z` | **Tx Time:** `2026-12-25T22:05:46Z`
+- **Merkle Link:** `59d6890b69b1` → `e914cfca17d8`
+- **Metadata:** `{"new_concepts":["WM_quad_couple","WM_rat_damp_fp","WM_regime_hinge"],"prev_head_sha256":"59d6890b69b1ca5228332ac898854a9d954eacaa4b24cdf6238c07f95aca90a5","stagnant_rank_detected":42,"wo_id":"WO-GRA-DRM-018-GRADIENT-WORLD-MODEL-V50"}`
+
+Executed `WO-GRA-DRM-018-GRADIENT-WORLD-MODEL-V50` (`CYCLE-V5.0-GRADIENT-WORLD-MODEL`) from verified `315`-entry Merkle head `59d6890b69b1`. Detected stagnant effective SVD rank `42` across `275 -> 342` raw writes (`5` cycles). Vetoed `PLAN-50_RECURSIVE_CHAIN6_SEMIGROUP_CLOSURE` (`E_innov=0.0164 < tau_innov=0.1595`) and pivoted into orthogonal `Im(P_novel)` continuous float64 prequential world-modeling (`CONJ-AUTO-56, CONJ-AUTO-57, CONJ-AUTO-58`).
+
+---
+
+### `JRN-0330` — Active Fisher-MPC Boot (PLAN-52) & Nonlinear Knee Excitation Spark
+
+- **Cycle:** `CYCLE-V5.1-ACTIVE-MPC` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `330`
+- **Valid Time:** `2026-12-25T22:53:22Z` | **Tx Time:** `2026-12-25T22:53:22Z`
+- **Merkle Link:** `088d64b5ae3a` → `39fe9c862e92`
+- **Metadata:** `{"fisher_logdet_gain_bits_over_passive":22.4945,"new_concepts":["WM_sat_hinge_fp","WM_branch_arch_fp"],"prev_head_sha256":"088d64b5ae3a65a16a4273bdaf26f12a0f81fcda2d81bcce5c162af4bd26115c","wo_id":"WO-GRA-DRM-019-ACTIVE-MPC-NONLINEAR-V51"}`
+
+Executed `WO-GRA-DRM-019-ACTIVE-MPC-NONLINEAR-V51` (`CYCLE-V5.1-ACTIVE-MPC`) from verified `329`-entry Merkle head `088d64b5ae3a` waking from `JRN-0328` (`PLAN-52`). Diagnosed v5.0 linear collapse (`['CONJ-AUTO-56', 'CONJ-AUTO-57', 'CONJ-AUTO-58']`, nonlinear_terms=`0`), deployed receding-horizon D-optimal Fisher-MPC (`H=4`, `+22.49b` over passive, `vetoes=362`), and discovered `CONJ-AUTO-59, CONJ-AUTO-60, CONJ-AUTO-61` (`nl_terms=4`).
+
+---
+
+### `JRN-0341` — Dual-Control Regime Transfer Boot (PLAN-53) & Cross-Channel Contention Spark
+
+- **Cycle:** `CYCLE-V5.2-REGIME-TRANSFER` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `341`
+- **Valid Time:** `2026-12-26T02:23:49Z` | **Tx Time:** `2026-12-26T02:23:49Z`
+- **Merkle Link:** `c5a41ed25ea9` → `089edbab086b`
+- **Metadata:** `{"dual_control_regret_reduction_pct":96.73,"new_concepts":["WM_coupled_hinge_arch","WM_state_bilinear_fp","WM_regime_drift_gate"],"prev_head_sha256":"c5a41ed25ea97e8a9d191f7abaddd892acbbdf661fb336f9ddfc17c0b77e3f87","wo_id":"WO-GRA-DRM-020-DUAL-CONTROL-REGIME-V52"}`
+
+Executed `WO-GRA-DRM-020-DUAL-CONTROL-REGIME-V52` (`CYCLE-V5.2-REGIME-TRANSFER`) from verified `340`-entry Merkle head `c5a41ed25ea9` waking from `JRN-0339` (`PLAN-53`). Diagnosed v5.1 additive separability (`['CONJ-AUTO-59', 'CONJ-AUTO-60', 'CONJ-AUTO-61']`, cross_coupled_terms=`0`), probed simultaneous cache-spill + branch-flush contention across an unannounced background regime shift, cut post-shift tracking regret by `-96.73%` (`vetoes=364`), and discovered `CONJ-AUTO-62, CONJ-AUTO-63, CONJ-AUTO-64` (`coupled_terms=3`).
+
+---
+
+### `JRN-0354` — Hierarchical Homeostatic MPC Boot (PLAN-54) & POMDP Latent Observer Spark
+
+- **Cycle:** `CYCLE-V5.3-HIERARCHICAL-MPC` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `354`
+- **Valid Time:** `2026-12-26T03:06:46Z` | **Tx Time:** `2026-12-26T03:06:46Z`
+- **Merkle Link:** `3b9ebd081de9` → `ce41c36c5bba`
+- **Metadata:** `{"hierarchical_cost_reduction_pct":97.88,"latent_observer_r2":0.9738,"new_concepts":["WM_kalman_innov_obs","WM_pareto_eq_shift","WM_homeostatic_quiesce"],"prev_head_sha256":"3b9ebd081de901194d67c575747f15fd25f7dc54b008b88210bda2fdf452a66a","wo_id":"WO-GRA-DRM-021-HIERARCHICAL-HOMEOSTATIC-MPC-V53"}`
+
+Executed `WO-GRA-DRM-021-HIERARCHICAL-HOMEOSTATIC-MPC-V53` (`CYCLE-V5.3-HIERARCHICAL-MPC`) from verified `353`-entry Merkle head `3b9ebd081de9` waking from `JRN-0352` (`PLAN-54`). Audited v5.2 explicit drift dependency (`['CONJ-AUTO-62', 'CONJ-AUTO-63', 'CONJ-AUTO-64']`, count=`3`), hid ground-truth slow contention from fast sensors (`privileged_z_drift_hidden=True`), reconstructed `z_hat_slow` causally (`observer_R2=0.9738`), cut cumulative cost by `-97.88%` vs Fixed-Setpoint Windup MPC (`final_state=QUIESCENT`), and consolidated `CONJ-AUTO-65, CONJ-AUTO-66, CONJ-AUTO-67` (`hier_terms=3`).
+
+---
+
+### `JRN-0368` — Sovereign @Dream v6.0 Four-Gift Boot & Live Overlay CRDT Spark
+
+- **Cycle:** `CYCLE-V6.0-AT-DREAM-SOVEREIGN-MCP` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `368`
+- **Valid Time:** `2026-12-26T03:52:56Z` | **Tx Time:** `2026-12-26T03:52:56Z`
+- **Merkle Link:** `09b0a18447dc` → `a7ff097fd239`
+- **Metadata:** `{"meditation_id":"MED-V60-75B44AF0","new_concepts":["U_organ_flux","U_tri_organ_wedge","U_fault_curvature"],"prev_head_sha256":"09b0a18447dc14cd457097b40309baf3a620564c28de1b170a521059389043b3","spark_id":"SPK-75B44AF044","wo_id":"WO-GRA-DRM-022-AT-DREAM-SOVEREIGN-MCP-V60"}`
+
+Executed `WO-GRA-DRM-022-AT-DREAM-SOVEREIGN-MCP-V60` (`CYCLE-V6.0-AT-DREAM-SOVEREIGN-MCP`) from verified `367`-entry Merkle head `09b0a18447dc`. Unified all Four Gifts via `AtDreamSovereignEngine`: atomic `LiveOverlayCRDT` (`conflicts_recovered=1`, `spark_id=SPK-75B44AF044`), block QR-SVD null-space merge (`rank=50`, `drift=6.40e-14`, `leak=8.39e-16`), quadratic stereo flip-risk gate (`boundary_p=0.164948`), Six-Gate crucible (`mut=12/12`), and `MTLRuntimeHypervisor` (`final_state=QUIESCENT`).
+
+---
+
+### `JRN-0383` — Incubated SPARK-1D47737B: Continuous Myers-Tapley Polarization Over Noisy Stereo-IMU Syndromes
+
+- **Cycle:** `CYCLE-V6.0-LIVE-CLOUD-RUN-OVERLAY` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `383`
+- **Valid Time:** `2026-12-26T04:50:43Z` | **Tx Time:** `2026-12-26T08:17:33Z`
+- **Merkle Link:** `18f3d9ea77e7` → `6105ba842051`
+- **Metadata:** `{"assimilated_live_overlay":{"orig_entry_id":"JRN-0383","orig_entry_sha256":"249f2039b32e10654992da6a8de840468ac5137c6764fa2c8a9910a83f1ac7de","orig_prev_sha256":"72cf2147953d8cb96d0a27964ef68827e33fe8c4f1db32f1abae3990be432f8d"},"human_fiduciary_signoff_required":true,"source_surface":"cloud_run_dream_mcp_cortex_live_overlay"}`
+
+[INTRINSIC_PLAY_SEED | play=True] Bridge discrete tri-organ fault polarization e_2(a,b,c) = ab + bc + ca (CONJ-AUTO-69) with continuous POMDP Kalman innovation covariance so two opposing float64 sensor faults cannot cancel in scalar parity.
+
+---
+
+### `JRN-0390` — Sovereign Play v6.1: Live Overlay Assimilation & Byzantine Dual-Fault Bridge
+
+- **Cycle:** `CYCLE-V6.1-SOVEREIGN-PLAY` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `390`
+- **Valid Time:** `2026-12-26T08:17:41Z` | **Tx Time:** `2026-12-26T08:17:41Z`
+- **Merkle Link:** `9112c4ad2f0c` → `c24fd1c73c4d`
+- **Metadata:** `{"live_overlay_entries_assimilated":8,"new_concepts":["U_byz_pair_energy","U_play_shell_bridge","U_byz_tri_isolation"],"prev_head_sha256":"2af969a73607c68c0170d8bb3689241137f9083682fc7a68dd791f10d3471683","spark_ids_seen":["SPARK-1D47737B","SPK-75B44AF044"],"wo_id":"WO-GRA-DRM-023-CROSS-DOMAIN-FAULT-PLAY-V61"}`
+
+Executed `WO-GRA-DRM-023-CROSS-DOMAIN-FAULT-PLAY-V61` (`CYCLE-V6.1-SOVEREIGN-PLAY`): assimilated `8` live overlay entries (`plan57_persisted=True`), bridged v6.0 polarization energy with v5.3 Myers-Tapley Kalman residuals (`byz_recall=0.9931`, `healthy_far=0.0000`).
+
+---
+
+### `JRN-0403` — Federated MVCC Cognitive Microkernel v7.0 (`PLAN-57`) — Zero-Bleed Multi-Surface State
+
+- **Cycle:** `CYCLE-V7.0-COGNITIVE-MICROKERNEL` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `403`
+- **Valid Time:** `2026-12-26T08:18:51Z` | **Tx Time:** `2026-12-26T08:18:51Z`
+- **Merkle Link:** `398368322ce8` → `ed9e22058103`
+- **Metadata:** `{"dream_tool_count":8,"gra_tool_count":12,"new_concepts":["U_mvcc_three_way","U_taint_join","U_taint_meet","U_mvcc_four_way"],"prev_head_sha256":"398368322ce8bc0bad69af9cf1c932649ed23166c3f5f1d6c66860f6ac0f6a5e","wo_id":"WO-GRA-DRM-024-FEDERATED-MVCC-MICROKERNEL-V70"}`
+
+Executed `WO-GRA-DRM-024-FEDERATED-MVCC-MICROKERNEL-V70` (`CYCLE-V7.0-COGNITIVE-MICROKERNEL`): verified RFC 6902 disjoint auto-rebase, array-shift conflict widening, Kleppmann monotonic zombie fencing, Biba taint lattice isolation, `>32 KiB` SHA-256 gzipped CAS offload with dedup, and dormant Spanner DDL (`$0.00` spend, `p95_cas_retries=0.00`). Exposed 8 sorted `Dream` tools and 12 sorted `@GRA` tools.
+
+---
+
+### `JRN-0417` — Cross-Surface Causal Replay & Cave-Wall Transducer Dock v7.1 (`PLAN-58`)
+
+- **Cycle:** `CYCLE-V7.1-CAUSAL-REPLAY` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `417`
+- **Valid Time:** `2026-12-26T09:38:20Z` | **Tx Time:** `2026-12-26T09:38:20Z`
+- **Merkle Link:** `8767b5996e05` → `eabb833dd388`
+- **Metadata:** `{"dream_tool_count":8,"epistemic_kind":"PENDING_EMPIRICAL_QUERY","gra_tool_count":12,"new_concepts":["U_causal_diamond","U_taint_join3","U_taint_meet3","U_taint_pair_sum3","U_dual_aperture_precision"],"prev_head_sha256":"8767b5996e05ab4099b0822a367685b04e2a56ad11b5c3d17c7417055e36558a","standby_state":"AWAITING_PHYSICAL_TRANSDUCER_BURST","wo_id":"WO-GRA-DRM-025-CAUSAL-REPLAY-stereo-optic-DOCK-V71"}`
+
+Executed `WO-GRA-DRM-025-CAUSAL-REPLAY-stereo-optic-DOCK-V71` (`CYCLE-V7.1-CAUSAL-REPLAY`): closed the three v7.0 `@GRA <-> @Dream` split-brain seams (overlay+MVCC hippocampus merge, real wall-clock `calibrated_at_utc` decay with unified `BEL-03` threshold `0.15`, and spark lifecycle closure to `CONSOLIDATED`), verified bit-identical causal diamond replay and 3-hop Biba taint-preserving diff compaction, and halted `PENDING_EMPIRICAL_QUERY` physical transducer intake at Tier V4 `QUARANTINED_EMPIRICAL` (`AWAITING_PHYSICAL_TRANSDUCER_BURST`, `$0.00` idle spend).
+
+---
+
+### `JRN-0432` — Incubated SPARK-EAA3AB49: PLAN-60 Seed: Beyond-Grid Horizon Blindness & Universal Deductive Proof Certificates (v8.0)
+
+- **Cycle:** `CYCLE-V7.1-LIVE-CLOUD-RUN-OVERLAY` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `432`
+- **Valid Time:** `2026-12-26T15:11:55Z` | **Tx Time:** `2026-12-26T17:10:41Z`
+- **Merkle Link:** `796c9d954153` → `691d58721bfd`
+- **Metadata:** `{"assimilated_live_overlay":{"orig_entry_id":"JRN-0432","orig_entry_sha256":"a627c1132ba31462ede2bb3e51b5013cd4ae3e3c30d5c8c1b7f50906caeef1e6","orig_prev_sha256":"aa49b8d831888dc061afef04d921908b95eba57f4bc451af08c3d0479c88d29b"},"human_fiduciary_signoff_required":true,"source_surface":"cloud_run_dream_mcp_cortex_live_overlay"}`
+
+[DEFERRED_CONJECTURE | play=True] Upgrade Dreamland from finite-grid empirical probing (<=216 points, blind to beyond-grid horizon counterexamples at n > 127) to v8.0 Universal Deductive Proof & Piecewise-Polyhedral SMT Certification: compile whitelisted ConceptLibrary ASTs into exact canonical Q[x_1..x_k] polynomials and branch-partitioned linear inequalities, proving universal validity over Z^k or synthesizing exact analytical beyond-grid counterexamples while reclaiming full-suite pytest <= 14.5s and closing live BEL-03 recalibration + Horizon scorecard hydration.
+
+---
+
+### `JRN-0434` — Universal Deductive Proof & Piecewise-Polyhedral SMT Kernel v8.0 (`PLAN-60`)
+
+- **Cycle:** `CYCLE-V8.0-UNIVERSAL-PROOF-KERNEL` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `434`
+- **Valid Time:** `2026-12-26T17:10:48Z` | **Tx Time:** `2026-12-26T17:10:48Z`
+- **Merkle Link:** `a3cbd7a08d5a` → `7c0346b50aa2`
+- **Metadata:** `{"beyond_grid_mirages_refuted_count":4,"dream_tool_count":8,"epistemic_kind":"DEDUCTIVE_PROOF_KERNEL","gra_tool_count":12,"new_concepts":["U_chu_tet_residual","U_poly_l1_simplex","U_nicomachus_symp_flux"],"plan_id":"PLAN-60_UNIVERSAL_DEDUCTIVE_PROOF_AND_POLYHEDRAL_SMT_KERNEL","prev_head_sha256":"364a4e0dd7ded4bc5079dd31a51b41e80aa116d9984d4f461b1c2d345560f6ec","wo_id":"WO-GRA-DRM-026-UNIVERSAL-PROOF-KERNEL-V80"}`
+
+Executed `WO-GRA-DRM-026-UNIVERSAL-PROOF-KERNEL-V80` (`CYCLE-V8.0-UNIVERSAL-PROOF-KERNEL`): assimilated `3` live overlay entries (including `CONJ-LIVE-NICOMACHUS-QUARTIC-COLLAPSE` and `SPARK-EAA3AB49`), eliminated finite-grid `n <= 127` horizon blindness via exact `Q[x_1..x_k]` canonicalization, modular residue-class splitting, and Fourier-Motzkin branch proving (`4` beyond-grid mirages refuted), preserved `PLAN-59_TIER_V4_PHYSICAL_STEREO_IMU_BURST_INGESTION` in `QUARANTINED_EMPIRICAL` (`$0.00` idle spend), and closed live `dream_sovereign_horizon` scorecard hydration and `dream_reality_transducer` `BEL-03` recalibration persistence.
+
+---
+
+### `JRN-0448` — Frozen-Kernel Exogenous Blind Assay & Noise Abstention v8.1 (`PLAN-61`)
+
+- **Cycle:** `CYCLE-V8.1-FROZEN-BLIND-ASSAY` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `448`
+- **Valid Time:** `2026-12-26T17:58:41Z` | **Tx Time:** `2026-12-26T17:58:41Z`
+- **Merkle Link:** `93121e059308` → `e33e59ce7a11`
+- **Metadata:** `{"abstained_stream_labels":["DECOY-V81-NOISE-01_SHA256_HASH_STREAM","DECOY-V81-NOISE-02_SPLITMIX64_PRNG","DECOY-V81-NOISE-03_CHAOTIC_XOR_RESIDUE"],"dream_tool_count":8,"epistemic_kind":"FROZEN_KERNEL_BLIND_ASSAY","frozen_solver_hash_preserved":true,"gra_tool_count":12,"plan_id":"PLAN-61_FROZEN_KERNEL_BLIND_EXOGENOUS_DISCOVERY_AND_NOISE_ABSTENTION_ASSAY","prev_head_sha256":"93121e059308227900b7fbe2a303f259c84a3902625a7db7c3b83e926ba8d0af","solver_ast_sha256":"096959dcbfc7a77786a9e5516bf28ff7b163fd37d3042fed2dc982029826bb6f","spurious_noise_laws_admitted":0,"wo_id":"WO-GRA-DRM-027-FROZEN-KERNEL-BLIND-ASSAY-BUS-V81"}`
+
+Executed `WO-GRA-DRM-027-FROZEN-KERNEL-BLIND-ASSAY-BUS-V81` (`CYCLE-V8.1-FROZEN-BLIND-ASSAY`): froze `proposer.py`, `collider.py`, and `proof_kernel.py` (`solver_ast_sha256=096959dcbfc7`), evaluated `9` shuffled opaque channels under `SealedGroundTruthVault`, discovered `3` universal laws, refuted `3` deep-horizon (`n > 250`) mirages, abstained cleanly on `3` incompressible PRNG/hash-noise decoys (`spurious_noise_laws_admitted=0`), and preserved `PLAN-59_TIER_V4_PHYSICAL_STEREO_IMU_BURST_INGESTION` in `QUARANTINED_EMPIRICAL`.
+
+---
+
+### `JRN-0459` — Standalone Spin-Out & Isometric d_in=512 Cortex v9.0 (`PLAN-62`)
+
+- **Cycle:** `CYCLE-V9.0-STANDALONE-SPINOUT-512` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `459`
+- **Valid Time:** `2026-12-26T18:45:43Z` | **Tx Time:** `2026-12-26T18:45:43Z`
+- **Merkle Link:** `40790d840917` → `ac8e56949f71`
+- **Metadata:** `{"d_core":32,"d_in":512,"dream_tool_count":9,"epistemic_kind":"STANDALONE_CORTICAL_EXPANSION_512","null_space_modes_capacity":480,"plan_id":"PLAN-62_ISOMETRIC_512_CORTEX_AND_3D_SO3_KINEMATIC_PROOF_GRAMMAR","prev_head_sha256":"40790d840917c53a05077a21ae7385b0a5fd5ae4defa3963221fcc5f0b19e92a","registered_concepts":[{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"((ax * bx) + (ay * by)) + (az * bz)","canonical_sha256":"1898c6f586726a383a21c9cdd250df47f7d0c149153a99da14d24ec52e338d99","concept_id":"VEC3_dot","description":"Exact 3D Euclidean inner product over Z^3"},{"arg_names":["vx","vy","vz"],"body_expr":"((vx * vx) + (vy * vy)) + (vz * vz)","canonical_sha256":"7b42fa7af5c4cacdf5678ba0cc2dfc4a74641c78012fcc8d5c6daa0d71ed66a0","concept_id":"VEC3_norm_sq","description":"Exact 3D squared Euclidean norm over Z^3"},{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"(ay * bz) - (az * by)","canonical_sha256":"45ef7e7ab2aaf5b21ffe85f1356b37de20c91a4e766d14a40682705e8a4745a4","concept_id":"VEC3_cross_x","description":"Exact 3D cross-product x-component over Z^3"},{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"(az * bx) - (ax * bz)","canonical_sha256":"dce659931099d394e9c9e60c82b5bada003524230955ab9b2b1beb22827cf9b0","concept_id":"VEC3_cross_y","description":"Exact 3D cross-product y-component over Z^3"},{"arg_names":["ax","ay","az","bx","by","bz"],"body_expr":"(ax * by) - (ay * bx)","canonical_sha256":"8df921f24084b30d21e3003a3c0b3ef4a1384b422a81649214665914c1c14da5","concept_id":"VEC3_cross_z","description":"Exact 3D cross-product z-component over Z^3"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wy * vz) - (wz * vy)","canonical_sha256":"479015c5326b98e9999ce689a874f75ccabba9e6d9fb02e6618dfd31e5d6532e","concept_id":"SO3_hat_x","description":"Skew-symmetric Lie-algebra hat-map x-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wz * vx) - (wx * vz)","canonical_sha256":"9983e5222f9bce060edcae4c66a91003915b3156f40a796d02016238e45aa9bf","concept_id":"SO3_hat_y","description":"Skew-symmetric Lie-algebra hat-map y-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wx * vy) - (wy * vx)","canonical_sha256":"055936b62d96271ed6f0c7055d5aed4e8f02acf1b1fdbb3f78a5d1eccd071a7a","concept_id":"SO3_hat_z","description":"Skew-symmetric Lie-algebra hat-map z-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wy * ((wx * vy) - (wy * vx))) - (wz * ((wz * vx) - (wx * vz)))","canonical_sha256":"273a1832508944f0aa3fda77b13fe1281da93e9694592558d995206c01fec120","concept_id":"SO3_hat_sq_x","description":"Double skew-symmetric hat-map x-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wz * ((wy * vz) - (wz * vy))) - (wx * ((wx * vy) - (wy * vx)))","canonical_sha256":"055b1ef1c18897edd2065eec4987a0660d5fdedd071238cddc66cc5ede587d5b","concept_id":"SO3_hat_sq_y","description":"Double skew-symmetric hat-map y-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"(wx * ((wz * vx) - (wx * vz))) - (wy * ((wy * vz) - (wz * vy)))","canonical_sha256":"b1d0442484ebb15d26817e1940f68c67f38548479d1c1d1eafc87ff5fb6bfeeb","concept_id":"SO3_hat_sq_z","description":"Double skew-symmetric hat-map z-component"},{"arg_names":["wx","wy","wz"],"body_expr":"1 + (((wx * wx) + (wy * wy)) + (wz * wz))","canonical_sha256":"5685d8fb1b939e5a4b9b88c1315b8de49ec0deef02d47a11444d1d98740fa505","concept_id":"SO3_cayley_den","description":"Cayley-Rodrigues rational rotation denominator (1 + ||w||^2)"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)","canonical_sha256":"75191501dd9ed2059210be70234523e065b6f1e16619280c55b36ae68387b2e2","concept_id":"SO3_cayley_num_x","description":"Exact Cayley-Rodrigues rotation numerator x-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)","canonical_sha256":"f9c63eaac8ed2bb210642564bd9fe415dab12b5d85d0afa7e2a6825f3c060d0f","concept_id":"SO3_cayley_num_y","description":"Exact Cayley-Rodrigues rotation numerator y-component"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)","canonical_sha256":"70b55ee1d89e73fda00838acee4328e0924059c7455b83915c8e18fde8e062e8","concept_id":"SO3_cayley_num_z","description":"Exact Cayley-Rodrigues rotation numerator z-component"},{"arg_names":["xl","xr"],"body_expr":"xl - xr","canonical_sha256":"a25d6e6c79789bf4511384a3a080eefb75f25f271d412b70b635eb45a46f68f2","concept_id":"STEREO_disp_px","description":"Pinhole horizontal disparity form"},{"arg_names":["xl","xr","z_mm"],"body_expr":"(xl - xr) * z_mm","canonical_sha256":"d14b2973380b9a36d12e52d09aaf15c822e51b24f9a382b5e04cd21ef21df9b3","concept_id":"STEREO_triang_prod","description":"Pinhole triangulation bilinear product (disp * depth)"},{"arg_names":["f_px","base_mm","disp_a","disp_b"],"body_expr":"(f_px * base_mm) * (disp_b - disp_a)","canonical_sha256":"fed1ee54d0f6843bd35345b4d1d6b4526f31d469732a0d89e671449d2a6e0854","concept_id":"STEREO_parallax_diff_num","description":"Two-depth pinhole stereo parallax numerator"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((SO3_hat_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_hat_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_hat_z(wx, wy, wz, vx, vy, vz) ** 2)","canonical_sha256":"9734292b8a45b7a6016d6e6a4505a912e86aa8cbfbb10fe4998a355cbd708276","concept_id":"DYN_skew_orbit_sq","description":"Observed squared magnitude of skew-symmetric angular-velocity action"},{"arg_names":["wx","wy","wz","vx","vy","vz"],"body_expr":"((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)","canonical_sha256":"92d219064bbfdd4637a8e737065e182e46c6a64af69b576008a4ff67d0eedfca","concept_id":"DYN_cayley_spin_sq","description":"Observed squared norm of exact Cayley-Rodrigues numerator vector"},{"arg_names":["f_px","base_mm","xl1","xr1","xl2","xr2"],"body_expr":"STEREO_parallax_diff_num(f_px, base_mm, STEREO_disp_px(xl1, xr1), STEREO_disp_px(xl2, xr2))","canonical_sha256":"6b88704ea9b4a523e73d7842ff5927b5268bec2c395566d556ece24a5289f9f1","concept_id":"DYN_parallax_cross_gap","description":"Observed two-view pinhole stereo parallax numerator difference"}],"spurious_noise_laws_admitted":0,"wo_id":"WO-GRA-DRM-028-PROJECT-DREAMLAND-STANDALONE-V90"}`
+
+Executed `WO-GRA-DRM-028-PROJECT-DREAMLAND-STANDALONE-V90` (`CYCLE-V9.0-STANDALONE-SPINOUT-512`): spun out standalone `project-dreamland==9.0.0` from parent `5cc945ac1160`, lifted SVD Hippocampus isometrically from `d_in=128, d_core=12` to `d_in=512, d_core=32` (`480` null-space modes), discovered `3` universal 3D kinematic/stereo laws (`2` with `taste >= 0.50`), refuted `3` linearized approximations, and abstained on `3` noise decoys (`spurious_noise_laws_admitted=0`).
+
+---

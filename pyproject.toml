@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project-dreamland"
+version = "9.0.0"
+description = "Project Dreamland v9.0 — Sovereign Cognitive Engine, Isometric d_in=512 Null-Space Hippocampus, Universal Q[x]/so(3) Proof Kernel & @Dream MCP Cortex"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn>=0.30.0,<1.0.0",
+    "google-cloud-storage>=2.16.0,<4.0.0",
+    "google-auth>=2.29.0,<3.0.0",
+    "python-multipart>=0.0.9,<1.0.0",
+    "numpy>=1.26.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0,<9.0.0",
+    "httpx>=0.27.0,<1.0.0",
+]
+
+[project.scripts]
+dreamland = "dreamland.cli:main"
+dream-mcp-server = "dream_mcp.server:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["dreamland*", "dream_mcp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m 'not deep'"
+markers = [
+    "deep: long-horizon exogenous Taint-3 (sensory.raw.benchmarks.*) dynamical and polyhedral stress checks (<= 120.0s)",
+]

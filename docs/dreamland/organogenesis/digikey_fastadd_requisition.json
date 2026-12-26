@@ -1,0 +1,129 @@
+{
+  "autonomous_purchase_execution_permitted": false,
+  "csv_bom_rows": [
+    {
+      "customer_reference": "GRA-WP3-DEL-WP3-ORG-HOST",
+      "description": "Dual-core RP2350 USB-C CDC-ACM host bridge with 3.3V 4-pin Qwiic I2C master rail",
+      "distributor_part_number": "1568-DEV-2350-QWIIC-ND",
+      "manufacturer_part_number": "DEV-2350-QWIIC",
+      "quantity": 1,
+      "unit_price_usd": 15.0
+    },
+    {
+      "customer_reference": "GRA-WP3-DEL-WP3-ORG-BARO",
+      "description": "Sub-Pascal capacitive barometric infrasound and differential pressure breakout (3.3V Qwiic)",
+      "distributor_part_number": "1568-SEN-21221-ND",
+      "manufacturer_part_number": "SEN-21221",
+      "quantity": 1,
+      "unit_price_usd": 16.95
+    },
+    {
+      "customer_reference": "GRA-WP3-DEL-WP3-ORG-MAG",
+      "description": "High-sensitivity 3-axis anisotropic magnetoresistive vector breakout (3.3V Qwiic)",
+      "distributor_part_number": "1568-SEN-19921-ND",
+      "manufacturer_part_number": "SEN-19921",
+      "quantity": 1,
+      "unit_price_usd": 19.95
+    },
+    {
+      "customer_reference": "GRA-WP3-DEL-WP3-ORG-CDC",
+      "description": "24-bit sigma-delta femtofarad capacitive-dielectric converter carrier (3.3V Qwiic)",
+      "distributor_part_number": "AD7746ARUZ-RL7-ND",
+      "manufacturer_part_number": "AD7746ARUZ-MOD",
+      "quantity": 1,
+      "unit_price_usd": 29.4
+    },
+    {
+      "customer_reference": "GRA-WP3-DEL-WP3-ORG-SPAD",
+      "description": "8x8 multizone SPAD direct time-of-flight ranging breakout with 3.3V Qwiic interface",
+      "distributor_part_number": "1568-SEN-24161-ND",
+      "manufacturer_part_number": "SEN-24161",
+      "quantity": 1,
+      "unit_price_usd": 34.95
+    },
+    {
+      "customer_reference": "GRA-WP3-DEL-WP3-ORG-SDR",
+      "description": "TCXO-disciplined wideband USB software-defined radio receiver for ambient RF sensing",
+      "distributor_part_number": "RTL-SDR-V4-ND",
+      "manufacturer_part_number": "RTL-SDR-BLOG-V4",
+      "quantity": 1,
+      "unit_price_usd": 39.95
+    },
+    {
+      "customer_reference": "GRA-WP3-DEL-WP3-ORG-1PPS",
+      "description": "Multi-constellation GNSS receiver with 1-PPS timing pulse for proper-time discipline",
+      "distributor_part_number": "1568-GPS-17285-ND",
+      "manufacturer_part_number": "GPS-17285",
+      "quantity": 1,
+      "unit_price_usd": 69.95
+    }
+  ],
+  "csv_bom_text": "quantity,distributor_part_number,manufacturer_part_number,customer_reference,unit_price_usd,description\r\n1,1568-DEV-2350-QWIIC-ND,DEV-2350-QWIIC,GRA-WP3-DEL-WP3-ORG-HOST,15.0,Dual-core RP2350 USB-C CDC-ACM host bridge with 3.3V 4-pin Qwiic I2C master rail\r\n1,1568-SEN-21221-ND,SEN-21221,GRA-WP3-DEL-WP3-ORG-BARO,16.95,Sub-Pascal capacitive barometric infrasound and differential pressure breakout (3.3V Qwiic)\r\n1,1568-SEN-19921-ND,SEN-19921,GRA-WP3-DEL-WP3-ORG-MAG,19.95,High-sensitivity 3-axis anisotropic magnetoresistive vector breakout (3.3V Qwiic)\r\n1,AD7746ARUZ-RL7-ND,AD7746ARUZ-MOD,GRA-WP3-DEL-WP3-ORG-CDC,29.4,24-bit sigma-delta femtofarad capacitive-dielectric converter carrier (3.3V Qwiic)\r\n1,1568-SEN-24161-ND,SEN-24161,GRA-WP3-DEL-WP3-ORG-SPAD,34.95,8x8 multizone SPAD direct time-of-flight ranging breakout with 3.3V Qwiic interface\r\n1,RTL-SDR-V4-ND,RTL-SDR-BLOG-V4,GRA-WP3-DEL-WP3-ORG-SDR,39.95,TCXO-disciplined wideband USB software-defined radio receiver for ambient RF sensing\r\n1,1568-GPS-17285-ND,GPS-17285,GRA-WP3-DEL-WP3-ORG-1PPS,69.95,Multi-constellation GNSS receiver with 1-PPS timing pulse for proper-time discipline\r\n",
+  "cycle_id": "CYCLE-V2.4-ORGANOGENESIS",
+  "entity": "GOLD RATER Analytics LLC",
+  "fastadd_cart_loader_url": "https://www.digikey.com/en/mylists/fastadd?part=1568-DEV-2350-QWIIC-ND,1568-SEN-24161-ND,1568-SEN-19921-ND,1568-SEN-21221-ND,AD7746ARUZ-RL7-ND,1568-GPS-17285-ND,RTL-SDR-V4-ND",
+  "fastadd_pair_spec": "1+1568-DEV-2350-QWIIC-ND;1+1568-SEN-24161-ND;1+1568-SEN-19921-ND;1+1568-SEN-21221-ND;1+AD7746ARUZ-RL7-ND;1+1568-GPS-17285-ND;1+RTL-SDR-V4-ND",
+  "human_fiduciary_signoff_required": true,
+  "schema": "goldrater.dreamland.digikey_fastadd.v24",
+  "total_immediate_cash_usd": 226.15,
+  "v25_maturation_status": "SUPERSEDED_HOLD_ZERO_IMMEDIATE_SPEND",
+  "v25_matured_immediate_cash_usd": 0.0,
+  "v25_option_value_of_waiting_bits": 17.7135,
+  "v25_trigger_gated_contingency_spec": {
+    "activation_rule": "Activate ONLY if live owned host + Order #MG62781 field telemetry exceeds P(flip) > 0.01",
+    "autonomous_purchase_execution_permitted": false,
+    "closure_verification": {
+      "bare_ic_count": 0,
+      "closed": true,
+      "has_interconnect_cable": true,
+      "has_usbc_data_cable": true,
+      "item_count": 4,
+      "synthetic_sku_count": 0
+    },
+    "human_fiduciary_signoff_required": true,
+    "items": [
+      {
+        "deliverable_id": "DEL-WP3-CONT-CN0552",
+        "description": "Assembled AD7746 24-bit femtofarad capacitive-dielectric PMOD evaluation board",
+        "distributor_part_number": "505-EVAL-CN0552-PMDZ-ND",
+        "manufacturer_part_number": "EVAL-CN0552-PMDZ",
+        "quantity": 1,
+        "unit_cost_usd": 46.5,
+        "work_package": "WP3"
+      },
+      {
+        "deliverable_id": "DEL-WP3-CONT-HOST",
+        "description": "Assembled RP2350 USB-C host controller breakout with 3.3V Qwiic connector",
+        "distributor_part_number": "1568-DEV-23386-ND",
+        "manufacturer_part_number": "DEV-23386",
+        "quantity": 1,
+        "unit_cost_usd": 14.95,
+        "work_package": "WP3"
+      },
+      {
+        "deliverable_id": "DEL-WP3-CONT-QWIIC-CAB",
+        "description": "4-pin JST-SH Qwiic interconnect cable harness (100mm)",
+        "distributor_part_number": "1568-17259-ND",
+        "manufacturer_part_number": "PRT-17259",
+        "quantity": 1,
+        "unit_cost_usd": 1.95,
+        "work_package": "WP3"
+      },
+      {
+        "deliverable_id": "DEL-WP3-CONT-USBC-CAB",
+        "description": "USB-C to USB-C/A high-retention data cable for host telemetry link",
+        "distributor_part_number": "1568-CAB-15424-ND",
+        "manufacturer_part_number": "CAB-15424",
+        "quantity": 1,
+        "unit_cost_usd": 4.95,
+        "work_package": "WP3"
+      }
+    ],
+    "outbound_vendor_transmission_permitted": false,
+    "spec_id": "CONT-V25-SINGLE-GAP-CN0552-CLOSED",
+    "status": "DORMANT_TRIGGER_GATED",
+    "total_contingency_usd": 68.35,
+    "work_package": "WP3"
+  },
+  "work_package": "WP3"
+}
