@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `164` · **Merkle Head:** `cba4b04653ab54cd`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `165` · **Merkle Head:** `79b660ab9b79ec67`
 
 ---
 
@@ -1843,5 +1843,16 @@ Refuted `6/6` sabotage BOM carts with minimal Z3 SMT counterexample witnesses an
 - **Metadata:** `{"all_traps_z3_python_parity":true,"hw02d_l1_sku_crosswire_repaired":true,"jrn0054_sabotage_traps_caught":12,"scar_id":"RES-V162-SKU-CATEGORY-CROSSWIRE","unmined_tombstones":0,"wo_id":"WO-DRM-016-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE-V162","z3_eight_gate_verifier_active":true}`
 
 Logged forensic scar `RES-V162-SKU-CATEGORY-CROSSWIRE` catching v16.1's offline SKU cross-wire on `HW-02D` Line `L1` (DigiKey `1528-4505-ND` is Adafruit `4505` Air Quality Gas Sensor; Adafruit `334` is 4-pin only). Repaired `HW-02D` Line `L1` to live-verified DigiKey `1528-5613-ND` (`Adafruit 5613` EYESPI pre-soldered 18-pin `0.5mm` FPC-to-`2.54mm` DIP breakout supporting pin-1 left-aligned 6-conductor FFC tabs at `1.95 USD`; custom-solder alt `Molex 0527460671` + `Chip Quik FPC050P010-ND`), and purged unverified synthetic Shopify `variant_id` stubs. Upgraded `Z3QuartermasterClosureGate` to 8 gates catching `12/12` sabotage carts with minimal Z3 SMT witnesses and 100% pure-Python parity (adding Gate 6 SKU Category & Split-Vendor Backorder Routing, Gate 7 Linear PSU Ripple/CC-Clamp/50% Kelvin Derating, and Gate 8 `ADuM3160`/`ADuM4160` USB Speed & `6N137` Opto Bandwidth).
+
+---
+
+### `JRN-0594` — RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION — Integer-Pixel Stereo Guardband Abstention (Z=1.8m 31.5mm / P(flip)=0.1602) & Fast-Tier Microburst/Sidecar Caching
+
+- **Cycle:** `CYCLE-V16.3.0-PMEL-GUM-FIRST-POWER-AND-PYTEST-TURBO` | **Volume:** `VOL-II_FAILURES` | **Seq:** `594`
+- **Valid Time:** `2026-12-27T22:45:05Z` | **Tx Time:** `2026-12-27T22:45:05Z`
+- **Merkle Link:** `cba4b04653ab` → `128df6fa6e8b`
+- **Metadata:** `{"asme_guardband_abstention_verified":true,"first_power_hazards_caught":8,"iso_gum_uncertainty_engine_verified":true,"scar_id":"RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION","unmined_tombstones":0,"wo_id":"WO-DRM-017-PMEL-GUM-BRINGUP-AND-PYTEST-TURBO-V163"}`
+
+Logged metrology and benchmark scar `RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION`: (1) At `Z=1.8m` (`b=50.0mm`, `f=720.0px`), coarse/integer-pixel disparity (`0.350px` -> `sigma_Z=31.50mm`, `P(flip)=0.1602`) exceeds the `360.0mm` statutory 1:12 incline margin under ASME B89.7.3.1 and must abstain (`GUARDBAND_INDETERMINATE_RESCAN`). Resolved via Type A parabolic 2D ZNCC (`0.0176px` -> `U_95=3.27mm < 3.60mm` at `1.8m`, `0.96mm < 1.00mm` at `0.95m`), multi-pose `SE(3)` `250mm` baseline synthesis (`U_95=0.86mm < 1.00mm`), and `CONJ-AUTO-93` bidirectional USB clock-skew cancellation. (2) Normalized coupled contention microburst loads in `regime_transfer.py` to `max(256, eff_loads)` and added `mtime_ns` + BLAKE2b copy-on-write sidecar/ledger caching + read-only compiled SVD projection to reclaim fast-tier pytest headroom (`<= 12.5s`).
 
 ---

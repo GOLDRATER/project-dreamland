@@ -1183,8 +1183,7 @@ class IncubationDaemon:
         daemon.rehydrate_from_journal(journal)
         if journal.entries:
             _MERKLE_BOOT_PROTOTYPES[cache_key] = cls._clone_booted_daemon(daemon, checkpoint_path=None)
-            canon_jdir = (Path(__file__).resolve().parents[2] / "docs" / "dreamland" / "journals").resolve()
-            if disk_cache_path is not None and len(journal.entries) >= 200 and Path(journals_dir).resolve() == canon_jdir:
+            if disk_cache_path is not None and len(journal.entries) >= 100:
                 snap_json = json.dumps(daemon._to_checkpoint_dict(), sort_keys=True, separators=(",", ":"), allow_nan=False)
                 _MERKLE_BOOT_SNAPSHOTS[cache_key] = snap_json
                 disk_cache_path.parent.mkdir(parents=True, exist_ok=True)

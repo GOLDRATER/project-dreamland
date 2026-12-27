@@ -190,7 +190,7 @@ def _measure_coupled_burst(
             # Measure realistic contention-coupled writeback overhead directly via perf_counter_ns
             tg = time.perf_counter_ns()
             bg_chk = bg_buf[((step_idx * 13 + rep * 29) % 32) :: 64]
-            bg_cn = min(bg_chk.size, 6144)
+            bg_cn = min(bg_chk.size, max(256, eff_loads))
             sink ^= int(bg_chk[:bg_cn].sum())
             th = time.perf_counter_ns()
             extra_bg_ns = float(max(1, th - tg)) / float(eff_loads)

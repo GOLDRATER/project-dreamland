@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `222` · **Merkle Head:** `cba4b04653ab54cd`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `223` · **Merkle Head:** `79b660ab9b79ec67`
 
 ---
 
@@ -2445,5 +2445,16 @@ Staged Z3-certified `HW-02D` 5-mic tetrahedral closure cart conditioned on pendi
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"hw02d_l1_sku_crosswire_repaired":true,"hw03_strategy_a_subtotal_usd":195.09,"hw03_strategy_b_subtotal_usd":225.69,"master_strategy_a_subtotal_usd":225.94,"master_strategy_b_subtotal_usd":256.54,"owned_usbc_cables_deducted":true,"plan_id":"PLAN-76_QUARTERMASTER_V11_HW03_AND_MASTER_BENCH_CART_V162","plan_status":"PROPOSED","status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-016-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE-V162"}`
 
 Z3-certified companion `HW-03` Rotary Pendulum, `ADuM4160` Galvanic USB Isolation & `12V` Linear CV/CC Bench Supply Dossier (`docs/dreamland/quartermaster/HW03_PENDULUM_AND_BENCH_SUPPLY_DOSSIER.md`) and merged `MASTER_CONSOLIDATED_BENCH_CART.md` deducting `0.00 USD` pending/owned assets (`UNO R4 WiFi` slug `26e7b8`, PCBWay `W1212523AS6C1` + `C-6C2W1212523A` + `C-6C3W1212523A`, `SKU 32AK9232`, `#MG62781`, and custodian-owned `USB-C` cables). Strategy A (Split-Vendor Optimal: DigiKey `KA3005D`, `Olimex USB-ISO`, `4x 6N137`, `2x MSR1-0R1F1`, `ISM330DHCX` + DFRobot Direct `FIT1034`/`DRI0058`): HW-03 `195.09 USD`, Master `225.94 USD`. Strategy B (All-DigiKey In-Stock substituting `1471-MIKROE-5294-ND` + `1597-101020692-ND`): HW-03 `225.69 USD`, Master `256.54 USD`. Strictly gated by `FiduciaryAirGapEnforcer` (`human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`).
+
+---
+
+### `JRN-0595` — PROPOSED — PLAN-77: PMEL ISO GUM Uncertainty Budgets, Z3 2P0X1 Safe First-Power Interlock & Day-1 XREAL #MG62781 Calibration Flight Plan (0.00 USD Executed)
+
+- **Cycle:** `CYCLE-V16.3.0-PMEL-GUM-FIRST-POWER-AND-PYTEST-TURBO` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `595`
+- **Valid Time:** `2026-12-27T22:45:05Z` | **Tx Time:** `2026-12-27T22:45:05Z`
+- **Merkle Link:** `128df6fa6e8b` → `29d8b084cf11`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"asme_guardband_abstention_verified":true,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"first_power_hazards_caught":8,"human_fiduciary_signoff_required":true,"iso_gum_uncertainty_engine_verified":true,"plan_id":"PLAN-77_PMEL_GUM_GUARD_FIRST_POWER_Z3_AND_XREAL_DAY1_V163","plan_status":"PROPOSED","status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-017-PMEL-GUM-BRINGUP-AND-PYTEST-TURBO-V163","xreal_day1_flight_plan_generated":true,"z3_first_power_interlock_verified":true}`
+
+Certified 3-rig ISO/JCGM 100:2008 GUM budgets (`docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md`), Tuesday Day-1 XREAL `#MG62781` Unboxing & Calibration Flight Plan (`docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md`), and Z3 `2P0X1` Safe First-Power Runbook (`docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md`) blocking `8/8` bring-up hazards with 100% Z3/Python parity. Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
 
 ---

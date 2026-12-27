@@ -1,3 +1,14 @@
+# Project Dreamland v16.3.0 Autonomy Scorecard (`CYCLE-V16.3.0-PMEL-GUM-FIRST-POWER-AND-PYTEST-TURBO`)
+
+- **Merkle Head:** `79b660ab9b79ec670a4ddba663b0d0c959db9abbf75b8df8304bf4f94aa063b8` (`596` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9834`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8100`, `WADR=0.9900`, `PSC=35.42 bits`
+- **PMEL GUM/ASME & Z3 `2P0X1` First-Power (`PLAN-77`):** `iso_gum=True`, `asme_guardband=True`, `xreal_flight_plan=True`, `z3_first_power=True`, `hazards_caught=8/8`
+- **Fiduciary Air-Gap & Frozen Physics:** `human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`, `synthetic_physics_churn_frozen=True`, `total_theorems_indexed=115`, `max_mop_id=89`, `max_plan_id=77`, `conj_auto_116_reserved=True`
+- **Cloud Run & Public Scrub:** `revision=pending-v163-deploy`, `tracked_files_scanned=175` (`0` violations), `inline_completion_bytes=2693 <= 24576`
+- **Two-Tier Pytest:** fast `461` passed (`10.35s <= 12.5s`), deep `82` passed (`18.38s <= 120.0s`)
+
+<!-- DREAMLAND_V163_HEADER_END -->
+
 # Project Dreamland v16.2.0 Autonomy Scorecard (`CYCLE-V16.2.0-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE`)
 
 - **Merkle Head:** `cba4b04653ab54cdff27d81c2cc829953fd8a94832d930d1fbebdfc5b7760e03` (`593` entries, verified=`True`)
@@ -282,3 +293,5 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
+

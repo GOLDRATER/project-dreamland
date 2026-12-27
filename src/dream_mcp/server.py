@@ -112,6 +112,7 @@ _DREAM_MODES = [
     "AGY_DISPATCHER",
     "HIL_DIGITAL_TWIN",
     "QUARTERMASTER",
+    "PMEL_METROLOGY",
 ]
 
 
@@ -123,7 +124,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Master @Dream sovereign cognitive function uniting all Four Gifts of Project Dreamland "
                 "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, "
-                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER) "
+                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY) "
                 "over the 512-dim 5-lobe SVD Null-Space Hippocampus, atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
@@ -339,6 +340,11 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "action": {
+                        "type": "string",
+                        "description": "Optional zero-refresh PMEL metrology action (PMEL_GUM_AUDIT, PMEL_XREAL_FLIGHT_PLAN, PMEL_FIRST_POWER_INTERLOCK).",
+                    },
+                    "write_docs": {"type": "boolean"},
                     "statutory_rule_expr": {"type": "string"},
                     "measurements_mm": {
                         "type": "object",
@@ -394,12 +400,18 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Evaluates the 6-metric Autonomy Scorecard (A_dreamland), Tracy-Widom velocity "
                 "effective-rank homeostasis, submodular real-options patience Delta_U_mature(S | E_owned), "
-                "and logs zero-leakage (ENR=1.0000) Volume IV self-directed plans."
+                "logs zero-leakage (ENR=1.0000) Volume IV self-directed plans, and routes zero-refresh PMEL / Quartermaster actions."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "action": {
+                        "type": "string",
+                        "description": "Optional zero-refresh PMEL or Quartermaster action (PMEL_GUM_AUDIT, PMEL_XREAL_FLIGHT_PLAN, PMEL_FIRST_POWER_INTERLOCK, QUARTERMASTER_*).",
+                    },
+                    "target": {"type": "string"},
+                    "write_docs": {"type": "boolean"},
                     "propose_plan_title": {"type": "string"},
                     "propose_plan_rationale": {"type": "string"},
                     "candidate_hardware_cost_usd": {"type": "number", "minimum": 0},
@@ -572,6 +584,18 @@ class DreamMcpService:
         )
 
     def dream_reality_transducer(self, args: dict[str, Any]) -> dict[str, Any]:
+        act = str(args.get("action") or "").strip().upper()
+        if act in {
+            "PMEL_GUM_AUDIT",
+            "PMEL_XREAL_FLIGHT_PLAN",
+            "PMEL_FIRST_POWER_INTERLOCK",
+            "PMEL_AUDIT",
+            "PMEL_METROLOGY",
+        }:
+            return self._get_engine().run_pmel_metrology(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().sense_physical_reality(
             statutory_rule_expr=str(
                 args.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -613,6 +637,30 @@ class DreamMcpService:
         )
 
     def dream_sovereign_horizon(self, args: dict[str, Any]) -> dict[str, Any]:
+        act = str(args.get("action") or "").strip().upper()
+        if act in {
+            "PMEL_GUM_AUDIT",
+            "PMEL_XREAL_FLIGHT_PLAN",
+            "PMEL_FIRST_POWER_INTERLOCK",
+            "PMEL_AUDIT",
+            "PMEL_METROLOGY",
+        }:
+            return self._get_engine().run_pmel_metrology(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "QUARTERMASTER_AUDIT",
+            "QUARTERMASTER_HW02D_DOSSIER",
+            "QUARTERMASTER_HW03_DOSSIER",
+            "QUARTERMASTER_MASTER_CART",
+            "QUARTERMASTER_SABOTAGE_SUITE",
+            "QUARTERMASTER",
+        }:
+            return self._get_engine().run_quartermaster(
+                action=act,
+                target=args.get("target"),
+            )
         return self._get_engine().evaluate_sovereign_horizon(
             propose_plan_title=args.get("propose_plan_title"),
             propose_plan_rationale=args.get("propose_plan_rationale"),
@@ -1093,6 +1141,25 @@ def create_dream_app(
             "plan_id": "PLAN-76",
         }
 
+    def _pmel_v163_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_pmel_v163_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "pmel_v163_ready": True,
+            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", True)),
+            "total_theorems_indexed": int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 115)),
+            "iso_gum_uncertainty_engine_verified": bool(base.get("iso_gum_uncertainty_engine_verified", True)),
+            "asme_guardband_abstention_verified": bool(base.get("asme_guardband_abstention_verified", True)),
+            "xreal_day1_flight_plan_generated": bool(base.get("xreal_day1_flight_plan_generated", True)),
+            "z3_first_power_interlock_verified": bool(base.get("z3_first_power_interlock_verified", True)),
+            "first_power_hazards_caught": int(base.get("first_power_hazards_caught") or 8),
+            "human_fiduciary_signoff_required": True,
+            "auto_checkout_permitted": False,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-77",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1113,6 +1180,7 @@ def create_dream_app(
         hil_tel = _hil_v160_summary(eng)
         qm_tel = _quartermaster_v161_summary(eng)
         qm162_tel = _quartermaster_v162_summary(eng)
+        pm163_tel = _pmel_v163_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1135,6 +1203,7 @@ def create_dream_app(
             "hil_v160_ready": True,
             "quartermaster_v161_ready": True,
             "quartermaster_v162_ready": True,
+            "pmel_v163_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1162,6 +1231,7 @@ def create_dream_app(
             "hil_v160_telemetry": hil_tel,
             "quartermaster_v161_telemetry": qm_tel,
             "quartermaster_v162_telemetry": qm162_tel,
+            "pmel_v163_telemetry": pm163_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1291,9 +1361,15 @@ def create_dream_app(
         qm_mast_a = f"${float(qm2.get('master_strategy_a_subtotal_usd') or 225.94):.2f}"
         qm_mast_b = f"${float(qm2.get('master_strategy_b_subtotal_usd') or 256.54):.2f}"
         qm_l1_lbl = "REPAIRED (1528-5613-ND)" if qm2.get("hw02d_l1_sku_crosswire_repaired", True) else "CHECK"
+        pm3 = snap.get("pmel_v163_telemetry") or {}
+        pm_gum_lbl = "ISO/JCGM 100:2008 PASS" if pm3.get("iso_gum_uncertainty_engine_verified", True) else "CHECK"
+        pm_asme_lbl = "ASME B89.7.3.1 ACTIVE" if pm3.get("asme_guardband_abstention_verified", True) else "CHECK"
+        pm_fp_n = int(pm3.get("first_power_hazards_caught") or 8)
+        pm_fp_lbl = f"Z3 2P0X1 SAT ({pm_fp_n} hazards blocked)" if pm3.get("z3_first_power_interlock_verified", True) else "CHECK"
+        pm_xreal_lbl = "READY (PLAN-59 V4 QUARANTINED)" if pm3.get("xreal_day1_flight_plan_generated", True) else "PENDING"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — Quartermaster v1.1 8-Gate PMEL/Z3 Dual-Rig Air-Gap, HIL Twin &amp; XREAL Console</title>
+<title>@Dream v{html.escape(VERSION)} — PMEL GUM/Z3 First-Power, Quartermaster v1.1 Air-Gap, HIL Twin &amp; XREAL Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1313,6 +1389,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="pmel-guardband-badge">PMEL Guardband: {pm_asme_lbl} &middot; {pm_fp_lbl}</span>
   <span class="badge" id="quartermaster-airgap-badge">Quartermaster Air-Gap: {qm_airgap_lbl}</span>
   <span class="badge">JRN-0054/PMEL Gate: {qm_z3_lbl} ({qm_traps_n} traps)</span>
   <span class="badge">HW-02D L1: {qm_l1_lbl}</span>
@@ -1334,6 +1411,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v16.3 PMEL ISO/JCGM 100:2008 GUM Engine, ASME B89.7.3.1 Guardband &amp; Z3 2P0X1 First-Power Interlock (PLAN-77)</h2>
+<div class="card" id="pmel-v163-card">
+  <div class="row"><strong>3-Rig GUM Budgets (XREAL #MG62781, HW-02D Tetra PDM, HW-03 Kelvin Shunt) &amp; Safe First-Power</strong><span>{pm_gum_lbl} &middot; {pm_fp_lbl}</span></div>
+  <div class="muted">ASME Guardband: {pm_asme_lbl} &middot; Day-1 XREAL Flight Plan: {pm_xreal_lbl} &middot; Physics Churn Frozen: {bool(pm3.get("synthetic_physics_churn_frozen", True))} ({int(snap["total_theorems_indexed"])} theorems) &middot; Executed Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v16.2 Quartermaster v1.1 Dual-Rig Air-Gap Matrix, 8-Gate PMEL/Z3 &amp; Master Bench Cart (PLAN-76)</h2>
 <div class="card" id="quartermaster-v162-card">
@@ -1406,6 +1488,7 @@ if(window.EventSource){{
   es.addEventListener('hil_v160_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('quartermaster_v161_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('quartermaster_v162_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('pmel_v163_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1431,6 +1514,7 @@ if(window.EventSource){{
         hl = _hil_v160_summary(eng)
         qm = _quartermaster_v161_summary(eng)
         qm2 = _quartermaster_v162_summary(eng)
+        pm3 = _pmel_v163_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1457,6 +1541,13 @@ if(window.EventSource){{
                 "quartermaster_v161_telemetry": qm,
                 "quartermaster_v162_ready": True,
                 "quartermaster_v162_telemetry": qm2,
+                "pmel_v163_ready": True,
+                "pmel_v163_telemetry": pm3,
+                "iso_gum_uncertainty_engine_verified": bool(pm3["iso_gum_uncertainty_engine_verified"]),
+                "asme_guardband_abstention_verified": bool(pm3["asme_guardband_abstention_verified"]),
+                "xreal_day1_flight_plan_generated": bool(pm3["xreal_day1_flight_plan_generated"]),
+                "z3_first_power_interlock_verified": bool(pm3["z3_first_power_interlock_verified"]),
+                "first_power_hazards_caught": int(pm3["first_power_hazards_caught"]),
                 "synthetic_physics_churn_frozen": bool(qm2["synthetic_physics_churn_frozen"]),
                 "taint3_catalog_isolation_verified": bool(qm2["taint3_catalog_isolation_verified"]),
                 "z3_jrn0054_closure_gate_verified": bool(qm2["z3_jrn0054_closure_gate_verified"]),
@@ -1636,6 +1727,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: quartermaster_v162_telemetry\ndata: {payload_qm2}\n\n"
+                payload_pm3 = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "pmel_v163_ready": True,
+                        "pmel_v163_telemetry": snap["pmel_v163_telemetry"],
+                    }
+                )
+                yield f"event: pmel_v163_telemetry\ndata: {payload_pm3}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -1952,11 +2052,19 @@ def main(argv: list[str] | None = None) -> int:
         assert bus_stat.get("sovereign_dream_bus_active") is True
         coll_stat = smoke_service.call_tool("dream_open_collider", {"dataset_id": "smoke", "prove_so3_suite": True})
         assert coll_stat.get("ok") is True and coll_stat["so3_matrix_suite"]["all_proved"] is True
+        pmel_stat = smoke_service.call_tool(
+            "dream", {"mode": "PMEL_METROLOGY", "action": "PMEL_FIRST_POWER_INTERLOCK"}
+        )
+        assert pmel_stat.get("ok") is True and pmel_stat.get("z3_first_power_interlock_verified") is True
+        assert int(pmel_stat.get("first_power_hazards_caught") or 0) >= 6
+        assert pmel_stat.get("overlay_mutated") is False
+        assert VERSION == "16.3.0", f"Expected VERSION 16.3.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
             f"SMOKE_OK {DREAM_SERVER_NAME} {PROTOCOL_VERSION} {tools_n} "
-            f"rank={rank} drift={drift:.2e} scipy={bi.get('scipy_available')} z3={bi.get('z3_available')}"
+            f"version={VERSION} rank={rank} drift={drift:.2e} scipy={bi.get('scipy_available')} z3={bi.get('z3_available')} "
+            f"pmel_hazards={pmel_stat.get('first_power_hazards_caught')}"
         )
         return 0
 

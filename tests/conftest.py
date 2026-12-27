@@ -60,20 +60,34 @@ def _prewarm_prefix_prototypes(
     *,
     seed: int = 42,
 ) -> None:
-    """Populate IncubationDaemon._MERKLE_BOOT_PROTOTYPES for canonical prefix lengths in one linear pass."""
-    from dreamland.daemon import _MERKLE_BOOT_PROTOTYPES
+    """Populate disk checkpoints / prototypes for canonical prefix lengths, skipping eager hydration when disk checkpoints exist."""
+    import json
+
+    from dreamland.daemon import _MERKLE_BOOT_PROTOTYPES, _MERKLE_BOOT_SNAPSHOTS
 
     full_journal = CognitiveJournalEngine(journals_dir)
     entries = list(full_journal.entries)
     if not entries:
         return
+    cache_dir_env = os.environ.get("DREAMLAND_MERKLE_CACHE_DIR", "").strip()
+    cache_dir = pathlib.Path(cache_dir_env) if cache_dir_env else None
     targets = [c for c in counts if 1 <= c <= len(entries)]
-    if all((entries[c - 1].entry_sha256, int(seed)) in _MERKLE_BOOT_PROTOTYPES for c in targets):
+    if all(
+        (entries[c - 1].entry_sha256, int(seed)) in _MERKLE_BOOT_PROTOTYPES
+        or (
+            cache_dir is not None
+            and (cache_dir / f"{entries[c - 1].entry_sha256}_{int(seed)}.ckpt.json").exists()
+        )
+        for c in targets
+    ):
         return
     for c in targets:
         head_sha = entries[c - 1].entry_sha256
         key = (head_sha, int(seed))
         if key in _MERKLE_BOOT_PROTOTYPES:
+            continue
+        ckpt_path = cache_dir / f"{head_sha}_{int(seed)}.ckpt.json" if cache_dir is not None else None
+        if ckpt_path is not None and ckpt_path.exists():
             continue
         sub_j = CognitiveJournalEngine.__new__(CognitiveJournalEngine)
         sub_j.journals_dir = journals_dir
@@ -82,6 +96,13 @@ def _prewarm_prefix_prototypes(
         d = IncubationDaemon(checkpoint_path=None, seed=seed)
         d.rehydrate_from_journal(sub_j)
         _MERKLE_BOOT_PROTOTYPES[key] = IncubationDaemon._clone_booted_daemon(d, checkpoint_path=None)
+        if ckpt_path is not None:
+            snap_json = json.dumps(d._to_checkpoint_dict(), sort_keys=True, separators=(",", ":"), allow_nan=False)
+            _MERKLE_BOOT_SNAPSHOTS[key] = snap_json
+            ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = ckpt_path.with_suffix(f".{os.getpid()}.tmp")
+            tmp_path.write_text(snap_json, encoding="utf-8")
+            tmp_path.replace(ckpt_path)
 
 
 @pytest.fixture(scope="session")
@@ -553,18 +574,60 @@ def v60_at_dream_bundle(
     }
 
 
+_LEDGER_LINES_CACHE: dict[tuple[str, int, int], list[str]] = {}
+
+
 def _copy_prefix_journals(dst: pathlib.Path, count: int) -> tuple[pathlib.Path, str]:
     """Slice the first `count` non-empty entries from JOURNALS_DIR into `dst` and return (dst, head_sha)."""
     import json
 
     dst.mkdir(parents=True, exist_ok=True)
     src = JOURNALS_DIR / "chronicles_ledger.jsonl"
-    lines = [ln for ln in src.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    st = src.stat()
+    lkey = (str(src.resolve()), int(st.st_mtime_ns), int(st.st_size))
+    lines = _LEDGER_LINES_CACHE.get(lkey)
+    if lines is None:
+        lines = [ln for ln in src.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        _LEDGER_LINES_CACHE.clear()
+        _LEDGER_LINES_CACHE[lkey] = lines
     assert len(lines) >= count, f"Expected >= {count} journal entries, found {len(lines)}"
     sliced = lines[:count]
     (dst / "chronicles_ledger.jsonl").write_text("\n".join(sliced) + "\n", encoding="utf-8")
     last_rec = json.loads(sliced[-1])
     return dst, str(last_rec.get("entry_sha256") or "")
+
+
+@pytest.fixture(scope="session")
+def readonly_repo_capsule(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped copy-on-write read-only latest_capsule.json sidecar."""
+    from dreamland.hippocampus import load_cached_sidecar_json
+
+    _ = dreamland_session_acceleration
+    doc = load_cached_sidecar_json(REPO_ROOT / "docs" / "dreamland" / "sidecars" / "latest_capsule.json", copy_on_write=True)
+    assert isinstance(doc, dict)
+    return doc
+
+
+@pytest.fixture(scope="session")
+def readonly_repo_svd_core(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped copy-on-write read-only latest_svd_core.json sidecar."""
+    from dreamland.hippocampus import load_cached_sidecar_json
+
+    _ = dreamland_session_acceleration
+    doc = load_cached_sidecar_json(REPO_ROOT / "docs" / "dreamland" / "sidecars" / "latest_svd_core.json", copy_on_write=True)
+    assert isinstance(doc, dict)
+    return doc
+
+
+@pytest.fixture(scope="session")
+def readonly_repo_snapshot(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped copy-on-write read-only latest_snapshot.json sidecar."""
+    from dreamland.hippocampus import load_cached_sidecar_json
+
+    _ = dreamland_session_acceleration
+    doc = load_cached_sidecar_json(REPO_ROOT / "docs" / "dreamland" / "sidecars" / "latest_snapshot.json", copy_on_write=True)
+    assert isinstance(doc, dict)
+    return doc
 
 
 def _bundle_code_fingerprint() -> str:

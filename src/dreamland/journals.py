@@ -194,6 +194,7 @@ def _format_entry_markdown(entry: JournalEntry) -> str:
 
 _PARSED_JOURNAL_LINE_CACHE: dict[str, JournalEntry] = {}
 _VERIFIED_LEDGER_BYTES_CACHE: dict[bytes, tuple[JournalEntry, ...]] = {}
+_VERIFIED_LEDGER_STAT_CACHE: dict[tuple[str, int, int, bytes], tuple[dict[str, Any], ...]] = {}
 
 
 class CognitiveJournalEngine:
@@ -215,11 +216,52 @@ class CognitiveJournalEngine:
         return self._entries[-1].entry_sha256 if self._entries else GENESIS_PREV_SHA256
 
     def _load_existing(self) -> None:
+        resolved_path = str(self.ledger_path.resolve())
+        st = self.ledger_path.stat()
         raw_bytes = self.ledger_path.read_bytes()
+        blake_sig = hashlib.blake2b(raw_bytes, digest_size=20).digest()
+        stat_key = (resolved_path, int(st.st_mtime_ns), int(st.st_size), blake_sig)
+        cached_stat = _VERIFIED_LEDGER_STAT_CACHE.get(stat_key)
+        if cached_stat is not None:
+            self._entries = [
+                JournalEntry(
+                    seq=d["seq"],
+                    entry_id=d["entry_id"],
+                    volume_id=d["volume_id"],
+                    cycle_id=d["cycle_id"],
+                    title=d["title"],
+                    body_markdown=d["body_markdown"],
+                    metadata=_fast_json_clone(d["metadata"]),
+                    valid_time_utc=d["valid_time_utc"],
+                    tx_time_utc=d["tx_time_utc"],
+                    prev_sha256=d["prev_sha256"],
+                    entry_sha256=d["entry_sha256"],
+                )
+                for d in cached_stat
+            ]
+            return
         b_sha = hashlib.sha256(raw_bytes).digest()
         cached_entries = _VERIFIED_LEDGER_BYTES_CACHE.get(b_sha)
         if cached_entries is not None:
-            self._entries = list(cached_entries)
+            self._entries = [
+                JournalEntry(
+                    seq=e.seq,
+                    entry_id=e.entry_id,
+                    volume_id=e.volume_id,
+                    cycle_id=e.cycle_id,
+                    title=e.title,
+                    body_markdown=e.body_markdown,
+                    metadata=_fast_json_clone(e.metadata),
+                    valid_time_utc=e.valid_time_utc,
+                    tx_time_utc=e.tx_time_utc,
+                    prev_sha256=e.prev_sha256,
+                    entry_sha256=e.entry_sha256,
+                )
+                for e in cached_entries
+            ]
+            if len(_VERIFIED_LEDGER_STAT_CACHE) >= 64:
+                _VERIFIED_LEDGER_STAT_CACHE.clear()
+            _VERIFIED_LEDGER_STAT_CACHE[stat_key] = tuple(e.to_dict() for e in cached_entries)
             return
         raw_lines = [
             ln.strip()
@@ -290,6 +332,9 @@ class CognitiveJournalEngine:
         if len(_VERIFIED_LEDGER_BYTES_CACHE) > 128:
             _VERIFIED_LEDGER_BYTES_CACHE.clear()
         _VERIFIED_LEDGER_BYTES_CACHE[b_sha] = tuple(self._entries)
+        if len(_VERIFIED_LEDGER_STAT_CACHE) >= 64:
+            _VERIFIED_LEDGER_STAT_CACHE.clear()
+        _VERIFIED_LEDGER_STAT_CACHE[stat_key] = tuple(e.to_dict() for e in self._entries)
 
     def verify_merkle_chain(self) -> bool:
         """Recompute and verify every SHA-256 link from genesis to current head."""

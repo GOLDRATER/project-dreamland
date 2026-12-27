@@ -201,6 +201,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V160_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V163_OMNIBUS.md",
         "scripts/unbox_xreal_dock.sh",
     ):
         p = root / rel
@@ -209,6 +210,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
     for rel_dir in (
         "docs/dreamland/hardware_campaigns",
         "docs/dreamland/quartermaster",
+        "docs/dreamland/pmel",
         "firmware/uno_r4_dreamland_node",
         "firmware/rp2350_tetra_pdm_bridge",
         "hardware/hw03_pendulum_rig",
@@ -447,6 +449,11 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "README.md",
         "GEMINI.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V160_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V163_OMNIBUS.md",
+        "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
+        "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md",
+        "docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md",
         "hardware/gerbers/dreamland_drp_hil_carrier_revA_gerbers.zip",
         "hardware/stl/hw03_pendulum_sled.stl",
         "hardware/stl/hw02d_tetra_4plus1_mic_spider.stl",
@@ -473,7 +480,11 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V160_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V163_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
+        "docs/dreamland/quartermaster/",
+        "docs/dreamland/pmel/",
     )
     forbidden_pkg = "gra_" + "ops_mcp"
     scanned_count = 0

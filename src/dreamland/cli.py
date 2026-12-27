@@ -33,6 +33,7 @@ _V2_SUBCOMMANDS = frozenset(
         "agy-dispatch",
         "hil-rehearsal",
         "quartermaster",
+        "pmel",
     }
 )
 
@@ -1959,6 +1960,25 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_qm.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_qm.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_qm.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_pmel = subs.add_parser(
+        "pmel",
+        help="Run ISO/JCGM 100:2008 GUM uncertainty budgets, ASME B89.7.3.1 guardband, XREAL Day-1 flight plan, or Z3 2P0X1 safe first-power interlock (v16.3)",
+    )
+    p_pmel.add_argument(
+        "--action",
+        choices=["audit", "gum", "xreal-flight-plan", "first-power"],
+        default="audit",
+        help="PMEL metrology action to execute",
+    )
+    p_pmel.add_argument(
+        "--write-docs",
+        action="store_true",
+        help="Write PMEL GUM budgets, XREAL Day-1 flight plan, and Safe First-Power runbook to docs/dreamland/pmel/",
+    )
+    p_pmel.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_pmel.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_pmel.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3423,6 +3443,71 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_qm.get("ok") else 1
+
+    if args.command == "pmel":
+        from dreamland.pmel_metrology import (
+            Z3FirstPowerInterlockGate,
+            certify_three_rig_gum_budgets,
+            render_xreal_day1_flight_plan_md,
+            run_pmel_v163_audit,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        pmel_act = str(args.action or "audit").strip().lower()
+        if pmel_act == "gum":
+            gum_res = certify_three_rig_gum_budgets()
+            res_pmel: dict[str, Any] = {
+                "ok": bool(
+                    gum_res["iso_gum_uncertainty_engine_verified"]
+                    and gum_res["asme_guardband_abstention_verified"]
+                ),
+                "action": "gum",
+                **gum_res,
+            }
+        elif pmel_act == "first-power":
+            fp_res = Z3FirstPowerInterlockGate().run_first_power_hazard_suite()
+            res_pmel = {
+                "ok": bool(fp_res["z3_first_power_interlock_verified"]),
+                "action": "first-power",
+                **fp_res,
+            }
+        elif pmel_act == "xreal-flight-plan":
+            full_pmel = run_pmel_v163_audit(repo_root=root, write_docs=bool(args.write_docs))
+            flight_md = render_xreal_day1_flight_plan_md(
+                full_pmel["gum_budgets"],
+                full_pmel["first_power_interlock"],
+            )
+            res_pmel = {
+                "ok": bool(full_pmel["ok"]),
+                "action": "xreal-flight-plan",
+                "xreal_day1_flight_plan_generated": bool(full_pmel["xreal_day1_flight_plan_generated"]),
+                "plan_59_status": "QUARANTINED_EMPIRICAL",
+                "physical_xreal_usb_attached": False,
+                "conj_auto_116_reserved_unminted": True,
+                "rig1_xreal_mg62781": full_pmel["gum_budgets"]["rig1_xreal_mg62781"],
+                "flight_plan_path": full_pmel["docs"]["xreal_day1_flight_plan_rel"],
+                "flight_plan_markdown": flight_md,
+            }
+        else:
+            res_pmel = run_pmel_v163_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_pmel["action"] = "audit"
+        rendered = json.dumps(res_pmel, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND PMEL METROLOGY v16.3 | action={pmel_act} | ok={res_pmel.get('ok')} "
+                f"| gum={res_pmel.get('iso_gum_uncertainty_engine_verified')} "
+                f"| guardband={res_pmel.get('asme_guardband_abstention_verified')} "
+                f"| z3_interlock={res_pmel.get('z3_first_power_interlock_verified')} "
+                f"| hazards_caught={res_pmel.get('first_power_hazards_caught')}"
+            )
+            print("=" * 96)
+        return 0 if res_pmel.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

@@ -38,7 +38,7 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from dream_mcp.json_strict import assert_no_nan_or_inf
+from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_loads
 from dream_mcp.scrubber import scrub_payload, scrub_text
 
 from dreamland.adhesion import _encode_structural_features
@@ -54,6 +54,41 @@ from dreamland.bicameral import (
     ExplorerHemisphere,
     SkepticHemisphere,
 )
+from dreamland.journals import _fast_json_clone
+
+_SIDECAR_JSON_STAT_CACHE: dict[tuple[str, int, int, bytes], dict[str, Any]] = {}
+_COMPILED_SVD_SIDECAR_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def load_cached_sidecar_json(
+    path: str | Path,
+    *,
+    copy_on_write: bool = True,
+) -> dict[str, Any] | None:
+    """Load an immutable sidecar JSON object with (path, mtime_ns, size, blake2b) caching.
+
+    When ``copy_on_write=True`` (default), returns a deep clone via ``_fast_json_clone`` so
+    callers can safely mutate the returned dictionary without poisoning the cache.
+    """
+    p = Path(path)
+    if not p.is_file():
+        return None
+    resolved = str(p.resolve())
+    st = p.stat()
+    raw_bytes = p.read_bytes()
+    digest = hashlib.blake2b(raw_bytes, digest_size=16).digest()
+    cache_key = (resolved, int(st.st_mtime_ns), int(st.st_size), digest)
+    cached = _SIDECAR_JSON_STAT_CACHE.get(cache_key)
+    if cached is None:
+        parsed = strict_json_loads(raw_bytes.decode("utf-8"))
+        if not isinstance(parsed, dict):
+            return None
+        if len(_SIDECAR_JSON_STAT_CACHE) >= 32:
+            _SIDECAR_JSON_STAT_CACHE.clear()
+        _SIDECAR_JSON_STAT_CACHE[cache_key] = parsed
+        cached = parsed
+    return _fast_json_clone(cached) if copy_on_write else cached
+
 
 UNIFIED_BEL03_RECALIBRATION_THRESHOLD: float = 0.15
 _DREAM_TOOL_NAMES_8: tuple[str, ...] = (
@@ -1609,6 +1644,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.quartermaster_v161_telemetry = dict(qm161) if isinstance(qm161, Mapping) else None
     qm162 = getattr(proto, "quartermaster_v162_telemetry", None)
     clone.quartermaster_v162_telemetry = dict(qm162) if isinstance(qm162, Mapping) else None
+    pm163 = getattr(proto, "pmel_v163_telemetry", None)
+    clone.pmel_v163_telemetry = dict(pm163) if isinstance(pm163, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1819,6 +1856,7 @@ class EpistemicHippocampusBridge:
         self.metaphysical_v130_telemetry: dict[str, Any] | None = None
         self.multimodal_v140_telemetry: dict[str, Any] | None = None
         self.daydream_xreal_v150_telemetry: dict[str, Any] | None = None
+        self.pmel_v163_telemetry: dict[str, Any] | None = None
         self.max_plan_id: int = 62
         self.max_mop_id: int = 64
         self.cortical_5_lobe_atlas: dict[str, Any] | None = None
@@ -2697,6 +2735,8 @@ class EpistemicHippocampusBridge:
                 static["quartermaster_v161_telemetry"] = dict(self.quartermaster_v161_telemetry)  # type: ignore[arg-type]
             if getattr(self, "quartermaster_v162_telemetry", None) is not None:
                 static["quartermaster_v162_telemetry"] = dict(self.quartermaster_v162_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "pmel_v163_telemetry", None) is not None:
+                static["pmel_v163_telemetry"] = dict(self.pmel_v163_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -2783,6 +2823,105 @@ class EpistemicHippocampusBridge:
         return dict(res.telemetry)
 
 
+def _matrix_head_sig(raw: Any) -> tuple[Any, ...]:
+    if isinstance(raw, list) and raw:
+        r0 = raw[0]
+        rl = raw[-1]
+        if isinstance(r0, list) and isinstance(rl, list):
+            return (len(raw), len(r0), tuple(r0[:4]), tuple(rl[-4:]))
+        return (len(raw), tuple(raw[:4]))
+    if isinstance(raw, np.ndarray) and raw.size:
+        flat = raw.ravel()
+        return (raw.shape, tuple(float(x) for x in flat[:4]), tuple(float(x) for x in flat[-4:]))
+    return (0,)
+
+
+def _compile_svd_sidecar_matrices(svd_core_doc: Mapping[str, Any]) -> dict[str, Any]:
+    """Compile and cache read-only float64 NumPy matrices for SVD sidecar projection."""
+    d_in = int(svd_core_doc["d_in"])
+    d_core = int(svd_core_doc.get("d_core") or 0)
+    thms = svd_core_doc.get("theorem_index") or []
+    ops = svd_core_doc.get("operator_index") or []
+    scars = svd_core_doc.get("scar_index") or []
+    c_lift_raw = svd_core_doc.get("contrastive_lift_perp")
+    cache_key = (
+        str(svd_core_doc.get("journal_merkle_head_sha256") or ""),
+        str(svd_core_doc.get("calibrated_at_utc") or ""),
+        str(svd_core_doc.get("generated_at_utc") or ""),
+        d_in,
+        d_core,
+        _matrix_head_sig(svd_core_doc.get("u_core")),
+        _matrix_head_sig(svd_core_doc.get("b_r")),
+        _matrix_head_sig(svd_core_doc.get("a_r")),
+        _matrix_head_sig(svd_core_doc.get("lift_e")),
+        _matrix_head_sig(c_lift_raw),
+        len(thms),
+        str(thms[0].get("theorem_id") or "") if thms else "",
+        str(thms[-1].get("theorem_id") or "") if thms else "",
+        len(ops),
+        str(ops[-1].get("operator_id") or "") if ops else "",
+        len(scars),
+        str(scars[-1].get("scar_id") or "") if scars else "",
+    )
+    cached = _COMPILED_SVD_SIDECAR_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    u_core = np.asarray(svd_core_doc["u_core"], dtype=np.float64)
+    b_r = np.asarray(svd_core_doc["b_r"], dtype=np.float64)
+    a_r = np.asarray(svd_core_doc["a_r"], dtype=np.float64)
+    lift_e = np.asarray(svd_core_doc["lift_e"], dtype=np.float64)
+    p_perp = np.eye(d_in, dtype=np.float64) - (u_core @ u_core.T)
+    c_lift: np.ndarray | None = None
+    if isinstance(c_lift_raw, list) and c_lift_raw:
+        c_lift = np.asarray(c_lift_raw, dtype=np.float64)
+    elif isinstance(c_lift_raw, np.ndarray) and c_lift_raw.size:
+        c_lift = np.asarray(c_lift_raw, dtype=np.float64)
+
+    thm_feat_mat = (
+        np.asarray([item["feat"] for item in thms], dtype=np.float64)
+        if thms
+        else np.empty((0, 0), dtype=np.float64)
+    )
+    thm_key_perp_mat = (
+        np.asarray([item["key_perp"] for item in thms], dtype=np.float64)
+        if thms
+        else np.empty((0, d_in), dtype=np.float64)
+    )
+    op_feat_mat = (
+        np.asarray([op["feat"] for op in ops], dtype=np.float64)
+        if ops
+        else np.empty((0, 0), dtype=np.float64)
+    )
+    scar_feat_mat = (
+        np.asarray([sc["feat"] for sc in scars], dtype=np.float64)
+        if scars
+        else np.empty((0, 0), dtype=np.float64)
+    )
+
+    for arr in (u_core, b_r, a_r, lift_e, p_perp, c_lift, thm_feat_mat, thm_key_perp_mat, op_feat_mat, scar_feat_mat):
+        if arr is not None:
+            arr.setflags(write=False)
+
+    compiled: dict[str, Any] = {
+        "d_in": d_in,
+        "u_core": u_core,
+        "b_r": b_r,
+        "a_r": a_r,
+        "lift_e": lift_e,
+        "p_perp": p_perp,
+        "c_lift": c_lift,
+        "thm_feat_mat": thm_feat_mat,
+        "thm_key_perp_mat": thm_key_perp_mat,
+        "op_feat_mat": op_feat_mat,
+        "scar_feat_mat": scar_feat_mat,
+    }
+    if len(_COMPILED_SVD_SIDECAR_CACHE) >= 24:
+        _COMPILED_SVD_SIDECAR_CACHE.clear()
+    _COMPILED_SVD_SIDECAR_CACHE[cache_key] = compiled
+    return compiled
+
+
 def project_hippocampus_query_from_sidecars(
     query: str,
     *,
@@ -2805,12 +2944,13 @@ def project_hippocampus_query_from_sidecars(
         raise ValueError("query must be non-empty")
     k_limit = max(1, min(20, int(top_k)))
 
-    d_in = int(svd_core_doc["d_in"])
-    u_core = np.asarray(svd_core_doc["u_core"], dtype=np.float64)
-    b_r = np.asarray(svd_core_doc["b_r"], dtype=np.float64)
-    a_r = np.asarray(svd_core_doc["a_r"], dtype=np.float64)
-    lift_e = np.asarray(svd_core_doc["lift_e"], dtype=np.float64)
-    p_perp = np.eye(d_in, dtype=np.float64) - (u_core @ u_core.T)
+    compiled = _compile_svd_sidecar_matrices(svd_core_doc)
+    d_in = int(compiled["d_in"])
+    u_core = compiled["u_core"]
+    b_r = compiled["b_r"]
+    a_r = compiled["a_r"]
+    lift_e = compiled["lift_e"]
+    p_perp = compiled["p_perp"]
 
     q_feat = _encode_structural_features(q_text)
     q_raw = lift_e @ q_feat
@@ -2819,13 +2959,11 @@ def project_hippocampus_query_from_sidecars(
     q_perp_unit = q_perp / (float(np.linalg.norm(q_perp)) + 1e-12)
     core_leak = float(np.linalg.norm(u_core.T @ q_perp))
     cont_leak: float | None = None
-    c_lift_raw = svd_core_doc.get("contrastive_lift_perp")
-    if isinstance(c_lift_raw, list) and c_lift_raw:
-        c_lift = np.asarray(c_lift_raw, dtype=np.float64)
-        if c_lift.shape == (d_in, q_feat.shape[0]):
-            q_cont = p_perp @ (c_lift @ q_feat)
-            cont_leak = float(np.linalg.norm(u_core.T @ q_cont))
-            core_leak = max(core_leak, cont_leak)
+    c_lift = compiled["c_lift"]
+    if c_lift is not None and c_lift.shape == (d_in, q_feat.shape[0]):
+        q_cont = p_perp @ (c_lift @ q_feat)
+        cont_leak = float(np.linalg.norm(u_core.T @ q_cont))
+        core_leak = max(core_leak, cont_leak)
     z_modes = a_r @ q_raw
     svd_proj_energy = float(np.linalg.norm(b_r @ z_modes))
 
@@ -2834,67 +2972,71 @@ def project_hippocampus_query_from_sidecars(
         if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping)
         else {}
     )
+    thms = svd_core_doc.get("theorem_index", [])
     analogies: list[dict[str, Any]] = []
-    for item in svd_core_doc.get("theorem_index", []):
-        tid = str(item["theorem_id"])
-        feat_t = np.asarray(item["feat"], dtype=np.float64)
-        key_p = np.asarray(item["key_perp"], dtype=np.float64)
-        geom_res = float(np.dot(key_p, q_perp_unit))
-        feat_res = float(np.dot(feat_t, q_feat))
-        svd_res = max(0.0, 0.55 * geom_res + 0.45 * feat_res)
-        t_ovr = cap_taste_idx.get(tid) if isinstance(cap_taste_idx, Mapping) else None
-        taste_src = t_ovr if isinstance(t_ovr, Mapping) else item
-        taste_sc = float(taste_src.get("epistemic_taste_score", item.get("epistemic_taste_score", 0.25)))
-        d_r_svd = float(taste_src.get("delta_r_svd", item.get("delta_r_svd", 0.0)))
-        reach_sc = float(taste_src.get("cross_domain_reach", item.get("cross_domain_reach", 0.0)))
-        sharp_sc = float(taste_src.get("falsifiability_sharpness", item.get("falsifiability_sharpness", 0.0)))
-        combined = 0.52 * svd_res + 0.48 * taste_sc
-        analogies.append(
-            {
-                "theorem_id": tid,
-                "concept_level_expr": str(item["concept_level_expr"]),
-                "operator": str(item["operator"]),
-                "svd_eigen_resonance": round(svd_res, 4),
-                "epistemic_taste_score": round(taste_sc, 4),
-                "cross_domain_reach": round(reach_sc, 4),
-                "delta_r_svd": round(d_r_svd, 4),
-                "falsifiability_sharpness": round(sharp_sc, 4),
-                "combined_wake_score": round(combined, 4),
-            }
-        )
+    if thms:
+        geom_scores = compiled["thm_key_perp_mat"] @ q_perp_unit
+        feat_scores = compiled["thm_feat_mat"] @ q_feat
+        for idx, item in enumerate(thms):
+            tid = str(item["theorem_id"])
+            svd_res = max(0.0, 0.55 * float(geom_scores[idx]) + 0.45 * float(feat_scores[idx]))
+            t_ovr = cap_taste_idx.get(tid) if isinstance(cap_taste_idx, Mapping) else None
+            taste_src = t_ovr if isinstance(t_ovr, Mapping) else item
+            taste_sc = float(taste_src.get("epistemic_taste_score", item.get("epistemic_taste_score", 0.25)))
+            d_r_svd = float(taste_src.get("delta_r_svd", item.get("delta_r_svd", 0.0)))
+            reach_sc = float(taste_src.get("cross_domain_reach", item.get("cross_domain_reach", 0.0)))
+            sharp_sc = float(taste_src.get("falsifiability_sharpness", item.get("falsifiability_sharpness", 0.0)))
+            combined = 0.52 * svd_res + 0.48 * taste_sc
+            analogies.append(
+                {
+                    "theorem_id": tid,
+                    "concept_level_expr": str(item["concept_level_expr"]),
+                    "operator": str(item["operator"]),
+                    "svd_eigen_resonance": round(svd_res, 4),
+                    "epistemic_taste_score": round(taste_sc, 4),
+                    "cross_domain_reach": round(reach_sc, 4),
+                    "delta_r_svd": round(d_r_svd, 4),
+                    "falsifiability_sharpness": round(sharp_sc, 4),
+                    "combined_wake_score": round(combined, 4),
+                }
+            )
     analogies.sort(key=lambda r: (-r["combined_wake_score"], -r["epistemic_taste_score"], r["theorem_id"]))
 
+    ops = svd_core_doc.get("operator_index", [])
     op_hits: list[dict[str, Any]] = []
-    for op in svd_core_doc.get("operator_index", []):
-        feat_o = np.asarray(op["feat"], dtype=np.float64)
-        score = max(0.0, float(np.dot(feat_o, q_feat)))
-        op_hits.append(
-            {
-                "operator_id": str(op["operator_id"]),
-                "generation": int(op["generation"]),
-                "registered_concept_id": str(op["registered_concept_id"]),
-                "arg_names": [str(a) for a in op["arg_names"]],
-                "ast_expr": str(op["ast_expr"]),
-                "resonance_score": round(score, 4),
-            }
-        )
+    if ops:
+        op_scores = compiled["op_feat_mat"] @ q_feat
+        for idx, op in enumerate(ops):
+            score = max(0.0, float(op_scores[idx]))
+            op_hits.append(
+                {
+                    "operator_id": str(op["operator_id"]),
+                    "generation": int(op["generation"]),
+                    "registered_concept_id": str(op["registered_concept_id"]),
+                    "arg_names": [str(a) for a in op["arg_names"]],
+                    "ast_expr": str(op["ast_expr"]),
+                    "resonance_score": round(score, 4),
+                }
+            )
     op_hits.sort(key=lambda r: (-r["resonance_score"], -r["generation"], r["operator_id"]))
 
+    scars = svd_core_doc.get("scar_index", [])
     scar_hits: list[dict[str, Any]] = []
-    for sc in svd_core_doc.get("scar_index", []):
-        feat_s = np.asarray(sc["feat"], dtype=np.float64)
-        score = max(0.0, float(np.dot(feat_s, q_feat)))
-        scar_hits.append(
-            {
-                "scar_id": str(sc["scar_id"]),
-                "entry_id": str(sc["entry_id"]),
-                "title": str(sc["title"]),
-                "witness": str(sc["witness"]),
-                "sha256": str(sc["sha256"]),
-                "similarity": round(score, 4),
-                "pre_speech_guardrail": f"Verify against witness `{sc['witness']}` before generalizing.",
-            }
-        )
+    if scars:
+        scar_scores = compiled["scar_feat_mat"] @ q_feat
+        for idx, sc in enumerate(scars):
+            score = max(0.0, float(scar_scores[idx]))
+            scar_hits.append(
+                {
+                    "scar_id": str(sc["scar_id"]),
+                    "entry_id": str(sc["entry_id"]),
+                    "title": str(sc["title"]),
+                    "witness": str(sc["witness"]),
+                    "sha256": str(sc["sha256"]),
+                    "similarity": round(score, 4),
+                    "pre_speech_guardrail": f"Verify against witness `{sc['witness']}` before generalizing.",
+                }
+            )
     scar_hits.sort(key=lambda r: (-r["similarity"], r["scar_id"]))
 
     overrides = dict(svd_core_doc.get("posterior_sigma2_overrides") or {})
@@ -3281,6 +3423,11 @@ def project_hippocampus_query_from_sidecars(
         raw_qm162 = capsule_doc.get("quartermaster_v162_telemetry")
     if isinstance(raw_qm162, Mapping):
         result["quartermaster_v162_telemetry"] = dict(raw_qm162)
+    raw_pm163 = svd_core_doc.get("pmel_v163_telemetry")
+    if not isinstance(raw_pm163, Mapping) and isinstance(capsule_doc, Mapping):
+        raw_pm163 = capsule_doc.get("pmel_v163_telemetry")
+    if isinstance(raw_pm163, Mapping):
+        result["pmel_v163_telemetry"] = dict(raw_pm163)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):

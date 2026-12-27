@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "16.2.0"
-description = "Project Dreamland v16.2.0 — Autonomous Sovereign Cognitive Engine, Exact Deductive Proof Kernel, Quartermaster v1.1 8-Gate PMEL/Z3 Hardware Verifier & Dual-Rig Air-Gapped Bench Cart Agent, Embodied Multi-Modal Sensor/Actuator Bridge, PCB/STL Fab Compiler, Anti-Runaway agy Auto-Dispatcher & Scale-to-Zero @Dream MCP Cortex"
+version = "16.3.0"
+description = "Project Dreamland v16.3.0 — Autonomous Sovereign Cognitive Engine, Exact Deductive Proof Kernel, ISO/JCGM 100:2008 GUM & ASME B89.7.3.1 PMEL Metrology Engine, Z3 2P0X1 Safe First-Power Interlock, Quartermaster v1.1 Dual-Rig Air-Gapped Bench Cart Agent, Embodied Multi-Modal Sensor/Actuator Bridge, PCB/STL Fab Compiler, Anti-Runaway agy Auto-Dispatcher & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0,<1.0.0",

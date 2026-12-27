@@ -81,6 +81,19 @@ _DAYDREAM_EPISODE_CACHE: Dict[Tuple[int, int, int], Dict[str, Any]] = {}
 _HIL_V160_REHEARSAL_CACHE: Dict[Tuple[int, int, int, int], Dict[str, Any]] = {}
 _QUARTERMASTER_V161_CACHE: Dict[str, Dict[str, Any]] = {}
 _QUARTERMASTER_V162_CACHE: Dict[str, Dict[str, Any]] = {}
+_PMEL_V163_CACHE: Dict[str, Dict[str, Any]] = {}
+_BYZANTINE_ISOLATION_CACHE: Dict[Tuple[int, int], Dict[str, Any]] = {}
+
+
+def read_cached_sidecar_json(
+    path: str | Path,
+    *,
+    copy_on_write: bool = True,
+) -> Optional[Dict[str, Any]]:
+    """Read a JSON sidecar through the mtime_ns + blake2b copy-on-write hippocampus cache."""
+    from dreamland.hippocampus import load_cached_sidecar_json
+
+    return load_cached_sidecar_json(path, copy_on_write=copy_on_write)
 
 
 
@@ -2131,6 +2144,7 @@ class AtDreamSovereignEngine:
         self._last_hil_v160_telemetry: Optional[Dict[str, Any]] = None
         self._last_quartermaster_v161_telemetry: Optional[Dict[str, Any]] = None
         self._last_quartermaster_v162_telemetry: Optional[Dict[str, Any]] = None
+        self._last_pmel_v163_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2276,6 +2290,7 @@ class AtDreamSovereignEngine:
         v160_doc = svd_doc.get("hil_v160_telemetry") or capsule_doc.get("hil_v160_telemetry")
         v161_doc = svd_doc.get("quartermaster_v161_telemetry") or capsule_doc.get("quartermaster_v161_telemetry")
         v162_doc = svd_doc.get("quartermaster_v162_telemetry") or capsule_doc.get("quartermaster_v162_telemetry")
+        v163_doc = svd_doc.get("pmel_v163_telemetry") or capsule_doc.get("pmel_v163_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2285,6 +2300,7 @@ class AtDreamSovereignEngine:
         v160_thm_n = int(v160_doc.get("total_theorems_indexed") or 0) if isinstance(v160_doc, dict) else 0
         v161_thm_n = int(v161_doc.get("total_theorems_indexed") or 0) if isinstance(v161_doc, dict) else 0
         v162_thm_n = int(v162_doc.get("total_theorems_indexed") or 0) if isinstance(v162_doc, dict) else 0
+        v163_thm_n = int(v163_doc.get("total_theorems_indexed") or 0) if isinstance(v163_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2296,6 +2312,7 @@ class AtDreamSovereignEngine:
             v160_thm_n,
             v161_thm_n,
             v162_thm_n,
+            v163_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2318,6 +2335,8 @@ class AtDreamSovereignEngine:
             self._last_quartermaster_v161_telemetry = dict(v161_doc)
         if isinstance(v162_doc, dict):
             self._last_quartermaster_v162_telemetry = dict(v162_doc)
+        if isinstance(v163_doc, dict):
+            self._last_pmel_v163_telemetry = dict(v163_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3108,12 +3127,22 @@ class AtDreamSovereignEngine:
         """Gift #2 / v6.1: Simultaneous 2-of-3 Byzantine sensor fault isolation over live silicon residuals."""
         t0 = time.perf_counter()
         self.hypervisor.assert_execution_permitted(t0)
+        from dreamland.journals import _fast_json_clone
+
+        cache_key = (int(episodes), int(seed))
+        cached = _BYZANTINE_ISOLATION_CACHE.get(cache_key)
+        if cached is not None:
+            return _fast_json_clone(cached)
         from dreamland.sovereign_play import MultiSensorByzantineIsolator
 
-        return MultiSensorByzantineIsolator().evaluate_simultaneous_dual_faults(
+        res = MultiSensorByzantineIsolator().evaluate_simultaneous_dual_faults(
             episodes=int(episodes),
             seed=int(seed),
         )
+        if len(_BYZANTINE_ISOLATION_CACHE) >= 32:
+            _BYZANTINE_ISOLATION_CACHE.clear()
+        _BYZANTINE_ISOLATION_CACHE[cache_key] = _fast_json_clone(res)
+        return res
 
     def cognitive_microkernel(
         self,
@@ -3370,7 +3399,17 @@ class AtDreamSovereignEngine:
                 var_name=str(kwargs.get("var_name", "n")),
                 auto_commit_overlay=bool(kwargs.get("auto_commit_overlay", True)),
             )
+        pmel_actions = {
+            "PMEL_GUM_AUDIT",
+            "PMEL_XREAL_FLIGHT_PLAN",
+            "PMEL_FIRST_POWER_INTERLOCK",
+            "PMEL_AUDIT",
+            "PMEL_METROLOGY",
+        }
         if m in ("REALITY", "SENSE", "TRANSDUCER", "REALITY_TRANSDUCER"):
+            r_act = str(kwargs.get("action") or "").strip().upper()
+            if r_act in pmel_actions:
+                return self.run_pmel_metrology(**kwargs)
             return self.sense_physical_reality(
                 statutory_rule_expr=str(
                     kwargs.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -3391,6 +3430,8 @@ class AtDreamSovereignEngine:
             )
         if m in ("HORIZON", "AUTONOMY", "PLAN", "SOVEREIGN_HORIZON"):
             hz_act = str(kwargs.get("action") or "").strip().upper()
+            if hz_act in pmel_actions:
+                return self.run_pmel_metrology(**kwargs)
             if hz_act in (
                 "QUARTERMASTER_AUDIT",
                 "QUARTERMASTER_HW02D_DOSSIER",
@@ -3434,7 +3475,12 @@ class AtDreamSovereignEngine:
         if m in ("HIL_DIGITAL_TWIN", "HIL_REHEARSAL", "BENCH_TWIN"):
             return self.run_hil_digital_twin_v160(**kwargs)
         if m == "QUARTERMASTER":
+            qm_act = str(kwargs.get("action") or "").strip().upper()
+            if qm_act in pmel_actions:
+                return self.run_pmel_metrology(**kwargs)
             return self.run_quartermaster(**kwargs)
+        if m in ("PMEL_METROLOGY", "PMEL"):
+            return self.run_pmel_metrology(**kwargs)
         if m == "XREAL_AURA_DOCK":
             return self.run_xreal_aura_dock(**kwargs)
         if m == "TRANSDUCER_DOCK":
@@ -3593,7 +3639,7 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, AGY_DISPATCHER, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
         )
 
     def run_cross_lobe_synthesis(
@@ -4121,6 +4167,123 @@ class AtDreamSovereignEngine:
             }
         )
         self._last_quartermaster_v162_telemetry = prev162
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        return payload
+
+    def run_pmel_metrology(
+        self,
+        *,
+        action: str = "PMEL_GUM_AUDIT",
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh ISO/JCGM 100:2008 GUM, ASME B89.7.3.1, Day-1 XREAL flight plan, or Z3 2P0X1 interlock (zero overlay writes)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.journals import _fast_json_clone
+        from dreamland.pmel_metrology import (
+            render_xreal_day1_flight_plan_md,
+            run_pmel_v163_audit,
+        )
+
+        self.maybe_hot_reload_sidecars()
+        raw_act = str(action or "PMEL_GUM_AUDIT").strip().upper().replace("-", "_")
+        if raw_act in ("PMEL_XREAL_FLIGHT_PLAN", "XREAL_FLIGHT_PLAN", "FLIGHT_PLAN"):
+            act = "PMEL_XREAL_FLIGHT_PLAN"
+        elif raw_act in (
+            "PMEL_FIRST_POWER_INTERLOCK",
+            "FIRST_POWER_INTERLOCK",
+            "FIRST_POWER",
+            "INTERLOCK",
+        ):
+            act = "PMEL_FIRST_POWER_INTERLOCK"
+        else:
+            act = "PMEL_GUM_AUDIT"
+
+        cache_key = f"{act}:{bool(write_docs)}"
+        cached = _PMEL_V163_CACHE.get(cache_key)
+        if cached is None or write_docs:
+            full = run_pmel_v163_audit(
+                repo_root=getattr(self, "repo_root", None),
+                write_docs=bool(write_docs),
+            )
+            base_fields: Dict[str, Any] = {
+                "ok": bool(full["ok"]),
+                "mode": "PMEL_METROLOGY",
+                "action": act,
+                "plan_id": "PLAN-77",
+                "overlay_mutated": False,
+                "iso_gum_uncertainty_engine_verified": bool(full["iso_gum_uncertainty_engine_verified"]),
+                "asme_guardband_abstention_verified": bool(full["asme_guardband_abstention_verified"]),
+                "xreal_day1_flight_plan_generated": bool(full["xreal_day1_flight_plan_generated"]),
+                "z3_first_power_interlock_verified": bool(full["z3_first_power_interlock_verified"]),
+                "z3_python_parity_100pct": bool(full["z3_python_parity_100pct"]),
+                "first_power_hazards_caught": int(full["first_power_hazards_caught"]),
+                "first_power_hazards_total": int(full["first_power_hazards_total"]),
+                "synthetic_physics_churn_frozen": True,
+                "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 115) or 115),
+                "max_mop_id": 89,
+                "conj_auto_116_reserved_unminted": True,
+                "plan_59_status": "QUARANTINED_EMPIRICAL",
+                "physical_xreal_usb_attached": False,
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+                "docs": full["docs"],
+            }
+            gum_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "PMEL_GUM_AUDIT",
+                "gum_budgets": full["gum_budgets"],
+                "first_power_interlock": full["first_power_interlock"],
+            }
+            flight_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "PMEL_XREAL_FLIGHT_PLAN",
+                "rig1_xreal_mg62781": full["gum_budgets"]["rig1_xreal_mg62781"],
+                "flight_plan_path": full["docs"]["xreal_day1_flight_plan_rel"],
+                "flight_plan_markdown": render_xreal_day1_flight_plan_md(
+                    full["gum_budgets"],
+                    full["first_power_interlock"],
+                ),
+            }
+            interlock_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "PMEL_FIRST_POWER_INTERLOCK",
+                "first_power_interlock": full["first_power_interlock"],
+            }
+            if not write_docs:
+                _PMEL_V163_CACHE["PMEL_GUM_AUDIT:False"] = _fast_json_clone(gum_payload)
+                _PMEL_V163_CACHE["PMEL_XREAL_FLIGHT_PLAN:False"] = _fast_json_clone(flight_payload)
+                _PMEL_V163_CACHE["PMEL_FIRST_POWER_INTERLOCK:False"] = _fast_json_clone(interlock_payload)
+            if act == "PMEL_XREAL_FLIGHT_PLAN":
+                payload = flight_payload
+            elif act == "PMEL_FIRST_POWER_INTERLOCK":
+                payload = interlock_payload
+            else:
+                payload = gum_payload
+        else:
+            payload = _fast_json_clone(cached)
+
+        prev163 = dict(getattr(self, "_last_pmel_v163_telemetry", None) or {})
+        prev163.update(
+            {
+                "synthetic_physics_churn_frozen": True,
+                "total_theorems_indexed": int(payload.get("total_theorems_indexed") or 115),
+                "iso_gum_uncertainty_engine_verified": bool(payload.get("iso_gum_uncertainty_engine_verified", True)),
+                "asme_guardband_abstention_verified": bool(payload.get("asme_guardband_abstention_verified", True)),
+                "xreal_day1_flight_plan_generated": bool(payload.get("xreal_day1_flight_plan_generated", True)),
+                "z3_first_power_interlock_verified": bool(payload.get("z3_first_power_interlock_verified", True)),
+                "first_power_hazards_caught": int(payload.get("first_power_hazards_caught") or 8),
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+            }
+        )
+        self._last_pmel_v163_telemetry = prev163
         assert_no_nan_or_inf(payload)
         scrub_payload(payload)
         return payload

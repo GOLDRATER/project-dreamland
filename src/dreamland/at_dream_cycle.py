@@ -192,6 +192,8 @@ def _load_local_sidecars(
     *,
     repo_root: pathlib.Path,
 ) -> tuple[dict[str, Any], dict[str, Any] | None, str]:
+    from dreamland.hippocampus import load_cached_sidecar_json
+
     svd_core_doc, _ = store.read_json("dreamland/hippocampus/latest_svd_core.json")
     capsule_doc, _ = store.read_json("dreamland/hippocampus/latest_capsule.json")
     source_label = f"gs://{store.bucket_name}/dreamland/hippocampus/latest_svd_core.json"
@@ -202,7 +204,9 @@ def _load_local_sidecars(
             raise FileNotFoundError(
                 "Dreamland SVD core sidecar not found in StateStore or local docs/dreamland/sidecars/"
             )
-        svd_core_doc = strict_json_loads(local_svd.read_text(encoding="utf-8"))
+        svd_core_doc = load_cached_sidecar_json(local_svd, copy_on_write=True)
+        if not isinstance(svd_core_doc, dict):
+            raise ValueError(f"Expected JSON object in {local_svd}")
         source_label = "local_fallback:docs/dreamland/sidecars/latest_svd_core.json"
 
     if not isinstance(capsule_doc, dict):
@@ -211,8 +215,10 @@ def _load_local_sidecars(
             repo_root / "docs" / "dreamland" / "HIPPOCAMPUS_WAKE_CAPSULE.json",
         ):
             if cand.exists():
-                capsule_doc = strict_json_loads(cand.read_text(encoding="utf-8"))
-                break
+                loaded_cap = load_cached_sidecar_json(cand, copy_on_write=True)
+                if isinstance(loaded_cap, dict):
+                    capsule_doc = loaded_cap
+                    break
     return svd_core_doc, capsule_doc if isinstance(capsule_doc, dict) else None, source_label
 
 
