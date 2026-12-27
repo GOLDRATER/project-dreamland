@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `154` · **Merkle Head:** `8de6f34fdb54443c`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `157` · **Merkle Head:** `01fc5bf72c5750d5`
 
 ---
 
@@ -1733,5 +1733,38 @@ Using fixed c_0 = 343.2 m/s across -10..+55 C induces >5% range bias against opt
 - **Metadata:** `{"description":"Relying on motor-shaft encoder alone fails under coupler slip delta_theta != 0; fusing HW-01 XY + HW-02D 3D Hadamard range certifies exact lever-arm standoff sphere sx^2 + sy^2 + sz^2 == r_arm^2 + z0^2","failure_mode":"SINGLE_MODALITY_ENCODER_COUPLER_SLIP","proof_strategy":"Z3_SMT_Z3_SMT","rejected_expr":"r_enc == r_arm","residual_id":"RES-V140-MIRAGE-ENCODER-COUPLER-SLIP","sha256":"db3f5391e1b5fa12ef598c319fb16ae370cbbac08ca25ae4870db198d667b66c","status":"REFUTED_IN_VOL_II","title":"Single-modality HW-03 shaft encoder ignores mechanical coupler slip vs 3D bob track","witness":"r_arm=120, slip_err=35 => r_enc=155 != 120 (z3_feasible=True)"}`
 
 Relying on motor-shaft encoder alone fails under coupler slip delta_theta != 0; fusing HW-01 XY + HW-02D 3D Hadamard range certifies exact lever-arm standoff sphere sx^2 + sy^2 + sz^2 == r_arm^2 + z0^2. Witness: `r_arm=120, slip_err=35 => r_enc=155 != 120 (z3_feasible=True)` (`strategy=Z3_SMT_Z3_SMT`).
+
+---
+
+### `JRN-0546` — Refuted RES-V150-MIRAGE-AFFINE-DISPARITY-DEPTH (v15.0 Pre-Embodiment Optical/Clock-Skew/SE3 Mirage)
+
+- **Cycle:** `CYCLE-V15.0-XREAL-DOCK-AND-DAYDREAM` | **Volume:** `VOL-II_FAILURES` | **Seq:** `546`
+- **Valid Time:** `2026-12-27T01:54:35Z` | **Tx Time:** `2026-12-27T01:54:35Z`
+- **Merkle Link:** `5c94c5fe0b33` → `276358409ede`
+- **Metadata:** `{"description":"Approximating depth linearly as z_m == z0 - k*disp fits two near points (d=16->2m, d=8->4m) but diverges catastrophically at far range (d=4 -> z_true=8m vs z_lin=5m); true projective invariance obeys hyperbolic z_m * disp == f*B and 4-point cross-ratio invariance.","failure_mode":"PROJECTIVE_HYPERBOLA_LINEARIZATION_MIRAGE","proof_strategy":"Z3_SMT_Z3_SMT","rejected_expr":"z_m == z0 - k * disp","residual_id":"RES-V150-MIRAGE-AFFINE-DISPARITY-DEPTH","sha256":"f6d190ecf20aba4f2c5f2313d4d154981749c114d94a890b195aee781475d29d","status":"REFUTED_IN_VOL_II","title":"Linearized affine disparity-to-depth approximation breaks hyperbolic stereo parallax","witness":"fB=32, d=4 => z_true=8 != z_lin=5 (z3_feasible=True)"}`
+
+Approximating depth linearly as z_m == z0 - k*disp fits two near points (d=16->2m, d=8->4m) but diverges catastrophically at far range (d=4 -> z_true=8m vs z_lin=5m); true projective invariance obeys hyperbolic z_m * disp == f*B and 4-point cross-ratio invariance. Witness: `fB=32, d=4 => z_true=8 != z_lin=5 (z3_feasible=True)` (`strategy=Z3_SMT_Z3_SMT`).
+
+---
+
+### `JRN-0547` — Refuted RES-V150-MIRAGE-UNIDIRECTIONAL-CLOCK-SKEW-BIAS (v15.0 Pre-Embodiment Optical/Clock-Skew/SE3 Mirage)
+
+- **Cycle:** `CYCLE-V15.0-XREAL-DOCK-AND-DAYDREAM` | **Volume:** `VOL-II_FAILURES` | **Seq:** `547`
+- **Valid Time:** `2026-12-27T01:54:35Z` | **Tx Time:** `2026-12-27T01:54:35Z`
+- **Merkle Link:** `276358409ede` → `77824b124723`
+- **Metadata:** `{"description":"Estimating Aura-vs-Beam-Pro inter-USB clock skew from a single rotation direction phi_fwd / omega is biased by b0 / omega whenever static extrinsic phase b0 != 0; bidirectional reversal (phi_fwd - phi_rev) / (2 * omega) == dt cancels b0 identically.","failure_mode":"UNIDIRECTIONAL_CLOCK_SKEW_CONFOUND","proof_strategy":"Z3_SMT_Z3_SMT","rejected_expr":"phi_fwd == omega * dt","residual_id":"RES-V150-MIRAGE-UNIDIRECTIONAL-CLOCK-SKEW-BIAS","sha256":"275dc858e31a8018a57255e513c5d76f825066d47abc2b41cad8b3a5e9e9cb3e","status":"REFUTED_IN_VOL_II","title":"Unidirectional motion sweep confounds inter-USB clock skew delta_t with static lever-arm phase","witness":"b0=18, omega=2, dt=1 => phi_fwd=20 != 2 (z3_feasible=True)"}`
+
+Estimating Aura-vs-Beam-Pro inter-USB clock skew from a single rotation direction phi_fwd / omega is biased by b0 / omega whenever static extrinsic phase b0 != 0; bidirectional reversal (phi_fwd - phi_rev) / (2 * omega) == dt cancels b0 identically. Witness: `b0=18, omega=2, dt=1 => phi_fwd=20 != 2 (z3_feasible=True)` (`strategy=Z3_SMT_Z3_SMT`).
+
+---
+
+### `JRN-0548` — Refuted RES-V150-MIRAGE-SE3-DIRECT-ROTATION-EQUALITY (v15.0 Pre-Embodiment Optical/Clock-Skew/SE3 Mirage)
+
+- **Cycle:** `CYCLE-V15.0-XREAL-DOCK-AND-DAYDREAM` | **Volume:** `VOL-II_FAILURES` | **Seq:** `548`
+- **Valid Time:** `2026-12-27T01:54:35Z` | **Tx Time:** `2026-12-27T01:54:35Z`
+- **Merkle Link:** `77824b124723` → `0858392fb3c7`
+- **Metadata:** `{"description":"Co-moving Aura and Beam Pro frames satisfy conjugate similarity R_A @ R_X == R_X @ R_B with identical trace tr(R_A) == tr(R_B), NOT direct equality R_A == R_B when [R_A, R_X] != 0.","failure_mode":"SE3_HAND_EYE_NON_COMMUTATIVE_MIRAGE","proof_strategy":"SO3_NON_COMMUTATIVE_MATRIX_WITNESS","rejected_expr":"R_A == R_B","residual_id":"RES-V150-MIRAGE-SE3-DIRECT-ROTATION-EQUALITY","sha256":"3d6211c9ea6dd28b62513820dfd2dd3b04c73be44ba0451238e296aaca4e0b59","status":"REFUTED_IN_VOL_II","title":"Naive SO(3) hand-eye identity R_A == R_B fails under non-identity extrinsic rotation R_X","witness":"||R_A - R_B||_F=1.8708 > 0 while ||R_A@R_X - R_X@R_B||_F=0.00e+00, |tr diff|=0.00e+00"}`
+
+Co-moving Aura and Beam Pro frames satisfy conjugate similarity R_A @ R_X == R_X @ R_B with identical trace tr(R_A) == tr(R_B), NOT direct equality R_A == R_B when [R_A, R_X] != 0. Witness: `||R_A - R_B||_F=1.8708 > 0 while ||R_A@R_X - R_X@R_B||_F=0.00e+00, |tr diff|=0.00e+00` (`strategy=SO3_NON_COMMUTATIVE_MATRIX_WITNESS`).
 
 ---

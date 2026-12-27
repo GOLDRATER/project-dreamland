@@ -27,6 +27,8 @@ _V2_SUBCOMMANDS = frozenset(
         "pull-drp",
         "complete-drp",
         "sync",
+        "dock-xreal",
+        "daydream",
     }
 )
 
@@ -1879,6 +1881,30 @@ def _build_v2_parser() -> argparse.ArgumentParser:
 
     p_sync = subs.add_parser("sync", help="Inspect completed DRP/2.x or DRP/3.x uplink telemetry from @GRA")
     p_sync.add_argument("--wo-id", required=True)
+
+    p_xreal = subs.add_parser(
+        "dock-xreal",
+        help="XREAL Aura + Beam Pro + Eye 3-profile USB 3.1 / ADB docking harness & ZNCC ray-trace calibration",
+    )
+    p_xreal.add_argument(
+        "--action",
+        choices=("audit", "probe", "selftest"),
+        default="selftest",
+        help="Docking action: audit (3-profile check), probe (USB/ADB check), or selftest (full ray-trace ZNCC->Pareto->Z3)",
+    )
+    p_xreal.add_argument("--profile", type=str, default=None, help="Optional XREAL bundle profile ID")
+    p_xreal.add_argument("--seed", type=int, default=20261500)
+    p_xreal.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_xreal.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_dd = subs.add_parser(
+        "daydream",
+        help="Run Autonomous Pre-Embodiment Daydream & Endogenous Linux Host Experience Engine",
+    )
+    p_dd.add_argument("--seed", type=int, default=20261500)
+    p_dd.add_argument("--persist-overlay", action="store_true", help="Include overlay persistence metadata")
+    p_dd.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_dd.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3171,6 +3197,64 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                     f"  ~ {ch['belief_id']:<34} sigma2={ch['sigma2_at_wake']:.6f} "
                     f"+/-{ch['ci95_half_width']:.6f} recal={ch['recalibration_recommended']}"
                 )
+            print("=" * 96)
+        return 0
+
+    if args.command == "dock-xreal":
+        from dreamland.xreal_aura_dock import XRealAuraDock
+
+        act_map = {
+            "audit": "AUDIT_BUNDLE_PROFILES",
+            "probe": "PROBE_ADB_USB",
+            "selftest": "SYNTHETIC_STEREO_CALIBRATION",
+        }
+        res_xreal = XRealAuraDock().dispatch(
+            action=act_map[str(args.action)],
+            profile=args.profile,
+            seed=int(args.seed),
+        )
+        rendered = json.dumps(res_xreal, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND XREAL DOCK ({res_xreal['action']}) | 3-profile={res_xreal.get('xreal_3profile_dock_verified')} "
+                f"| usb_attached={res_xreal.get('physical_xreal_usb_attached')} | plan59={res_xreal.get('plan59_status')}"
+            )
+            if "zncc_subpixel_telemetry" in res_xreal:
+                zt = res_xreal["zncc_subpixel_telemetry"]
+                pc = res_xreal["pareto_calibration"]
+                print(
+                    f"  ZNCC subpixel RMSE={zt['subpixel_disparity_rmse_px']:.4f}px (int={zt['integer_disparity_rmse_px']:.4f}px) "
+                    f"| Pareto={pc['discovered_equation']!r} | Z3={pc['z3_triangulation_status']}"
+                )
+            print("=" * 96)
+        return 0
+
+    if args.command == "daydream":
+        from dreamland.daydream_engine import AutonomousDaydreamEngine
+
+        res_dd = AutonomousDaydreamEngine(seed=int(args.seed)).run_standalone_episode(
+            persist_overlay=bool(args.persist_overlay),
+        )
+        rendered = json.dumps(res_dd, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND DAYDREAM v15.0 | agenda={res_dd['agenda_origin']} | ENR={res_dd['ENR']:.4f} "
+                f"| SAR={res_dd['SAR']:.4f} | proved={res_dd['daydream_theorem_ids']} "
+                f"| min_taste={res_dd['min_taste_score']:.4f} | spurious={res_dd['spurious_noise_laws_admitted']} "
+                f"| halt={res_dd['homeostatic_halt']['final_state']}"
+            )
             print("=" * 96)
         return 0
 

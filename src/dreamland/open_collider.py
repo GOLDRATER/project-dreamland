@@ -334,35 +334,70 @@ def _normalize_tabular_columns(
 
 
 def _rref_nullspace_fraction(matrix: Sequence[Sequence[Fraction]]) -> list[list[Fraction]]:
-    """Compute an exact basis of the right null-space ``{v : M v = 0}`` over ``Q``."""
+    """Compute an exact basis of the right null-space ``{v : M v = 0}`` over ``Q`` via integer RREF."""
     if not matrix or not matrix[0]:
         return []
-    m = len(matrix)
     n = len(matrix[0])
-    a = [[x for x in row] for row in matrix]
+    a: list[list[int]] = []
+    for row in matrix:
+        lcm_d = 1
+        for x in row:
+            if x.numerator != 0 and x.denominator != 1:
+                lcm_d = math.lcm(lcm_d, x.denominator)
+        if lcm_d == 1:
+            irow = [x.numerator for x in row]
+        else:
+            irow = [x.numerator * (lcm_d // x.denominator) for x in row]
+        g = 0
+        for v in irow:
+            if v:
+                g = math.gcd(g, abs(v))
+                if g == 1:
+                    break
+        if g > 1:
+            irow = [v // g for v in irow]
+        if any(irow):
+            a.append(irow)
+    m = len(a)
+    if m == 0:
+        return [[Fraction(1 if j == fc else 0) for j in range(n)] for fc in range(n)]
     pivot_cols: list[int] = []
     r = 0
     for c in range(n):
         if r >= m:
             break
-        piv = None
+        piv = -1
         for i in range(r, m):
             if a[i][c] != 0:
                 piv = i
                 break
-        if piv is None:
+        if piv < 0:
             continue
         if piv != r:
             a[r], a[piv] = a[piv], a[r]
-        inv = Fraction(1) / a[r][c]
-        a[r] = [x * inv for x in a[r]]
+        if a[r][c] < 0:
+            a[r] = [-v for v in a[r]]
+        piv_row = a[r]
+        piv_val = piv_row[c]
         for i in range(m):
             if i != r and a[i][c] != 0:
-                factor = a[i][c]
-                a[i] = [a[i][j] - factor * a[r][j] for j in range(n)]
+                ri = a[i]
+                fac = ri[c]
+                g = math.gcd(piv_val, abs(fac))
+                pm = piv_val // g
+                fm = fac // g
+                new_ri = [pm * ri[j] - fm * piv_row[j] for j in range(n)]
+                rg = 0
+                for v in new_ri:
+                    if v:
+                        rg = math.gcd(rg, abs(v))
+                        if rg == 1:
+                            break
+                if rg > 1:
+                    new_ri = [v // rg for v in new_ri]
+                a[i] = new_ri
         pivot_cols.append(c)
         r += 1
-
     pivot_set = set(pivot_cols)
     free_cols = [c for c in range(n) if c not in pivot_set]
     basis: list[list[Fraction]] = []
@@ -370,7 +405,9 @@ def _rref_nullspace_fraction(matrix: Sequence[Sequence[Fraction]]) -> list[list[
         vec = [Fraction(0)] * n
         vec[fc] = Fraction(1)
         for prow, pcol in enumerate(pivot_cols):
-            vec[pcol] = -a[prow][fc]
+            num = -a[prow][fc]
+            if num != 0:
+                vec[pcol] = Fraction(num, a[prow][pcol])
         basis.append(vec)
     return basis
 

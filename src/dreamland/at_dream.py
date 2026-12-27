@@ -412,7 +412,9 @@ def inline_concept_calls(
 
 
 def canonical_ast_sha256(tree: ast.AST) -> str:
-    return sha256_hex(ast.dump(tree, annotate_fields=True, include_attributes=False))
+    from dreamland.ast_mdl import _cached_ast_dump
+
+    return sha256_hex(_cached_ast_dump(tree))
 
 
 def compute_symmetric_mdl_bits(tree: ast.AST, step_cost_estimate: float = 1.0) -> float:
@@ -538,8 +540,10 @@ class OverflowSafeVectorEvaluator:
         return self._cache[expr_str]
 
     def eval_scalar(self, tree: ast.Expression, env: Dict[str, Any]) -> Any:
+        from dreamland.ast_mdl import _cached_ast_dump
+
         csig = tuple((k, v.expr_str if hasattr(v, "expr_str") else getattr(v, "body_expr", str(v))) for k, v in self.concepts.items())
-        key = (csig, ast.dump(tree))
+        key = (csig, _cached_ast_dump(tree))
         code = self._scalar_code_cache.get(key)
         if code is None:
             inlined = inline_concept_calls(tree, self.concepts) if any(
@@ -1435,6 +1439,7 @@ class AtomicOverlayStore:
         new_base_entry_offset: int,
         drained_shas: Sequence[str],
         assimilated_spark_ids: Sequence[str] = (),
+        preserve_open_spark_ids: Sequence[str] = (),
         max_retries: int = 5,
     ) -> Tuple[Dict[str, Any], int]:
         """Atomically drain assimilated overlay entries and re-anchor surviving entries (zero deletes)."""
@@ -1447,6 +1452,7 @@ class AtomicOverlayStore:
                 new_base_entry_offset=new_base_entry_offset,
                 drained_shas=drained_shas,
                 assimilated_spark_ids=assimilated_spark_ids,
+                preserve_open_spark_ids=preserve_open_spark_ids,
             )
 
         updated, new_gen = self.atomic_update(_mutator, max_retries=max_retries)
@@ -2062,6 +2068,7 @@ class AtDreamSovereignEngine:
         self._last_cross_lobe_telemetry: Optional[Dict[str, Any]] = None
         self._last_public_benchmark_telemetry: Optional[Dict[str, Any]] = None
         self._last_multimodal_telemetry: Optional[Dict[str, Any]] = None
+        self._last_daydream_xreal_v150_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2193,10 +2200,12 @@ class AtDreamSovereignEngine:
         pareto_doc = svd_doc.get("pareto_v120_telemetry") or capsule_doc.get("pareto_v120_telemetry")
         meta_doc = svd_doc.get("metaphysical_v130_telemetry") or capsule_doc.get("metaphysical_v130_telemetry")
         mm140_doc = svd_doc.get("multimodal_v140_telemetry") or capsule_doc.get("multimodal_v140_telemetry")
+        v150_doc = svd_doc.get("daydream_xreal_v150_telemetry") or capsule_doc.get("daydream_xreal_v150_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
-        self._hydrated_theorem_count = max(len(unique_thm_ids), pareto_thm_n, meta_thm_n, mm140_thm_n)
+        v150_thm_n = int(v150_doc.get("total_theorems_indexed") or 0) if isinstance(v150_doc, dict) else 0
+        self._hydrated_theorem_count = max(len(unique_thm_ids), pareto_thm_n, meta_thm_n, mm140_thm_n, v150_thm_n)
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
         if isinstance(meta_doc, dict):
@@ -2204,6 +2213,8 @@ class AtDreamSovereignEngine:
             self._last_public_benchmark_telemetry = dict(meta_doc.get("public_benchmark_summary") or {})
         if isinstance(mm140_doc, dict):
             self._last_multimodal_telemetry = dict(mm140_doc)
+        if isinstance(v150_doc, dict):
+            self._last_daydream_xreal_v150_telemetry = dict(v150_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3179,12 +3190,17 @@ class AtDreamSovereignEngine:
                 elapsed_hours_override=kwargs.get("elapsed_hours_override"),
             )
         if m in ("PLAY", "SPARK", "INCUBATE", "INCUBATE_SPARK"):
+            play_act = str(kwargs.get("action") or "").strip().upper()
+            if play_act in ("DAYDREAM_EPISODE", "RUN_DAYDREAM", "HOST_EXPERIENCE"):
+                return self.run_daydream_episode(**kwargs)
             return self.incubate_spark(
                 title=str(kwargs.get("title", "Untitled Sovereign Spark")),
                 epistemic_kind=str(kwargs.get("epistemic_kind", "INTRINSIC_PLAY_SEED")),
                 content=str(kwargs.get("content", "")),
                 non_utilitarian_play=bool(kwargs.get("non_utilitarian_play", True)),
             )
+        if m == "DAYDREAM":
+            return self.run_daydream_episode(**kwargs)
         if m in ("CRUCIBLE", "PROVE", "FALSIFY", "BICAMERAL_CRUCIBLE"):
             return self.run_bicameral_crucible(
                 conjecture_id=str(kwargs.get("conjecture_id", "CONJ-LIVE-01")),
@@ -3241,7 +3257,16 @@ class AtDreamSovereignEngine:
             from dreamland.causal_replay import CausalReplayCurriculum
 
             return CausalReplayCurriculum().replay_causal_diamond_and_taint_dag()
+        if m == "XREAL_AURA_DOCK":
+            return self.run_xreal_aura_dock(**kwargs)
         if m == "TRANSDUCER_DOCK":
+            dock_act = str(kwargs.get("action") or "").strip().upper()
+            if dock_act in (
+                "AUDIT_BUNDLE_PROFILES",
+                "SYNTHETIC_STEREO_CALIBRATION",
+                "PROBE_ADB_USB",
+            ):
+                return self.run_xreal_aura_dock(**kwargs)
             from dreamland.causal_replay import PhysicalTransducerDock
 
             dock = PhysicalTransducerDock()
@@ -3386,7 +3411,7 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
         )
 
     def run_cross_lobe_synthesis(
@@ -3602,6 +3627,70 @@ class AtDreamSovereignEngine:
         scrub_payload(out)
         return out
 
+    def run_xreal_aura_dock(
+        self,
+        *,
+        action: str = "AUDIT_BUNDLE_PROFILES",
+        profile: Optional[str] = None,
+        seed: int = 20261500,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Execute 3-profile XREAL Aura + Beam Pro + Eye USB 3.1 / ADB docking harness actions."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.xreal_aura_dock import XRealAuraDock
+
+        self.maybe_hot_reload_sidecars()
+        res = XRealAuraDock().dispatch(action=action, profile=profile, seed=int(seed))
+        prev = dict(getattr(self, "_last_daydream_xreal_v150_telemetry", None) or {})
+        prev.update(
+            {
+                "xreal_3profile_dock_verified": bool(res.get("xreal_3profile_dock_verified", True)),
+                "physical_xreal_usb_attached": bool(res.get("physical_xreal_usb_attached", False)),
+                "plan59_status": str(res.get("plan59_status") or "QUARANTINED_EMPIRICAL"),
+            }
+        )
+        if "xreal_raytrace_selftest_passed" in res:
+            prev["xreal_raytrace_selftest_passed"] = bool(res["xreal_raytrace_selftest_passed"])
+        self._last_daydream_xreal_v150_telemetry = prev
+        assert_no_nan_or_inf(res)
+        scrub_payload(res)
+        return res
+
+    def run_daydream_episode(
+        self,
+        *,
+        seed: int = 20261500,
+        persist_overlay: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run Autonomous Pre-Embodiment Daydream & Endogenous Linux Host Experience episode."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.daydream_engine import AutonomousDaydreamEngine
+
+        self.maybe_hot_reload_sidecars()
+        atlas = self.get_cortical_5_lobe_atlas()
+        res = AutonomousDaydreamEngine(seed=int(seed)).run_standalone_episode(
+            atlas=atlas,
+            persist_overlay=bool(persist_overlay),
+            existing_operator_ids=[f"MOP_{int(getattr(self, '_hydrated_max_mop_id', 81))}_LIVE_ANCHOR"],
+            starting_theorem_num=max(107, int(getattr(self, "_hydrated_theorem_count", 107))),
+        )
+        prev = dict(getattr(self, "_last_daydream_xreal_v150_telemetry", None) or {})
+        prev.update(
+            {
+                "daydream_theorems_proved_count": int(res["daydream_theorems_proved_count"]),
+                "daydream_theorem_ids": list(res["daydream_theorem_ids"]),
+                "min_taste_score": float(res["min_taste_score"]),
+                "spurious_noise_laws_admitted": int(res["spurious_noise_laws_admitted"]),
+            }
+        )
+        self._last_daydream_xreal_v150_telemetry = prev
+        assert_no_nan_or_inf(res)
+        scrub_payload(res)
+        return res
+
     def get_cortical_5_lobe_atlas(self) -> Dict[str, Any]:
         """Return live or computed 5-lobe 512-dim cortical occupancy atlas."""
         cached = getattr(self, "_cortical_5_lobe_atlas", None)
@@ -3678,6 +3767,9 @@ class AtDreamSovereignEngine:
             "multimodal:glass_specular_24row",
             "multimodal:thermal_tetra_24row",
             "multimodal:rotary_3organ_24row",
+            "xreal:synthetic_sbs_50mm",
+            "daydream:bidir_clock_skew_24row",
+            "daydream:kalman_joseph_24row",
         }:
             if raw_ds_low == "pareto:small_sample_24row_2spike":
                 from dreamland.pareto_sensor_collider import generate_small_sample_24row_2spike_stream
@@ -3715,6 +3807,42 @@ class AtDreamSovereignEngine:
                 }
                 columns = p_cols
                 safe_ds_id = "multimodal_thermal_tetra_24row"
+            elif raw_ds_low == "xreal:synthetic_sbs_50mm":
+                from dreamland.xreal_aura_dock import XRealAuraDock
+
+                sbs_st = XRealAuraDock().generate_synthetic_sbs_50mm_stream(n_rows=24, n_spikes=2, seed=20261500)
+                v140_preset_cfg = {
+                    "preset_id": raw_ds_low,
+                    "sensor_sigma_map": sbs_st["sensor_sigma_map"],
+                    "include_degree1": True,
+                    "include_cross": True,
+                }
+                columns = sbs_st["columns"]
+                safe_ds_id = "xreal_synthetic_sbs_50mm"
+            elif raw_ds_low == "daydream:bidir_clock_skew_24row":
+                from dreamland.daydream_engine import generate_daydream_bidir_clock_skew_stream
+
+                p_cols, p_sigs = generate_daydream_bidir_clock_skew_stream(n_rows=24, n_spikes=2, seed=20261502)
+                v140_preset_cfg = {
+                    "preset_id": raw_ds_low,
+                    "sensor_sigma_map": p_sigs,
+                    "include_degree1": True,
+                    "include_cross": False,
+                }
+                columns = p_cols
+                safe_ds_id = "daydream_bidir_clock_skew_24row"
+            elif raw_ds_low == "daydream:kalman_joseph_24row":
+                from dreamland.daydream_engine import generate_daydream_kalman_joseph_stream
+
+                p_cols, p_sigs = generate_daydream_kalman_joseph_stream(n_rows=24, n_spikes=2, seed=20261503)
+                v140_preset_cfg = {
+                    "preset_id": raw_ds_low,
+                    "sensor_sigma_map": p_sigs,
+                    "include_degree1": True,
+                    "include_cross": True,
+                }
+                columns = p_cols
+                safe_ds_id = "daydream_kalman_joseph_24row"
             else:
                 from dreamland.multimodal_discrepancy import generate_multimodal_rotary_3organ_stream
 

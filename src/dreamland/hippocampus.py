@@ -1549,6 +1549,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.metaphysical_v130_telemetry = dict(m130) if isinstance(m130, Mapping) else None
     mm140 = getattr(proto, "multimodal_v140_telemetry", None)
     clone.multimodal_v140_telemetry = dict(mm140) if isinstance(mm140, Mapping) else None
+    dd150 = getattr(proto, "daydream_xreal_v150_telemetry", None)
+    clone.daydream_xreal_v150_telemetry = dict(dd150) if isinstance(dd150, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1758,6 +1760,7 @@ class EpistemicHippocampusBridge:
         self.pareto_v120_telemetry: dict[str, Any] | None = None
         self.metaphysical_v130_telemetry: dict[str, Any] | None = None
         self.multimodal_v140_telemetry: dict[str, Any] | None = None
+        self.daydream_xreal_v150_telemetry: dict[str, Any] | None = None
         self.max_plan_id: int = 62
         self.max_mop_id: int = 64
         self.cortical_5_lobe_atlas: dict[str, Any] | None = None
@@ -2602,6 +2605,8 @@ class EpistemicHippocampusBridge:
                 static["metaphysical_v130_telemetry"] = dict(self.metaphysical_v130_telemetry)  # type: ignore[arg-type]
             if getattr(self, "multimodal_v140_telemetry", None) is not None:
                 static["multimodal_v140_telemetry"] = dict(self.multimodal_v140_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "daydream_xreal_v150_telemetry", None) is not None:
+                static["daydream_xreal_v150_telemetry"] = dict(self.daydream_xreal_v150_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -3157,6 +3162,9 @@ def project_hippocampus_query_from_sidecars(
     raw_mm140 = svd_core_doc.get("multimodal_v140_telemetry")
     if isinstance(raw_mm140, Mapping):
         result["multimodal_v140_telemetry"] = dict(raw_mm140)
+    raw_dd150 = svd_core_doc.get("daydream_xreal_v150_telemetry")
+    if isinstance(raw_dd150, Mapping):
+        result["daydream_xreal_v150_telemetry"] = dict(raw_dd150)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):

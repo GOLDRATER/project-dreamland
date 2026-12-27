@@ -1,3 +1,19 @@
+# Project Dreamland v15.0 Autonomy Scorecard (`CYCLE-V15.0-XREAL-DOCK-AND-DAYDREAM`)
+
+- **Merkle Head:** `01fc5bf72c5750d50a57747197fd15fcba4c1f0fb79b63d6727088f82ff0f10e` (`555` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9786`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8000`, `WADR=0.9900`, `PSC=34.12 bits`
+- **XREAL 3-Profile USB/ADB Dock (`HW-01`):** `3-profile=True`, `raytrace_selftest=True`, `ZNCC_subpixel_RMSE=0.0176px`, `SE3_err=7.614e-16`, `usb_attached=False` (`PLAN-59=QUARANTINED_EMPIRICAL`)
+- **Autonomous Pre-Embodiment Daydream:** `3` universal laws (`CONJ-AUTO-108, CONJ-AUTO-109, CONJ-AUTO-110`, `min_taste=0.7221 >= 0.62`, `3` mirages refuted, `spurious=0`, `TW_1=QUIESCENT_TW1_SATURATED`)
+- **Overlay Assimilation & Open Sparks:** drained `['JRN-0543', 'JRN-0544']`, preserved `SPARK-33D9C99C` (Sunday 2026-12-27 0-USD hardware gate) & `SPARK-A9DCFC70` OPEN + planted `SPARK-69284AA7`
+- **True Capsule Multi-Axis Taste:** `persisted=True` (`110` theorems indexed with 4-axis breakdown)
+- **Bus Compaction & Cloud Run:** `inline_completion_bytes=3134` (`<= 24,576 B`), `cloud_run_deployed_v150=True` (`dream-mcp-cortex-00014-wkx`)
+- **5-Lobe Spectral Effective Rank:** `erank=118.11/480` (`24.61% < 100%`, drift `1.530e-14`)
+- **Monotonic Counters:** `max_plan_id=70`, `max_mop_id=84`, `total_theorems_indexed=110`
+- **Two-Tier Pytest:** fast `374` passed (`13.33s <= 15.0s`), deep `56` passed (`37.46s <= 120.0s`)
+- **Quarantine & FinOps:** `PLAN-59` in `QUARANTINED_EMPIRICAL`, `0.00 USD` hardware/idle spend, `human_fiduciary_signoff_required=true`
+
+<!-- DREAMLAND_V150_HEADER_END -->
+
 # Project Dreamland v14.0 Autonomy Scorecard (`CYCLE-V14.0-MULTIMODAL-RP2350`)
 
 - **Merkle Head:** `8de6f34fdb54443cb735bb43ab559dc0eaf60445a67c0f51928249672cba2b37` (`542` entries, verified=`True`)

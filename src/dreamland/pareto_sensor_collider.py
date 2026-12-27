@@ -569,26 +569,35 @@ class ParetoNoisySensorCollider:
 
         sample_sz = min(n_tr, max(m_f + 1, int(0.30 * n_tr)))
         n_trials = int(self.ransac_trials if max_trials is None else min(self.ransac_trials, max_trials))
-        if n_tr > sample_sz and best_lts > 1e-9:
-            for _ in range(n_trials):
-                idx = rng.choice(n_tr, size=sample_sz, replace=False)
-                sub = z_tr[idx, :]
-                try:
-                    _, _, vt_s = np.linalg.svd(sub, full_matrices=False)
-                except np.linalg.LinAlgError:
-                    continue
-                v_cand = vt_s[-1, :]
-                lts_c, inl_c = _score_lts(v_cand)
-                n_inl_c = int(np.sum(inl_c))
-                if n_inl_c >= min_consensus and (
-                    lts_c < best_lts - 1e-15
-                    or (abs(lts_c - best_lts) <= 1e-15 and n_inl_c > int(np.sum(best_inliers)))
-                ):
-                    best_lts = lts_c
-                    best_v = v_cand
-                    best_inliers = inl_c
-                    if best_lts < 1e-9:
-                        break
+        if n_tr > sample_sz and best_lts > 1e-9 and n_trials > 0:
+            idx_batch = np.array([rng.choice(n_tr, size=sample_sz, replace=False) for _ in range(n_trials)])
+            sub_batch = z_tr[idx_batch, :]
+            try:
+                _, _, vt_batch = np.linalg.svd(sub_batch, full_matrices=False)
+                v_cands = vt_batch[:, -1, :]
+                abs_r_mat = np.abs(z_tr @ v_cands.T)
+                if core_h < n_tr:
+                    part_abs = np.partition(abs_r_mat, core_h - 1, axis=0)[:core_h, :]
+                else:
+                    part_abs = abs_r_mat
+                lts_vec = np.mean(part_abs * part_abs, axis=0)
+                for t_idx in range(n_trials):
+                    if float(lts_vec[t_idx]) > best_lts + 1e-15:
+                        continue
+                    v_cand = v_cands[t_idx]
+                    lts_c, inl_c = _score_lts(v_cand)
+                    n_inl_c = int(np.sum(inl_c))
+                    if n_inl_c >= min_consensus and (
+                        lts_c < best_lts - 1e-15
+                        or (abs(lts_c - best_lts) <= 1e-15 and n_inl_c > int(np.sum(best_inliers)))
+                    ):
+                        best_lts = lts_c
+                        best_v = v_cand
+                        best_inliers = inl_c
+                        if best_lts < 1e-9:
+                            break
+            except np.linalg.LinAlgError:
+                pass
 
         # Huber IRLS refinement on consensus inliers
         w_huber = np.ones(n_tr, dtype=np.float64)
@@ -622,6 +631,9 @@ class ParetoNoisySensorCollider:
         if int(np.sum(final_inl)) < m_f + 1:
             final_inl = best_inliers
             w_huber = np.where(best_inliers, 1.0, 0.0)
+        if int(np.sum(final_inl)) < min(n_tr, m_f + 1):
+            final_inl = np.ones(n_tr, dtype=bool)
+            w_huber = np.ones(n_tr, dtype=np.float64)
 
         # Re-express exact weighted TLS solution in inlier L2-normalized coordinates
         # so callers' ``v_sub / norm(sub_tr[inl_sub])`` unscaling is exact.
@@ -630,7 +642,7 @@ class ParetoNoisySensorCollider:
         z_inl = w_active * (phi_tr[final_inl] / cn_inl[None, :])
         try:
             _, _, vt_fin = np.linalg.svd(z_inl, full_matrices=False)
-            v_out = vt_fin[-1, :]
+            v_out = vt_fin[-1, :] if vt_fin.shape[0] > 0 else v_cur
         except np.linalg.LinAlgError:
             v_out = v_cur
         return v_out, final_inl

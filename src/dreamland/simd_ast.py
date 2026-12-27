@@ -24,6 +24,7 @@ _MAX_POW_EXPONENT: int = 8
 _EMPTY_CLOSURE_SHA256: str = hashlib.sha256(b"").hexdigest()
 _CLOSURE_DIGEST_CACHE: dict[tuple[str, tuple[tuple[str, str], ...]], tuple[dict[str, str], str]] = {}
 _GLOBAL_SSA_CACHE: dict[tuple[str, str], Any] = {}
+_STR_SSA_CACHE: dict[tuple[str, tuple[tuple[str, str], ...]], Any] = {}
 
 _BINOP_NAMES: dict[type[ast.operator], str] = {
     ast.Add: "add",
@@ -596,7 +597,24 @@ class VectorizedASTCompiler:
         concept_library: ConceptLibrary | None = None,
     ) -> CompiledVectorAST:
         """Validate, inline ConceptLibrary calls, lower to CSE SSA, and cache the compiled AST."""
+        str_key: tuple[str, tuple[tuple[str, str], ...]] | None = None
         if isinstance(tree_or_expr, str):
+            str_key = (
+                tree_or_expr,
+                () if (concept_library is None or len(concept_library) == 0) else concept_library._sig,
+            )
+            str_hit = _STR_SSA_CACHE.get(str_key)
+            if str_hit is not None:
+                cache_key = (str_hit.expr_key, str_hit.closure_digest)
+                if cache_key in self._cache:
+                    self.cache_hits += 1
+                    self._cache.move_to_end(cache_key)
+                    return str_hit
+                self.cache_misses += 1
+                self._cache[cache_key] = str_hit
+                while len(self._cache) > self.max_cache_entries:
+                    self._cache.popitem(last=False)
+                return str_hit
             orig_tree = validate_and_parse(tree_or_expr, concept_library=concept_library)
         else:
             orig_tree = tree_or_expr
@@ -624,6 +642,10 @@ class VectorizedASTCompiler:
         if cached is not None:
             self.cache_hits += 1
             self._cache.move_to_end(cache_key)
+            if str_key is not None:
+                if len(_STR_SSA_CACHE) > 8192:
+                    _STR_SSA_CACHE.clear()
+                _STR_SSA_CACHE[str_key] = cached
             return cached
 
         self.cache_misses += 1
@@ -633,6 +655,10 @@ class VectorizedASTCompiler:
             if len(_GLOBAL_SSA_CACHE) > 8192:
                 _GLOBAL_SSA_CACHE.clear()
             _GLOBAL_SSA_CACHE[cache_key] = compiled
+        if str_key is not None:
+            if len(_STR_SSA_CACHE) > 8192:
+                _STR_SSA_CACHE.clear()
+            _STR_SSA_CACHE[str_key] = compiled
         self._cache[cache_key] = compiled
         while len(self._cache) > self.max_cache_entries:
             self._cache.popitem(last=False)

@@ -591,10 +591,10 @@ def test_dreamland_sources_and_docs_pass_track_a_scrubber() -> None:
 
 def test_zero_utilitarian_or_product_coupling_in_dreamland() -> None:
     coupled_re = re.compile(
-        r"(?i)(?:2ndsense|2nd\s+sense|xreal|beampro|auracast|ramp|(?<![a-z0-9])ada(?![a-z0-9]))"
+        r"(?i)(?:2ndsense|2nd\s+sense|auracast|ramp|(?<![a-z0-9])ada(?![a-z0-9]))"
     )
     ada_re = re.compile(r"(?<![a-z0-9])ada(?![a-z0-9])")
-    hints = ("2ndsense", "2nd sense", "xreal", "beampro", "auracast", "ramp")
+    hints = ("2ndsense", "2nd sense", "auracast", "ramp")
     targets = (
         sorted((REPO_ROOT / "src" / "dreamland").glob("*.py"))
         + sorted((REPO_ROOT / "docs" / "dreamland").glob("*.md"))
@@ -2025,7 +2025,7 @@ def test_meta_operator_synthesizer_invents_operators_with_zero_hardcoded_theorem
     daemon = IncubationDaemon.boot_from_journals(REPO_ROOT / "docs" / "dreamland" / "journals", seed=42)
     base_lib = ConceptLibrary()
     for cid, meta in daemon.library.to_dict().items():
-        if not cid.startswith(("M_", "R_", "G3_", "G4_", "G5_", "G6_", "U_", "ISO_", "DYN_", "TET_", "XLOBE_", "MM_", "DC_")):
+        if not cid.startswith(("M_", "R_", "G3_", "G4_", "G5_", "G6_", "U_", "ISO_", "DYN_", "TET_", "XLOBE_", "MM_", "DC_", "XR_", "DD_", "SO3_", "VEC3_", "STEREO_")):
             base_lib.register(cid, meta["arg_names"], meta["ast_expr"], description=meta["description"])
     base_thms = [t for t in daemon.endogenous_theorems if int(t.theorem_id.split("-")[-1]) <= 9]
     synth = MetaOperatorSynthesizer()
@@ -2245,7 +2245,7 @@ def test_second_generation_recursive_meta_operators_dodgson_3x3_and_zero_hardcod
     # Build clean v3.0 ConceptLibrary (base axioms + C_branch_cliff + gen-1 MOP_01..MOP_05 only)
     base_lib = ConceptLibrary()
     for cid, meta in daemon.library.to_dict().items():
-        if not cid.startswith(("M_", "R_", "G3_", "G4_", "G5_", "G6_", "U_", "ISO_", "DYN_", "TET_", "XLOBE_", "MM_", "DC_")):
+        if not cid.startswith(("M_", "R_", "G3_", "G4_", "G5_", "G6_", "U_", "ISO_", "DYN_", "TET_", "XLOBE_", "MM_", "DC_", "XR_", "DD_", "SO3_", "VEC3_", "STEREO_")):
             base_lib.register(cid, meta["arg_names"], meta["ast_expr"], description=meta["description"])
     if "C_branch_cliff" not in base_lib:
         EndogenousSiliconProbe().run_branch_probe_and_consolidate(

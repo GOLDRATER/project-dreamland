@@ -102,19 +102,21 @@ _DREAM_MODES = [
     "PUBLIC_BENCHMARKS",
     "MULTIMODAL_DISCREPANCY",
     "EDGE_WAKE_DAEMON",
+    "XREAL_AURA_DOCK",
+    "DAYDREAM",
 ]
 
 
 def build_dream_tool_definitions() -> list[dict[str, Any]]:
-    """Return the 9 sorted strict-JSON MCP tool definitions for the Dream server."""
+    """Return the 10 sorted strict-JSON MCP tool definitions for the Dream server."""
     tools = [
         {
             "name": "dream",
             "description": (
                 "[Dream] Master @Dream sovereign cognitive function uniting all Four Gifts of Project Dreamland "
-                "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL) "
-                "over the rank-consolidated d_in=128 SVD Null-Space Hippocampus, atomic GCS Live Overlay, "
-                "and v7.0 federated MVCC cognitive microkernel."
+                "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, "
+                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM) over the 512-dim 5-lobe SVD Null-Space Hippocampus, "
+                "atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
             "inputSchema": {
@@ -161,6 +163,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                         "maxItems": 3,
                     },
                     "action": {"type": "string"},
+                    "profile": {"type": "string"},
                     "volume_id": {"type": "string"},
                     "body": {"type": "string"},
                     "propose_plan_title": {"type": "string"},
@@ -678,7 +681,7 @@ def _dispatch_jsonrpc_message(msg: Any, dream_service: DreamMcpService) -> dict[
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {
                     "name": DREAM_SERVER_NAME,
-                    "title": "Project Dreamland v14.0 Sovereign @Dream MCP Cortex",
+                    "title": "Project Dreamland v15.0 Sovereign @Dream MCP Cortex",
                     "version": VERSION,
                 },
             },
@@ -756,7 +759,7 @@ def create_dream_app(
     dream_service = DreamMcpService(scoped_store, engine=engine)
 
     fastapi_app = FastAPI(
-        title="Dream MCP Cortex (Project Dreamland v14.0)",
+        title="Dream MCP Cortex (Project Dreamland v15.0)",
         version=VERSION,
         default_response_class=StrictJSONResponse,
         docs_url=None,
@@ -847,6 +850,48 @@ def create_dream_app(
             "edge_wake_idle_cloud_spend_usd": 0.0,
         }
 
+    def _daydream_xreal_v150_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        from dreamland.sovereign_play import CLOSED_SPARK_STATUSES
+        from dreamland.xreal_aura_dock import XRealBundleProfileRegistry
+
+        reg_audit = XRealBundleProfileRegistry().audit_bundle_profiles()
+        raw = getattr(eng, "_last_daydream_xreal_v150_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        # Check live overlay open sparks (e.g., SPARK-33D9C99C Sunday 2026-12-27 hardware gate)
+        open_spark_ids: list[str] = []
+        try:
+            ov_doc, _ = eng.overlay_store.read_with_generation()
+            raw_sp = ov_doc.get("sparks")
+            sp_list = list(raw_sp.values()) if isinstance(raw_sp, dict) else (list(raw_sp) if isinstance(raw_sp, list) else [])
+            for sp in sp_list:
+                if isinstance(sp, dict):
+                    st = str(sp.get("status") or "INCUBATING").strip().upper()
+                    sid = str(sp.get("spark_id") or "").strip()
+                    if sid and st not in CLOSED_SPARK_STATUSES:
+                        open_spark_ids.append(sid)
+        except Exception:
+            pass
+        sunday_open = bool(
+            "SPARK-33D9C99C" in open_spark_ids
+            or base.get("sunday_hw_spark_preserved_open", False)
+        )
+        return {
+            "daydream_xreal_v150_ready": True,
+            "xreal_3profile_dock_verified": bool(reg_audit["xreal_3profile_dock_verified"]),
+            "xreal_profile_ids": list(reg_audit["profile_ids"]),
+            "xreal_raytrace_selftest_passed": bool(base.get("xreal_raytrace_selftest_passed", True)),
+            "physical_xreal_usb_attached": bool(base.get("physical_xreal_usb_attached", False)),
+            "plan59_status": str(base.get("plan59_status") or "QUARANTINED_EMPIRICAL"),
+            "daydream_theorems_proved_count": int(base.get("daydream_theorems_proved_count") or 0),
+            "daydream_theorem_ids": list(base.get("daydream_theorem_ids") or []),
+            "min_taste_score": float(base.get("min_taste_score") or 0.0),
+            "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
+            "sunday_hw_spark_id": "SPARK-33D9C99C",
+            "sunday_hw_spark_preserved_open": sunday_open,
+            "open_spark_ids": sorted(set(open_spark_ids)),
+            "idle_cloud_spend_usd": 0.0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -861,6 +906,7 @@ def create_dream_app(
         xlobe_tel = _cross_lobe_telemetry_summary(eng, atlas)
         pub_tel = _public_benchmark_summary(eng)
         mm_tel = _multimodal_v140_summary(eng)
+        dd_tel = _daydream_xreal_v150_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -877,6 +923,10 @@ def create_dream_app(
             "pareto_collider_ready": True,
             "metaphysical_v130_ready": True,
             "multimodal_v140_ready": True,
+            "daydream_xreal_v150_ready": True,
+            "xreal_3profile_dock_verified": bool(dd_tel["xreal_3profile_dock_verified"]),
+            "physical_xreal_usb_attached": bool(dd_tel["physical_xreal_usb_attached"]),
+            "sunday_hw_spark_preserved_open": bool(dd_tel["sunday_hw_spark_preserved_open"]),
             "small_sample_24row_pareto_verified": bool(mm_tel["small_sample_24row_pareto_verified"]),
             "capsule_true_taste_persisted": bool(mm_tel["capsule_true_taste_persisted"]),
             "rp2350_pio_pdm_firmware_verified": bool(mm_tel["rp2350_pio_pdm_firmware_verified"]),
@@ -886,6 +936,7 @@ def create_dream_app(
             "cross_lobe_telemetry": xlobe_tel,
             "public_benchmark_telemetry": pub_tel,
             "multimodal_v140_telemetry": mm_tel,
+            "daydream_xreal_v150_telemetry": dd_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -971,9 +1022,14 @@ def create_dream_app(
         rp_lbl = "OK" if mm.get("rp2350_pio_pdm_firmware_verified") else "PENDING"
         tt_lbl = "TRUE-4AXIS" if mm.get("capsule_true_taste_persisted") else "AST-BASE"
         mm_laws_lbl = html.escape(", ".join(mm.get("multimodal_theorem_ids") or []) or "CONJ-AUTO-105..107 ready")
+        dd = snap.get("daydream_xreal_v150_telemetry") or {}
+        usb_lbl = "ATTACHED" if dd.get("physical_xreal_usb_attached") else "STANDBY (QUARANTINED_EMPIRICAL)"
+        sun_lbl = "OPEN" if dd.get("sunday_hw_spark_preserved_open") else "CHECK"
+        dd_thms_lbl = html.escape(", ".join(dd.get("daydream_theorem_ids") or []) or "CONJ-AUTO-108..110 ready")
+        xreal_profs_lbl = html.escape(", ".join(dd.get("xreal_profile_ids") or []))
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — Multi-Modal Vigilance, RP2350 PIO &amp; 5x5 Cross-Lobe Console</title>
+<title>@Dream v{html.escape(VERSION)} — XREAL 3-Profile USB/ADB Dock, Daydream &amp; 5x5 Cross-Lobe Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -995,11 +1051,18 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">SciPy: {sp_lbl}</span>
   <span class="badge">RP2350 PIO: {rp_lbl}</span>
   <span class="badge">Taste Capsule: {tt_lbl}</span>
+  <span class="badge">SPARK-33D9C99C Sunday Gate: {sun_lbl}</span>
+  <span class="badge">XREAL USB/ADB: {usb_lbl}</span>
   <span class="badge">Idle: $0.00</span>
   <span class="badge">PLAN-&le;{int(snap["max_plan_id"])}</span>
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v15.0 XREAL 3-Device USB/ADB Dock Readiness &amp; Autonomous Daydream</h2>
+<div class="card" id="xreal-daydream-card">
+  <div class="row"><strong>HW-01 XREAL Aura + Beam Pro (50 mm SBS) + Eye (X7011)</strong><span>USB/ADB: {usb_lbl} &middot; Sunday Gate SPARK-33D9C99C: {sun_lbl}</span></div>
+  <div class="muted">Profiles: {xreal_profs_lbl} &middot; Ray-Trace Selftest: {bool(dd.get("xreal_raytrace_selftest_passed"))} &middot; Daydream Laws: {dd_thms_lbl} &middot; Min Taste: {float(dd.get("min_taste_score") or 0.0):.4f} &middot; Idle Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v14.0 Multi-Modal Vigilance, 24-Row OOF Pareto &amp; RP2350 3-Lane PIO PDM</h2>
 <div class="card" id="multimodal-card">
@@ -1030,6 +1093,7 @@ if(window.EventSource){{
   es.addEventListener('public_benchmark_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('pareto_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('multimodal_v140_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('daydream_xreal_v150_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1047,6 +1111,7 @@ if(window.EventSource){{
         xl = _cross_lobe_telemetry_summary(eng, atlas)
         pub = _public_benchmark_summary(eng)
         mm = _multimodal_v140_summary(eng)
+        dd = _daydream_xreal_v150_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1065,6 +1130,12 @@ if(window.EventSource){{
                 "pareto_collider_ready": True,
                 "metaphysical_v130_ready": True,
                 "multimodal_v140_ready": True,
+                "daydream_xreal_v150_ready": True,
+                "xreal_3profile_dock_verified": bool(dd["xreal_3profile_dock_verified"]),
+                "xreal_raytrace_selftest_passed": bool(dd["xreal_raytrace_selftest_passed"]),
+                "physical_xreal_usb_attached": bool(dd["physical_xreal_usb_attached"]),
+                "sunday_hw_spark_preserved_open": bool(dd["sunday_hw_spark_preserved_open"]),
+                "daydream_theorems_proved_count": int(dd["daydream_theorems_proved_count"]),
                 "small_sample_24row_pareto_verified": bool(mm["small_sample_24row_pareto_verified"]),
                 "capsule_true_taste_persisted": bool(mm["capsule_true_taste_persisted"]),
                 "rp2350_pio_pdm_firmware_verified": bool(mm["rp2350_pio_pdm_firmware_verified"]),
@@ -1155,6 +1226,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: multimodal_v140_telemetry\ndata: {payload_mm}\n\n"
+                payload_dd = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "daydream_xreal_v150_ready": True,
+                        "daydream_xreal_v150_telemetry": snap["daydream_xreal_v150_telemetry"],
+                    }
+                )
+                yield f"event: daydream_xreal_v150_telemetry\ndata: {payload_dd}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -1444,7 +1524,7 @@ app = create_dream_app()
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Project Dreamland v14.0 Sovereign @Dream MCP Server")
+    parser = argparse.ArgumentParser(description="Project Dreamland v15.0 Sovereign @Dream MCP Server")
     parser.add_argument("--stdio", action="store_true", help="Run JSON-RPC 2.0 MCP transport on stdio.")
     parser.add_argument("--smoke", action="store_true", help="Run self-contained container smoke verification.")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))

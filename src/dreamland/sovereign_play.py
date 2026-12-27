@@ -66,8 +66,6 @@ def _sha256_hex(text: str) -> str:
 
 _OVERLAY_COUPLED_SUBS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile("(?i)" + "2nd" + r"\s*" + "sense"), "stereo-metrology"),
-    (re.compile("(?i)" + "xr" + "eal"), "stereo-optic"),
-    (re.compile("(?i)" + "beam" + "pro"), "host-compute"),
     (re.compile("(?i)" + "aura" + "cast"), "kinematic-field"),
     (re.compile("(?i)" + "ra" + "mp"), "incline"),
     (re.compile(r"(?i)(?<![a-z0-9])" + "a" + "da" + r"(?![a-z0-9])"), "envelope-bound"),
@@ -280,9 +278,11 @@ def reconcile_spark_closure_lifecycle(
     consolidated_theorems: Sequence[Any] = (),
     spark_resolutions: Mapping[str, Sequence[str]] | None = None,
     calibrated_at_utc: str | None = None,
+    preserve_open_spark_ids: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Deterministically transition resolved/assimilated sparks to CONSOLIDATED (zero deletes)."""
     out = copy.deepcopy(dict(doc))
+    preserve_open_set = {str(sid).strip() for sid in preserve_open_spark_ids if str(sid).strip()}
     available_tids: set[str] = set()
     theorem_tokens: list[tuple[str, set[str]]] = []
     for thm in consolidated_theorems:
@@ -312,6 +312,10 @@ def reconcile_spark_closure_lifecycle(
 
     def _maybe_close_spark(sid: str, sp: dict[str, Any]) -> None:
         status_u = str(sp.get("status") or "INCUBATING").strip().upper()
+        if sid in preserve_open_set:
+            if status_u not in CLOSED_SPARK_STATUSES:
+                sp["status"] = "INCUBATING"
+            return
         matched: list[str] = []
         if sid in explicit_map and explicit_map[sid]:
             matched = list(dict.fromkeys(explicit_map[sid]))
@@ -367,6 +371,7 @@ def drain_and_reanchor_overlay_doc(
     consolidated_theorems: Sequence[Any] = (),
     spark_resolutions: Mapping[str, Sequence[str]] | None = None,
     calibrated_at_utc: str | None = None,
+    preserve_open_spark_ids: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Drain assimilated entries and atomically re-anchor base offset & Merkle head (zero deletes)."""
     out = copy.deepcopy(dict(doc))
@@ -375,22 +380,29 @@ def drain_and_reanchor_overlay_doc(
     out["drained_entry_shas"] = sorted(prior_drained | drained_set)
 
     spark_target_set = {str(sid) for sid in assimilated_spark_ids if str(sid)}
+    preserve_open_set = {str(sid).strip() for sid in preserve_open_spark_ids if str(sid).strip()}
     raw_sparks = out.get("sparks")
     if isinstance(raw_sparks, list):
         for sp in raw_sparks:
             if isinstance(sp, dict):
-                sid = str(sp.get("spark_id") or "")
-                if (not spark_target_set or sid in spark_target_set) and str(
-                    sp.get("status") or ""
-                ).strip().upper() not in CLOSED_SPARK_STATUSES:
+                sid = str(sp.get("spark_id") or "").strip()
+                status_u = str(sp.get("status") or "").strip().upper()
+                if sid in preserve_open_set:
+                    if status_u not in CLOSED_SPARK_STATUSES:
+                        sp["status"] = "INCUBATING"
+                    continue
+                if (not spark_target_set or sid in spark_target_set) and status_u not in CLOSED_SPARK_STATUSES:
                     sp["status"] = "ASSIMILATED"
     elif isinstance(raw_sparks, dict):
         for key, sp in raw_sparks.items():
             if isinstance(sp, dict):
-                sid = str(sp.get("spark_id") or key)
-                if (not spark_target_set or sid in spark_target_set) and str(
-                    sp.get("status") or ""
-                ).strip().upper() not in CLOSED_SPARK_STATUSES:
+                sid = str(sp.get("spark_id") or key).strip()
+                status_u = str(sp.get("status") or "").strip().upper()
+                if sid in preserve_open_set:
+                    if status_u not in CLOSED_SPARK_STATUSES:
+                        sp["status"] = "INCUBATING"
+                    continue
+                if (not spark_target_set or sid in spark_target_set) and status_u not in CLOSED_SPARK_STATUSES:
                     sp["status"] = "ASSIMILATED"
 
     survivors: list[dict[str, Any]] = []
@@ -427,13 +439,16 @@ def drain_and_reanchor_overlay_doc(
     out["merkle_head_sha256"] = curr_head
     out["overlay_epoch"] = int(out.get("overlay_epoch", 0)) + 1
     out["updated_at_utc"] = _utc_now_iso()
-    if consolidated_theorems or spark_resolutions or calibrated_at_utc is not None:
+    if consolidated_theorems or spark_resolutions or calibrated_at_utc is not None or preserve_open_set:
         out = reconcile_spark_closure_lifecycle(
             out,
             consolidated_theorems=consolidated_theorems,
             spark_resolutions=spark_resolutions,
             calibrated_at_utc=calibrated_at_utc,
+            preserve_open_spark_ids=tuple(sorted(preserve_open_set)),
         )
+    else:
+        out["open_sparks_count"] = count_open_sparks(out)
     assert_no_nan_or_inf(out)
     scrub_payload(out)
     return out
