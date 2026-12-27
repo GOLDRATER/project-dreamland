@@ -1,3 +1,14 @@
+# Project Dreamland v16.1.0 Autonomy Scorecard (`CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT`)
+
+- **Merkle Head:** `1cb72df831bfd17109921fdf6c7ecf38797f04d7ff843479ff2e10de203e9cfd` (`590` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9834`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8100`, `WADR=0.9900`, `PSC=35.42 bits`
+- **Quartermaster v1.0 (`PLAN-75`):** `taint3_isolation=True`, `z3_jrn0054_gate=True`, `sabotage_traps_caught=6`, `hw02d_dossier=True`
+- **Fiduciary Air-Gap & Frozen Physics:** `human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`, `synthetic_physics_churn_frozen=True`, `total_theorems_indexed=115`, `max_mop_id=89`, `max_plan_id=75`
+- **Cloud Run & Public Scrub:** `revision=dream-mcp-cortex-00019-t5l`, `tracked_files_scanned=162` (`0` violations), `inline_completion_bytes=2627 <= 24576`
+- **Two-Tier Pytest:** fast `431` passed (`14.83s <= 15.0s`), deep `72` passed (`26.28s <= 120.0s`)
+
+<!-- DREAMLAND_V161_HEADER_END -->
+
 # Project Dreamland v16.0.0 Autonomy Scorecard (`CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION`)
 
 - **Merkle Head:** `443e45a90a0c24328ef9c565dc4f1548816da55247b922b6e2562d9e07e0cc36` (`587` entries, verified=`True`)

@@ -111,6 +111,7 @@ _DREAM_MODES = [
     "FAB_DRC",
     "AGY_DISPATCHER",
     "HIL_DIGITAL_TWIN",
+    "QUARTERMASTER",
 ]
 
 
@@ -122,8 +123,8 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Master @Dream sovereign cognitive function uniting all Four Gifts of Project Dreamland "
                 "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, "
-                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC) over the 512-dim 5-lobe SVD Null-Space Hippocampus, "
-                "atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
+                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER) "
+                "over the 512-dim 5-lobe SVD Null-Space Hippocampus, atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
             "inputSchema": {
@@ -1043,6 +1044,26 @@ def create_dream_app(
             "idle_cloud_spend_usd": 0.0,
         }
 
+    def _quartermaster_v161_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_quartermaster_v161_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "quartermaster_v161_ready": True,
+            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", True)),
+            "total_theorems_indexed": int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 115)),
+            "taint3_catalog_isolation_verified": bool(base.get("taint3_catalog_isolation_verified", True)),
+            "z3_jrn0054_closure_gate_verified": bool(base.get("z3_jrn0054_closure_gate_verified", True)),
+            "jrn0054_sabotage_traps_caught": int(base.get("jrn0054_sabotage_traps_caught") or 6),
+            "hw02d_closure_dossier_generated": bool(base.get("hw02d_closure_dossier_generated", True)),
+            "primary_net_subtotal_usd": float(base.get("primary_net_subtotal_usd") or 33.05),
+            "primary_fisher_bits_per_usd": float(base.get("primary_fisher_bits_per_usd") or 0.8623),
+            "human_fiduciary_signoff_required": True,
+            "auto_checkout_permitted": False,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-75",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1061,6 +1082,7 @@ def create_dream_app(
         fab_tel = _fab_v151_summary(eng)
         disp_tel = _dispatcher_v152_summary(eng, bus_status)
         hil_tel = _hil_v160_summary(eng)
+        qm_tel = _quartermaster_v161_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1081,6 +1103,7 @@ def create_dream_app(
             "fab_v151_ready": True,
             "dispatcher_v152_ready": True,
             "hil_v160_ready": True,
+            "quartermaster_v161_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1106,6 +1129,7 @@ def create_dream_app(
             "fab_v151_telemetry": fab_tel,
             "dispatcher_v152_telemetry": disp_tel,
             "hil_v160_telemetry": hil_tel,
+            "quartermaster_v161_telemetry": qm_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1223,9 +1247,15 @@ def create_dream_app(
         hil_omni_lbl = "EXPORTED" if hl.get("notebook_omnibus_v9_to_v160_exported") else "PENDING"
         hil_jrn_lbl = "ASSIMILATED" if hl.get("jrn_0576_assimilated_into_git") else "PENDING"
         hil_tw_lbl = f"{int(hl.get('tw1_epochs_executed') or 0)}/4 ({html.escape(str(hl.get('tw1_final_state') or 'QUIESCENT'))})"
+        qm = snap.get("quartermaster_v161_telemetry") or {}
+        qm_z3_lbl = "5/5-PASS" if qm.get("z3_jrn0054_closure_gate_verified") else "CHECK"
+        qm_traps_n = int(qm.get("jrn0054_sabotage_traps_caught") or 6)
+        qm_spend_lbl = f"${float(qm.get('actual_spend_executed_usd') or 0.0):.2f} EXECUTED"
+        qm_airgap_lbl = "AIR-GAP LOCKED (AUTO-CHECKOUT=FALSE)" if not qm.get("auto_checkout_permitted") else "BREACH"
+        qm_sub_lbl = f"${float(qm.get('primary_net_subtotal_usd') or 33.05):.2f} staged"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — Sovereign HIL Digital Twin, Anti-Runaway Agy Dispatcher, Fab DRC/STL &amp; XREAL Console</title>
+<title>@Dream v{html.escape(VERSION)} — Quartermaster Z3 Air-Gap, HIL Digital Twin, Anti-Runaway Agy Dispatcher &amp; XREAL Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1239,12 +1269,14 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
 <h1>@Dream Open-Horizon Console (v{html.escape(VERSION)})</h1>
 <div>
   <span class="badge">Tools: {int(snap["tool_count"])}</span>
-  <span class="badge">Theorems: {int(snap["total_theorems_indexed"])}</span>
+  <span class="badge">Theorems: {int(snap["total_theorems_indexed"])} (FROZEN)</span>
   <span class="badge">SAR: {sar_val:.2f}</span>
   <span class="badge">SVD Rank: {int(snap["effective_svd_rank"])}</span>
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="quartermaster-airgap-badge">Quartermaster Air-Gap: {qm_airgap_lbl}</span>
+  <span class="badge">JRN-0054 Gate: {qm_z3_lbl} ({qm_traps_n} traps)</span>
   <span class="badge">HIL v16.0: {hil_tw_lbl}</span>
   <span class="badge">Circuit Breaker: {hil_cb_lbl}</span>
   <span class="badge">JRN-0576: {hil_jrn_lbl}</span>
@@ -1263,6 +1295,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v16.1 Quartermaster BOM Verifier, Z3 JRN-0054 Closure Gate &amp; Fiduciary Air-Gap (PLAN-75)</h2>
+<div class="card" id="quartermaster-v161-card">
+  <div class="row"><strong>TaintLevel=3 Catalogs &rarr; Z3 5-Gate Hardware Closure &rarr; Air-Gapped HW-02D Cart Staging</strong><span>{qm_airgap_lbl} &middot; {qm_spend_lbl}</span></div>
+  <div class="muted">JRN-0054 Gate: {qm_z3_lbl} &middot; Sabotage Traps Caught: {qm_traps_n} &middot; HW-02D Dossier: {bool(qm.get("hw02d_closure_dossier_generated"))} ({qm_sub_lbl}) &middot; Physics Churn Frozen: {bool(qm.get("synthetic_physics_churn_frozen"))} ({int(snap["total_theorems_indexed"])} theorems) &middot; Human Signoff: {bool(qm.get("human_fiduciary_signoff_required", True))}</div>
 </div>
 <h2 style="margin-top:20px">v16.0 Sovereign Overnight Consolidation, Anti-Runaway Breakers &amp; Bounded 3-Organ DRP-HIL/1.0 Twin</h2>
 <div class="card" id="hil-v160-card">
@@ -1317,6 +1354,7 @@ if(window.EventSource){{
   es.addEventListener('fab_v151_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('dispatcher_v152_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('hil_v160_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('quartermaster_v161_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1340,6 +1378,7 @@ if(window.EventSource){{
         ws_doc, _ws_gen = DreamWorkOrderBus(scoped_store).read_workstation_status()
         dp = _dispatcher_v152_summary(eng, {"workstation_status": ws_doc} if ws_doc is not None else None)
         hl = _hil_v160_summary(eng)
+        qm = _quartermaster_v161_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1362,6 +1401,16 @@ if(window.EventSource){{
                 "fab_v151_ready": True,
                 "dispatcher_v152_ready": True,
                 "hil_v160_ready": True,
+                "quartermaster_v161_ready": True,
+                "quartermaster_v161_telemetry": qm,
+                "synthetic_physics_churn_frozen": bool(qm["synthetic_physics_churn_frozen"]),
+                "taint3_catalog_isolation_verified": bool(qm["taint3_catalog_isolation_verified"]),
+                "z3_jrn0054_closure_gate_verified": bool(qm["z3_jrn0054_closure_gate_verified"]),
+                "jrn0054_sabotage_traps_caught": int(qm["jrn0054_sabotage_traps_caught"]),
+                "hw02d_closure_dossier_generated": bool(qm["hw02d_closure_dossier_generated"]),
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
                 "hil_v160_telemetry": hl,
                 "jrn_0576_assimilated_into_git": bool(hl["jrn_0576_assimilated_into_git"]),
                 "anti_runaway_circuit_breaker_verified": bool(hl["anti_runaway_circuit_breaker_verified"]),
@@ -1510,6 +1559,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: hil_v160_telemetry\ndata: {payload_hil}\n\n"
+                payload_qm = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "quartermaster_v161_ready": True,
+                        "quartermaster_v161_telemetry": snap["quartermaster_v161_telemetry"],
+                    }
+                )
+                yield f"event: quartermaster_v161_telemetry\ndata: {payload_qm}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:

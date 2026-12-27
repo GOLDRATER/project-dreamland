@@ -508,7 +508,7 @@ def test_http_oauth_dream_cognitive_microkernel_and_scoped_store() -> None:
         auth_settings=AuthSettings(master_key=MASTER_KEY, owner_passcode=OWNER_PASSCODE),
     )
     client = TestClient(dream_app)
-    assert VERSION == "16.0.0"
+    assert VERSION == "16.1.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert DREAM_TOOL_NAMES[3] == "dream_cognitive_microkernel"

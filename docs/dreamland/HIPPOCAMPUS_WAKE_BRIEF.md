@@ -1,10 +1,10 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `bounded DRP-HIL/1.0 3-organ digital twin Kelvin Coulomb viscous tetrahedral thermal SBS stereo specular CONJ-AUTO-113 CONJ-AUTO-114 CONJ-AUTO-115 anti-runaway circuit breaker`
-- **Journal Merkle Head:** `443e45a90a0c2432`
-- **Capsule SHA-256:** `e861b0750d9a6ebf` (prev `ede0e47c7a01`)
+- **Query:** `Quartermaster PLAN-75 JRN-0054 Z3 HW-02D 5-mic tetrahedral closure cart TaintLevel 3 fiduciary air-gap DigiKey Mouser Shopify`
+- **Journal Merkle Head:** `1cb72df831bfd171`
+- **Capsule SHA-256:** `0515e1bc51853dbb` (prev `e861b0750d9a`)
 - **Elapsed Silence Since Calibration:** `0.10` hr
-- **SVD Null-Space Core:** `d_in=512`, `744` writes → rank `64` (`-92.2%`, energy `100.0000%`, `core_drift=1.39e-14`, `leak=2.53e-16`)
+- **SVD Null-Space Core:** `d_in=512`, `741` writes → rank `64` (`-92.2%`, energy `100.0000%`, `core_drift=1.49e-14`, `leak=2.53e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
@@ -19,10 +19,10 @@
 ## 2. Applicable Callable Meta-Operators
 
 - **`MOP_88_TETRA_THERMAL_C_ELIMINATION`** (`gen=31`, res=`1.0000`): `M_MOP_88_TETRA_THERMAL_C_ELIMINATION(z_tgt, d_ref, c0_sq, alpha_t, temp_c)`
+- **`MOP_88_TETRA_THERMAL_C_ELIMINATION`** (`gen=31`, res=`1.0000`): `M_MOP_88_TETRA_THERMAL_C_ELIMINATION(z_tgt, d_ref, c0_sq, alpha_t, temp_c)`
+- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.0000`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
 - **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.0000`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
 - **`MOP_89_SBS_ACOUSTIC_SPECULAR_FOLD_LOCK`** (`gen=31`, res=`0.0000`): `M_MOP_89_SBS_ACOUSTIC_SPECULAR_FOLD_LOCK(f_px, b_mm, disp_px, z_ac, d_standoff)`
-- **`MOP_85_MANIFOLD_DIVERGENCE_CLOSURE`** (`gen=30`, res=`0.0000`): `M_MOP_85_MANIFOLD_DIVERGENCE_CLOSURE(dx, dy, dz, tx, ty, tz)`
-- **`MOP_85_MANIFOLD_DIVERGENCE_CLOSURE`** (`gen=30`, res=`0.0000`): `M_MOP_85_MANIFOLD_DIVERGENCE_CLOSURE(dx, dy, dz, tx, ty, tz)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 

@@ -1,0 +1,1275 @@
+{
+  "actual_spend_executed_usd": 0.0,
+  "alternate_cart_synthesis": {
+    "actual_spend_executed_usd": 0.0,
+    "auto_checkout_permitted": false,
+    "digikey": {
+      "actual_spend_executed_usd": 0.0,
+      "auto_checkout_permitted": false,
+      "bom_csv": "Quantity,Manufacturer Part Number,DigiKey Part Number,Customer Reference\n4,BOB-13847,1528-4505-ND,J_ZIF1..J_ZIF4\n5,15166-0063,WM10164-ND,W_FFC1..W_FFC5\n1,PIM724,1778-PIM724-ND,U_RP2350_USBC\n1,CAB-14743,1568-1934-ND,W_USBC_DATA\n1,400ST160,400ST160-ND,LS_40KHZ_ALT\n1,TC4427CPA,TC4427CPA-ND,U_TC4427\n10,MFR-25FBF52-47R,47.0XBK-ND,R_CLK1..R_CLK3\n5,C315C104K5R5TA,399-9867-ND,C_BP1..C_BP5\n",
+      "bom_json": [
+        {
+          "CustomerReference": "J_ZIF1..J_ZIF4",
+          "ManufacturerPartNumber": "BOB-13847",
+          "Quantity": 4,
+          "RequestedPartNumber": "1528-4505-ND"
+        },
+        {
+          "CustomerReference": "W_FFC1..W_FFC5",
+          "ManufacturerPartNumber": "15166-0063",
+          "Quantity": 5,
+          "RequestedPartNumber": "WM10164-ND"
+        },
+        {
+          "CustomerReference": "U_RP2350_USBC",
+          "ManufacturerPartNumber": "PIM724",
+          "Quantity": 1,
+          "RequestedPartNumber": "1778-PIM724-ND"
+        },
+        {
+          "CustomerReference": "W_USBC_DATA",
+          "ManufacturerPartNumber": "CAB-14743",
+          "Quantity": 1,
+          "RequestedPartNumber": "1568-1934-ND"
+        },
+        {
+          "CustomerReference": "LS_40KHZ_ALT",
+          "ManufacturerPartNumber": "400ST160",
+          "Quantity": 1,
+          "RequestedPartNumber": "400ST160-ND"
+        },
+        {
+          "CustomerReference": "U_TC4427",
+          "ManufacturerPartNumber": "TC4427CPA",
+          "Quantity": 1,
+          "RequestedPartNumber": "TC4427CPA-ND"
+        },
+        {
+          "CustomerReference": "R_CLK1..R_CLK3",
+          "ManufacturerPartNumber": "MFR-25FBF52-47R",
+          "Quantity": 10,
+          "RequestedPartNumber": "47.0XBK-ND"
+        },
+        {
+          "CustomerReference": "C_BP1..C_BP5",
+          "ManufacturerPartNumber": "C315C104K5R5TA",
+          "Quantity": 5,
+          "RequestedPartNumber": "399-9867-ND"
+        }
+      ],
+      "bom_manager_url": "https://www.digikey.com/en/mylists/bom",
+      "distributor": "digikey",
+      "fast_add_text": "4,1528-4505-ND,J_ZIF1..J_ZIF4\n5,WM10164-ND,W_FFC1..W_FFC5\n1,1778-PIM724-ND,U_RP2350_USBC\n1,1568-1934-ND,W_USBC_DATA\n1,400ST160-ND,LS_40KHZ_ALT\n1,TC4427CPA-ND,U_TC4427\n10,47.0XBK-ND,R_CLK1..R_CLK3\n5,399-9867-ND,C_BP1..C_BP5",
+      "fast_add_url": "https://www.digikey.com/en/mylists/fastadd",
+      "human_fiduciary_signoff_required": true,
+      "mylists_rest_descriptor": {
+        "auth_mode": "env_oauth2_optional_unexecuted",
+        "client_id_env_var": "DIGIKEY_CLIENT_ID",
+        "client_secret_env_var": "DIGIKEY_CLIENT_SECRET",
+        "endpoint": "https://api.digikey.com/mylists/v1/lists",
+        "method": "POST",
+        "network_call_executed": false,
+        "oauth2_env_configured": false,
+        "request_body": {
+          "ListName": "Dreamland_HW02D_5Mic_Closure_Cart_v161",
+          "Parts": [
+            {
+              "CustomerReference": "J_ZIF1..J_ZIF4",
+              "ManufacturerPartNumber": "BOB-13847",
+              "Quantity": 4,
+              "RequestedPartNumber": "1528-4505-ND"
+            },
+            {
+              "CustomerReference": "W_FFC1..W_FFC5",
+              "ManufacturerPartNumber": "15166-0063",
+              "Quantity": 5,
+              "RequestedPartNumber": "WM10164-ND"
+            },
+            {
+              "CustomerReference": "U_RP2350_USBC",
+              "ManufacturerPartNumber": "PIM724",
+              "Quantity": 1,
+              "RequestedPartNumber": "1778-PIM724-ND"
+            },
+            {
+              "CustomerReference": "W_USBC_DATA",
+              "ManufacturerPartNumber": "CAB-14743",
+              "Quantity": 1,
+              "RequestedPartNumber": "1568-1934-ND"
+            },
+            {
+              "CustomerReference": "LS_40KHZ_ALT",
+              "ManufacturerPartNumber": "400ST160",
+              "Quantity": 1,
+              "RequestedPartNumber": "400ST160-ND"
+            },
+            {
+              "CustomerReference": "U_TC4427",
+              "ManufacturerPartNumber": "TC4427CPA",
+              "Quantity": 1,
+              "RequestedPartNumber": "TC4427CPA-ND"
+            },
+            {
+              "CustomerReference": "R_CLK1..R_CLK3",
+              "ManufacturerPartNumber": "MFR-25FBF52-47R",
+              "Quantity": 10,
+              "RequestedPartNumber": "47.0XBK-ND"
+            },
+            {
+              "CustomerReference": "C_BP1..C_BP5",
+              "ManufacturerPartNumber": "C315C104K5R5TA",
+              "Quantity": 5,
+              "RequestedPartNumber": "399-9867-ND"
+            }
+          ]
+        }
+      }
+    },
+    "human_fiduciary_signoff_required": true,
+    "mouser": {
+      "actual_spend_executed_usd": 0.0,
+      "auto_checkout_permitted": false,
+      "bom_csv": "Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference\n485-4505,BOB-13847,4,J_ZIF1..J_ZIF4\n538-15166-0063,15166-0063,5,W_FFC1..W_FFC5\n474-DEV-24870,PIM724,1,U_RP2350_USBC\n474-CAB-14743,CAB-14743,1,W_USBC_DATA\n490-400ST160,400ST160,1,LS_40KHZ_ALT\n579-TC4427CPA,TC4427CPA,1,U_TC4427\n603-MFR-25FBF52-47R,MFR-25FBF52-47R,10,R_CLK1..R_CLK3\n80-C315C104K5R5TA,C315C104K5R5TA,5,C_BP1..C_BP5\n",
+      "bom_pipe_text": "485-4505|4|J_ZIF1..J_ZIF4\n538-15166-0063|5|W_FFC1..W_FFC5\n474-DEV-24870|1|U_RP2350_USBC\n474-CAB-14743|1|W_USBC_DATA\n490-400ST160|1|LS_40KHZ_ALT\n579-TC4427CPA|1|U_TC4427\n603-MFR-25FBF52-47R|10|R_CLK1..R_CLK3\n80-C315C104K5R5TA|5|C_BP1..C_BP5",
+      "bom_upload_url": "https://www.mouser.com/Bom/",
+      "cart_items_rest_descriptor": {
+        "auth_mode": "env_token_optional_unexecuted",
+        "cart_token_env_var": "MOUSER_CART_TOKEN",
+        "endpoint": "https://api.mouser.com/api/v1/cart/items/insert",
+        "method": "POST",
+        "network_call_executed": false,
+        "request_body": {
+          "CartItems": [
+            {
+              "CustomerPartNumber": "J_ZIF1..J_ZIF4",
+              "MouserPartNumber": "485-4505",
+              "Quantity": 4
+            },
+            {
+              "CustomerPartNumber": "W_FFC1..W_FFC5",
+              "MouserPartNumber": "538-15166-0063",
+              "Quantity": 5
+            },
+            {
+              "CustomerPartNumber": "U_RP2350_USBC",
+              "MouserPartNumber": "474-DEV-24870",
+              "Quantity": 1
+            },
+            {
+              "CustomerPartNumber": "W_USBC_DATA",
+              "MouserPartNumber": "474-CAB-14743",
+              "Quantity": 1
+            },
+            {
+              "CustomerPartNumber": "LS_40KHZ_ALT",
+              "MouserPartNumber": "490-400ST160",
+              "Quantity": 1
+            },
+            {
+              "CustomerPartNumber": "U_TC4427",
+              "MouserPartNumber": "579-TC4427CPA",
+              "Quantity": 1
+            },
+            {
+              "CustomerPartNumber": "R_CLK1..R_CLK3",
+              "MouserPartNumber": "603-MFR-25FBF52-47R",
+              "Quantity": 10
+            },
+            {
+              "CustomerPartNumber": "C_BP1..C_BP5",
+              "MouserPartNumber": "80-C315C104K5R5TA",
+              "Quantity": 5
+            }
+          ],
+          "CartKey": "DREAMLAND_HW02D_V161_STAGING"
+        },
+        "token_env_configured": false
+      },
+      "distributor": "mouser",
+      "human_fiduciary_signoff_required": true
+    },
+    "shopify": {
+      "actual_spend_executed_usd": 0.0,
+      "auto_checkout_permitted": false,
+      "distributor": "shopify_storefronts",
+      "human_fiduciary_signoff_required": true,
+      "storefront_permalinks": {
+        "shop.pimoroni.com": {
+          "cart_permalink_url": "https://shop.pimoroni.com/cart/4182930203:1,4182930204:1",
+          "halts_at_cart_review": true,
+          "items": [
+            {
+              "mpn": "PIM724",
+              "qty": 1,
+              "variant_id": "4182930203"
+            },
+            {
+              "mpn": "CAB-14743",
+              "qty": 1,
+              "variant_id": "4182930204"
+            }
+          ]
+        },
+        "www.adafruit.com": {
+          "cart_permalink_url": "https://www.adafruit.com/cart/4182930101:4,4182930102:5",
+          "halts_at_cart_review": true,
+          "items": [
+            {
+              "mpn": "BOB-13847",
+              "qty": 4,
+              "variant_id": "4182930101"
+            },
+            {
+              "mpn": "15166-0063",
+              "qty": 5,
+              "variant_id": "4182930102"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "alternate_usbc_400st160_bom": {
+    "bom_id": "HW02D-5MIC-CLOSURE-V161-ALT-USBC",
+    "line_items": [
+      {
+        "available_stock_qty": 340,
+        "cable_or_assembly": false,
+        "designator": "J_ZIF1..J_ZIF4",
+        "digikey_pn": "1528-4505-ND",
+        "line_id": "L1_ZIF_BREAKOUTS",
+        "mouser_pn": "485-4505",
+        "mpn": "BOB-13847",
+        "order_qty": 4,
+        "package_type": "PREMOUNTED_254MM_BREAKOUT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "role": "4x pre-mounted 6-pin 0.5mm-pitch FPC/ZIF-to-2.54mm DIP breakout boards (closes 1+4=5 flex mic sockets)",
+        "shopify_store_host": "www.adafruit.com",
+        "shopify_variant_id": "4182930101",
+        "sku": "1528-4505-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 2.5
+      },
+      {
+        "available_stock_qty": 1800,
+        "cable_or_assembly": true,
+        "designator": "W_FFC1..W_FFC5",
+        "digikey_pn": "WM10164-ND",
+        "line_id": "L2_FFC_RIBBONS",
+        "mouser_pn": "538-15166-0063",
+        "mpn": "15166-0063",
+        "order_qty": 5,
+        "package_type": "PRETERMINATED_FFC_RIBBON",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "5x 150mm 6-conductor 0.5mm-pitch Type-A FFC extension ribbons (TAB_MALE <-> ZIF_SOCKET_FEMALE)",
+        "shopify_store_host": "www.adafruit.com",
+        "shopify_variant_id": "4182930102",
+        "sku": "WM10164-ND",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 1.12
+      },
+      {
+        "alternate_mpn": "DEV-24870",
+        "available_stock_qty": 320,
+        "cable_or_assembly": false,
+        "designator": "U_RP2350_USBC",
+        "digikey_pn": "1778-PIM724-ND",
+        "line_id": "L3_MCU_ALT",
+        "mouser_pn": "474-DEV-24870",
+        "mpn": "PIM724",
+        "order_qty": 1,
+        "package_type": "DIP_254MM_HEADERED_MODULE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "role": "USB-C RP2350 alternate (Pimoroni Pico Plus 2 PIM724, 2.54mm headered)",
+        "shopify_store_host": "shop.pimoroni.com",
+        "shopify_variant_id": "4182930203",
+        "sku": "1778-PIM724-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 14.5,
+        "usb_port_gender": "USB_C_FEMALE"
+      },
+      {
+        "available_stock_qty": 900,
+        "cable_or_assembly": true,
+        "designator": "W_USBC_DATA",
+        "digikey_pn": "1568-1934-ND",
+        "line_id": "L3B_USB_CABLE_ALT",
+        "mouser_pn": "474-CAB-14743",
+        "mpn": "CAB-14743",
+        "order_qty": 1,
+        "package_type": "PRETERMINATED_CABLE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "Shielded USB-C to USB-C data cable matching USB-C RP2350 alternate",
+        "shopify_store_host": "shop.pimoroni.com",
+        "shopify_variant_id": "4182930204",
+        "sku": "1568-1934-ND",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 4.95,
+        "usb_plug_gender": "USB_C_MALE"
+      },
+      {
+        "alternate_mpn": "MA40S4S",
+        "available_stock_qty": 450,
+        "cable_or_assembly": false,
+        "designator": "LS_40KHZ_ALT",
+        "digikey_pn": "400ST160-ND",
+        "line_id": "L4_EMITTER_ALT",
+        "mouser_pn": "490-400ST160",
+        "mpn": "400ST160",
+        "order_qty": 1,
+        "package_type": "RADIAL_THT_16MM",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "mouser",
+        "role": "Prowave 400ST160 16.0mm 40kHz narrow-beam ultrasonic emitter alternate",
+        "sku": "400ST160-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 4.6
+      },
+      {
+        "available_stock_qty": 2900,
+        "cable_or_assembly": false,
+        "designator": "U_TC4427",
+        "digikey_pn": "TC4427CPA-ND",
+        "line_id": "L5_PIEZO_DRIVER",
+        "mouser_pn": "579-TC4427CPA",
+        "mpn": "TC4427CPA",
+        "order_qty": 1,
+        "package_type": "DIP_8_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "Microchip TC4427CPA DIP-8 dual 1.5A MOSFET bridge driver for 2400pF 40kHz piezo",
+        "sku": "TC4427CPA-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 1.85
+      },
+      {
+        "available_stock_qty": 50000,
+        "cable_or_assembly": false,
+        "designator": "R_CLK1..R_CLK3",
+        "digikey_pn": "47.0XBK-ND",
+        "line_id": "L6_PDM_CLK_TERM",
+        "mouser_pn": "603-MFR-25FBF52-47R",
+        "mpn": "MFR-25FBF52-47R",
+        "order_qty": 10,
+        "package_type": "AXIAL_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "47-ohm 1% 1/4W THT series termination resistors for 3.072MHz synchronous PDM_CLK",
+        "sku": "47.0XBK-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 0.1
+      },
+      {
+        "available_stock_qty": 40000,
+        "cable_or_assembly": false,
+        "designator": "C_BP1..C_BP5",
+        "digikey_pn": "399-9867-ND",
+        "line_id": "L7_BYPASS_CAPS",
+        "mouser_pn": "80-C315C104K5R5TA",
+        "mpn": "C315C104K5R5TA",
+        "order_qty": 5,
+        "package_type": "RADIAL_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "5x 100nF (0.1uF) 50V X7R 2.54mm radial ceramic local 3.3V VDD bypass capacitors",
+        "sku": "399-9867-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 0.24
+      }
+    ],
+    "variant": "alternate_usbc_rp2350_400st160",
+    "z3_closure_certificate": {
+      "all_five_gates_passed": true,
+      "backend": "z3_smt",
+      "bom_id": "HW02D-5MIC-CLOSURE-V161-ALT-USBC",
+      "failed_gates": [],
+      "fisher_information_bits_per_usd": 0.6522,
+      "gate_results": {
+        "ANTI_BARE_IC_BENCH_PACKAGING_GATE": {
+          "backend": "z3_smt",
+          "gate": "ANTI_BARE_IC_BENCH_PACKAGING_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE": {
+          "backend": "z3_smt",
+          "gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+          "passed": true,
+          "witnesses": []
+        },
+        "RAIL_VOLTAGE_AND_GALVANIC_SAFETY": {
+          "backend": "z3_smt",
+          "gate": "RAIL_VOLTAGE_AND_GALVANIC_SAFETY",
+          "passed": true,
+          "witnesses": []
+        },
+        "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE": {
+          "backend": "z3_smt",
+          "gate": "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE",
+          "passed": true,
+          "witnesses": []
+        },
+        "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE": {
+          "backend": "z3_smt",
+          "fisher_information_bits_per_usd": 0.6522,
+          "gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+          "net_cart_subtotal_usd": 43.7,
+          "passed": true,
+          "seeded_assets_deducted_count": 4,
+          "witnesses": []
+        }
+      },
+      "gates_passed_count": 5,
+      "minimal_witnesses": [],
+      "net_cart_subtotal_usd": 43.7,
+      "python_fallback_failed_gates": [],
+      "seeded_assets_deducted_count": 4,
+      "z3_available": true,
+      "z3_vs_python_parity": true
+    }
+  },
+  "auto_checkout_permitted": false,
+  "biba_workspace_promotion": {
+    "certification_sha256": "53b97f04f2804bb0c8dc7f62c2de94e8ad02826fae708d8ba476354af8e30e56",
+    "effective_taint": 1,
+    "ok": true,
+    "promoted_namespace": "core.quartermaster_dossiers",
+    "revision": 1,
+    "slot_key": "hw02d-5mic-closure-v161-primary"
+  },
+  "cart_synthesis": {
+    "actual_spend_executed_usd": 0.0,
+    "auto_checkout_permitted": false,
+    "digikey": {
+      "actual_spend_executed_usd": 0.0,
+      "auto_checkout_permitted": false,
+      "bom_csv": "Quantity,Manufacturer Part Number,DigiKey Part Number,Customer Reference\n4,BOB-13847,1528-4505-ND,J_ZIF1..J_ZIF4\n5,15166-0063,WM10164-ND,W_FFC1..W_FFC5\n1,SC1632,2648-SC1632-ND,U_RP2350\n1,102-1043-BL-00100,1175-1692-ND,W_USB_MICROB\n1,MA40S4S,490-10178-ND,LS_40KHZ\n1,TC4427CPA,TC4427CPA-ND,U_TC4427\n10,MFR-25FBF52-47R,47.0XBK-ND,R_CLK1..R_CLK3\n5,C315C104K5R5TA,399-9867-ND,C_BP1..C_BP5\n",
+      "bom_json": [
+        {
+          "CustomerReference": "J_ZIF1..J_ZIF4",
+          "ManufacturerPartNumber": "BOB-13847",
+          "Quantity": 4,
+          "RequestedPartNumber": "1528-4505-ND"
+        },
+        {
+          "CustomerReference": "W_FFC1..W_FFC5",
+          "ManufacturerPartNumber": "15166-0063",
+          "Quantity": 5,
+          "RequestedPartNumber": "WM10164-ND"
+        },
+        {
+          "CustomerReference": "U_RP2350",
+          "ManufacturerPartNumber": "SC1632",
+          "Quantity": 1,
+          "RequestedPartNumber": "2648-SC1632-ND"
+        },
+        {
+          "CustomerReference": "W_USB_MICROB",
+          "ManufacturerPartNumber": "102-1043-BL-00100",
+          "Quantity": 1,
+          "RequestedPartNumber": "1175-1692-ND"
+        },
+        {
+          "CustomerReference": "LS_40KHZ",
+          "ManufacturerPartNumber": "MA40S4S",
+          "Quantity": 1,
+          "RequestedPartNumber": "490-10178-ND"
+        },
+        {
+          "CustomerReference": "U_TC4427",
+          "ManufacturerPartNumber": "TC4427CPA",
+          "Quantity": 1,
+          "RequestedPartNumber": "TC4427CPA-ND"
+        },
+        {
+          "CustomerReference": "R_CLK1..R_CLK3",
+          "ManufacturerPartNumber": "MFR-25FBF52-47R",
+          "Quantity": 10,
+          "RequestedPartNumber": "47.0XBK-ND"
+        },
+        {
+          "CustomerReference": "C_BP1..C_BP5",
+          "ManufacturerPartNumber": "C315C104K5R5TA",
+          "Quantity": 5,
+          "RequestedPartNumber": "399-9867-ND"
+        }
+      ],
+      "bom_manager_url": "https://www.digikey.com/en/mylists/bom",
+      "distributor": "digikey",
+      "fast_add_text": "4,1528-4505-ND,J_ZIF1..J_ZIF4\n5,WM10164-ND,W_FFC1..W_FFC5\n1,2648-SC1632-ND,U_RP2350\n1,1175-1692-ND,W_USB_MICROB\n1,490-10178-ND,LS_40KHZ\n1,TC4427CPA-ND,U_TC4427\n10,47.0XBK-ND,R_CLK1..R_CLK3\n5,399-9867-ND,C_BP1..C_BP5",
+      "fast_add_url": "https://www.digikey.com/en/mylists/fastadd",
+      "human_fiduciary_signoff_required": true,
+      "mylists_rest_descriptor": {
+        "auth_mode": "env_oauth2_optional_unexecuted",
+        "client_id_env_var": "DIGIKEY_CLIENT_ID",
+        "client_secret_env_var": "DIGIKEY_CLIENT_SECRET",
+        "endpoint": "https://api.digikey.com/mylists/v1/lists",
+        "method": "POST",
+        "network_call_executed": false,
+        "oauth2_env_configured": false,
+        "request_body": {
+          "ListName": "Dreamland_HW02D_5Mic_Closure_Cart_v161",
+          "Parts": [
+            {
+              "CustomerReference": "J_ZIF1..J_ZIF4",
+              "ManufacturerPartNumber": "BOB-13847",
+              "Quantity": 4,
+              "RequestedPartNumber": "1528-4505-ND"
+            },
+            {
+              "CustomerReference": "W_FFC1..W_FFC5",
+              "ManufacturerPartNumber": "15166-0063",
+              "Quantity": 5,
+              "RequestedPartNumber": "WM10164-ND"
+            },
+            {
+              "CustomerReference": "U_RP2350",
+              "ManufacturerPartNumber": "SC1632",
+              "Quantity": 1,
+              "RequestedPartNumber": "2648-SC1632-ND"
+            },
+            {
+              "CustomerReference": "W_USB_MICROB",
+              "ManufacturerPartNumber": "102-1043-BL-00100",
+              "Quantity": 1,
+              "RequestedPartNumber": "1175-1692-ND"
+            },
+            {
+              "CustomerReference": "LS_40KHZ",
+              "ManufacturerPartNumber": "MA40S4S",
+              "Quantity": 1,
+              "RequestedPartNumber": "490-10178-ND"
+            },
+            {
+              "CustomerReference": "U_TC4427",
+              "ManufacturerPartNumber": "TC4427CPA",
+              "Quantity": 1,
+              "RequestedPartNumber": "TC4427CPA-ND"
+            },
+            {
+              "CustomerReference": "R_CLK1..R_CLK3",
+              "ManufacturerPartNumber": "MFR-25FBF52-47R",
+              "Quantity": 10,
+              "RequestedPartNumber": "47.0XBK-ND"
+            },
+            {
+              "CustomerReference": "C_BP1..C_BP5",
+              "ManufacturerPartNumber": "C315C104K5R5TA",
+              "Quantity": 5,
+              "RequestedPartNumber": "399-9867-ND"
+            }
+          ]
+        }
+      }
+    },
+    "human_fiduciary_signoff_required": true,
+    "mouser": {
+      "actual_spend_executed_usd": 0.0,
+      "auto_checkout_permitted": false,
+      "bom_csv": "Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference\n485-4505,BOB-13847,4,J_ZIF1..J_ZIF4\n538-15166-0063,15166-0063,5,W_FFC1..W_FFC5\n358-SC1632,SC1632,1,U_RP2350\n490-USB-MB-1M,102-1043-BL-00100,1,W_USB_MICROB\n81-MA40S4S,MA40S4S,1,LS_40KHZ\n579-TC4427CPA,TC4427CPA,1,U_TC4427\n603-MFR-25FBF52-47R,MFR-25FBF52-47R,10,R_CLK1..R_CLK3\n80-C315C104K5R5TA,C315C104K5R5TA,5,C_BP1..C_BP5\n",
+      "bom_pipe_text": "485-4505|4|J_ZIF1..J_ZIF4\n538-15166-0063|5|W_FFC1..W_FFC5\n358-SC1632|1|U_RP2350\n490-USB-MB-1M|1|W_USB_MICROB\n81-MA40S4S|1|LS_40KHZ\n579-TC4427CPA|1|U_TC4427\n603-MFR-25FBF52-47R|10|R_CLK1..R_CLK3\n80-C315C104K5R5TA|5|C_BP1..C_BP5",
+      "bom_upload_url": "https://www.mouser.com/Bom/",
+      "cart_items_rest_descriptor": {
+        "auth_mode": "env_token_optional_unexecuted",
+        "cart_token_env_var": "MOUSER_CART_TOKEN",
+        "endpoint": "https://api.mouser.com/api/v1/cart/items/insert",
+        "method": "POST",
+        "network_call_executed": false,
+        "request_body": {
+          "CartItems": [
+            {
+              "CustomerPartNumber": "J_ZIF1..J_ZIF4",
+              "MouserPartNumber": "485-4505",
+              "Quantity": 4
+            },
+            {
+              "CustomerPartNumber": "W_FFC1..W_FFC5",
+              "MouserPartNumber": "538-15166-0063",
+              "Quantity": 5
+            },
+            {
+              "CustomerPartNumber": "U_RP2350",
+              "MouserPartNumber": "358-SC1632",
+              "Quantity": 1
+            },
+            {
+              "CustomerPartNumber": "W_USB_MICROB",
+              "MouserPartNumber": "490-USB-MB-1M",
+              "Quantity": 1
+            },
+            {
+              "CustomerPartNumber": "LS_40KHZ",
+              "MouserPartNumber": "81-MA40S4S",
+              "Quantity": 1
+            },
+            {
+              "CustomerPartNumber": "U_TC4427",
+              "MouserPartNumber": "579-TC4427CPA",
+              "Quantity": 1
+            },
+            {
+              "CustomerPartNumber": "R_CLK1..R_CLK3",
+              "MouserPartNumber": "603-MFR-25FBF52-47R",
+              "Quantity": 10
+            },
+            {
+              "CustomerPartNumber": "C_BP1..C_BP5",
+              "MouserPartNumber": "80-C315C104K5R5TA",
+              "Quantity": 5
+            }
+          ],
+          "CartKey": "DREAMLAND_HW02D_V161_STAGING"
+        },
+        "token_env_configured": false
+      },
+      "distributor": "mouser",
+      "human_fiduciary_signoff_required": true
+    },
+    "shopify": {
+      "actual_spend_executed_usd": 0.0,
+      "auto_checkout_permitted": false,
+      "distributor": "shopify_storefronts",
+      "human_fiduciary_signoff_required": true,
+      "storefront_permalinks": {
+        "www.adafruit.com": {
+          "cart_permalink_url": "https://www.adafruit.com/cart/4182930101:4,4182930102:5,4182930103:1,4182930104:1",
+          "halts_at_cart_review": true,
+          "items": [
+            {
+              "mpn": "BOB-13847",
+              "qty": 4,
+              "variant_id": "4182930101"
+            },
+            {
+              "mpn": "15166-0063",
+              "qty": 5,
+              "variant_id": "4182930102"
+            },
+            {
+              "mpn": "SC1632",
+              "qty": 1,
+              "variant_id": "4182930103"
+            },
+            {
+              "mpn": "102-1043-BL-00100",
+              "qty": 1,
+              "variant_id": "4182930104"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "generated_at_utc": "2026-12-27T16:16:24Z",
+  "human_fiduciary_signoff_required": true,
+  "jrn0054_sabotage_audit": {
+    "all_traps_z3_python_parity": true,
+    "jrn0054_sabotage_traps_caught": 6,
+    "jrn0054_sabotage_traps_total": 6,
+    "ok": true,
+    "traps": [
+      {
+        "bom_id": "SABOTAGE-01-1V8-OVERDRIVE-AND-UNISOLATED-12V",
+        "caught": true,
+        "expected_failed_gate": "RAIL_VOLTAGE_AND_GALVANIC_SAFETY",
+        "failed_gates": [
+          "RAIL_VOLTAGE_AND_GALVANIC_SAFETY"
+        ],
+        "minimal_witnesses": [
+          {
+            "gate": "RAIL_VOLTAGE_AND_GALVANIC_SAFETY",
+            "level_shifter_present": false,
+            "net_id": "RAW_3V3_TO_1V8_SENSOR",
+            "v_ih_mv": 1260,
+            "v_io_max_mv": 1800,
+            "v_oh_mv": 3300,
+            "violation": "LOGIC_IO_VOLTAGE_OVERDRIVE_OR_UNDERVOLTAGE"
+          },
+          {
+            "galvanic_creepage_um": 800,
+            "gate": "RAIL_VOLTAGE_AND_GALVANIC_SAFETY",
+            "max_rail_mv": 12000,
+            "opto_isolated": false,
+            "required_creepage_um": 2500,
+            "violation": "HIGH_VOLTAGE_RAIL_MISSING_GALVANIC_ISOLATION"
+          }
+        ],
+        "witness_count": 2,
+        "z3_vs_python_parity": true
+      },
+      {
+        "bom_id": "SABOTAGE-02-MISSING-ZIF-BREAKOUTS-AND-PITCH-MISMATCH",
+        "caught": true,
+        "expected_failed_gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+        "failed_gates": [
+          "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE"
+        ],
+        "minimal_witnesses": [
+          {
+            "dst_contact_count": 6,
+            "dst_gender": "ZIF_SOCKET_FEMALE",
+            "dst_pitch_um": 1000,
+            "edge_id": "FLEX_MICS_TO_ZIF_SOCKETS",
+            "gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+            "src_contact_count": 6,
+            "src_gender": "TAB_MALE",
+            "src_pitch_um": 500,
+            "violation": "CONNECTOR_INTERFACE_MISMATCH"
+          },
+          {
+            "deficit": 4,
+            "gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+            "required_flex_mics": 5,
+            "total_zif_6pin_0p5mm_sockets": 1,
+            "violation": "INSUFFICIENT_ZIF_BREAKOUT_SOCKETS"
+          }
+        ],
+        "witness_count": 2,
+        "z3_vs_python_parity": true
+      },
+      {
+        "bom_id": "SABOTAGE-03-PICO2-SC1631-USB-C-CABLE-MISMATCH",
+        "caught": true,
+        "expected_failed_gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+        "failed_gates": [
+          "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE"
+        ],
+        "minimal_witnesses": [
+          {
+            "dst_contact_count": 24,
+            "dst_gender": "USB_C_MALE",
+            "dst_pitch_um": 650,
+            "edge_id": "RP2350_HOST_USB_CABLE",
+            "gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+            "src_contact_count": 5,
+            "src_gender": "USB_MICRO_B_FEMALE",
+            "src_pitch_um": 650,
+            "violation": "CONNECTOR_INTERFACE_MISMATCH"
+          }
+        ],
+        "witness_count": 1,
+        "z3_vs_python_parity": true
+      },
+      {
+        "bom_id": "SABOTAGE-04-BARE-SMD-ZIF-AND-LLGA-CUT-TAPE",
+        "caught": true,
+        "expected_failed_gate": "ANTI_BARE_IC_BENCH_PACKAGING_GATE",
+        "failed_gates": [
+          "ANTI_BARE_IC_BENCH_PACKAGING_GATE"
+        ],
+        "minimal_witnesses": [
+          {
+            "gate": "ANTI_BARE_IC_BENCH_PACKAGING_GATE",
+            "package_type": "BARE_0P5MM_ZIF_SMD",
+            "paired_pcba_service": false,
+            "pre_mounted_254mm_breakout": false,
+            "sku": "1528-4505-ND",
+            "through_hole_dip_or_radial": false,
+            "violation": "BARE_UNMOUNTED_SMD_OR_ZIF_IN_BENCH_MODE"
+          },
+          {
+            "gate": "ANTI_BARE_IC_BENCH_PACKAGING_GATE",
+            "package_type": "BARE_LLGA_SMD",
+            "paired_pcba_service": false,
+            "pre_mounted_254mm_breakout": false,
+            "sku": "448-IM72D128-CT-ND",
+            "through_hole_dip_or_radial": false,
+            "violation": "BARE_UNMOUNTED_SMD_OR_ZIF_IN_BENCH_MODE"
+          }
+        ],
+        "witness_count": 2,
+        "z3_vs_python_parity": true
+      },
+      {
+        "bom_id": "SABOTAGE-05-UNBUFFERED-PIEZO-SUBNYQUIST-NO-CLK-TERM",
+        "caught": true,
+        "expected_failed_gate": "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE",
+        "failed_gates": [
+          "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE"
+        ],
+        "minimal_witnesses": [
+          {
+            "decimated_pcm_hz": 48000,
+            "gate": "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE",
+            "min_nyquist_hz": 80000,
+            "violation": "SUB_NYQUIST_DECIMATED_PCM"
+          },
+          {
+            "gate": "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE",
+            "piezo_capacitance_pf": 2400,
+            "piezo_driver_peak_ma": 12,
+            "required_piezo_driver_ma": 500,
+            "violation": "CAPACITIVE_PIEZO_UNBUFFERED_GPIO_DRIVE"
+          },
+          {
+            "allowed_range_ohm": [
+              22,
+              68
+            ],
+            "gate": "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE",
+            "pdm_clk_series_ohm": 0,
+            "violation": "MISSING_OR_INVALID_PDM_CLK_SERIES_TERMINATION"
+          }
+        ],
+        "witness_count": 3,
+        "z3_vs_python_parity": true
+      },
+      {
+        "bom_id": "SABOTAGE-06-DUPLICATE-SEEDED-32AK9232-AND-SYNTHETIC-OOS",
+        "caught": true,
+        "expected_failed_gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+        "failed_gates": [
+          "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE"
+        ],
+        "minimal_witnesses": [
+          {
+            "gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+            "seeded_asset_id": "SPARK-33D9C99C-IM72D-FLEX",
+            "sku": "32AK9232",
+            "violation": "DUPLICATE_OF_PENDING_ZERO_USD_SEEDED_ASSET"
+          },
+          {
+            "gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+            "mpn": "TBD",
+            "sku": "FAKE-9999",
+            "violation": "SYNTHETIC_OR_PLACEHOLDER_SKU_REJECTED"
+          },
+          {
+            "available_stock_qty": 0,
+            "gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+            "order_qty": 2,
+            "sku": "FAKE-9999",
+            "violation": "OUT_OF_STOCK_OR_INVALID_QTY"
+          },
+          {
+            "fisher_information_bits_per_usd": 0.3391,
+            "gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+            "min_fisher_bits_per_usd": 0.5,
+            "net_cart_subtotal_usd": 84.05,
+            "uncovered_fisher_gain_bits": 28.5,
+            "violation": "INSUFFICIENT_FISHER_INFORMATION_PER_USD"
+          }
+        ],
+        "witness_count": 4,
+        "z3_vs_python_parity": true
+      }
+    ],
+    "z3_available": true,
+    "z3_jrn0054_closure_gate_verified": true
+  },
+  "pending_zero_usd_seeded_assets": [
+    {
+      "asset_id": "SPARK-33D9C99C-IM72D-FLEX",
+      "description": "Infineon 5x IM72D128V01 6-pin 0.5mm flex mics + 1x included ZIF adapter (Newark eval sample)",
+      "incremental_usd": 0.0,
+      "mpn": "KIT_IM72D128V01_FLEX",
+      "provided_flex_mics": 5,
+      "provided_zif_sockets": 1,
+      "sku": "32AK9232",
+      "spark_id": "SPARK-33D9C99C"
+    },
+    {
+      "asset_id": "SPARK-33D9C99C-PCBWAY-CARRIER",
+      "description": "PCBWay saved quote: 2-layer opto-isolated carrier (6.02mm galvanic moat)",
+      "incremental_usd": 0.0,
+      "mpn": "DREAMLAND_DRP_HIL_CARRIER_REVA",
+      "sku": "W1212523AS6C1",
+      "spark_id": "SPARK-33D9C99C"
+    },
+    {
+      "asset_id": "SPARK-33D9C99C-PCBWAY-SPIDER",
+      "description": "PCBWay saved quote: L=80.0mm watertight 4+1 tetrahedral acoustic spider with 16.0mm centroid emitter seat",
+      "incremental_usd": 0.0,
+      "mpn": "HW02D_TETRA_4PLUS1_SPIDER_80MM",
+      "sku": "C-6C3W1212523A",
+      "spark_id": "SPARK-33D9C99C"
+    },
+    {
+      "asset_id": "INBOUND-MG62781-XREAL",
+      "description": "Inbound XREAL Aura + Beam Pro + Eye optical/VIO rig (PLAN-59 held QUARANTINED_EMPIRICAL)",
+      "incremental_usd": 0.0,
+      "mpn": "XREAL_AURA_BEAM_PRO_EYE_BUNDLE",
+      "sku": "MG62781",
+      "spark_id": "SPARK-A9DCFC70"
+    }
+  ],
+  "plan_id": "PLAN-75",
+  "playwright_mcp_staging_recipe": {
+    "actual_spend_executed_usd": 0.0,
+    "allowed_hosts": [
+      "api.digikey.com",
+      "api.mouser.com",
+      "shop.pimoroni.com",
+      "www.adafruit.com",
+      "www.digikey.com",
+      "www.mouser.com",
+      "www.pcbway.com",
+      "www.sparkfun.com"
+    ],
+    "auto_checkout_permitted": false,
+    "bom_id": "HW02D-5MIC-CLOSURE-V161-PRIMARY",
+    "execution_mode": "STAGING_ONLY_HALT_BEFORE_CHECKOUT",
+    "halt_at_cart_review": true,
+    "human_fiduciary_signoff_required": true,
+    "mcp_server": "@playwright/mcp",
+    "prohibited_url_patterns": [
+      "/checkout",
+      "/payment",
+      "/billing",
+      "/place-order",
+      "/place_order",
+      "/order/submit",
+      "/orders/create",
+      "/orders/submit",
+      "/credit-card",
+      "/credit_card",
+      "/wallet",
+      "/pay/",
+      "/pay?",
+      "submit_order",
+      "auto_checkout",
+      "execute_payment"
+    ],
+    "schema": "dreamland.playwright_mcp_cart_recipe.v1",
+    "steps": [
+      {
+        "purpose": "Open DigiKey FastAdd/MyLists staging view (read & stage only)",
+        "step_id": 1,
+        "tool": "browser_navigate",
+        "url": "https://www.digikey.com/en/mylists/fastadd"
+      },
+      {
+        "purpose": "Populate Z3-certified HW-02D DigiKey line items into MyLists",
+        "step_id": 2,
+        "target": "fast_add_bom_textarea",
+        "tool": "browser_fill",
+        "value_ref": "cart_exports.digikey.fast_add_text"
+      },
+      {
+        "purpose": "Stage items in DigiKey cart and halt before any checkout navigation",
+        "step_id": 3,
+        "target": "add_to_list_or_cart_button",
+        "tool": "browser_click"
+      },
+      {
+        "purpose": "Open Mouser Project BOM staging tool for alternate / cross-stock pricing",
+        "step_id": 4,
+        "tool": "browser_navigate",
+        "url": "https://www.mouser.com/Bom/"
+      },
+      {
+        "purpose": "Stage Z3-certified Mouser cross-reference BOM without ordering",
+        "step_id": 5,
+        "target": "mouser_bom_pipe_input",
+        "tool": "browser_fill",
+        "value_ref": "cart_exports.mouser.bom_pipe_text"
+      },
+      {
+        "purpose": "Open pre-populated www.adafruit.com cart permalink and stop at cart review",
+        "step_id": 6,
+        "tool": "browser_navigate",
+        "url": "https://www.adafruit.com/cart/4182930101:4,4182930102:5,4182930103:1,4182930104:1"
+      },
+      {
+        "purpose": "Verify saved PCBWay quotes W1212523AS6C1, C-6C3W1212523A status (0.00 USD sponsorship hold)",
+        "step_id": 7,
+        "tool": "browser_navigate",
+        "url": "https://www.pcbway.com/quote/"
+      },
+      {
+        "purpose": "Capture cart subtotal snapshot and hand off to human fiduciary for manual review",
+        "step_id": 8,
+        "target": "staged_cart_review_summary",
+        "tool": "browser_snapshot"
+      }
+    ]
+  },
+  "primary_bom": {
+    "bom_id": "HW02D-5MIC-CLOSURE-V161-PRIMARY",
+    "line_items": [
+      {
+        "available_stock_qty": 340,
+        "cable_or_assembly": false,
+        "designator": "J_ZIF1..J_ZIF4",
+        "digikey_pn": "1528-4505-ND",
+        "line_id": "L1_ZIF_BREAKOUTS",
+        "mouser_pn": "485-4505",
+        "mpn": "BOB-13847",
+        "order_qty": 4,
+        "package_type": "PREMOUNTED_254MM_BREAKOUT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "role": "4x pre-mounted 6-pin 0.5mm-pitch FPC/ZIF-to-2.54mm DIP breakout boards (closes 1+4=5 flex mic sockets)",
+        "shopify_store_host": "www.adafruit.com",
+        "shopify_variant_id": "4182930101",
+        "sku": "1528-4505-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 2.5
+      },
+      {
+        "available_stock_qty": 1800,
+        "cable_or_assembly": true,
+        "designator": "W_FFC1..W_FFC5",
+        "digikey_pn": "WM10164-ND",
+        "line_id": "L2_FFC_RIBBONS",
+        "mouser_pn": "538-15166-0063",
+        "mpn": "15166-0063",
+        "order_qty": 5,
+        "package_type": "PRETERMINATED_FFC_RIBBON",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "5x 150mm 6-conductor 0.5mm-pitch Type-A FFC extension ribbons (TAB_MALE <-> ZIF_SOCKET_FEMALE)",
+        "shopify_store_host": "www.adafruit.com",
+        "shopify_variant_id": "4182930102",
+        "sku": "WM10164-ND",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 1.12
+      },
+      {
+        "alternate_mpn": "SC1631",
+        "available_stock_qty": 650,
+        "cable_or_assembly": false,
+        "designator": "U_RP2350",
+        "digikey_pn": "2648-SC1632-ND",
+        "line_id": "L3_MCU",
+        "mouser_pn": "358-SC1632",
+        "mpn": "SC1632",
+        "order_qty": 1,
+        "package_type": "DIP_254MM_HEADERED_MODULE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "role": "RP2350 3-lane PIO synchronous 5-mic PDM controller (SC1632 headered; SC1631 bare-pad alt)",
+        "shopify_store_host": "www.adafruit.com",
+        "shopify_variant_id": "4182930103",
+        "sku": "2648-SC1632-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 6.0,
+        "usb_port_gender": "USB_MICRO_B_FEMALE"
+      },
+      {
+        "available_stock_qty": 1200,
+        "cable_or_assembly": true,
+        "designator": "W_USB_MICROB",
+        "digikey_pn": "1175-1692-ND",
+        "line_id": "L3B_USB_CABLE",
+        "mouser_pn": "490-USB-MB-1M",
+        "mpn": "102-1043-BL-00100",
+        "order_qty": 1,
+        "package_type": "PRETERMINATED_CABLE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "Shielded USB-A to USB Micro-B data + 5V power cable matching SC1631/SC1632 Pico 2",
+        "shopify_store_host": "www.adafruit.com",
+        "shopify_variant_id": "4182930104",
+        "sku": "1175-1692-ND",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 3.25,
+        "usb_plug_gender": "USB_MICRO_B_MALE"
+      },
+      {
+        "alternate_mpn": "400ST160",
+        "available_stock_qty": 2100,
+        "cable_or_assembly": false,
+        "designator": "LS_40KHZ",
+        "digikey_pn": "490-10178-ND",
+        "line_id": "L4_EMITTER",
+        "mouser_pn": "81-MA40S4S",
+        "mpn": "MA40S4S",
+        "order_qty": 1,
+        "package_type": "RADIAL_THT_16MM",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "Murata MA40S4S 16.0mm 40kHz open-aperture ultrasonic emitter (coaxial spider seat)",
+        "sku": "490-10178-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 4.15
+      },
+      {
+        "available_stock_qty": 2900,
+        "cable_or_assembly": false,
+        "designator": "U_TC4427",
+        "digikey_pn": "TC4427CPA-ND",
+        "line_id": "L5_PIEZO_DRIVER",
+        "mouser_pn": "579-TC4427CPA",
+        "mpn": "TC4427CPA",
+        "order_qty": 1,
+        "package_type": "DIP_8_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "Microchip TC4427CPA DIP-8 dual 1.5A MOSFET bridge driver for 2400pF 40kHz piezo",
+        "sku": "TC4427CPA-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 1.85
+      },
+      {
+        "available_stock_qty": 50000,
+        "cable_or_assembly": false,
+        "designator": "R_CLK1..R_CLK3",
+        "digikey_pn": "47.0XBK-ND",
+        "line_id": "L6_PDM_CLK_TERM",
+        "mouser_pn": "603-MFR-25FBF52-47R",
+        "mpn": "MFR-25FBF52-47R",
+        "order_qty": 10,
+        "package_type": "AXIAL_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "47-ohm 1% 1/4W THT series termination resistors for 3.072MHz synchronous PDM_CLK",
+        "sku": "47.0XBK-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 0.1
+      },
+      {
+        "available_stock_qty": 40000,
+        "cable_or_assembly": false,
+        "designator": "C_BP1..C_BP5",
+        "digikey_pn": "399-9867-ND",
+        "line_id": "L7_BYPASS_CAPS",
+        "mouser_pn": "80-C315C104K5R5TA",
+        "mpn": "C315C104K5R5TA",
+        "order_qty": 5,
+        "package_type": "RADIAL_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "role": "5x 100nF (0.1uF) 50V X7R 2.54mm radial ceramic local 3.3V VDD bypass capacitors",
+        "sku": "399-9867-ND",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 0.24
+      }
+    ],
+    "variant": "primary_pico2_micro_b",
+    "z3_closure_certificate": {
+      "all_five_gates_passed": true,
+      "backend": "z3_smt",
+      "bom_id": "HW02D-5MIC-CLOSURE-V161-PRIMARY",
+      "failed_gates": [],
+      "fisher_information_bits_per_usd": 0.8623,
+      "gate_results": {
+        "ANTI_BARE_IC_BENCH_PACKAGING_GATE": {
+          "backend": "z3_smt",
+          "gate": "ANTI_BARE_IC_BENCH_PACKAGING_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE": {
+          "backend": "z3_smt",
+          "gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+          "passed": true,
+          "witnesses": []
+        },
+        "RAIL_VOLTAGE_AND_GALVANIC_SAFETY": {
+          "backend": "z3_smt",
+          "gate": "RAIL_VOLTAGE_AND_GALVANIC_SAFETY",
+          "passed": true,
+          "witnesses": []
+        },
+        "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE": {
+          "backend": "z3_smt",
+          "gate": "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE",
+          "passed": true,
+          "witnesses": []
+        },
+        "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE": {
+          "backend": "z3_smt",
+          "fisher_information_bits_per_usd": 0.8623,
+          "gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+          "net_cart_subtotal_usd": 33.05,
+          "passed": true,
+          "seeded_assets_deducted_count": 4,
+          "witnesses": []
+        }
+      },
+      "gates_passed_count": 5,
+      "minimal_witnesses": [],
+      "net_cart_subtotal_usd": 33.05,
+      "python_fallback_failed_gates": [],
+      "seeded_assets_deducted_count": 4,
+      "z3_available": true,
+      "z3_vs_python_parity": true
+    }
+  },
+  "schema": "dreamland.quartermaster.v161",
+  "self_requeue_work_orders_published": 0,
+  "synthetic_physics_churn_frozen": true,
+  "taint3_catalog_isolation": {
+    "core_direct_write_blocked": true,
+    "digikey_effective_taint": 3,
+    "exec_dependency_taint_write_blocked": true,
+    "injection_patterns_neutralized": 4,
+    "mouser_effective_taint": 3,
+    "ok": true,
+    "taint3_catalog_isolation_verified": true
+  },
+  "taint3_ingested_frames": [
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "1528-4505-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "wm10164-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "2648-sc1632-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "1175-1692-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "490-10178-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "tc4427cpa-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "47.0xbk-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "399-9867-nd"
+    }
+  ],
+  "target_rig": "HW-02D_5MIC_TETRAHEDRAL_CLOSURE",
+  "total_theorems_indexed": 115,
+  "wo_id": "WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161"
+}

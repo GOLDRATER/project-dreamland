@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `220` · **Merkle Head:** `443e45a90a0c2432`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `221` · **Merkle Head:** `1cb72df831bfd171`
 
 ---
 
@@ -2423,5 +2423,16 @@ Status `ACTIVE` for `PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160` (`ENR=1
 - **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
 
 Status `FULFILLED` for `PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160` (`ENR=1.0000`, `SAR=1.0000`, `jrn_0576=True`, `circuit_breaker=True`, `self_requeue=0`, `hil_laws=3`, `total_theorems=115`, `spurious=0`, `PLAN-59` kept `QUARANTINED_EMPIRICAL`, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` OPEN, `$0.00` idle spend).
+
+---
+
+### `JRN-0589` — PROPOSED — PLAN-75: Quartermaster Air-Gapped HW-02D 5-Mic Closure Cart Dossier (0.00 USD Executed)
+
+- **Cycle:** `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `589`
+- **Valid Time:** `2026-12-27T16:16:24Z` | **Tx Time:** `2026-12-27T16:16:24Z`
+- **Merkle Link:** `428f2013cab7` → `325ca10cacea`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"plan_id":"PLAN-75_QUARTERMASTER_HW02D_5MIC_CLOSURE_CART_V161","plan_status":"PROPOSED","primary_fisher_bits_per_usd":0.8623,"primary_net_subtotal_usd":33.05,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161"}`
+
+Staged Z3-certified `HW-02D` 5-mic tetrahedral closure cart conditioned on pending `0.00 USD` `SPARK-33D9C99C` assets (`SKU 32AK9232`, PCBWay `W1212523AS6C1` & `C-6C3W1212523A`) and `#MG62781`: 4x pre-mounted 6-pin 0.5mm ZIF-to-2.54mm DIP breakouts, 5x 150mm 6-pin 0.5mm FFC ribbons, 1x Raspberry Pi Pico 2 (`SC1632`/`SC1631`) + `USB Micro-B` cable (plus verified `USB-C` RP2350 alt), 1x `MA40S4S` 16.0mm 40kHz emitter (`400ST160` alt), 1x DIP-8 `TC4427CPA`, 47-ohm `PDM_CLK` resistors, and 5x 100nF 3.3V bypass caps (`docs/dreamland/quartermaster/HW02D_5MIC_CLOSURE_CART_DOSSIER.md`). Strictly gated by `FiduciaryAirGapEnforcer` (`human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`).
 
 ---

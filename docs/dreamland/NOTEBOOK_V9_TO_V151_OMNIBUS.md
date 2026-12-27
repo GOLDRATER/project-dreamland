@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v15.1.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v15.1.0`, journal span `JRN-0459..JRN-0587` (`129` Merkle-chained entries; total ledger `587`, head `443e45a90a0c2432`), theorem catalog `CONJ-AUTO-89..112`, operator macros `MOP_62..86`, and PCBWay/XREAL fabrication readiness.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v15.1.0`, journal span `JRN-0459..JRN-0590` (`132` Merkle-chained entries; total ledger `590`, head `1cb72df831bfd171`), theorem catalog `CONJ-AUTO-89..112`, operator macros `MOP_62..86`, and PCBWay/XREAL fabrication readiness.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v15.1.0`)
 
@@ -19,6 +19,7 @@
 | `v15.1.0` | `WO-DRM-012` | Upload-Ready PCBWay RS-274X Gerber/Excellon ZIP (`6.02 mm` creepage), Watertight STL Meshes, XREAL `VID 0x3318` `udev` Unboxing Kit, Closed-Spark Recall Prune | `CONJ-AUTO-111..112`, `MOP_85..86` |
 | `v15.2.0` | `WO-DRM-013` | Hands-Free Outbound GCS -> `agy -p` Single-Flight Auto-Dispatcher, Lock-Free `<= 2 KB` Mid-Run Heartbeats, Workstation Nerve, User-Space `systemd` Service & Live `/console` Telemetry | `PLAN-73`, `112` Theorems Indexed |
 | `v16.0.0` | `WO-DRM-014` | `JRN-0576` Assimilation, Anti-Runaway `agy` Timeout/Failure Circuit Breakers, Bounded 3-Organ `DRP-HIL/1.0` Digital-Twin Rehearsal & Full Omnibus (`NOTEBOOK_V9_TO_V160_OMNIBUS.md`) | `CONJ-AUTO-113..115`, `MOP_87..89`, `PLAN-74` |
+| `v16.1.0` | `WO-DRM-015` | Quartermaster v1.0 (`TaintLevel=3` Catalog Ingestor, 5-Gate Z3 `JRN-0054` Closure Gate, Zero-Payment Air-Gap, Maiden `HW-02D` 5-Mic Closure Cart Dossier) | `PLAN-75`, `115` Theorems Frozen |
 
 ## 2. Fabrication, Metrology & Unboxing Package (`v15.1.0`)
 
@@ -29,7 +30,7 @@
 - **Sparks Discipline:** `SPARK-33D9C99C` (Sunday 2026-12-27 `$0` hardware gate), `SPARK-A9DCFC70`, and `SPARK-69284AA7` preserved `OPEN`; `SPARK-88C86B37` kept `CLOSED` in history (zero deletes) and pruned from `overlay_memories` + `latest_capsule.json` recall.
 - **Blind Fabrication Metrology Proofs (`ENR=1.0000`):** `CONJ-AUTO-111` (Closed 2-Manifold Polyhedral Divergence Translation-Invariance) & `CONJ-AUTO-112` (4-Wire Kelvin Differential Shunt Parasitic-Rejection), `MOP_85..86`, `spurious_noise_laws_admitted=0`.
 
-## 3. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0587`)
+## 3. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0590`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -162,3 +163,6 @@
 | `JRN-0585` | `VOL-IV_HORIZON` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | ACTIVE — PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160 | `f3edaf382d61` |
 | `JRN-0586` | `VOL-IV_HORIZON` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | FULFILLED — PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160 | `5e5768eed056` |
 | `JRN-0587` | `VOL-V_MEDITATIONS` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Dreamland v16.0 Sovereign Overnight Consolidation: JRN-0576, Circuit Breakers & 3-Organ HIL Twin — Rank 70 | `443e45a90a0c` |
+| `JRN-0588` | `VOL-II_FAILURES` | `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | `2026-12-27T16:16:24Z` | JRN-0054 Quartermaster Z3 SMT Hardware Closure Sabotage Audit (6/6 Traps Caught) | `428f2013cab7` |
+| `JRN-0589` | `VOL-IV_HORIZON` | `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | `2026-12-27T16:16:24Z` | PROPOSED — PLAN-75: Quartermaster Air-Gapped HW-02D 5-Mic Closure Cart Dossier (0.00 USD Executed) | `325ca10cacea` |
+| `JRN-0590` | `VOL-V_MEDITATIONS` | `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | `2026-12-27T16:16:24Z` | Dreamland v16.1.0 Quartermaster Air-Gapped BOM Closure & Frozen-Physics Seal — 115 Theorems / Rank 64 | `1cb72df831bf` |

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `162` · **Merkle Head:** `443e45a90a0c2432`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `163` · **Merkle Head:** `1cb72df831bfd171`
 
 ---
 
@@ -1821,5 +1821,16 @@ Assuming constant room-temperature speed of sound c_0 misestimates acoustic rang
 - **Metadata:** `{"description":"Single-modality stereo disparity equates specular virtual image depth (z_barrier + d_standoff) to true barrier depth.","failure_mode":"HIL_DIGITAL_TWIN_MIRAGE_REFUTED","proof_strategy":"z3_smt","residual_id":"HIL-V160-MIRAGE-03_SINGLE_MODAL_OPTICAL_SPECULAR_DEPTH_ILLUSION","unmined_tombstones":0,"witness":"z_barrier=1, d_standoff=1 -> optical_virtual=2 != true_barrier=1","z3_feasible":true}`
 
 Single-modality stereo disparity equates specular virtual image depth (z_barrier + d_standoff) to true barrier depth. Witness: `z_barrier=1, d_standoff=1 -> optical_virtual=2 != true_barrier=1` (`strategy=z3_smt`).
+
+---
+
+### `JRN-0588` — JRN-0054 Quartermaster Z3 SMT Hardware Closure Sabotage Audit (6/6 Traps Caught)
+
+- **Cycle:** `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | **Volume:** `VOL-II_FAILURES` | **Seq:** `588`
+- **Valid Time:** `2026-12-27T16:16:24Z` | **Tx Time:** `2026-12-27T16:16:24Z`
+- **Merkle Link:** `443e45a90a0c` → `428f2013cab7`
+- **Metadata:** `{"all_traps_z3_python_parity":true,"jrn0054_sabotage_traps_caught":6,"unmined_tombstones":0,"wo_id":"WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161"}`
+
+Refuted `6/6` sabotage BOM carts with minimal Z3 SMT counterexample witnesses and exact pure-Python parity: (1) 1.8V overdrive on raw 3.3V bus & unisolated 12V motor rail (<2.50mm creepage); (2) missing 4x 6-pin 0.5mm ZIF breakouts & 1.0mm pitch error; (3) USB-C cable ordered for USB Micro-B Pico 2 (SC1631); (4) bare unmounted 0.5mm SMD ZIF & bare LLGA-5 mic cut-tape in bench mode; (5) direct 12mA GPIO driving 2400pF MA40S4S piezo + sub-Nyquist 48kHz PCM + missing 47-ohm PDM_CLK termination; (6) duplicate paid SKU 32AK9232 & synthetic/OOS placeholder SKU.
 
 ---

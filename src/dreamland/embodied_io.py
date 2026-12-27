@@ -208,6 +208,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
             targets.append(p)
     for rel_dir in (
         "docs/dreamland/hardware_campaigns",
+        "docs/dreamland/quartermaster",
         "firmware/uno_r4_dreamland_node",
         "firmware/rp2350_tetra_pdm_bridge",
         "hardware/hw03_pendulum_rig",

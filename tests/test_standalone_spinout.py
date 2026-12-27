@@ -32,6 +32,9 @@ _FORBIDDEN_CORP_RE = re.compile(
 )
 
 
+_CORP_HINTS = ("gold", "tdiu", "174a", "8832", "2553", "corp", "cfr", "sbir", "sttr", "nidilrr", "nsf")
+
+
 def test_zero_gra_coupling() -> None:
     """Enforce ZERO gra_ops_mcp imports across all src/ and tests/ and zero corporate tokens in src/."""
     offenders: list[str] = []
@@ -51,8 +54,10 @@ def test_zero_gra_coupling() -> None:
                         if mod == "gra_ops_mcp" or mod.startswith("gra_ops_mcp."):
                             offenders.append(f"{path}:{node.lineno}: from {mod} import ...")
             if sub in ("src/dreamland", "src/dream_mcp"):
-                for m in _FORBIDDEN_CORP_RE.finditer(text):
-                    corp_hits.append(f"{path.name}: {m.group(0)!r}")
+                low = text.lower()
+                if any(h in low for h in _CORP_HINTS):
+                    for m in _FORBIDDEN_CORP_RE.finditer(text):
+                        corp_hits.append(f"{path.name}: {m.group(0)!r}")
     assert not offenders, f"Forbidden gra_ops_mcp imports found: {offenders}"
     assert not corp_hits, f"Forbidden corporate/grant/tax tokens found in src/: {corp_hits}"
 
@@ -72,9 +77,9 @@ def test_standalone_gemini_md_constitution_line_bounds() -> None:
 def test_standalone_pyproject_and_dockerfile_spec() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'name = "project-dreamland"' in pp
-    assert 'version = "16.0.0"' in pp
+    assert 'version = "16.1.0"' in pp
     assert "deep:" in pp
-    assert VERSION == "16.0.0"
+    assert VERSION == "16.1.0"
 
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "USER dreamuser" in df

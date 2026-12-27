@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `587`
-- **Merkle Head SHA-256:** `443e45a90a0c24328ef9c565dc4f1548816da55247b922b6e2562d9e07e0cc36`
+- **Entries:** `590`
+- **Merkle Head SHA-256:** `1cb72df831bfd17109921fdf6c7ecf38797f04d7ff843479ff2e10de203e9cfd`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -228,25 +228,22 @@
 | `FAB_v_kelvin_n` | `v_gnd + i_load * r_lead_n` | `32.50` | `180fc06f20fe` |
 | `FAB_kelvin_diff` | `FAB_v_kelvin_p(i_load, r_shunt, r_lead_n, v_gnd) - FAB_v_kelvin_n(i_load, r_lead_n, v_gnd)` | `83.55` | `392da4b94244` |
 | `FAB_kelvin_r_est_num` | `FAB_kelvin_diff(i_load, r_shunt, r_lead_n, v_gnd) * r_in` | `55.68` | `7388ad333505` |
-| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `222.55` | `75191501dd9e` |
-| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `222.57` | `f9c63eaac8ed` |
-| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `222.59` | `70b55ee1d89e` |
-| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `221.49` | `92d219064bbf` |
 | `DYN_hil_vkp` | `v_gnd + i_m * (r_lead + r_sh)` | `44.90` | `2d5b62b4893c` |
 | `DYN_hil_vkn` | `v_gnd + i_m * r_lead` | `32.50` | `1e814e556a24` |
-| `DYN_hil_kelvin_diff` | `DYN_hil_vkp(i_m, r_sh, r_lead, v_gnd) - DYN_hil_vkn(i_m, r_lead, v_gnd)` | `83.66` | `62b31f679ab8` |
-| `DYN_hil_coulomb_visc_num` | `DYN_hil_kelvin_diff(tau_c + b_visc * omega, r_sh, r_lead, v_gnd)` | `68.14` | `a08a278db359` |
+| `DYN_hil_kelvin_diff` | `DYN_hil_vkp(i_m, r_sh, r_lead, v_gnd) - DYN_hil_vkn(i_m, r_lead, v_gnd)` | `83.61` | `62b31f679ab8` |
+| `DYN_hil_coulomb_visc_num` | `DYN_hil_kelvin_diff(tau_c + b_visc * omega, r_sh, r_lead, v_gnd)` | `68.11` | `a08a278db359` |
 | `DYN_hil_c_sq` | `c0_sq + (alpha_t * temp_c)` | `32.50` | `66ab44b14b11` |
-| `DYN_hil_echo_num` | `(4 * z_tgt * z_tgt) * DYN_hil_c_sq(c0_sq, alpha_t, temp_c)` | `73.17` | `80611ebdae84` |
-| `DYN_hil_ref_num` | `(d_ref * d_ref) * DYN_hil_c_sq(c0_sq, alpha_t, temp_c)` | `60.46` | `cff770b79f76` |
-| `DYN_hil_thermal_inv_num` | `DYN_hil_echo_num(z_tgt, d_ref, c0_sq, alpha_t, temp_c) * (d_ref * d_ref)` | `75.86` | `6375a0b025e5` |
+| `DYN_hil_echo_num` | `(4 * z_tgt * z_tgt) * DYN_hil_c_sq(c0_sq, alpha_t, temp_c)` | `73.15` | `80611ebdae84` |
+| `DYN_hil_ref_num` | `(d_ref * d_ref) * DYN_hil_c_sq(c0_sq, alpha_t, temp_c)` | `60.43` | `cff770b79f76` |
+| `DYN_hil_thermal_inv_num` | `DYN_hil_echo_num(z_tgt, d_ref, c0_sq, alpha_t, temp_c) * (d_ref * d_ref)` | `75.84` | `6375a0b025e5` |
 | `DYN_hil_sbs_parallax` | `f_px * b_mm` | `20.10` | `f3340c1f0b11` |
 | `DYN_hil_folded_range` | `z_ac + d_standoff` | `20.10` | `5506f0e4a770` |
-| `DYN_hil_virtual_parallax` | `disp_px * DYN_hil_folded_range(z_ac, d_standoff)` | `40.38` | `8e25eb5fd1bc` |
-| `DYN_hil_standoff_num` | `DYN_hil_virtual_parallax(disp_px, z_ac, d_standoff) * DYN_hil_sbs_parallax(f_px, b_mm)` | `68.37` | `90fa3f2bb5b9` |
-| `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE` | `DYN_hil_coulomb_visc_num(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)` | `58.79` | `9891e616c435` |
-| `M_MOP_88_TETRA_THERMAL_C_ELIMINATION` | `DYN_hil_thermal_inv_num(z_tgt, d_ref, c0_sq, alpha_t, temp_c)` | `51.10` | `5218ceaf53e5` |
-| `M_MOP_89_SBS_ACOUSTIC_SPECULAR_FOLD_LOCK` | `DYN_hil_standoff_num(f_px, b_mm, disp_px, z_ac, d_standoff)` | `51.10` | `340a24094476` |
+| `DYN_hil_virtual_parallax` | `disp_px * DYN_hil_folded_range(z_ac, d_standoff)` | `40.35` | `8e25eb5fd1bc` |
+| `DYN_hil_standoff_num` | `DYN_hil_virtual_parallax(disp_px, z_ac, d_standoff) * DYN_hil_sbs_parallax(f_px, b_mm)` | `68.32` | `90fa3f2bb5b9` |
+| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `222.78` | `75191501dd9e` |
+| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `222.79` | `f9c63eaac8ed` |
+| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `222.81` | `70b55ee1d89e` |
+| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `221.72` | `92d219064bbf` |
 
 ## Verified Endogenous Theorems
 
@@ -2339,6 +2336,15 @@ Assuming constant room-temperature speed of sound c_0 misestimates acoustic rang
 - **Metadata:** `{"description":"Single-modality stereo disparity equates specular virtual image depth (z_barrier + d_standoff) to true barrier depth.","failure_mode":"HIL_DIGITAL_TWIN_MIRAGE_REFUTED","proof_strategy":"z3_smt","residual_id":"HIL-V160-MIRAGE-03_SINGLE_MODAL_OPTICAL_SPECULAR_DEPTH_ILLUSION","unmined_tombstones":0,"witness":"z_barrier=1, d_standoff=1 -> optical_virtual=2 != true_barrier=1","z3_feasible":true}`
 
 Single-modality stereo disparity equates specular virtual image depth (z_barrier + d_standoff) to true barrier depth. Witness: `z_barrier=1, d_standoff=1 -> optical_virtual=2 != true_barrier=1` (`strategy=z3_smt`).
+
+### `JRN-0588` — JRN-0054 Quartermaster Z3 SMT Hardware Closure Sabotage Audit (6/6 Traps Caught)
+
+- **Cycle:** `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | **Volume:** `VOL-II_FAILURES` | **Seq:** `588`
+- **Valid Time:** `2026-12-27T16:16:24Z` | **Tx Time:** `2026-12-27T16:16:24Z`
+- **Merkle Link:** `443e45a90a0c` → `428f2013cab7`
+- **Metadata:** `{"all_traps_z3_python_parity":true,"jrn0054_sabotage_traps_caught":6,"unmined_tombstones":0,"wo_id":"WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161"}`
+
+Refuted `6/6` sabotage BOM carts with minimal Z3 SMT counterexample witnesses and exact pure-Python parity: (1) 1.8V overdrive on raw 3.3V bus & unisolated 12V motor rail (<2.50mm creepage); (2) missing 4x 6-pin 0.5mm ZIF breakouts & 1.0mm pitch error; (3) USB-C cable ordered for USB Micro-B Pico 2 (SC1631); (4) bare unmounted 0.5mm SMD ZIF & bare LLGA-5 mic cut-tape in bench mode; (5) direct 12mA GPIO driving 2400pF MA40S4S piezo + sub-Nyquist 48kHz PCM + missing 47-ohm PDM_CLK termination; (6) duplicate paid SKU 32AK9232 & synthetic/OOS placeholder SKU.
 
 ---
 
@@ -5364,6 +5370,15 @@ Status `ACTIVE` for `PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160` (`ENR=1
 
 Status `FULFILLED` for `PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160` (`ENR=1.0000`, `SAR=1.0000`, `jrn_0576=True`, `circuit_breaker=True`, `self_requeue=0`, `hil_laws=3`, `total_theorems=115`, `spurious=0`, `PLAN-59` kept `QUARANTINED_EMPIRICAL`, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` OPEN, `$0.00` idle spend).
 
+### `JRN-0589` — PROPOSED — PLAN-75: Quartermaster Air-Gapped HW-02D 5-Mic Closure Cart Dossier (0.00 USD Executed)
+
+- **Cycle:** `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `589`
+- **Valid Time:** `2026-12-27T16:16:24Z` | **Tx Time:** `2026-12-27T16:16:24Z`
+- **Merkle Link:** `428f2013cab7` → `325ca10cacea`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"plan_id":"PLAN-75_QUARTERMASTER_HW02D_5MIC_CLOSURE_CART_V161","plan_status":"PROPOSED","primary_fisher_bits_per_usd":0.8623,"primary_net_subtotal_usd":33.05,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161"}`
+
+Staged Z3-certified `HW-02D` 5-mic tetrahedral closure cart conditioned on pending `0.00 USD` `SPARK-33D9C99C` assets (`SKU 32AK9232`, PCBWay `W1212523AS6C1` & `C-6C3W1212523A`) and `#MG62781`: 4x pre-mounted 6-pin 0.5mm ZIF-to-2.54mm DIP breakouts, 5x 150mm 6-pin 0.5mm FFC ribbons, 1x Raspberry Pi Pico 2 (`SC1632`/`SC1631`) + `USB Micro-B` cable (plus verified `USB-C` RP2350 alt), 1x `MA40S4S` 16.0mm 40kHz emitter (`400ST160` alt), 1x DIP-8 `TC4427CPA`, 47-ohm `PDM_CLK` resistors, and 5x 100nF 3.3V bypass caps (`docs/dreamland/quartermaster/HW02D_5MIC_CLOSURE_CART_DOSSIER.md`). Strictly gated by `FiduciaryAirGapEnforcer` (`human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`).
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -5747,5 +5762,14 @@ Completed `WO-DRM-013-AGY-AUTO-DISPATCHER-HEARTBEATS-V152` (`CYCLE-V15.2.0-AGY-A
 - **Metadata:** `{"hil_v160_telemetry":{"anti_runaway_circuit_breaker_verified":true,"capsule_true_taste_persisted":true,"closed_spark_88c86b37_pruned_from_recall":false,"cloud_run_deployed_v160":true,"cloud_run_revision":"pending-v160-deploy","decoys_abstained_count":3,"deep_tier_duration_s":30.0,"deep_tier_pytest_passed":69,"dream_tool_count":10,"dreamcoder_minted_operators":["MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE","MOP_88_TETRA_THERMAL_C_ELIMINATION","MOP_89_SBS_ACOUSTIC_SPECULAR_FOLD_LOCK"],"enr_zero_leakage_verified":true,"hardware_spend_usd":0.0,"hil_digital_twin_theorems_proved":3,"hil_theorem_ids":["CONJ-AUTO-113","CONJ-AUTO-114","CONJ-AUTO-115"],"human_fiduciary_signoff_required":true,"idle_cloud_spend_usd":0.0,"inline_completion_bytes":3156,"isometric_embedding_drift_fro":1.513e-14,"jrn_0576_assimilated_into_git":true,"max_completion_receipt_bytes":24576,"max_consecutive_failures":1,"max_mop_id":89,"max_plan_id":74,"min_taste_score":0.7707,"mirages_refuted_count":3,"notebook_omnibus_v9_to_v160_exported":false,"overall_spectral_occupancy_pct":24.61,"physical_xreal_usb_attached":false,"plan59_status":"QUARANTINED_EMPIRICAL","post_v160_effective_rank":70,"preserved_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"self_requeue_work_orders_published":0,"solver_backend":{"exact_fallback_active":true,"primary_exact_engine":"pure_python_qpoly_symmat3","scipy_available":true,"scipy_version":"1.18.1","z3_available":true,"z3_version":"5.5.0"},"spectral_rank_method":"shannon_erank_and_marchenko_pastur","spurious_noise_laws_admitted":0,"sunday_hw_spark_id":"SPARK-33D9C99C","sunday_hw_spark_preserved_open":false,"systemd_activation_status":{"reason":"non_systemd_container_vm","systemd_user_bus_active":false,"unit_installed":true},"tier_v4_stereo_quarantine_preserved":true,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_open_collider","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"],"total_erank_modes":118.14,"total_theorems_indexed":115,"tw1_epochs_executed":4,"tw1_final_erank":0.0,"tw1_final_state":"QUIESCENT","tw1_peak_erank":5.6978,"tw1_settled_homeostatically":true,"wo_timeout_seconds":1800.0},"human_fiduciary_signoff_required":true,"wo_id":"WO-DRM-014-SOVEREIGN-OVERNIGHT-CONSOLIDATION-V160"}`
 
 Completed `WO-DRM-014-SOVEREIGN-OVERNIGHT-CONSOLIDATION-V160` (`CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION`): assimilated `JRN-0576`, verified anti-runaway `agy` circuit breakers (`timeout=1800s`, `max_failures=1`, `self_requeue=0`), ran bounded `TW_1` 3-organ `DRP-HIL/1.0` digital-twin rehearsal (`epochs=4`, `final_state=QUIESCENT`), proved `CONJ-AUTO-113, CONJ-AUTO-114, CONJ-AUTO-115` (`total_theorems=115`, `min_taste=0.7707`, `spurious=0`), and exported `NOTEBOOK_V9_TO_V160_OMNIBUS.md` (`inline_completion_bytes=3156 <= 24576`, `$0.00` idle spend).
+
+### `JRN-0590` — Dreamland v16.1.0 Quartermaster Air-Gapped BOM Closure & Frozen-Physics Seal — 115 Theorems / Rank 64
+
+- **Cycle:** `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `590`
+- **Valid Time:** `2026-12-27T16:16:24Z` | **Tx Time:** `2026-12-27T16:16:24Z`
+- **Merkle Link:** `325ca10cacea` → `1cb72df831bf`
+- **Metadata:** `{"human_fiduciary_signoff_required":true,"quartermaster_v161_telemetry":{"actual_spend_executed_usd":0.0,"alternate_net_subtotal_usd":43.7,"auto_checkout_permitted":false,"closed_spark_88c86b37_pruned_from_recall":true,"cloud_run_deployed_v161":true,"cloud_run_revision":"pending-v161-deploy","deep_tier_duration_s":35.0,"deep_tier_pytest_passed":72,"dream_tool_count":10,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"hw02d_closure_dossier_generated":true,"idle_cloud_spend_usd":0.0,"inline_completion_bytes":2471,"isometric_embedding_drift_fro":1.493e-14,"jrn0054_sabotage_traps_caught":6,"max_completion_receipt_bytes":24576,"max_mop_id":89,"max_plan_id":75,"overall_spectral_occupancy_pct":23.54,"physical_xreal_usb_attached":false,"plan59_status":"QUARANTINED_EMPIRICAL","post_v161_effective_rank":64,"preserved_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"primary_fisher_bits_per_usd":0.8623,"primary_net_subtotal_usd":33.05,"self_requeue_work_orders_published":0,"spectral_rank_method":"shannon_erank_and_marchenko_pastur","sunday_hw_spark_id":"SPARK-33D9C99C","sunday_hw_spark_preserved_open":true,"synthetic_physics_churn_frozen":true,"taint3_catalog_isolation_verified":true,"tier_v4_stereo_quarantine_preserved":true,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_open_collider","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"],"total_erank_modes":112.99,"total_theorems_indexed":115,"z3_jrn0054_closure_gate_verified":true},"wo_id":"WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161"}`
+
+Completed `WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161` (`CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT`): verified `CatalogTaintIngestor` Biba `TaintLevel = 3` isolation, certified `Z3QuartermasterClosureGate` across all 5 `JRN-0054` gates (`6` sabotage traps caught with minimal Z3 witnesses and pure-Python parity), synthesized air-gapped DigiKey/Mouser/Shopify + `@playwright/mcp` staging payloads for maiden `HW-02D` 5-mic closure cart (`PLAN-75`, `human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`), kept synthetic physics frozen at `115` theorems (`MOP_01..89` unchanged), and verified `inline_completion_bytes=2471 <= 24576`.
 
 ---

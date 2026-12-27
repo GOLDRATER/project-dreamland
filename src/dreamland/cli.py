@@ -32,6 +32,7 @@ _V2_SUBCOMMANDS = frozenset(
         "fab-drc",
         "agy-dispatch",
         "hil-rehearsal",
+        "quartermaster",
     }
 )
 
@@ -1933,6 +1934,25 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_hil.add_argument("--seed", type=int, default=20261600, help="Deterministic simulation PRNG seed")
     p_hil.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_hil.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_qm = subs.add_parser(
+        "quartermaster",
+        help="Run Quartermaster v1.0 JRN-0054 Z3 hardware closure audit, sabotage suite, or HW-02D 5-mic dossier (v16.1)",
+    )
+    p_qm.add_argument(
+        "--action",
+        choices=["audit", "hw02d-dossier", "sabotage-suite"],
+        default="audit",
+        help="Quartermaster action to execute",
+    )
+    p_qm.add_argument(
+        "--write-dossier",
+        action="store_true",
+        help="Write HW02D_5MIC_CLOSURE_CART_DOSSIER.md and hw02d_5mic_closure_cart.json to docs/dreamland/quartermaster/",
+    )
+    p_qm.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_qm.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_qm.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3338,6 +3358,44 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0
+
+    if args.command == "quartermaster":
+        from dreamland.quartermaster import (
+            build_hw02d_5mic_closure_cart_dossier,
+            run_jrn0054_sabotage_suite,
+            run_quartermaster_v161_verification_suite,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        if args.action == "sabotage-suite":
+            res_qm: dict[str, Any] = run_jrn0054_sabotage_suite()
+        elif args.action == "hw02d-dossier":
+            d_out = build_hw02d_5mic_closure_cart_dossier(
+                write_artifacts=bool(args.write_dossier),
+                repo_root=root,
+            )
+            res_qm = {k: v for k, v in d_out.items() if k != "markdown"}
+        else:
+            res_qm = run_quartermaster_v161_verification_suite(
+                repo_root=root,
+                write_dossier=bool(args.write_dossier),
+            )
+        rendered = json.dumps(res_qm, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND QUARTERMASTER v16.1 | action={args.action} | ok={res_qm.get('ok')} "
+                f"| traps_caught={res_qm.get('jrn0054_sabotage_traps_caught')} "
+                f"| actual_spend={res_qm.get('actual_spend_executed_usd', 0.0):.2f} USD "
+                f"| auto_checkout={res_qm.get('auto_checkout_permitted', False)}"
+            )
+            print("=" * 96)
+        return 0 if res_qm.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 
