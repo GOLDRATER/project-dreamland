@@ -1,3 +1,19 @@
+# Project Dreamland v14.0 Autonomy Scorecard (`CYCLE-V14.0-MULTIMODAL-RP2350`)
+
+- **Merkle Head:** `8de6f34fdb54443cb735bb43ab559dc0eaf60445a67c0f51928249672cba2b37` (`542` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9742`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8000`, `WADR=0.9900`, `PSC=32.85 bits`
+- **Small-Sample 24-Row K-Fold OOF Pareto:** `verified=True` (`5/5` positives, `16/16` short decoys abstained, `spurious=0`)
+- **True Capsule Multi-Axis Taste:** `persisted=True` (`107` theorems indexed with 4-axis breakdown)
+- **RP2350 3-Lane PIO 5-Mic PDM Firmware (`HW-02D`):** `verified=True` (`3.072 MHz -> 96 kHz`, `0`-cycle skew, `JRN-0054` closed)
+- **Surprise-Gated Edge Wake & Multi-Modal Discrepancy Laws:** `3` (`CONJ-AUTO-105, CONJ-AUTO-106, CONJ-AUTO-107`, `min_taste=0.7074 >= 0.60`, `3` single-modality mirages refuted, `idle_usd=$0.00`)
+- **Bus Compaction & Cloud Run:** `inline_completion_bytes=2888` (`<= 24,576 B`), `cloud_run_deployed_v140=True` (`dream-mcp-cortex-00012-jmz`)
+- **5-Lobe Spectral Effective Rank:** `erank=117.03/480` (`24.38% < 100%`, drift `1.547e-14`)
+- **Monotonic Counters:** `max_plan_id=69`, `max_mop_id=81`, `total_theorems_indexed=107`
+- **Two-Tier Pytest:** fast `355` passed (`14.23s <= 15.0s`), deep `50` passed (`71.52s <= 120.0s`)
+- **Quarantine & FinOps:** `PLAN-59` in `QUARANTINED_EMPIRICAL`, `$0.00` hardware/idle spend, `human_fiduciary_signoff_required=true`
+
+<!-- DREAMLAND_V140_HEADER_END -->
+
 # Project Dreamland v13.0 Autonomy Scorecard (`CYCLE-V13.0-METAPHYSICAL-CROSS-LOBE`)
 
 - **Merkle Head:** `e85ed71df6968479d36be9dd0d0affc36005a962a84234d51634f2d5b839f0d9` (`531` entries, verified=`True`)

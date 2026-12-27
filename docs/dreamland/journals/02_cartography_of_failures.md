@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `151` · **Merkle Head:** `e85ed71df6968479`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `154` · **Merkle Head:** `8de6f34fdb54443c`
 
 ---
 
@@ -1700,5 +1700,38 @@ Naive functor lift of scalar multiplication associativity (u*v)*w == u*(v*w) int
 - **Metadata:** `{"cond_vandermonde":6399000.0,"cond_xtx":40950000000000.0,"description":"Naive unscaled normal equations (X^T X)^-1 X^T y suffer cond(X^T X) > 1e12 and severe coefficient error on NIST Wampler degree-5 Vandermonde vs scaled SVD.","nist_ols_conditioning_trap_refuted":true,"normal_eq_max_coeff_err":5.67e-07,"normal_eq_rms":1.437e-07,"preset_id":"public:nist_wampler","proof_strategy":"condition_number_normal_eq_vs_svd","residual_id":"RES-V130-NIST-OLS-CONDITIONING-TRAP","sha256":"2dbd6e21160fe871548598018cf45d728d8abcd7355080c116a135b3cc2a4237","status":"REFUTED_IN_VOL_II","svd_scaled_max_coeff_err":2.672e-10,"svd_scaled_rms":2.596e-10,"witness":"cond(X^T X)=4.09e+13, max_err_normal=5.67e-07 vs max_err_svd=2.67e-10"}`
 
 Naive unscaled normal equations (X^T X)^-1 X^T y suffer cond(X^T X) > 1e12 and severe coefficient error on NIST Wampler degree-5 Vandermonde vs scaled SVD.. Witness: `cond(X^T X)=4.09e+13, max_err_normal=5.67e-07 vs max_err_svd=2.67e-10` (`strategy=condition_number_normal_eq_vs_svd`).
+
+---
+
+### `JRN-0533` — Refuted RES-V140-MIRAGE-OPTICAL-TRANSPARENT-BARRIER (v14.0 Single-Modality Blind-Spot Mirage)
+
+- **Cycle:** `CYCLE-V14.0-MULTIMODAL-RP2350` | **Volume:** `VOL-II_FAILURES` | **Seq:** `533`
+- **Valid Time:** `2026-12-26T23:58:35Z` | **Tx Time:** `2026-12-26T23:58:35Z`
+- **Merkle Link:** `b898c53c00ab` → `af192cf4f83d`
+- **Metadata:** `{"description":"HW-01 stereo sees through an optically transparent barrier to z_opt while HW-02D acoustic chirp reflects off the specular plane (d_ac^2 = z_opt^2 + 4*h_m^2 != z_opt^2)","failure_mode":"SINGLE_MODALITY_OPTICAL_GLASS_BLIND_SPOT","proof_strategy":"Z3_SMT_Z3_SMT","rejected_expr":"d_ac == z_opt","residual_id":"RES-V140-MIRAGE-OPTICAL-TRANSPARENT-BARRIER","sha256":"f2d34db3dccaac452f1ba76c08761f13ab34ace8369c12b9080be9d191a34f5a","status":"REFUTED_IN_VOL_II","title":"Single-modality HW-01 optical stereo assumes d_ac == z_opt through glass barrier","witness":"z_opt=600, h_m=200 => d_ac^2=520000 != 360000 (z3_feasible=True)"}`
+
+HW-01 stereo sees through an optically transparent barrier to z_opt while HW-02D acoustic chirp reflects off the specular plane (d_ac^2 = z_opt^2 + 4*h_m^2 != z_opt^2). Witness: `z_opt=600, h_m=200 => d_ac^2=520000 != 360000 (z3_feasible=True)` (`strategy=Z3_SMT_Z3_SMT`).
+
+---
+
+### `JRN-0534` — Refuted RES-V140-MIRAGE-FROZEN-SOUNDSPEED-THERMAL-DRIFT (v14.0 Single-Modality Blind-Spot Mirage)
+
+- **Cycle:** `CYCLE-V14.0-MULTIMODAL-RP2350` | **Volume:** `VOL-II_FAILURES` | **Seq:** `534`
+- **Valid Time:** `2026-12-26T23:58:35Z` | **Tx Time:** `2026-12-26T23:58:35Z`
+- **Merkle Link:** `af192cf4f83d` → `0b17bf2b8b7a`
+- **Metadata:** `{"description":"Using fixed c_0 = 343.2 m/s across -10..+55 C induces >5% range bias against optical ground truth; cross-organ ratio 2*a*tau_0 == r_opt*delta_tau_rms cancels c^2(T) identically","failure_mode":"SINGLE_MODALITY_THERMAL_SOUNDSPEED_DRIFT","proof_strategy":"Z3_SMT_Z3_SMT","rejected_expr":"c_t == c_0_const","residual_id":"RES-V140-MIRAGE-FROZEN-SOUNDSPEED-THERMAL-DRIFT","sha256":"01061fe2420f7e6eab8d62bd2f48b70ca13b08f1f562046ca34794a56b9cef36","status":"REFUTED_IN_VOL_II","title":"Single-modality HW-02D frozen c_0 = 343.2 m/s drifts across ambient thermal swings","witness":"T0=293K (343.2 m/s) vs T1=325K (361.4 m/s), delta_c=+18.2 m/s (z3_feasible=True)"}`
+
+Using fixed c_0 = 343.2 m/s across -10..+55 C induces >5% range bias against optical ground truth; cross-organ ratio 2*a*tau_0 == r_opt*delta_tau_rms cancels c^2(T) identically. Witness: `T0=293K (343.2 m/s) vs T1=325K (361.4 m/s), delta_c=+18.2 m/s (z3_feasible=True)` (`strategy=Z3_SMT_Z3_SMT`).
+
+---
+
+### `JRN-0535` — Refuted RES-V140-MIRAGE-ENCODER-COUPLER-SLIP (v14.0 Single-Modality Blind-Spot Mirage)
+
+- **Cycle:** `CYCLE-V14.0-MULTIMODAL-RP2350` | **Volume:** `VOL-II_FAILURES` | **Seq:** `535`
+- **Valid Time:** `2026-12-26T23:58:35Z` | **Tx Time:** `2026-12-26T23:58:35Z`
+- **Merkle Link:** `0b17bf2b8b7a` → `b3f9cbd97487`
+- **Metadata:** `{"description":"Relying on motor-shaft encoder alone fails under coupler slip delta_theta != 0; fusing HW-01 XY + HW-02D 3D Hadamard range certifies exact lever-arm standoff sphere sx^2 + sy^2 + sz^2 == r_arm^2 + z0^2","failure_mode":"SINGLE_MODALITY_ENCODER_COUPLER_SLIP","proof_strategy":"Z3_SMT_Z3_SMT","rejected_expr":"r_enc == r_arm","residual_id":"RES-V140-MIRAGE-ENCODER-COUPLER-SLIP","sha256":"db3f5391e1b5fa12ef598c319fb16ae370cbbac08ca25ae4870db198d667b66c","status":"REFUTED_IN_VOL_II","title":"Single-modality HW-03 shaft encoder ignores mechanical coupler slip vs 3D bob track","witness":"r_arm=120, slip_err=35 => r_enc=155 != 120 (z3_feasible=True)"}`
+
+Relying on motor-shaft encoder alone fails under coupler slip delta_theta != 0; fusing HW-01 XY + HW-02D 3D Hadamard range certifies exact lever-arm standoff sphere sx^2 + sy^2 + sz^2 == r_arm^2 + z0^2. Witness: `r_arm=120, slip_err=35 => r_enc=155 != 120 (z3_feasible=True)` (`strategy=Z3_SMT_Z3_SMT`).
 
 ---
