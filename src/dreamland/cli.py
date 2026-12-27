@@ -34,6 +34,7 @@ _V2_SUBCOMMANDS = frozenset(
         "hil-rehearsal",
         "quartermaster",
         "pmel",
+        "dreamstem",
     }
 )
 
@@ -1979,6 +1980,25 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_pmel.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_pmel.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_pmel.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_ds = subs.add_parser(
+        "dreamstem",
+        help="Run DreamStem v16.4 30s causal ring, GUM-Ville wake gate, Z3 habituation downlink & 4-epoch lifecycle",
+    )
+    p_ds.add_argument(
+        "--action",
+        choices=["audit", "simulate-lifecycle", "compile-downlink"],
+        default="audit",
+        help="DreamStem action to execute",
+    )
+    p_ds.add_argument(
+        "--write-docs",
+        action="store_true",
+        help="Write DreamStem architecture and DRP-STEM/1.0 MCU spec to docs/dreamland/dreamstem/",
+    )
+    p_ds.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_ds.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_ds.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3508,6 +3528,59 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_pmel.get("ok") else 1
+
+    if args.command == "dreamstem":
+        from dreamland.dreamstem import (
+            CorticalHabituationDownlink,
+            Z3HabituationSafetyGate,
+            build_canonical_conj106_habituation_spec,
+            run_dreamstem_v164_audit,
+            simulate_dreamstem_four_epoch_lifecycle,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        ds_act = str(args.action or "audit").strip().lower()
+        if ds_act == "simulate-lifecycle":
+            lc_res = simulate_dreamstem_four_epoch_lifecycle()
+            res_ds: dict[str, Any] = {
+                "ok": bool(lc_res["ok"]),
+                "action": "simulate-lifecycle",
+                **lc_res,
+            }
+        elif ds_act == "compile-downlink":
+            gate = Z3HabituationSafetyGate()
+            dl = CorticalHabituationDownlink(safety_gate=gate).compile_downlink(
+                build_canonical_conj106_habituation_spec(epoch_generation=1),
+                last_epoch_generation=0,
+            )
+            sab = gate.run_habituation_sabotage_suite()
+            res_ds = {
+                "ok": bool(dl["ok"] and sab["ok"]),
+                "action": "compile-downlink",
+                "downlink": dl,
+                "habituation_sabotage_audit": sab,
+                "habituation_sabotage_traps_caught": int(sab["habituation_sabotage_traps_caught"]),
+                "actual_spend_executed_usd": 0.0,
+            }
+        else:
+            res_ds = run_dreamstem_v164_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_ds["action"] = "audit"
+        rendered = json.dumps(res_ds, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND DREAMSTEM v16.4 | action={ds_act} | ok={res_ds.get('ok')} "
+                f"| ring30s={res_ds.get('causal_ring_30s_horizon_verified')} "
+                f"| gum_ville={res_ds.get('gum_ville_wake_gate_verified')} "
+                f"| traps={res_ds.get('habituation_sabotage_traps_caught')}"
+            )
+            print("=" * 96)
+        return 0 if res_ds.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

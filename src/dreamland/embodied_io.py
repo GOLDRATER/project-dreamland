@@ -202,6 +202,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V160_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V163_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V164_OMNIBUS.md",
         "scripts/unbox_xreal_dock.sh",
     ):
         p = root / rel
@@ -211,6 +212,8 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/hardware_campaigns",
         "docs/dreamland/quartermaster",
         "docs/dreamland/pmel",
+        "docs/dreamland/dreamstem",
+        "firmware/include",
         "firmware/uno_r4_dreamland_node",
         "firmware/rp2350_tetra_pdm_bridge",
         "hardware/hw03_pendulum_rig",

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `165` · **Merkle Head:** `79b660ab9b79ec67`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `166` · **Merkle Head:** `3745effe9a4fd611`
 
 ---
 
@@ -1854,5 +1854,16 @@ Logged forensic scar `RES-V162-SKU-CATEGORY-CROSSWIRE` catching v16.1's offline 
 - **Metadata:** `{"asme_guardband_abstention_verified":true,"first_power_hazards_caught":8,"iso_gum_uncertainty_engine_verified":true,"scar_id":"RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION","unmined_tombstones":0,"wo_id":"WO-DRM-017-PMEL-GUM-BRINGUP-AND-PYTEST-TURBO-V163"}`
 
 Logged metrology and benchmark scar `RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION`: (1) At `Z=1.8m` (`b=50.0mm`, `f=720.0px`), coarse/integer-pixel disparity (`0.350px` -> `sigma_Z=31.50mm`, `P(flip)=0.1602`) exceeds the `360.0mm` statutory 1:12 incline margin under ASME B89.7.3.1 and must abstain (`GUARDBAND_INDETERMINATE_RESCAN`). Resolved via Type A parabolic 2D ZNCC (`0.0176px` -> `U_95=3.27mm < 3.60mm` at `1.8m`, `0.96mm < 1.00mm` at `0.95m`), multi-pose `SE(3)` `250mm` baseline synthesis (`U_95=0.86mm < 1.00mm`), and `CONJ-AUTO-93` bidirectional USB clock-skew cancellation. (2) Normalized coupled contention microburst loads in `regime_transfer.py` to `max(256, eff_loads)` and added `mtime_ns` + BLAKE2b copy-on-write sidecar/ledger caching + read-only compiled SVD projection to reclaim fast-tier pytest headroom (`<= 12.5s`).
+
+---
+
+### `JRN-0597` — RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT — Fixed-Sigma Heteroscedastic False Alarms, 10-Sigma EMI Spikes & 7-Trap Habituation Downlink Sabotage Defenses
+
+- **Cycle:** `CYCLE-V16.4.0-DREAMSTEM-CAUSAL-RING-VILLE-HABITUATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `597`
+- **Valid Time:** `2026-12-27T23:39:25Z` | **Tx Time:** `2026-12-27T23:39:25Z`
+- **Merkle Link:** `79b660ab9b79` → `3d7429219ca0`
+- **Metadata:** `{"binary_frame_bytes":60,"causal_ring_30s_horizon_verified":true,"emi_glitch_immunity_verified":true,"gum_ville_wake_gate_verified":true,"habituation_sabotage_traps_caught":7,"heteroscedastic_gum_immunity_verified":true,"scar_id":"RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT","unmined_tombstones":0,"wo_id":"WO-DRM-018-DREAMSTEM-CAUSAL-RING-VILLE-HABITUATION-V164"}`
+
+Logged DreamStem Tile-4 verification scar `RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT`: (1) Across a `4x` stereo range excursion (`0.50m -> 2.10m`, `u_c^2` expanding `16.56x`), an unnormalized fixed-sigma wake gate false-triggers immediately, whereas `GUMNormalizedVilleWakeGate` normalized by `GUMUncertaintyEngine` (`max_rel_diff=1.81e-09`) maintains `0` false wakes while absorbing `>= 10`-sigma single and double EMI spikes via symmetric Huber clipping (`c_hub=3.5`). (2) After `10000` quiet steps, the `O(K_max=64)` sleeping-changepoint mixture (`0 < V_tilde_t < V_t`) exhibits zero deep-sleep blindness and localizes anomaly onset within `0.000s <= 0.5s`. (3) `Z3HabituationSafetyGate` blocks `7/7` downlink sabotage traps (taint injection, hypervisor relaxation, `Q16.16` overflow, stale/CRC corruption, `NaN`/lookahead ring frames, variance-inflating rules, and global sensory-deafness masks) with 100% Z3/Python parity.
 
 ---

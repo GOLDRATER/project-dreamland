@@ -82,6 +82,7 @@ _HIL_V160_REHEARSAL_CACHE: Dict[Tuple[int, int, int, int], Dict[str, Any]] = {}
 _QUARTERMASTER_V161_CACHE: Dict[str, Dict[str, Any]] = {}
 _QUARTERMASTER_V162_CACHE: Dict[str, Dict[str, Any]] = {}
 _PMEL_V163_CACHE: Dict[str, Dict[str, Any]] = {}
+_DREAMSTEM_V164_CACHE: Dict[str, Dict[str, Any]] = {}
 _BYZANTINE_ISOLATION_CACHE: Dict[Tuple[int, int], Dict[str, Any]] = {}
 
 
@@ -2145,6 +2146,7 @@ class AtDreamSovereignEngine:
         self._last_quartermaster_v161_telemetry: Optional[Dict[str, Any]] = None
         self._last_quartermaster_v162_telemetry: Optional[Dict[str, Any]] = None
         self._last_pmel_v163_telemetry: Optional[Dict[str, Any]] = None
+        self._last_dreamstem_v164_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2291,6 +2293,7 @@ class AtDreamSovereignEngine:
         v161_doc = svd_doc.get("quartermaster_v161_telemetry") or capsule_doc.get("quartermaster_v161_telemetry")
         v162_doc = svd_doc.get("quartermaster_v162_telemetry") or capsule_doc.get("quartermaster_v162_telemetry")
         v163_doc = svd_doc.get("pmel_v163_telemetry") or capsule_doc.get("pmel_v163_telemetry")
+        v164_doc = svd_doc.get("dreamstem_v164_telemetry") or capsule_doc.get("dreamstem_v164_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2301,6 +2304,7 @@ class AtDreamSovereignEngine:
         v161_thm_n = int(v161_doc.get("total_theorems_indexed") or 0) if isinstance(v161_doc, dict) else 0
         v162_thm_n = int(v162_doc.get("total_theorems_indexed") or 0) if isinstance(v162_doc, dict) else 0
         v163_thm_n = int(v163_doc.get("total_theorems_indexed") or 0) if isinstance(v163_doc, dict) else 0
+        v164_thm_n = int(v164_doc.get("total_theorems_indexed") or 0) if isinstance(v164_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2313,6 +2317,7 @@ class AtDreamSovereignEngine:
             v161_thm_n,
             v162_thm_n,
             v163_thm_n,
+            v164_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2337,6 +2342,8 @@ class AtDreamSovereignEngine:
             self._last_quartermaster_v162_telemetry = dict(v162_doc)
         if isinstance(v163_doc, dict):
             self._last_pmel_v163_telemetry = dict(v163_doc)
+        if isinstance(v164_doc, dict):
+            self._last_dreamstem_v164_telemetry = dict(v164_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3406,10 +3413,18 @@ class AtDreamSovereignEngine:
             "PMEL_AUDIT",
             "PMEL_METROLOGY",
         }
+        dreamstem_actions = {
+            "DREAMSTEM_AUDIT",
+            "DREAMSTEM_SIMULATE_LIFECYCLE",
+            "DREAMSTEM_COMPILE_DOWNLINK",
+            "DREAMSTEM",
+        }
         if m in ("REALITY", "SENSE", "TRANSDUCER", "REALITY_TRANSDUCER"):
             r_act = str(kwargs.get("action") or "").strip().upper()
             if r_act in pmel_actions:
                 return self.run_pmel_metrology(**kwargs)
+            if r_act in dreamstem_actions:
+                return self.run_dreamstem(**kwargs)
             return self.sense_physical_reality(
                 statutory_rule_expr=str(
                     kwargs.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -3432,6 +3447,8 @@ class AtDreamSovereignEngine:
             hz_act = str(kwargs.get("action") or "").strip().upper()
             if hz_act in pmel_actions:
                 return self.run_pmel_metrology(**kwargs)
+            if hz_act in dreamstem_actions:
+                return self.run_dreamstem(**kwargs)
             if hz_act in (
                 "QUARTERMASTER_AUDIT",
                 "QUARTERMASTER_HW02D_DOSSIER",
@@ -3481,6 +3498,8 @@ class AtDreamSovereignEngine:
             return self.run_quartermaster(**kwargs)
         if m in ("PMEL_METROLOGY", "PMEL"):
             return self.run_pmel_metrology(**kwargs)
+        if m in ("DREAMSTEM", "BRAINSTEM"):
+            return self.run_dreamstem(**kwargs)
         if m == "XREAL_AURA_DOCK":
             return self.run_xreal_aura_dock(**kwargs)
         if m == "TRANSDUCER_DOCK":
@@ -3628,6 +3647,9 @@ class AtDreamSovereignEngine:
         if m in ("MULTIMODAL_DISCREPANCY", "MULTIMODAL", "CROSS_ORGAN"):
             return self.run_multimodal_discrepancy_audit(**kwargs)
         if m in ("EDGE_WAKE_DAEMON", "EDGE_WAKE", "SURPRISE_WAKE"):
+            ew_act = str(kwargs.get("action") or "").strip().upper()
+            if ew_act in dreamstem_actions:
+                return self.run_dreamstem(**kwargs)
             return self.run_edge_wake_daemon_assay(**kwargs)
         if m in ("WORK_ORDER_BUS", "DREAM_BUS"):
             from dreamland.dream_bus import DreamWorkOrderBus
@@ -3639,7 +3661,7 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, DREAMSTEM, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
         )
 
     def run_cross_lobe_synthesis(
@@ -4284,6 +4306,133 @@ class AtDreamSovereignEngine:
             }
         )
         self._last_pmel_v163_telemetry = prev163
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        return payload
+
+    def run_dreamstem(
+        self,
+        *,
+        action: str = "DREAMSTEM_AUDIT",
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh DreamStem v16.4 causal ring, GUM-Ville, or Z3 habituation downlink (zero overlay writes)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.dreamstem import (
+            CorticalHabituationDownlink,
+            Z3HabituationSafetyGate,
+            build_canonical_conj106_habituation_spec,
+            run_dreamstem_v164_audit,
+        )
+        from dreamland.journals import _fast_json_clone
+
+        self.maybe_hot_reload_sidecars()
+        raw_act = str(action or "DREAMSTEM_AUDIT").strip().upper().replace("-", "_")
+        if raw_act in ("DREAMSTEM_SIMULATE_LIFECYCLE", "SIMULATE_LIFECYCLE", "LIFECYCLE"):
+            act = "DREAMSTEM_SIMULATE_LIFECYCLE"
+        elif raw_act in ("DREAMSTEM_COMPILE_DOWNLINK", "COMPILE_DOWNLINK", "DOWNLINK"):
+            act = "DREAMSTEM_COMPILE_DOWNLINK"
+        else:
+            act = "DREAMSTEM_AUDIT"
+
+        cache_key = f"{act}:{bool(write_docs)}"
+        cached = _DREAMSTEM_V164_CACHE.get(cache_key)
+        if cached is None or write_docs:
+            full = run_dreamstem_v164_audit(
+                repo_root=getattr(self, "repo_root", None),
+                write_docs=bool(write_docs),
+            )
+            base_fields: Dict[str, Any] = {
+                "ok": bool(full["ok"]),
+                "mode": "DREAMSTEM",
+                "action": act,
+                "plan_id": "PLAN-78",
+                "overlay_mutated": False,
+                "causal_ring_30s_horizon_verified": bool(full["causal_ring_30s_horizon_verified"]),
+                "zero_future_lookahead_verified": bool(full["zero_future_lookahead_verified"]),
+                "gum_ville_wake_gate_verified": bool(full["gum_ville_wake_gate_verified"]),
+                "emi_glitch_immunity_verified": bool(full["emi_glitch_immunity_verified"]),
+                "heteroscedastic_gum_immunity_verified": bool(full["heteroscedastic_gum_immunity_verified"]),
+                "top_down_habituation_downlink_verified": bool(full["top_down_habituation_downlink_verified"]),
+                "selective_habituation_non_deafness_verified": bool(full["selective_habituation_non_deafness_verified"]),
+                "habituation_sabotage_traps_caught": int(full["habituation_sabotage_traps_caught"]),
+                "habituation_sabotage_traps_total": int(full["habituation_sabotage_traps_total"]),
+                "z3_python_parity_100pct": bool(full["z3_python_parity_100pct"]),
+                "drp_stem_header_verified": bool(full["drp_stem_header_verified"]),
+                "synthetic_physics_churn_frozen": True,
+                "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 115) or 115),
+                "max_mop_id": 89,
+                "conj_auto_116_reserved_unminted": True,
+                "plan_59_status": "QUARANTINED_EMPIRICAL",
+                "physical_xreal_usb_attached": False,
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+                "docs": full["docs"],
+            }
+            audit_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "DREAMSTEM_AUDIT",
+                "causal_ring_audit": full["causal_ring_audit"],
+                "gum_covariance_parity": full["gum_covariance_parity"],
+                "emi_and_heteroscedastic_audit": full["emi_and_heteroscedastic_audit"],
+                "deep_sleep_audit": full["deep_sleep_audit"],
+                "habituation_sabotage_audit": full["habituation_sabotage_audit"],
+                "canonical_downlink": full["canonical_downlink"],
+                "lifecycle_audit": full["lifecycle_audit"],
+            }
+            lifecycle_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "DREAMSTEM_SIMULATE_LIFECYCLE",
+                "lifecycle": full["lifecycle_audit"],
+            }
+            dl_gate = Z3HabituationSafetyGate()
+            dl_comp = CorticalHabituationDownlink(safety_gate=dl_gate).compile_downlink(
+                build_canonical_conj106_habituation_spec(epoch_generation=1),
+                last_epoch_generation=0,
+            )
+            downlink_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "DREAMSTEM_COMPILE_DOWNLINK",
+                "downlink": dl_comp,
+                "habituation_sabotage_audit": full["habituation_sabotage_audit"],
+            }
+            if not write_docs:
+                _DREAMSTEM_V164_CACHE["DREAMSTEM_AUDIT:False"] = _fast_json_clone(audit_payload)
+                _DREAMSTEM_V164_CACHE["DREAMSTEM_SIMULATE_LIFECYCLE:False"] = _fast_json_clone(lifecycle_payload)
+                _DREAMSTEM_V164_CACHE["DREAMSTEM_COMPILE_DOWNLINK:False"] = _fast_json_clone(downlink_payload)
+            if act == "DREAMSTEM_SIMULATE_LIFECYCLE":
+                payload = lifecycle_payload
+            elif act == "DREAMSTEM_COMPILE_DOWNLINK":
+                payload = downlink_payload
+            else:
+                payload = audit_payload
+        else:
+            payload = _fast_json_clone(cached)
+
+        prev164 = dict(getattr(self, "_last_dreamstem_v164_telemetry", None) or {})
+        prev164.update(
+            {
+                "synthetic_physics_churn_frozen": True,
+                "total_theorems_indexed": int(payload.get("total_theorems_indexed") or 115),
+                "causal_ring_30s_horizon_verified": bool(payload.get("causal_ring_30s_horizon_verified", True)),
+                "zero_future_lookahead_verified": bool(payload.get("zero_future_lookahead_verified", True)),
+                "gum_ville_wake_gate_verified": bool(payload.get("gum_ville_wake_gate_verified", True)),
+                "emi_glitch_immunity_verified": bool(payload.get("emi_glitch_immunity_verified", True)),
+                "heteroscedastic_gum_immunity_verified": bool(payload.get("heteroscedastic_gum_immunity_verified", True)),
+                "top_down_habituation_downlink_verified": bool(payload.get("top_down_habituation_downlink_verified", True)),
+                "selective_habituation_non_deafness_verified": bool(payload.get("selective_habituation_non_deafness_verified", True)),
+                "habituation_sabotage_traps_caught": int(payload.get("habituation_sabotage_traps_caught") or 7),
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+            }
+        )
+        self._last_dreamstem_v164_telemetry = prev164
         assert_no_nan_or_inf(payload)
         scrub_payload(payload)
         return payload

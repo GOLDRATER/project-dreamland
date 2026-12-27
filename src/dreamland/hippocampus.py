@@ -1646,6 +1646,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.quartermaster_v162_telemetry = dict(qm162) if isinstance(qm162, Mapping) else None
     pm163 = getattr(proto, "pmel_v163_telemetry", None)
     clone.pmel_v163_telemetry = dict(pm163) if isinstance(pm163, Mapping) else None
+    ds164 = getattr(proto, "dreamstem_v164_telemetry", None)
+    clone.dreamstem_v164_telemetry = dict(ds164) if isinstance(ds164, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1857,6 +1859,7 @@ class EpistemicHippocampusBridge:
         self.multimodal_v140_telemetry: dict[str, Any] | None = None
         self.daydream_xreal_v150_telemetry: dict[str, Any] | None = None
         self.pmel_v163_telemetry: dict[str, Any] | None = None
+        self.dreamstem_v164_telemetry: dict[str, Any] | None = None
         self.max_plan_id: int = 62
         self.max_mop_id: int = 64
         self.cortical_5_lobe_atlas: dict[str, Any] | None = None
@@ -2737,6 +2740,8 @@ class EpistemicHippocampusBridge:
                 static["quartermaster_v162_telemetry"] = dict(self.quartermaster_v162_telemetry)  # type: ignore[arg-type]
             if getattr(self, "pmel_v163_telemetry", None) is not None:
                 static["pmel_v163_telemetry"] = dict(self.pmel_v163_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "dreamstem_v164_telemetry", None) is not None:
+                static["dreamstem_v164_telemetry"] = dict(self.dreamstem_v164_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -3428,6 +3433,11 @@ def project_hippocampus_query_from_sidecars(
         raw_pm163 = capsule_doc.get("pmel_v163_telemetry")
     if isinstance(raw_pm163, Mapping):
         result["pmel_v163_telemetry"] = dict(raw_pm163)
+    raw_ds164 = svd_core_doc.get("dreamstem_v164_telemetry")
+    if not isinstance(raw_ds164, Mapping) and isinstance(capsule_doc, Mapping):
+        raw_ds164 = capsule_doc.get("dreamstem_v164_telemetry")
+    if isinstance(raw_ds164, Mapping):
+        result["dreamstem_v164_telemetry"] = dict(raw_ds164)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):

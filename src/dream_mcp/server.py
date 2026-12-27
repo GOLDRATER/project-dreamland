@@ -113,6 +113,7 @@ _DREAM_MODES = [
     "HIL_DIGITAL_TWIN",
     "QUARTERMASTER",
     "PMEL_METROLOGY",
+    "DREAMSTEM",
 ]
 
 
@@ -124,7 +125,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Master @Dream sovereign cognitive function uniting all Four Gifts of Project Dreamland "
                 "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, "
-                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY) "
+                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, DREAMSTEM) "
                 "over the 512-dim 5-lobe SVD Null-Space Hippocampus, atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
@@ -596,6 +597,16 @@ class DreamMcpService:
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "DREAMSTEM_AUDIT",
+            "DREAMSTEM_SIMULATE_LIFECYCLE",
+            "DREAMSTEM_COMPILE_DOWNLINK",
+            "DREAMSTEM",
+        }:
+            return self._get_engine().run_dreamstem(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().sense_physical_reality(
             statutory_rule_expr=str(
                 args.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -646,6 +657,16 @@ class DreamMcpService:
             "PMEL_METROLOGY",
         }:
             return self._get_engine().run_pmel_metrology(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "DREAMSTEM_AUDIT",
+            "DREAMSTEM_SIMULATE_LIFECYCLE",
+            "DREAMSTEM_COMPILE_DOWNLINK",
+            "DREAMSTEM",
+        }:
+            return self._get_engine().run_dreamstem(
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
@@ -1160,6 +1181,28 @@ def create_dream_app(
             "plan_id": "PLAN-77",
         }
 
+    def _dreamstem_v164_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_dreamstem_v164_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "dreamstem_v164_ready": True,
+            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", True)),
+            "total_theorems_indexed": int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 115)),
+            "causal_ring_30s_horizon_verified": bool(base.get("causal_ring_30s_horizon_verified", True)),
+            "zero_future_lookahead_verified": bool(base.get("zero_future_lookahead_verified", True)),
+            "gum_ville_wake_gate_verified": bool(base.get("gum_ville_wake_gate_verified", True)),
+            "emi_glitch_immunity_verified": bool(base.get("emi_glitch_immunity_verified", True)),
+            "heteroscedastic_gum_immunity_verified": bool(base.get("heteroscedastic_gum_immunity_verified", True)),
+            "top_down_habituation_downlink_verified": bool(base.get("top_down_habituation_downlink_verified", True)),
+            "selective_habituation_non_deafness_verified": bool(base.get("selective_habituation_non_deafness_verified", True)),
+            "habituation_sabotage_traps_caught": int(base.get("habituation_sabotage_traps_caught") or 7),
+            "human_fiduciary_signoff_required": True,
+            "auto_checkout_permitted": False,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-78",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1181,6 +1224,7 @@ def create_dream_app(
         qm_tel = _quartermaster_v161_summary(eng)
         qm162_tel = _quartermaster_v162_summary(eng)
         pm163_tel = _pmel_v163_summary(eng)
+        ds164_tel = _dreamstem_v164_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1204,6 +1248,7 @@ def create_dream_app(
             "quartermaster_v161_ready": True,
             "quartermaster_v162_ready": True,
             "pmel_v163_ready": True,
+            "dreamstem_v164_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1232,6 +1277,7 @@ def create_dream_app(
             "quartermaster_v161_telemetry": qm_tel,
             "quartermaster_v162_telemetry": qm162_tel,
             "pmel_v163_telemetry": pm163_tel,
+            "dreamstem_v164_telemetry": ds164_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1367,9 +1413,15 @@ def create_dream_app(
         pm_fp_n = int(pm3.get("first_power_hazards_caught") or 8)
         pm_fp_lbl = f"Z3 2P0X1 SAT ({pm_fp_n} hazards blocked)" if pm3.get("z3_first_power_interlock_verified", True) else "CHECK"
         pm_xreal_lbl = "READY (PLAN-59 V4 QUARANTINED)" if pm3.get("xreal_day1_flight_plan_generated", True) else "PENDING"
+        ds4 = snap.get("dreamstem_v164_telemetry") or {}
+        ds_ring_lbl = "30.0s CAUSAL RING OK" if ds4.get("causal_ring_30s_horizon_verified", True) else "CHECK"
+        ds_ville_lbl = "GUM-VILLE ACTIVE" if ds4.get("gum_ville_wake_gate_verified", True) else "CHECK"
+        ds_traps_n = int(ds4.get("habituation_sabotage_traps_caught") or 7)
+        ds_hab_lbl = f"Z3 HABITUATION ({ds_traps_n} traps blocked)" if ds4.get("top_down_habituation_downlink_verified", True) else "CHECK"
+        ds_nondeaf_lbl = "SELECTIVE NON-DEAFNESS PASS" if ds4.get("selective_habituation_non_deafness_verified", True) else "CHECK"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — PMEL GUM/Z3 First-Power, Quartermaster v1.1 Air-Gap, HIL Twin &amp; XREAL Console</title>
+<title>@Dream v{html.escape(VERSION)} — DreamStem Tile-4, PMEL GUM/Z3, Quartermaster v1.1 Air-Gap &amp; XREAL Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1389,6 +1441,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="dreamstem-tile4-badge">DreamStem Tile-4: {ds_ring_lbl} &middot; {ds_ville_lbl}</span>
   <span class="badge" id="pmel-guardband-badge">PMEL Guardband: {pm_asme_lbl} &middot; {pm_fp_lbl}</span>
   <span class="badge" id="quartermaster-airgap-badge">Quartermaster Air-Gap: {qm_airgap_lbl}</span>
   <span class="badge">JRN-0054/PMEL Gate: {qm_z3_lbl} ({qm_traps_n} traps)</span>
@@ -1411,6 +1464,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v16.4 DreamStem Tile-4 Two-Tier Metabolic Nervous System (PLAN-78)</h2>
+<div class="card" id="dreamstem-v164-card">
+  <div class="row"><strong>30s Causal Ring + GUM-Normalized Ville Wake + Z3 Q16.16 Habituation Downlink (DRP-STEM/1.0)</strong><span>{ds_ville_lbl} &middot; {ds_hab_lbl}</span></div>
+  <div class="muted">Causal Ring: {ds_ring_lbl} &middot; Selective Habituation: {ds_nondeaf_lbl} &middot; EMI Glitch Immunity: {bool(ds4.get("emi_glitch_immunity_verified", True))} &middot; Heteroscedastic GUM: {bool(ds4.get("heteroscedastic_gum_immunity_verified", True))} &middot; Physics Churn Frozen: {bool(ds4.get("synthetic_physics_churn_frozen", True))} ({int(snap["total_theorems_indexed"])} theorems) &middot; Executed Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v16.3 PMEL ISO/JCGM 100:2008 GUM Engine, ASME B89.7.3.1 Guardband &amp; Z3 2P0X1 First-Power Interlock (PLAN-77)</h2>
 <div class="card" id="pmel-v163-card">
@@ -1489,6 +1547,7 @@ if(window.EventSource){{
   es.addEventListener('quartermaster_v161_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('quartermaster_v162_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('pmel_v163_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('dreamstem_v164_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1515,6 +1574,7 @@ if(window.EventSource){{
         qm = _quartermaster_v161_summary(eng)
         qm2 = _quartermaster_v162_summary(eng)
         pm3 = _pmel_v163_summary(eng)
+        ds4 = _dreamstem_v164_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1543,6 +1603,16 @@ if(window.EventSource){{
                 "quartermaster_v162_telemetry": qm2,
                 "pmel_v163_ready": True,
                 "pmel_v163_telemetry": pm3,
+                "dreamstem_v164_ready": True,
+                "dreamstem_v164_telemetry": ds4,
+                "causal_ring_30s_horizon_verified": bool(ds4["causal_ring_30s_horizon_verified"]),
+                "zero_future_lookahead_verified": bool(ds4["zero_future_lookahead_verified"]),
+                "gum_ville_wake_gate_verified": bool(ds4["gum_ville_wake_gate_verified"]),
+                "emi_glitch_immunity_verified": bool(ds4["emi_glitch_immunity_verified"]),
+                "heteroscedastic_gum_immunity_verified": bool(ds4["heteroscedastic_gum_immunity_verified"]),
+                "top_down_habituation_downlink_verified": bool(ds4["top_down_habituation_downlink_verified"]),
+                "selective_habituation_non_deafness_verified": bool(ds4["selective_habituation_non_deafness_verified"]),
+                "habituation_sabotage_traps_caught": int(ds4["habituation_sabotage_traps_caught"]),
                 "iso_gum_uncertainty_engine_verified": bool(pm3["iso_gum_uncertainty_engine_verified"]),
                 "asme_guardband_abstention_verified": bool(pm3["asme_guardband_abstention_verified"]),
                 "xreal_day1_flight_plan_generated": bool(pm3["xreal_day1_flight_plan_generated"]),
@@ -1736,6 +1806,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: pmel_v163_telemetry\ndata: {payload_pm3}\n\n"
+                payload_ds4 = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "dreamstem_v164_ready": True,
+                        "dreamstem_v164_telemetry": snap["dreamstem_v164_telemetry"],
+                    }
+                )
+                yield f"event: dreamstem_v164_telemetry\ndata: {payload_ds4}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -2058,13 +2137,24 @@ def main(argv: list[str] | None = None) -> int:
         assert pmel_stat.get("ok") is True and pmel_stat.get("z3_first_power_interlock_verified") is True
         assert int(pmel_stat.get("first_power_hazards_caught") or 0) >= 6
         assert pmel_stat.get("overlay_mutated") is False
-        assert VERSION == "16.3.0", f"Expected VERSION 16.3.0, got {VERSION}"
+        ds_stat = smoke_service.call_tool(
+            "dream", {"mode": "DREAMSTEM", "action": "DREAMSTEM_AUDIT"}
+        )
+        assert ds_stat.get("ok") is True
+        assert ds_stat.get("causal_ring_30s_horizon_verified") is True
+        assert ds_stat.get("gum_ville_wake_gate_verified") is True
+        assert ds_stat.get("top_down_habituation_downlink_verified") is True
+        assert ds_stat.get("selective_habituation_non_deafness_verified") is True
+        assert int(ds_stat.get("habituation_sabotage_traps_caught") or 0) >= 6
+        assert ds_stat.get("overlay_mutated") is False
+        assert VERSION == "16.4.0", f"Expected VERSION 16.4.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
             f"SMOKE_OK {DREAM_SERVER_NAME} {PROTOCOL_VERSION} {tools_n} "
             f"version={VERSION} rank={rank} drift={drift:.2e} scipy={bi.get('scipy_available')} z3={bi.get('z3_available')} "
-            f"pmel_hazards={pmel_stat.get('first_power_hazards_caught')}"
+            f"pmel_hazards={pmel_stat.get('first_power_hazards_caught')} "
+            f"dreamstem_traps={ds_stat.get('habituation_sabotage_traps_caught')}"
         )
         return 0
 

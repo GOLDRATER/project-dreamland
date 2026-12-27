@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `223` · **Merkle Head:** `79b660ab9b79ec67`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `224` · **Merkle Head:** `3745effe9a4fd611`
 
 ---
 
@@ -2456,5 +2456,16 @@ Z3-certified companion `HW-03` Rotary Pendulum, `ADuM4160` Galvanic USB Isolatio
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"asme_guardband_abstention_verified":true,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"first_power_hazards_caught":8,"human_fiduciary_signoff_required":true,"iso_gum_uncertainty_engine_verified":true,"plan_id":"PLAN-77_PMEL_GUM_GUARD_FIRST_POWER_Z3_AND_XREAL_DAY1_V163","plan_status":"PROPOSED","status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-017-PMEL-GUM-BRINGUP-AND-PYTEST-TURBO-V163","xreal_day1_flight_plan_generated":true,"z3_first_power_interlock_verified":true}`
 
 Certified 3-rig ISO/JCGM 100:2008 GUM budgets (`docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md`), Tuesday Day-1 XREAL `#MG62781` Unboxing & Calibration Flight Plan (`docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md`), and Z3 `2P0X1` Safe First-Power Runbook (`docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md`) blocking `8/8` bring-up hazards with 100% Z3/Python parity. Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
+
+---
+
+### `JRN-0598` — PROPOSED — PLAN-78: DreamStem Tile-4 Two-Tier Metabolic Nervous System, 30s Causal Ring & Z3 Q16.16 Habituation Downlink (0.00 USD Executed)
+
+- **Cycle:** `CYCLE-V16.4.0-DREAMSTEM-CAUSAL-RING-VILLE-HABITUATION` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `598`
+- **Valid Time:** `2026-12-27T23:39:25Z` | **Tx Time:** `2026-12-27T23:39:25Z`
+- **Merkle Link:** `3d7429219ca0` → `f36b456ed5d3`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"causal_ring_30s_horizon_verified":true,"emi_glitch_immunity_verified":true,"enr_zero_leakage_verified":true,"gum_ville_wake_gate_verified":true,"habituation_sabotage_traps_caught":7,"heteroscedastic_gum_immunity_verified":true,"human_fiduciary_signoff_required":true,"plan_id":"PLAN-78_DREAMSTEM_TILE4_CAUSAL_RING_GUM_VILLE_AND_Z3_HABITUATION_V164","plan_status":"PROPOSED","selective_habituation_non_deafness_verified":true,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"top_down_habituation_downlink_verified":true,"wo_id":"WO-DRM-018-DREAMSTEM-CAUSAL-RING-VILLE-HABITUATION-V164","zero_future_lookahead_verified":true}`
+
+Certified Tile-4 metabolic architecture (`docs/dreamland/dreamstem/DREAMSTEM_METABOLIC_ARCHITECTURE.md`), `DRP-STEM/1.0` `60`-byte naturally aligned `Q16.16` `CRC-16-CCITT` MCU downlink specification (`docs/dreamland/dreamstem/DRP_STEM_V1_MCU_DOWNLINK_SPEC.md`, `firmware/include/drp_stem_v1.h`), 30-second multi-rate `PreTriggerCausalRingBuffer` (`< 8 MiB` RAM, zero future lookahead), `GUMNormalizedVilleWakeGate`, and `Z3HabituationSafetyGate` (`7/7` traps blocked, 4-epoch Selective Habituation Without Sensory Deafness verified). Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
 
 ---

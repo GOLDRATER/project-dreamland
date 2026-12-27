@@ -33,6 +33,7 @@ from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
 
 from dreamland.acoustic_3d_simplex import HW02D_DEFAULT_EDGE_MM, HW02D_SOUND_SPEED_M_S
 from dreamland.cognitive_microkernel import FederatedCognitiveMicrokernel, TaintLevel
+from dreamland.dreamstem import CausalWakePacket, PreTriggerCausalRingBuffer
 from dreamland.embodied_io import (
     DrpHilFrameError,
     DrpHilSequenceError,
@@ -149,6 +150,8 @@ class SurpriseGatedEdgeWakeDaemon:
         self._mk_revision = 0
 
         self.ring: deque[dict[str, Any]] = deque(maxlen=self.ring_capacity)
+        self.pretrigger_ring: PreTriggerCausalRingBuffer = PreTriggerCausalRingBuffer()
+        self.last_causal_wake_packet: CausalWakePacket | None = None
         self.state: str = "QUIESCENT"
         self.ville_log_wealth_bits: float = 0.0
         self._prev_wealth: float = 0.0
@@ -244,6 +247,26 @@ class SurpriseGatedEdgeWakeDaemon:
         self.frames_ingested += 1
         self.ring.append(frame)
 
+        ts_ns = clock_us * 1000
+        self.pretrigger_ring.append_frame(
+            "hw01_xreal",
+            timestamp_ns=ts_ns,
+            seq=seq,
+            values={"z_opt_m": float(frame["hw01_z_opt_m"]), "r_opt_m": float(frame["hw01_r_opt_m"])},
+        )
+        self.pretrigger_ring.append_frame(
+            "hw02d_tetra",
+            timestamp_ns=ts_ns,
+            seq=seq,
+            values={"d_ac_m": float(frame["hw02d_d_ac_m"]), "temp_c": float(frame.get("hw03_temp_c", 20.0))},
+        )
+        self.pretrigger_ring.append_frame(
+            "hw03_pendulum",
+            timestamp_ns=ts_ns,
+            seq=seq,
+            values={"r_enc_m": float(frame["hw03_r_enc_m"]), "temp_c": float(frame.get("hw03_temp_c", 20.0))},
+        )
+
         z_max, dom_ch, ch_map = self._compute_cross_modal_residuals(frame)
         step_bits = self._ville_step_bits(z_max)
         self._prev_wealth = self.ville_log_wealth_bits
@@ -258,11 +281,22 @@ class SurpriseGatedEdgeWakeDaemon:
         wake_event: WakeTriggerEvent | None = None
         captured_window: list[dict[str, Any]] | None = None
         callback_result: Any = None
+        causal_pkt: CausalWakePacket | None = None
 
         if self.ville_log_wealth_bits >= self.wake_threshold_bits:
             self.state = "AWAKE_DISCOVERY"
             self._in_glitch_excursion = False
             captured_window = list(self.ring)[-self.window_size :]
+            onset_ns = max(0, ts_ns - 250_000_000)
+            causal_pkt, _meta = self.pretrigger_ring.freeze_wake_packet(
+                tau_wake_ns=ts_ns,
+                tau_onset_ns=onset_ns,
+                wake_reason=AGENDA_ORIGIN_SURPRISE_WAKE,
+                ville_log2_wealth=self.ville_log_wealth_bits,
+                dominant_channel=dom_ch,
+            )
+            if causal_pkt is not None:
+                self.last_causal_wake_packet = causal_pkt
             ev_id = f"WAKE-{_sha256_hex(f'{self.stream_id}|{seq}|{clock_us}')[:10].upper()}"
             wake_event = WakeTriggerEvent(
                 event_id=ev_id,
@@ -293,6 +327,8 @@ class SurpriseGatedEdgeWakeDaemon:
             "wake_triggered": wake_event is not None,
             "wake_event": wake_event.to_dict() if wake_event is not None else None,
             "captured_window": captured_window,
+            "causal_wake_packet_id": causal_pkt.packet_id if causal_pkt is not None else None,
+            "causal_packet_sha256": causal_pkt.causal_packet_sha256 if causal_pkt is not None else None,
             "callback_result": callback_result,
             "ville_log_wealth_bits": round(self.ville_log_wealth_bits, 4),
             "step_bits": round(step_bits, 4),
@@ -310,6 +346,7 @@ class SurpriseGatedEdgeWakeDaemon:
             "state": self.state,
             "ring_occupancy": len(self.ring),
             "ring_capacity": self.ring_capacity,
+            "pretrigger_ring_status": self.pretrigger_ring.status(),
             "frames_ingested": self.frames_ingested,
             "frames_rejected": self.frames_rejected,
             "ville_log_wealth_bits": round(self.ville_log_wealth_bits, 4),
