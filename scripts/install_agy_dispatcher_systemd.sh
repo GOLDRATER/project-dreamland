@@ -53,7 +53,7 @@ done
 SAFE_PATH="${HOME}/.local/bin:/usr/local/bin:/opt/antigravity/bin:/usr/bin:/bin"
 UNIT_CONTENT="$(cat <<EOF
 [Unit]
-Description=Project Dreamland v15.2 Outbound GCS -> Antigravity (agy -p) Work-Order Auto-Dispatcher
+Description=Project Dreamland v16.0 Outbound GCS -> Antigravity (agy -p) Work-Order Auto-Dispatcher
 After=network-online.target
 Wants=network-online.target
 
@@ -64,7 +64,7 @@ Environment="DREAMLAND_GCS_BUCKET=${BUCKET}"
 Environment="PYTHONUNBUFFERED=1"
 Environment="PYTHONPATH=${REPO_ROOT}/src"
 Environment="PATH=${SAFE_PATH}"
-ExecStart=${PYTHON_BIN} ${DISPATCHER_SCRIPT} --daemon --bucket ${BUCKET} --repo-root ${REPO_ROOT} --poll-interval-s ${POLL_INTERVAL_S}
+ExecStart=${PYTHON_BIN} ${DISPATCHER_SCRIPT} --daemon --bucket ${BUCKET} --repo-root ${REPO_ROOT} --poll-interval-s ${POLL_INTERVAL_S} --wo-timeout-seconds 1800 --max-consecutive-failures 1
 Restart=on-failure
 RestartSec=10
 StandardOutput=journal

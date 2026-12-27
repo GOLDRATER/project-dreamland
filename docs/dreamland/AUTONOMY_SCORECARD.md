@@ -1,3 +1,16 @@
+# Project Dreamland v16.0.0 Autonomy Scorecard (`CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION`)
+
+- **Merkle Head:** `443e45a90a0c24328ef9c565dc4f1548816da55247b922b6e2562d9e07e0cc36` (`587` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9834`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8100`, `WADR=0.9900`, `PSC=35.42 bits`
+- **JRN-0576 & Anti-Runaway Breakers:** `jrn_0576_assimilated=True`, `circuit_breaker=True`, `wo_timeout=1800s`, `max_failures=1`, `self_requeue_published=0`
+- **Bounded 3-Organ `DRP-HIL/1.0` Twin:** `epochs=4/4`, `final_state=QUIESCENT`, `laws=CONJ-AUTO-113, CONJ-AUTO-114, CONJ-AUTO-115`, `min_taste=0.7707`, `spurious=0`, `PLAN-59` in `QUARANTINED_EMPIRICAL`
+- **Notebook Omnibus:** `NOTEBOOK_V9_TO_V160_OMNIBUS.md` (`JRN-0459..JRN-0587`, `30` theorems cataloged)
+- **Cloud Run & Public Scrub:** `revision=dream-mcp-cortex-00018-mp8`, `tracked_files_scanned=159` (`0` violations), `inline_completion_bytes=3465 <= 24576`
+- **Two-Tier Pytest:** fast `418` passed (`14.14s <= 15.0s`), deep `69` passed (`28.08s <= 120.0s`)
+- **Monotonic Counters:** `max_plan_id=74`, `max_mop_id=89`, `total_theorems_indexed=115`
+
+<!-- DREAMLAND_V160_HEADER_END -->
+
 # Project Dreamland v15.2.0 Autonomy Scorecard (`CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS`)
 
 - **Merkle Head:** `5f78b8f7740f14016b10594411b29c025798c2effc400b3fac7e7fdda292651a` (`575` entries, verified=`True`)

@@ -1599,6 +1599,12 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.multimodal_v140_telemetry = dict(mm140) if isinstance(mm140, Mapping) else None
     dd150 = getattr(proto, "daydream_xreal_v150_telemetry", None)
     clone.daydream_xreal_v150_telemetry = dict(dd150) if isinstance(dd150, Mapping) else None
+    fb151 = getattr(proto, "fab_v151_telemetry", None)
+    clone.fab_v151_telemetry = dict(fb151) if isinstance(fb151, Mapping) else None
+    dp152 = getattr(proto, "dispatcher_v152_telemetry", None)
+    clone.dispatcher_v152_telemetry = dict(dp152) if isinstance(dp152, Mapping) else None
+    hl160 = getattr(proto, "hil_v160_telemetry", None)
+    clone.hil_v160_telemetry = dict(hl160) if isinstance(hl160, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -2677,6 +2683,12 @@ class EpistemicHippocampusBridge:
                 static["multimodal_v140_telemetry"] = dict(self.multimodal_v140_telemetry)  # type: ignore[arg-type]
             if getattr(self, "daydream_xreal_v150_telemetry", None) is not None:
                 static["daydream_xreal_v150_telemetry"] = dict(self.daydream_xreal_v150_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "fab_v151_telemetry", None) is not None:
+                static["fab_v151_telemetry"] = dict(self.fab_v151_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "dispatcher_v152_telemetry", None) is not None:
+                static["dispatcher_v152_telemetry"] = dict(self.dispatcher_v152_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "hil_v160_telemetry", None) is not None:
+                static["hil_v160_telemetry"] = dict(self.hil_v160_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -3246,6 +3258,11 @@ def project_hippocampus_query_from_sidecars(
     raw_disp152 = svd_core_doc.get("dispatcher_v152_telemetry")
     if isinstance(raw_disp152, Mapping):
         result["dispatcher_v152_telemetry"] = dict(raw_disp152)
+    raw_hil160 = svd_core_doc.get("hil_v160_telemetry")
+    if not isinstance(raw_hil160, Mapping) and isinstance(capsule_doc, Mapping):
+        raw_hil160 = capsule_doc.get("hil_v160_telemetry")
+    if isinstance(raw_hil160, Mapping):
+        result["hil_v160_telemetry"] = dict(raw_hil160)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):

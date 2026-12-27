@@ -188,6 +188,15 @@ def assimilate_live_overlay_into_journals(
                     },
                 }
             )
+        elif vol_id == "VOL-IV_HORIZON" and ("SPARK-33D9C99C" in title or "GATE-2026-12-27" in title or "GATE-2026-12-27" in body):
+            meta_out.update(
+                {
+                    "gate_id": "GATE-2026-12-27",
+                    "spark_id": "SPARK-33D9C99C",
+                    "hardware_spend_usd": 0.0,
+                    "submission_gate_fulfilled": True,
+                }
+            )
         elif vol_id == "VOL-II_FAILURES":
             # Never set failed_expr / true_expr so FailureAlchemist does not flag an unmined tombstone.
             m_res = re.search(r"Refuted\s+([A-Z0-9_-]+)", title)

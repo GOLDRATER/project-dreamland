@@ -1,36 +1,36 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `outbound GCS agy auto-dispatcher lock-free mid-run heartbeats workstation nerve systemd user service CONJ-AUTO-111 CONJ-AUTO-112`
-- **Journal Merkle Head:** `5f78b8f7740f1401`
-- **Capsule SHA-256:** `ede0e47c7a01934a` (prev `96a0e186ea56`)
+- **Query:** `bounded DRP-HIL/1.0 3-organ digital twin Kelvin Coulomb viscous tetrahedral thermal SBS stereo specular CONJ-AUTO-113 CONJ-AUTO-114 CONJ-AUTO-115 anti-runaway circuit breaker`
+- **Journal Merkle Head:** `443e45a90a0c2432`
+- **Capsule SHA-256:** `e861b0750d9a6ebf` (prev `ede0e47c7a01`)
 - **Elapsed Silence Since Calibration:** `0.10` hr
-- **SVD Null-Space Core:** `d_in=512`, `717` writes → rank `64` (`-91.9%`, energy `100.0000%`, `core_drift=1.51e-14`, `leak=2.14e-16`)
+- **SVD Null-Space Core:** `d_in=512`, `744` writes → rank `64` (`-92.2%`, energy `100.0000%`, `core_drift=1.39e-14`, `leak=2.53e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
 | Theorem | Wake Score | Taste `T(phi)` | `Delta_r_SVD` | Expression |
 | :--- | ---: | ---: | ---: | :--- |
-| **`CONJ-AUTO-99`** | `0.8518` | `0.8026` | `2.8508` | `DYN_rotary_energy(q1,w1,J,k) == DYN_rotary_energy(q0,w0,J,k) + 2*u*(q1-q0)` |
-| **`CONJ-AUTO-105`** | `0.8137` | `0.7186` | `2.1876` | `MM_folded_num_sq(fB, disp, h_m) == fB * fB + 4 * h_m * h_m * MM_disp_sq_den(disp)` |
-| **`CONJ-AUTO-112`** | `0.7996` | `0.7762` | `2.8625` | `FAB_kelvin_diff(i_load, r_shunt, r_lead_n, v_gnd) == i_load * r_shunt` |
-| **`CONJ-AUTO-104`** | `0.7686` | `0.6895` | `3.1917` | `(p1 + h*f12) + (p2 - h*f12) == p1 + p2` |
-| **`CONJ-AUTO-87`** | `0.7626` | `0.7872` | `5.3142` | `DYN_cayley_spin_sq(wx, wy, wz, vx, vy, vz) == VEC3_norm_sq(vx, vy, vz) + 2 * ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz))) + ((VEC3_norm_sq(wx, wy, wz) ** 2) * VEC3_norm_sq(vx, vy, vz))` |
+| **`CONJ-AUTO-106`** | `0.9342` | `0.8630` | `4.7365` | `MM_tetra_curv_num(sx, sy, sz, a) == MM_twelve_a_sq(a)` |
+| **`CONJ-AUTO-90`** | `0.9313` | `0.8568` | `3.3508` | `DYN_euler_casimir_norm_sq(lx, ly, lz) == 29` |
+| **`CONJ-AUTO-97`** | `0.9150` | `0.8229` | `2.5712` | `TET_hx(sx,sy,sz,a)^2 + TET_hy(sx,sy,sz,a)^2 + TET_hz(sx,sy,sz,a)^2 == 64*a^2*TET_d0_sq(sx,sy,sz)` |
+| **`CONJ-AUTO-114`** | `0.9013` | `0.7943` | `2.8625` | `DYN_hil_thermal_inv_num(z_tgt, d_ref, c0_sq, alpha_t, temp_c) / DYN_hil_ref_num(d_ref, c0_sq, alpha_t, temp_c) == 4 * z_tgt * z_tgt` |
+| **`CONJ-AUTO-100`** | `0.8699` | `0.7289` | `2.4310` | `TET_d1_sq(sx,sy,sz,a)+TET_d2_sq(sx,sy,sz,a)+TET_d3_sq(sx,sy,sz,a)+TET_d4_sq(sx,sy,sz,a)-4*TET_d0_sq(sx,sy,sz) == 12*a*a` |
 
 ## 2. Applicable Callable Meta-Operators
 
-- **`MOP_66_DC_MACRO_58425F`** (`gen=22`, res=`0.9012`): `DC_macro_58425f(_v0)`
-- **`MOP_66_DC_MACRO_58425F`** (`gen=22`, res=`0.9012`): `DC_macro_58425f(_v0)`
-- **`MOP_66_DC_MACRO_58425F`** (`gen=22`, res=`0.9012`): `DC_macro_58425f(_v0)`
-- **`MOP_66_DC_MACRO_58425F`** (`gen=22`, res=`0.9012`): `DC_macro_58425f(_v0)`
-- **`MOP_79_DC_MACRO_4A6130`** (`gen=27`, res=`0.8818`): `DC_macro_4a6130(_v0, _v1)`
+- **`MOP_88_TETRA_THERMAL_C_ELIMINATION`** (`gen=31`, res=`1.0000`): `M_MOP_88_TETRA_THERMAL_C_ELIMINATION(z_tgt, d_ref, c0_sq, alpha_t, temp_c)`
+- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.0000`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
+- **`MOP_89_SBS_ACOUSTIC_SPECULAR_FOLD_LOCK`** (`gen=31`, res=`0.0000`): `M_MOP_89_SBS_ACOUSTIC_SPECULAR_FOLD_LOCK(f_px, b_mm, disp_px, z_ac, d_standoff)`
+- **`MOP_85_MANIFOLD_DIVERGENCE_CLOSURE`** (`gen=30`, res=`0.0000`): `M_MOP_85_MANIFOLD_DIVERGENCE_CLOSURE(dx, dy, dz, tx, ty, tz)`
+- **`MOP_85_MANIFOLD_DIVERGENCE_CLOSURE`** (`gen=30`, res=`0.0000`): `M_MOP_85_MANIFOLD_DIVERGENCE_CLOSURE(dx, dy, dz, tx, ty, tz)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 
-- **`JRN-0054`** (sim=`0.8689`): Self-Audit Refutation of v2.4 15-Item First-Allowance Cart — witness `recorded`
-- **`TASTE_PRUNE_EP3_SCALAR_DUP`** (sim=`0.8062`): Ep 3 Taste-Pruned — TASTE_PRUNE_EP3_SCALAR_DUP — witness `SCALAR_DUPLICATE_COROLLARY`
-- **`TASTE_PRUNE_EP1_ZERO_ADD`** (sim=`0.7905`): Ep 1 Taste-Pruned — TASTE_PRUNE_EP1_ZERO_ADD — witness `TAUTOLOGICAL_IDENTITY_WRAPPER`
-- **`PLAN-50_RANK42_TREADMILL_VETO`** (sim=`0.7454`): Vetoed PLAN-50_RECURSIVE_CHAIN6_SEMIGROUP_CLOSURE (Rank-42 Spectral Treadmill) — witness `Rank-42 plateau across 275->342 writes; E_innov(Gen-11)=0.0164 < tau_innov=0.1595 < E_innov(pivot)=1.0000`
-- **`TASTE_PRUNE_EP2_FIXED_D2_SLICE`** (sim=`0.7401`): Ep 2 Taste-Pruned — TASTE_PRUNE_EP2_FIXED_D2_SLICE — witness `FIXED_SLICE_OF_HIGHER_VARIATE_LAW`
+- **`JRN-0003`** (sim=`1.0000`): Pentagonal Prefix Mirage vs. Pyramidal Odd Sum — witness `3`
+- **`G10_SYMMETRIC_EXTERIOR_PRIOR`** (sim=`0.7071`): Refuted G10_SYMMETRIC_EXTERIOR_PRIOR — witness `lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (-1 != 1)`
+- **`G9_SYMMETRIC_EXTERIOR_PRIOR`** (sim=`0.7071`): Refuted G9_SYMMETRIC_EXTERIOR_PRIOR — witness `lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (-1 != 1)`
+- **`RES-V112-MIRAGE-1D-STEREO-CONE-OF-CONFUSION`** (sim=`0.7071`): Refuted RES-V112-MIRAGE-1D-STEREO-CONE-OF-CONFUSION (v11.2 Acoustic Geometric Illusion) — witness `{'a': '1', 'sx': '0', 'sy': '1'}`
+- **`RES-V112-MIRAGE-2D-PLANAR-MIRROR-FLIP`** (sim=`0.7071`): Refuted RES-V112-MIRAGE-2D-PLANAR-MIRROR-FLIP (v11.2 Acoustic Geometric Illusion) — witness `{'a': '1', 'sz': '1'}`
 
 ## 4. Chronos Proper-Time Belief-Decay Uncertainty Intervals
 

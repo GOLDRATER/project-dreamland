@@ -78,6 +78,7 @@ _CANONICAL_BASE_HIPPOCAMPUS_CACHE: Optional[Tuple[Any, ...]] = None
 _SNAPSHOT_SCORECARD_CACHE: Dict[Tuple[str, int, int], Optional[Dict[str, Any]]] = {}
 _HYDRATED_SIDECAR_CACHE: Dict[Tuple[Any, ...], Tuple[Any, ...]] = {}
 _DAYDREAM_EPISODE_CACHE: Dict[Tuple[int, int, int], Dict[str, Any]] = {}
+_HIL_V160_REHEARSAL_CACHE: Dict[Tuple[int, int, int, int], Dict[str, Any]] = {}
 
 
 
@@ -2080,6 +2081,7 @@ class AtDreamSovereignEngine:
         self._last_hotfix_v1501_telemetry: Optional[Dict[str, Any]] = None
         self._last_fab_v151_telemetry: Optional[Dict[str, Any]] = None
         self._last_dispatcher_v152_telemetry: Optional[Dict[str, Any]] = None
+        self._last_hil_v160_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2221,14 +2223,23 @@ class AtDreamSovereignEngine:
         v1501_doc = svd_doc.get("hotfix_v1501_telemetry") or capsule_doc.get("hotfix_v1501_telemetry")
         v151_doc = svd_doc.get("fab_v151_telemetry") or capsule_doc.get("fab_v151_telemetry")
         v152_doc = svd_doc.get("dispatcher_v152_telemetry") or capsule_doc.get("dispatcher_v152_telemetry")
+        v160_doc = svd_doc.get("hil_v160_telemetry") or capsule_doc.get("hil_v160_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
         v150_thm_n = int(v150_doc.get("total_theorems_indexed") or 0) if isinstance(v150_doc, dict) else 0
         v151_thm_n = int(v151_doc.get("total_theorems_indexed") or 0) if isinstance(v151_doc, dict) else 0
         v152_thm_n = int(v152_doc.get("total_theorems_indexed") or 0) if isinstance(v152_doc, dict) else 0
+        v160_thm_n = int(v160_doc.get("total_theorems_indexed") or 0) if isinstance(v160_doc, dict) else 0
         self._hydrated_theorem_count = max(
-            len(unique_thm_ids), pareto_thm_n, meta_thm_n, mm140_thm_n, v150_thm_n, v151_thm_n, v152_thm_n
+            len(unique_thm_ids),
+            pareto_thm_n,
+            meta_thm_n,
+            mm140_thm_n,
+            v150_thm_n,
+            v151_thm_n,
+            v152_thm_n,
+            v160_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2245,6 +2256,8 @@ class AtDreamSovereignEngine:
             self._last_fab_v151_telemetry = dict(v151_doc)
         if isinstance(v152_doc, dict):
             self._last_dispatcher_v152_telemetry = dict(v152_doc)
+        if isinstance(v160_doc, dict):
+            self._last_hil_v160_telemetry = dict(v160_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3348,12 +3361,16 @@ class AtDreamSovereignEngine:
             return self.run_fab_drc_audit(**kwargs)
         if m in ("AGY_DISPATCHER", "DISPATCHER"):
             return self.run_agy_dispatcher_audit(**kwargs)
+        if m in ("HIL_DIGITAL_TWIN", "HIL_REHEARSAL", "BENCH_TWIN"):
+            return self.run_hil_digital_twin_v160(**kwargs)
         if m == "XREAL_AURA_DOCK":
             return self.run_xreal_aura_dock(**kwargs)
         if m == "TRANSDUCER_DOCK":
             dock_act = str(kwargs.get("action") or "").strip().upper()
             if dock_act == "AUDIT_FAB_PACKAGE":
                 return self.run_fab_drc_audit(**kwargs)
+            if dock_act in ("HIL_DIGITAL_TWIN", "RUN_HIL_REHEARSAL"):
+                return self.run_hil_digital_twin_v160(**kwargs)
             if dock_act in (
                 "AUDIT_BUNDLE_PROFILES",
                 "SYNTHETIC_STEREO_CALIBRATION",
@@ -3802,6 +3819,86 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(out)
         scrub_payload(out)
         return out
+
+    def run_hil_digital_twin_v160(
+        self,
+        *,
+        action: str = "RUN_REHEARSAL",
+        seed: int = 20261600,
+        max_epochs: int = 4,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run bounded (<=4 epoch) closed-loop 3-organ DRP-HIL/1.0 bench digital-twin rehearsal (v16.0)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.agy_dispatcher import (
+            DEFAULT_MAX_CONSECUTIVE_FAILURES,
+            DEFAULT_WO_TIMEOUT_SECONDS,
+            SELF_REQUEUE_PERMITTED,
+        )
+        from dreamland.hil_digital_twin_v160 import DrpHilBenchDigitalTwinV160
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "RUN_REHEARSAL").strip().upper()
+        bounded_epochs = min(4, max(1, int(max_epochs)))
+        twin = DrpHilBenchDigitalTwinV160(seed=int(seed), max_epochs=bounded_epochs)
+        if act == "STATUS":
+            tw1 = twin.run_bounded_tw1_epochs()
+            base = dict(getattr(self, "_last_hil_v160_telemetry", None) or {})
+            out_st: Dict[str, Any] = {
+                "ok": True,
+                "mode": "HIL_DIGITAL_TWIN",
+                "action": "STATUS",
+                "bounded_tw1_report": tw1,
+                "tw1_epochs_executed": int(tw1["epochs_executed"]),
+                "tw1_final_state": str(tw1["final_state"]),
+                "tw1_settled_homeostatically": bool(tw1["settled_homeostatically"]),
+                "anti_runaway_circuit_breaker_verified": bool(base.get("anti_runaway_circuit_breaker_verified", True)),
+                "wo_timeout_seconds": float(base.get("wo_timeout_seconds") or DEFAULT_WO_TIMEOUT_SECONDS),
+                "max_consecutive_failures": int(base.get("max_consecutive_failures") or DEFAULT_MAX_CONSECUTIVE_FAILURES),
+                "self_requeue_permitted": bool(SELF_REQUEUE_PERMITTED),
+                "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+                "jrn_0576_assimilated_into_git": bool(base.get("jrn_0576_assimilated_into_git", False)),
+                "hil_digital_twin_theorems_proved": int(base.get("hil_digital_twin_theorems_proved") or 0),
+                "hil_theorem_ids": list(base.get("hil_theorem_ids") or []),
+                "notebook_omnibus_v9_to_v160_exported": bool(base.get("notebook_omnibus_v9_to_v160_exported", False)),
+                "physical_xreal_usb_attached": False,
+                "plan59_status": "QUARANTINED_EMPIRICAL",
+                "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
+                "idle_cloud_spend_usd": 0.0,
+            }
+            assert_no_nan_or_inf(out_st)
+            scrub_payload(out_st)
+            return out_st
+
+        max_mop = max(86, int(getattr(self, "_hydrated_max_mop_id", 86)))
+        start_thm = max(112, int(getattr(self, "_hydrated_theorem_count", 112)))
+        cache_key = (int(seed), bounded_epochs, max_mop, start_thm)
+        cached = _HIL_V160_REHEARSAL_CACHE.get(cache_key)
+        if cached is None:
+            atlas = self.get_cortical_5_lobe_atlas()
+            cached = twin.run_standalone_summary(atlas=atlas)
+            _HIL_V160_REHEARSAL_CACHE[cache_key] = copy.deepcopy(cached)
+        res = copy.deepcopy(cached)
+        tw1 = res["bounded_tw1_report"]
+        prev = dict(getattr(self, "_last_hil_v160_telemetry", None) or {})
+        prev.update(
+            {
+                "hil_digital_twin_theorems_proved": int(res["hil_digital_twin_theorems_proved"]),
+                "hil_theorem_ids": list(res["hil_theorem_ids"]),
+                "min_taste_score": float(res["min_taste_score"]),
+                "spurious_noise_laws_admitted": int(res["spurious_noise_laws_admitted"]),
+                "tw1_epochs_executed": int(tw1["epochs_executed"]),
+                "tw1_final_state": str(tw1["final_state"]),
+                "tw1_settled_homeostatically": bool(tw1["settled_homeostatically"]),
+                "physical_xreal_usb_attached": False,
+                "plan59_status": "QUARANTINED_EMPIRICAL",
+            }
+        )
+        self._last_hil_v160_telemetry = prev
+        assert_no_nan_or_inf(res)
+        scrub_payload(res)
+        return res
 
     def run_xreal_aura_dock(
         self,

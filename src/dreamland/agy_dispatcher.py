@@ -21,6 +21,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -51,6 +52,9 @@ MAX_WORKSTATION_STATUS_BYTES = 4_096
 DEFAULT_HEARTBEAT_EVENT_INTERVAL = 10
 DEFAULT_HEARTBEAT_TIME_INTERVAL_S = 15.0
 DEFAULT_POLL_INTERVAL_S = 15.0
+DEFAULT_WO_TIMEOUT_SECONDS = 1800.0
+DEFAULT_MAX_CONSECUTIVE_FAILURES = 1
+SELF_REQUEUE_PERMITTED = False
 
 _SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]+")
@@ -638,6 +642,9 @@ def build_workstation_status_payload(
     watched_index_generations: Sequence[int],
     stream_mode: str = "",
     last_reason: str = "",
+    wo_timeout_seconds: float = DEFAULT_WO_TIMEOUT_SECONDS,
+    max_consecutive_failures: int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
+    self_requeue_work_orders_published: int = 0,
     max_bytes: int = MAX_WORKSTATION_STATUS_BYTES,
 ) -> dict[str, Any]:
     """Build a scrubbed <=4 KB workstation nerve status snapshot (zero PII/hostnames)."""
@@ -655,6 +662,10 @@ def build_workstation_status_payload(
         "git_tree_clean": bool(git_state.get("git_tree_clean", False)),
         "watched_index_generations": [int(g) for g in watched_index_generations],
         "last_reason": _sanitize_step_preview(last_reason, max_chars=120),
+        "wo_timeout_seconds": float(wo_timeout_seconds),
+        "max_consecutive_failures": int(max_consecutive_failures),
+        "self_requeue_permitted": SELF_REQUEUE_PERMITTED,
+        "self_requeue_work_orders_published": int(self_requeue_work_orders_published),
         "idle_cloud_run_spend_usd": 0.0,
         "updated_at_utc": _utc_now_iso(),
     }
@@ -744,6 +755,8 @@ class AgyWorkOrderDispatcher:
         heartbeat_event_interval: int = DEFAULT_HEARTBEAT_EVENT_INTERVAL,
         heartbeat_time_interval_s: float = DEFAULT_HEARTBEAT_TIME_INTERVAL_S,
         poll_interval_s: float = DEFAULT_POLL_INTERVAL_S,
+        wo_timeout_seconds: float = DEFAULT_WO_TIMEOUT_SECONDS,
+        max_consecutive_failures: int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
         use_sandbox: bool = True,
         clock_fn: Callable[[], float] | None = None,
         sleep_fn: Callable[[float], None] | None = None,
@@ -766,6 +779,10 @@ class AgyWorkOrderDispatcher:
         self.heartbeat_event_interval = max(1, int(heartbeat_event_interval))
         self.heartbeat_time_interval_s = max(0.01, float(heartbeat_time_interval_s))
         self.poll_interval_s = max(0.01, float(poll_interval_s))
+        self.wo_timeout_seconds = max(0.05, float(wo_timeout_seconds))
+        self.max_consecutive_failures = max(1, int(max_consecutive_failures))
+        self.consecutive_failures: int = 0
+        self.self_requeue_work_orders_published: int = 0
         self.use_sandbox = bool(use_sandbox)
         self.clock_fn = clock_fn or time.monotonic
         self.sleep_fn = sleep_fn or time.sleep
@@ -789,8 +806,20 @@ class AgyWorkOrderDispatcher:
             f"Pull generation {wo_gen} of {wo_id} from DreamWorkOrderBus "
             f"(gs://{self.bucket_name}/{DREAM_WORK_ORDERS_PREFIX}/{wo_id}.json) "
             f"inside standalone {self.repo_root} (leaving gra-ops-mcp untouched) "
-            f"and execute to completion."
+            f"and execute to completion. "
+            f"Enforce self_requeue_work_orders_published == 0 (never publish or self-spawn new work orders on DreamWorkOrderBus)."
         )
+
+    @staticmethod
+    def _terminate_proc(proc: Any) -> None:
+        """Best-effort terminate/kill for hung subprocesses upon wall-clock timeout."""
+        for method_name in ("terminate", "kill"):
+            fn = getattr(proc, method_name, None)
+            if callable(fn):
+                try:
+                    fn()
+                except Exception:
+                    pass
 
     def _is_lock_currently_held(self) -> bool:
         self.lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -830,6 +859,9 @@ class AgyWorkOrderDispatcher:
             watched_index_generations=watched_gens,
             stream_mode=stream_mode,
             last_reason=last_reason,
+            wo_timeout_seconds=self.wo_timeout_seconds,
+            max_consecutive_failures=self.max_consecutive_failures,
+            self_requeue_work_orders_published=self.self_requeue_work_orders_published,
         )
         return self.bus.write_workstation_status(payload)
 
@@ -869,6 +901,11 @@ class AgyWorkOrderDispatcher:
             "workstation_status": ws_status,
             "bus_status": bus_status,
             "store_error": store_error,
+            "wo_timeout_seconds": self.wo_timeout_seconds,
+            "max_consecutive_failures": self.max_consecutive_failures,
+            "consecutive_failures": self.consecutive_failures,
+            "self_requeue_permitted": SELF_REQUEUE_PERMITTED,
+            "self_requeue_work_orders_published": self.self_requeue_work_orders_published,
             "idle_cloud_run_spend_usd": 0.0,
         }
         assert_no_nan_or_inf(out)
@@ -1003,6 +1040,11 @@ class AgyWorkOrderDispatcher:
                     "agy_cli": agy_probe,
                 }
 
+            pre_order_ids = {
+                str(it.get("wo_id") or "")
+                for it in (self.bus.service.list_work_orders(status="ALL", limit=500).get("work_orders") or [])
+                if it.get("wo_id")
+            }
             prompt = (
                 self.prompt_builder(wo_doc, pre_wo_gen, self.repo_root)
                 if self.prompt_builder is not None
@@ -1026,6 +1068,17 @@ class AgyWorkOrderDispatcher:
             current_phase = "DISPATCHED"
             last_preview = f"Launched {agy_probe['binary_name']} ({stream_mode}) for {wo_id}"
             last_hb_ts = t_start
+            timed_out_flag = [False]
+            watchdog_timer: threading.Timer | None = None
+
+            def _on_timeout() -> None:
+                timed_out_flag[0] = True
+                self._terminate_proc(proc)
+
+            if self.clock_fn is time.monotonic:
+                watchdog_timer = threading.Timer(self.wo_timeout_seconds, _on_timeout)
+                watchdog_timer.daemon = True
+                watchdog_timer.start()
 
             def _emit_midrun_hb(phase_lbl: str, status_lbl: str, preview_lbl: str) -> None:
                 nonlocal heartbeats_emitted, max_hb_bytes, last_hb_ts
@@ -1078,68 +1131,142 @@ class AgyWorkOrderDispatcher:
 
             _emit_midrun_hb(current_phase, "IN_PROGRESS", last_preview)
 
-            stdout_pipe = getattr(proc, "stdout", None)
-            if stdout_pipe is not None:
-                for raw_line in stdout_pipe:
-                    if not str(raw_line or "").strip():
-                        continue
-                    steps_emitted += 1
-                    parsed_phase, parsed_preview = parse_stream_event_line(raw_line, default_phase=current_phase)
-                    current_phase = parsed_phase
-                    if parsed_preview:
-                        last_preview = parsed_preview
-                    now_t = float(self.clock_fn())
-                    if (
-                        steps_emitted % self.heartbeat_event_interval == 0
-                        or (now_t - last_hb_ts) >= self.heartbeat_time_interval_s
-                    ):
-                        _emit_midrun_hb(current_phase, "IN_PROGRESS", last_preview)
+            try:
+                stdout_pipe = getattr(proc, "stdout", None)
+                if stdout_pipe is not None:
+                    for raw_line in stdout_pipe:
+                        now_loop = float(self.clock_fn())
+                        if timed_out_flag[0] or (now_loop - t_start) > self.wo_timeout_seconds:
+                            timed_out_flag[0] = True
+                            self._terminate_proc(proc)
+                            break
+                        if not str(raw_line or "").strip():
+                            continue
+                        steps_emitted += 1
+                        parsed_phase, parsed_preview = parse_stream_event_line(raw_line, default_phase=current_phase)
+                        current_phase = parsed_phase
+                        if parsed_preview:
+                            last_preview = parsed_preview
+                        now_t = float(self.clock_fn())
+                        if (now_t - t_start) > self.wo_timeout_seconds:
+                            timed_out_flag[0] = True
+                            self._terminate_proc(proc)
+                            break
+                        if (
+                            steps_emitted % self.heartbeat_event_interval == 0
+                            or (now_t - last_hb_ts) >= self.heartbeat_time_interval_s
+                        ):
+                            _emit_midrun_hb(current_phase, "IN_PROGRESS", last_preview)
 
-            exit_code = int(proc.wait())
+                raw_rc = int(proc.wait())
+                now_after = float(self.clock_fn())
+                if not timed_out_flag[0] and (now_after - t_start) > self.wo_timeout_seconds:
+                    timed_out_flag[0] = True
+                    self._terminate_proc(proc)
+            finally:
+                if watchdog_timer is not None:
+                    watchdog_timer.cancel()
+
+            timed_out = bool(timed_out_flag[0])
+            exit_code = -9 if timed_out else raw_rc
             elapsed_total = round(max(0.0, float(self.clock_fn()) - t_start), 2)
 
-            # Preserve child COMPLETED heartbeat if the agent itself already stamped COMPLETED
+            post_order_ids = {
+                str(it.get("wo_id") or "")
+                for it in (self.bus.service.list_work_orders(status="ALL", limit=500).get("work_orders") or [])
+                if it.get("wo_id")
+            }
+            unauthorized_spawned = sorted(post_order_ids - pre_order_ids)
+            circuit_breaker_tripped = False
+            result_reason = "DISPATCHED_AND_EXITED"
+
+            # Preserve child COMPLETED heartbeat only when clean exit & zero circuit-breaker faults
             existing_hb, _ = self.bus.read_heartbeat(wo_id)
             child_completed = bool(
-                isinstance(existing_hb, dict)
+                not timed_out
+                and exit_code == 0
+                and not unauthorized_spawned
+                and isinstance(existing_hb, dict)
                 and str(existing_hb.get("status") or "").upper() == "COMPLETED"
             )
-            if not child_completed:
-                final_status = "RUNNER_EXITED" if exit_code == 0 else "RUNNER_FAILED"
-                final_phase = "FINISHED" if exit_code == 0 else "FAILED"
-                _emit_midrun_hb(
-                    final_phase,
-                    final_status,
-                    f"{last_preview} (rc={exit_code})" if exit_code != 0 else last_preview,
-                )
+
+            if timed_out or exit_code != 0 or unauthorized_spawned:
+                self.consecutive_failures += 1
+                if timed_out:
+                    result_reason = "WO_TIMEOUT_CIRCUIT_BREAKER"
+                    final_phase = "TIMEOUT"
+                    final_status = "RUNNER_TIMED_OUT"
+                    final_preview = f"{last_preview} (timeout>{self.wo_timeout_seconds:.2f}s)"
+                elif unauthorized_spawned:
+                    result_reason = "SELF_REQUEUE_CIRCUIT_BREAKER"
+                    final_phase = "FAILED"
+                    final_status = "RUNNER_FAILED"
+                    final_preview = f"Unauthorized self-requeue detected: {','.join(unauthorized_spawned[:3])}"
+                else:
+                    result_reason = "RUNNER_FAILED_CIRCUIT_BREAKER"
+                    final_phase = "FAILED"
+                    final_status = "RUNNER_FAILED"
+                    final_preview = f"{last_preview} (rc={exit_code})"
+                _emit_midrun_hb(final_phase, final_status, final_preview)
+                if self.consecutive_failures >= self.max_consecutive_failures or unauthorized_spawned:
+                    pause_dispatcher(self.pause_path, reason=f"{result_reason}:{wo_id}:rc={exit_code}")
+                    cur_git_cb = dict(
+                        self.git_state_fn(self.repo_root)
+                        if self.git_state_fn
+                        else inspect_git_repo_state(self.repo_root)
+                    )
+                    self._write_workstation_nerve(
+                        dispatcher_state="PAUSED_CIRCUIT_BREAKER",
+                        paused=True,
+                        active_wo_id=None,
+                        runner_pid=None,
+                        agy_probe=agy_probe,
+                        git_state=cur_git_cb,
+                        watched_gens=self.watched_index_generations(),
+                        stream_mode=stream_mode,
+                        last_reason=f"{result_reason}:{wo_id}",
+                    )
+                    circuit_breaker_tripped = True
             else:
-                cur_git_end = dict(
-                    self.git_state_fn(self.repo_root)
-                    if self.git_state_fn
-                    else inspect_git_repo_state(self.repo_root)
-                )
-                self._write_workstation_nerve(
-                    dispatcher_state="IDLE",
-                    paused=False,
-                    active_wo_id=None,
-                    runner_pid=None,
-                    agy_probe=agy_probe,
-                    git_state=cur_git_end,
-                    watched_gens=self.watched_index_generations(),
-                    stream_mode=stream_mode,
-                    last_reason=f"Completed {wo_id}",
-                )
+                self.consecutive_failures = 0
+                if not child_completed:
+                    _emit_midrun_hb("FINISHED", "RUNNER_EXITED", last_preview)
+                else:
+                    cur_git_end = dict(
+                        self.git_state_fn(self.repo_root)
+                        if self.git_state_fn
+                        else inspect_git_repo_state(self.repo_root)
+                    )
+                    self._write_workstation_nerve(
+                        dispatcher_state="IDLE",
+                        paused=False,
+                        active_wo_id=None,
+                        runner_pid=None,
+                        agy_probe=agy_probe,
+                        git_state=cur_git_end,
+                        watched_gens=self.watched_index_generations(),
+                        stream_mode=stream_mode,
+                        last_reason=f"Completed {wo_id}",
+                    )
 
             post_wo_gen = int(self.store.get_generation(wo_blob))
+            ok_flag = bool(exit_code == 0 and not timed_out and not unauthorized_spawned)
             return {
-                "ok": exit_code == 0,
+                "ok": ok_flag,
                 "dispatched": True,
-                "reason": "DISPATCHED_AND_EXITED",
+                "reason": result_reason,
                 "wo_id": wo_id,
                 "argv": argv,
                 "stream_mode": stream_mode,
                 "runner_pid": runner_pid,
                 "exit_code": exit_code,
+                "timed_out": timed_out,
+                "circuit_breaker_tripped": circuit_breaker_tripped,
+                "consecutive_failures": self.consecutive_failures,
+                "wo_timeout_seconds": self.wo_timeout_seconds,
+                "max_consecutive_failures": self.max_consecutive_failures,
+                "self_requeue_work_orders_published": self.self_requeue_work_orders_published,
+                "unauthorized_spawned_wo_ids": unauthorized_spawned,
                 "steps_emitted": steps_emitted,
                 "heartbeats_emitted": heartbeats_emitted,
                 "max_heartbeat_bytes": max_hb_bytes,
@@ -1222,6 +1349,8 @@ def configure_agy_dispatch_parser(parser: argparse.ArgumentParser) -> argparse.A
     mode.add_argument("--daemon", action="store_true", help="Run continuous metadata-poll daemon loop")
     parser.add_argument("--reason", type=str, default="Paused by human custodian", help="Optional pause reason")
     parser.add_argument("--poll-interval-s", type=float, default=DEFAULT_POLL_INTERVAL_S, help="Daemon poll interval (s)")
+    parser.add_argument("--wo-timeout-seconds", type=float, default=DEFAULT_WO_TIMEOUT_SECONDS, help="Per-order wall-clock subprocess timeout (s)")
+    parser.add_argument("--max-consecutive-failures", type=int, default=DEFAULT_MAX_CONSECUTIVE_FAILURES, help="Auto-pause sentinel threshold on consecutive failures")
     parser.add_argument("--max-polls", type=int, default=None, help="Optional poll cap for bounded daemon runs")
     parser.add_argument("--bucket", type=str, default=None, help="Override GCS bucket (default: goldrater-aurora-artifacts)")
     parser.add_argument("--repo-root", type=str, default=None, help="Standalone project-dreamland repository root")
@@ -1251,6 +1380,8 @@ def run_cli_from_args(args: argparse.Namespace, *, store: StateStore | None = No
             pause_path=args.pause_path,
             agy_bin=args.agy_bin,
             poll_interval_s=float(args.poll_interval_s),
+            wo_timeout_seconds=float(getattr(args, "wo_timeout_seconds", DEFAULT_WO_TIMEOUT_SECONDS)),
+            max_consecutive_failures=int(getattr(args, "max_consecutive_failures", DEFAULT_MAX_CONSECUTIVE_FAILURES)),
             use_sandbox=not bool(getattr(args, "no_sandbox", False)),
         )
         if getattr(args, "once", False):
@@ -1298,7 +1429,7 @@ def run_cli_from_args(args: argparse.Namespace, *, store: StateStore | None = No
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="agy_bus_dispatcher",
-        description="Project Dreamland v15.2 — Outbound GCS -> Antigravity (agy -p) Single-Flight Auto-Dispatcher",
+        description="Project Dreamland v16.0 — Outbound GCS -> Antigravity (agy -p) Single-Flight Auto-Dispatcher",
     )
     configure_agy_dispatch_parser(parser)
     args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
@@ -1311,11 +1442,14 @@ __all__ = [
     "DEFAULT_HEARTBEAT_EVENT_INTERVAL",
     "DEFAULT_HEARTBEAT_TIME_INTERVAL_S",
     "DEFAULT_LOCK_PATH",
+    "DEFAULT_MAX_CONSECUTIVE_FAILURES",
     "DEFAULT_PAUSE_SENTINEL_PATH",
     "DEFAULT_POLL_INTERVAL_S",
     "DEFAULT_TARGET_REPO",
+    "DEFAULT_WO_TIMEOUT_SECONDS",
     "MAX_MIDRUN_HEARTBEAT_BYTES",
     "MAX_WORKSTATION_STATUS_BYTES",
+    "SELF_REQUEUE_PERMITTED",
     "SYSTEMD_UNIT_NAME",
     "WATCHED_INDEX_BLOBS",
     "WORKSTATION_STATUS_BLOB",

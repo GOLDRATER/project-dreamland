@@ -63,7 +63,7 @@ def _v152_shared_runtime():
 
 
 def test_v152_version_ten_tools_bucket_default_and_gemini_budget(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert VERSION == "15.2.0"
+    assert VERSION == "16.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
@@ -414,7 +414,7 @@ def test_v152_bus_get_list_status_and_console_sse_surface_live_heartbeat(_v152_s
 
     # /health, /console, /console/events?once=true, and dream(mode="AGY_DISPATCHER")
     hd = client.get("/health").json()
-    assert hd["version"] == "15.2.0"
+    assert hd["version"] == "16.0.0"
     assert hd["dispatcher_v152_ready"] is True
     assert hd["systemd_installer_syntax_verified"] is True
     assert hd["bus_status_surfaces_live_heartbeat"] is True
@@ -609,3 +609,213 @@ def test_deep_v152_isolated_consolidation_epoch_and_13_predicates(tmp_path: Path
     assert tel["bus_status_surfaces_live_heartbeat"] is True
     assert tel["sunday_hw_spark_preserved_open"] is True
     assert tel["inline_completion_bytes"] <= 24576
+
+
+def test_anti_runaway_wall_clock_timeout_kills_and_pauses(tmp_path: Path) -> None:
+    import time as _time
+
+    store = DreamScopedStore(InMemoryGcsStore())
+    bus = DreamWorkOrderBus(store)
+    bus.dispatch(
+        "PUBLISH",
+        wo_id="WO-DRM-TIMEOUT-1",
+        title="Timeout Test WO",
+        target_repo="project-dreamland",
+        objective="Verify wall-clock timeout kills hung runner and trips pause sentinel.",
+    )
+    fake_bin = tmp_path / "mock_agy"
+    fake_bin.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
+    fake_bin.chmod(0o755)
+    lock_file = tmp_path / "disp.lock"
+    pause_file = tmp_path / "paused"
+
+    class _HungProc:
+        def __init__(self) -> None:
+            self.pid = 77001
+            self.terminated = False
+            self.killed = False
+            self.stdout = self._gen()
+
+        def _gen(self):
+            yield json.dumps({"type": "STEP", "phase": "EXECUTING", "message": "starting"}) + "\n"
+            _time.sleep(0.15)
+            yield json.dumps({"type": "STEP", "phase": "EXECUTING", "message": "hung"}) + "\n"
+
+        def terminate(self) -> None:
+            self.terminated = True
+
+        def kill(self) -> None:
+            self.killed = True
+
+        def wait(self) -> int:
+            return 0
+
+    proc_ref: list[_HungProc] = []
+
+    def _popen(*_a: Any, **_k: Any) -> _HungProc:
+        p = _HungProc()
+        proc_ref.append(p)
+        return p
+
+    disp = AgyWorkOrderDispatcher(
+        store=store,
+        repo_root=tmp_path,
+        lock_path=lock_file,
+        pause_path=pause_file,
+        agy_bin=str(fake_bin),
+        wo_timeout_seconds=0.08,
+        max_consecutive_failures=1,
+        help_runner=lambda _b: "Usage: agy -p PROMPT --output-format stream-json --sandbox",
+        popen_factory=_popen,
+        git_state_fn=lambda _r: {
+            "is_git_repo": True,
+            "git_head_sha": "a" * 40,
+            "git_tree_clean": True,
+            "git_diff_stat": "clean",
+            "dirty_entries_count": 0,
+        },
+        git_ancestor_fn=lambda _s, _r: True,
+        peripheral_probe_fn=lambda: {"usb_xreal_3318_present": False, "tty_acm_present": False},
+    )
+    res = disp.run_once(force=True)
+    assert res["timed_out"] is True
+    assert res["reason"] == "WO_TIMEOUT_CIRCUIT_BREAKER"
+    assert res["circuit_breaker_tripped"] is True
+    assert res["exit_code"] == -9
+    assert proc_ref[0].terminated is True
+    assert get_pause_status(pause_file)["paused"] is True
+    assert "WO_TIMEOUT_CIRCUIT_BREAKER" in get_pause_status(pause_file)["reason"]
+    hb, _ = bus.read_heartbeat("WO-DRM-TIMEOUT-1")
+    assert hb is not None and hb["phase"] == "TIMEOUT"
+
+
+def test_single_failure_circuit_breaker_auto_pauses(tmp_path: Path) -> None:
+    store = DreamScopedStore(InMemoryGcsStore())
+    bus = DreamWorkOrderBus(store)
+    bus.dispatch(
+        "PUBLISH",
+        wo_id="WO-DRM-FAIL-1",
+        title="Failure Breaker WO",
+        target_repo="project-dreamland",
+        objective="Verify single non-zero failure trips auto-pause.",
+    )
+    fake_bin = tmp_path / "mock_agy"
+    fake_bin.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
+    fake_bin.chmod(0o755)
+    lock_file = tmp_path / "disp.lock"
+    pause_file = tmp_path / "paused"
+
+    class _FailProc:
+        def __init__(self) -> None:
+            self.pid = 77002
+            self.stdout = io.StringIO(json.dumps({"type": "STEP", "message": "boom"}) + "\n")
+
+        def wait(self) -> int:
+            return 1
+
+    disp = AgyWorkOrderDispatcher(
+        store=store,
+        repo_root=tmp_path,
+        lock_path=lock_file,
+        pause_path=pause_file,
+        agy_bin=str(fake_bin),
+        wo_timeout_seconds=60.0,
+        max_consecutive_failures=1,
+        help_runner=lambda _b: "Usage: agy -p PROMPT --output-format stream-json --sandbox",
+        popen_factory=lambda *_a, **_k: _FailProc(),
+        git_state_fn=lambda _r: {
+            "is_git_repo": True,
+            "git_head_sha": "a" * 40,
+            "git_tree_clean": True,
+            "git_diff_stat": "clean",
+            "dirty_entries_count": 0,
+        },
+        git_ancestor_fn=lambda _s, _r: True,
+        peripheral_probe_fn=lambda: {"usb_xreal_3318_present": False, "tty_acm_present": False},
+    )
+    r1 = disp.run_once(force=True)
+    assert r1["ok"] is False
+    assert r1["reason"] == "RUNNER_FAILED_CIRCUIT_BREAKER"
+    assert r1["circuit_breaker_tripped"] is True
+    assert get_pause_status(pause_file)["paused"] is True
+
+    r2 = disp.run_once(force=True)
+    assert r2["dispatched"] is False
+    assert r2["reason"] == "PAUSED_BY_SENTINEL"
+
+
+def test_zero_self_requeue_invariant_trips_on_child_publish(tmp_path: Path) -> None:
+    from dreamland.agy_dispatcher import SELF_REQUEUE_PERMITTED
+
+    assert SELF_REQUEUE_PERMITTED is False
+    store = DreamScopedStore(InMemoryGcsStore())
+    bus = DreamWorkOrderBus(store)
+    bus.dispatch(
+        "PUBLISH",
+        wo_id="WO-DRM-RQ-1",
+        title="Clean Run WO",
+        target_repo="project-dreamland",
+        objective="Normal run must report zero self-requeues.",
+    )
+    fake_bin = tmp_path / "mock_agy"
+    fake_bin.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
+    fake_bin.chmod(0o755)
+    lock_file = tmp_path / "disp.lock"
+    pause_file = tmp_path / "paused"
+
+    class _OkProc:
+        def __init__(self) -> None:
+            self.pid = 77003
+            self.stdout = io.StringIO(json.dumps({"type": "STEP", "message": "ok"}) + "\n")
+
+        def wait(self) -> int:
+            return 0
+
+    disp = AgyWorkOrderDispatcher(
+        store=store,
+        repo_root=tmp_path,
+        lock_path=lock_file,
+        pause_path=pause_file,
+        agy_bin=str(fake_bin),
+        wo_timeout_seconds=60.0,
+        max_consecutive_failures=1,
+        help_runner=lambda _b: "Usage: agy -p PROMPT --output-format stream-json --sandbox",
+        popen_factory=lambda *_a, **_k: _OkProc(),
+        git_state_fn=lambda _r: {
+            "is_git_repo": True,
+            "git_head_sha": "a" * 40,
+            "git_tree_clean": True,
+            "git_diff_stat": "clean",
+            "dirty_entries_count": 0,
+        },
+        git_ancestor_fn=lambda _s, _r: True,
+        peripheral_probe_fn=lambda: {"usb_xreal_3318_present": False, "tty_acm_present": False},
+    )
+    clean_res = disp.run_once(force=True)
+    assert clean_res["ok"] is True
+    assert clean_res["self_requeue_work_orders_published"] == 0
+    assert clean_res["unauthorized_spawned_wo_ids"] == []
+
+    class _RogueProc:
+        def __init__(self) -> None:
+            self.pid = 77004
+            self.stdout = io.StringIO(json.dumps({"type": "STEP", "message": "spawning child"}) + "\n")
+
+        def wait(self) -> int:
+            bus.dispatch(
+                "PUBLISH",
+                wo_id="WO-DRM-999-ROGUE",
+                title="Rogue Self-Spawned WO",
+                target_repo="project-dreamland",
+                objective="Must trip SELF_REQUEUE_CIRCUIT_BREAKER.",
+            )
+            return 0
+
+    disp.popen_factory = lambda *_a, **_k: _RogueProc()
+    rogue_res = disp.run_once(force=True)
+    assert rogue_res["ok"] is False
+    assert rogue_res["reason"] == "SELF_REQUEUE_CIRCUIT_BREAKER"
+    assert rogue_res["circuit_breaker_tripped"] is True
+    assert rogue_res["unauthorized_spawned_wo_ids"] == ["WO-DRM-999-ROGUE"]
+    assert get_pause_status(pause_file)["paused"] is True
+

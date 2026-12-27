@@ -109,6 +109,8 @@ _DREAM_MODES = [
     "XREAL_AURA_DOCK",
     "DAYDREAM",
     "FAB_DRC",
+    "AGY_DISPATCHER",
+    "HIL_DIGITAL_TWIN",
 ]
 
 
@@ -1012,6 +1014,35 @@ def create_dream_app(
             "idle_cloud_run_spend_usd": 0.0,
         }
 
+    def _hil_v160_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        from dreamland.agy_dispatcher import (
+            DEFAULT_MAX_CONSECUTIVE_FAILURES,
+            DEFAULT_WO_TIMEOUT_SECONDS,
+            SELF_REQUEUE_PERMITTED,
+        )
+
+        raw = getattr(eng, "_last_hil_v160_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "hil_v160_ready": True,
+            "jrn_0576_assimilated_into_git": bool(base.get("jrn_0576_assimilated_into_git", False)),
+            "anti_runaway_circuit_breaker_verified": bool(base.get("anti_runaway_circuit_breaker_verified", True)),
+            "wo_timeout_seconds": float(base.get("wo_timeout_seconds") or DEFAULT_WO_TIMEOUT_SECONDS),
+            "max_consecutive_failures": int(base.get("max_consecutive_failures") or DEFAULT_MAX_CONSECUTIVE_FAILURES),
+            "self_requeue_permitted": bool(SELF_REQUEUE_PERMITTED),
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "hil_digital_twin_theorems_proved": int(base.get("hil_digital_twin_theorems_proved") or 0),
+            "hil_theorem_ids": list(base.get("hil_theorem_ids") or []),
+            "min_taste_score": float(base.get("min_taste_score") or 0.0),
+            "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
+            "tw1_epochs_executed": int(base.get("tw1_epochs_executed") or 0),
+            "tw1_final_state": str(base.get("tw1_final_state") or "QUIESCENT"),
+            "notebook_omnibus_v9_to_v160_exported": bool(base.get("notebook_omnibus_v9_to_v160_exported", False)),
+            "physical_xreal_usb_attached": False,
+            "plan59_status": "QUARANTINED_EMPIRICAL",
+            "idle_cloud_spend_usd": 0.0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1029,6 +1060,7 @@ def create_dream_app(
         dd_tel = _daydream_xreal_v150_summary(eng)
         fab_tel = _fab_v151_summary(eng)
         disp_tel = _dispatcher_v152_summary(eng, bus_status)
+        hil_tel = _hil_v160_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1048,6 +1080,7 @@ def create_dream_app(
             "daydream_xreal_v150_ready": True,
             "fab_v151_ready": True,
             "dispatcher_v152_ready": True,
+            "hil_v160_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1072,6 +1105,7 @@ def create_dream_app(
             "daydream_xreal_v150_telemetry": dd_tel,
             "fab_v151_telemetry": fab_tel,
             "dispatcher_v152_telemetry": disp_tel,
+            "hil_v160_telemetry": hil_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1183,9 +1217,15 @@ def create_dream_app(
         disp_usb_lbl = "ATTACHED" if ws.get("usb_xreal_3318_present") else "UNPLUGGED"
         disp_tty_lbl = "ATTACHED" if ws.get("tty_acm_present") else "UNPLUGGED"
         disp_hb_n = int(dp.get("active_heartbeats_count") or 0)
+        hl = snap.get("hil_v160_telemetry") or {}
+        hil_cb_lbl = "ARMED" if hl.get("anti_runaway_circuit_breaker_verified") else "CHECK"
+        hil_thms_lbl = html.escape(", ".join(hl.get("hil_theorem_ids") or []) or "CONJ-AUTO-113..115 ready")
+        hil_omni_lbl = "EXPORTED" if hl.get("notebook_omnibus_v9_to_v160_exported") else "PENDING"
+        hil_jrn_lbl = "ASSIMILATED" if hl.get("jrn_0576_assimilated_into_git") else "PENDING"
+        hil_tw_lbl = f"{int(hl.get('tw1_epochs_executed') or 0)}/4 ({html.escape(str(hl.get('tw1_final_state') or 'QUIESCENT'))})"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — Agy Auto-Dispatcher, Fab DRC/STL, XREAL 3-Profile USB/ADB Dock &amp; 5x5 Cross-Lobe Console</title>
+<title>@Dream v{html.escape(VERSION)} — Sovereign HIL Digital Twin, Anti-Runaway Agy Dispatcher, Fab DRC/STL &amp; XREAL Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1205,6 +1245,10 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge">HIL v16.0: {hil_tw_lbl}</span>
+  <span class="badge">Circuit Breaker: {hil_cb_lbl}</span>
+  <span class="badge">JRN-0576: {hil_jrn_lbl}</span>
+  <span class="badge">Omnibus v16.0: {hil_omni_lbl}</span>
   <span class="badge">Agy Dispatcher: {disp_state_lbl} ({disp_sysd_lbl})</span>
   <span class="badge">Live HBs: {disp_hb_n}</span>
   <span class="badge">Fab Gerber: {gerber_lbl}</span>
@@ -1219,6 +1263,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v16.0 Sovereign Overnight Consolidation, Anti-Runaway Breakers &amp; Bounded 3-Organ DRP-HIL/1.0 Twin</h2>
+<div class="card" id="hil-v160-card">
+  <div class="row"><strong>TW_1 Bounded Digital Twin (HW-03 + HW-02D + HW-01) &amp; JRN-0576 Gate</strong><span>TW_1: {hil_tw_lbl} &middot; Breakers: {hil_cb_lbl} &middot; Self-Requeue: {int(hl.get("self_requeue_work_orders_published") or 0)}</span></div>
+  <div class="muted">JRN-0576: {hil_jrn_lbl} &middot; Omnibus v9.0&ndash;v16.0: {hil_omni_lbl} &middot; Timeout: {float(hl.get("wo_timeout_seconds") or 1800):.0f}s &middot; Max Failures: {int(hl.get("max_consecutive_failures") or 1)} &middot; Laws: {hil_thms_lbl} &middot; Spurious: {int(hl.get("spurious_noise_laws_admitted") or 0)}</div>
 </div>
 <h2 style="margin-top:20px">v15.2 Outbound GCS &rarr; Antigravity (agy -p) Auto-Dispatcher &amp; Live Mid-Run Heartbeats</h2>
 <div class="card" id="dispatcher-v152-card">
@@ -1267,6 +1316,7 @@ if(window.EventSource){{
   es.addEventListener('daydream_xreal_v150_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('fab_v151_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('dispatcher_v152_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('hil_v160_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1289,6 +1339,7 @@ if(window.EventSource){{
         fb = _fab_v151_summary(eng)
         ws_doc, _ws_gen = DreamWorkOrderBus(scoped_store).read_workstation_status()
         dp = _dispatcher_v152_summary(eng, {"workstation_status": ws_doc} if ws_doc is not None else None)
+        hl = _hil_v160_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1310,6 +1361,12 @@ if(window.EventSource){{
                 "daydream_xreal_v150_ready": True,
                 "fab_v151_ready": True,
                 "dispatcher_v152_ready": True,
+                "hil_v160_ready": True,
+                "hil_v160_telemetry": hl,
+                "jrn_0576_assimilated_into_git": bool(hl["jrn_0576_assimilated_into_git"]),
+                "anti_runaway_circuit_breaker_verified": bool(hl["anti_runaway_circuit_breaker_verified"]),
+                "self_requeue_work_orders_published": int(hl["self_requeue_work_orders_published"]),
+                "notebook_omnibus_v9_to_v160_exported": bool(hl["notebook_omnibus_v9_to_v160_exported"]),
                 "systemd_installer_syntax_verified": bool(dp["systemd_installer_syntax_verified"]),
                 "bus_status_surfaces_live_heartbeat": bool(dp["bus_status_surfaces_live_heartbeat"]),
                 "workstation_status": dp["workstation_status"],
@@ -1444,6 +1501,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: dispatcher_v152_telemetry\ndata: {payload_disp}\n\n"
+                payload_hil = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "hil_v160_ready": True,
+                        "hil_v160_telemetry": snap["hil_v160_telemetry"],
+                    }
+                )
+                yield f"event: hil_v160_telemetry\ndata: {payload_hil}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:

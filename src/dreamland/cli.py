@@ -31,6 +31,7 @@ _V2_SUBCOMMANDS = frozenset(
         "daydream",
         "fab-drc",
         "agy-dispatch",
+        "hil-rehearsal",
     }
 )
 
@@ -1923,6 +1924,15 @@ def _build_v2_parser() -> argparse.ArgumentParser:
         help="Outbound GCS -> Antigravity (agy -p) single-flight auto-dispatcher (--pause|--resume|--status|--once|--daemon)",
     )
     configure_agy_dispatch_parser(p_agy)
+
+    p_hil = subs.add_parser(
+        "hil-rehearsal",
+        help="Run bounded (<=4 epoch) closed-loop DRP-HIL/1.0 3-organ bench digital-twin rehearsal (v16.0)",
+    )
+    p_hil.add_argument("--max-epochs", type=int, default=4, help="Maximum TW_1-bounded epochs (capped at 4)")
+    p_hil.add_argument("--seed", type=int, default=20261600, help="Deterministic simulation PRNG seed")
+    p_hil.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_hil.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3303,6 +3313,31 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         from dreamland.agy_dispatcher import run_cli_from_args
 
         return run_cli_from_args(args)
+
+    if args.command == "hil-rehearsal":
+        from dreamland.hil_digital_twin_v160 import DrpHilBenchDigitalTwinV160
+
+        res_hil = DrpHilBenchDigitalTwinV160(
+            seed=int(args.seed),
+            max_epochs=int(args.max_epochs),
+        ).run_standalone_summary()
+        rendered = json.dumps(res_hil, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            tw = res_hil["bounded_tw1_report"]
+            print("=" * 96)
+            print(
+                f"DREAMLAND HIL DIGITAL TWIN v16.0 | epochs={tw['epochs_executed']}/{tw['max_epochs_cap']} "
+                f"| halt={tw['final_state']} | proved={res_hil['hil_theorem_ids']} "
+                f"| min_taste={res_hil['min_taste_score']:.4f} | spurious={res_hil['spurious_noise_laws_admitted']} "
+                f"| xreal_usb={res_hil['physical_xreal_usb_attached']} | plan59={res_hil['plan59_status']}"
+            )
+            print("=" * 96)
+        return 0
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

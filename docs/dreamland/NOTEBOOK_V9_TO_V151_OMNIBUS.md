@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v15.1.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v15.1.0`, journal span `JRN-0459..JRN-0575` (`117` Merkle-chained entries; total ledger `575`, head `5f78b8f7740f1401`), theorem catalog `CONJ-AUTO-89..112`, operator macros `MOP_62..86`, and PCBWay/XREAL fabrication readiness.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v15.1.0`, journal span `JRN-0459..JRN-0587` (`129` Merkle-chained entries; total ledger `587`, head `443e45a90a0c2432`), theorem catalog `CONJ-AUTO-89..112`, operator macros `MOP_62..86`, and PCBWay/XREAL fabrication readiness.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v15.1.0`)
 
@@ -18,6 +18,7 @@
 | `v15.0.1` | `WO-DRM-011` | Cloud Run gVisor `DAYDREAM` HTTP 200 Fix, Strict Dry-Run Zero-Overlay Discipline, Authoritative 16-Digit GCS Bus Index, Public MIT Release | `PLAN-71` Consolidation |
 | `v15.1.0` | `WO-DRM-012` | Upload-Ready PCBWay RS-274X Gerber/Excellon ZIP (`6.02 mm` creepage), Watertight STL Meshes, XREAL `VID 0x3318` `udev` Unboxing Kit, Closed-Spark Recall Prune | `CONJ-AUTO-111..112`, `MOP_85..86` |
 | `v15.2.0` | `WO-DRM-013` | Hands-Free Outbound GCS -> `agy -p` Single-Flight Auto-Dispatcher, Lock-Free `<= 2 KB` Mid-Run Heartbeats, Workstation Nerve, User-Space `systemd` Service & Live `/console` Telemetry | `PLAN-73`, `112` Theorems Indexed |
+| `v16.0.0` | `WO-DRM-014` | `JRN-0576` Assimilation, Anti-Runaway `agy` Timeout/Failure Circuit Breakers, Bounded 3-Organ `DRP-HIL/1.0` Digital-Twin Rehearsal & Full Omnibus (`NOTEBOOK_V9_TO_V160_OMNIBUS.md`) | `CONJ-AUTO-113..115`, `MOP_87..89`, `PLAN-74` |
 
 ## 2. Fabrication, Metrology & Unboxing Package (`v15.1.0`)
 
@@ -28,7 +29,7 @@
 - **Sparks Discipline:** `SPARK-33D9C99C` (Sunday 2026-12-27 `$0` hardware gate), `SPARK-A9DCFC70`, and `SPARK-69284AA7` preserved `OPEN`; `SPARK-88C86B37` kept `CLOSED` in history (zero deletes) and pruned from `overlay_memories` + `latest_capsule.json` recall.
 - **Blind Fabrication Metrology Proofs (`ENR=1.0000`):** `CONJ-AUTO-111` (Closed 2-Manifold Polyhedral Divergence Translation-Invariance) & `CONJ-AUTO-112` (4-Wire Kelvin Differential Shunt Parasitic-Rejection), `MOP_85..86`, `spurious_noise_laws_admitted=0`.
 
-## 3. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0575`)
+## 3. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0587`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -149,3 +150,15 @@
 | `JRN-0573` | `VOL-IV_HORIZON` | `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | `2026-12-27T05:13:04Z` | ACTIVE — PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152 | `fc3ed3dbe256` |
 | `JRN-0574` | `VOL-IV_HORIZON` | `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | `2026-12-27T05:13:04Z` | FULFILLED — PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152 | `540367a4df39` |
 | `JRN-0575` | `VOL-V_MEDITATIONS` | `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | `2026-12-27T05:13:04Z` | Dreamland v15.2 Hands-Free Outbound agy Auto-Dispatcher & Live Heartbeats — Rank 64 | `5f78b8f7740f` |
+| `JRN-0576` | `VOL-IV_HORIZON` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:01Z` | GATE-2026-12-27 Fulfilled: SPARK-33D9C99C Zero-USD Hardware Seeding Submissions Confirmed | `65ee1102f626` |
+| `JRN-0577` | `VOL-I_NOTIONS` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Sovereign Overnight Consolidation v16.0.0: Anti-Runaway Circuit Breakers & Bounded 3-Organ DRP-HIL/1.0 Twin (PLAN-74) | `7d168d4ee433` |
+| `JRN-0578` | `VOL-II_FAILURES` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Refuted HIL-V160-MIRAGE-01_VISCOUS_ONLY_COULOMB_BLINDNESS (v16.0 HIL Digital-Twin Mirage) | `988926103ccb` |
+| `JRN-0579` | `VOL-II_FAILURES` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Refuted HIL-V160-MIRAGE-02_UNCOMPENSATED_FIXED_C0_THERMAL_TOF_DRIFT (v16.0 HIL Digital-Twin Mirage) | `ab9eeef8bf95` |
+| `JRN-0580` | `VOL-II_FAILURES` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Refuted HIL-V160-MIRAGE-03_SINGLE_MODAL_OPTICAL_SPECULAR_DEPTH_ILLUSION (v16.0 HIL Digital-Twin Mirage) | `0a8e8cd09c9f` |
+| `JRN-0581` | `VOL-III_THEOREMS` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Verified CONJ-AUTO-113 (hil_v160:kelvin_coulomb_viscous_shunt_torque_balance) | `03f03c98aae5` |
+| `JRN-0582` | `VOL-III_THEOREMS` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Verified CONJ-AUTO-114 (hil_v160:tetra_pdm_centroid_reference_thermal_c_elimination) | `7bbf0d007229` |
+| `JRN-0583` | `VOL-III_THEOREMS` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Verified CONJ-AUTO-115 (hil_v160:cross_organ_sbs_stereo_acoustic_specular_fold_localization) | `824d4d0eb12f` |
+| `JRN-0584` | `VOL-IV_HORIZON` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | PROPOSED — PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160 | `b29d70e52777` |
+| `JRN-0585` | `VOL-IV_HORIZON` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | ACTIVE — PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160 | `f3edaf382d61` |
+| `JRN-0586` | `VOL-IV_HORIZON` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | FULFILLED — PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160 | `5e5768eed056` |
+| `JRN-0587` | `VOL-V_MEDITATIONS` | `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | `2026-12-27T08:16:03Z` | Dreamland v16.0 Sovereign Overnight Consolidation: JRN-0576, Circuit Breakers & 3-Organ HIL Twin — Rank 70 | `443e45a90a0c` |

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `159` · **Merkle Head:** `5f78b8f7740f1401`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `162` · **Merkle Head:** `443e45a90a0c2432`
 
 ---
 
@@ -1788,5 +1788,38 @@ Omitting a single boundary cap leaves unpaired half-edges (sum_f n_f * A_f != 0)
 - **Metadata:** `{"description":"Measuring motor current across a shared 2-wire return injects 2 * I_load * R_lead voltage error and couples motor ground bounce into logic ADC ground; 4-wire Kelvin differential sensing (TP_SHUNT_KELVIN_P - TP_SHUNT_KELVIN_N) across a >= 2.50mm galvanic moat cancels both.","failure_mode":"SHARED_RETURN_GROUND_LOOP_MIRAGE","proof_strategy":"Z3_SMT_Z3_SMT","rejected_expr":"v_2wire == i_load * r_shunt","residual_id":"RES-V151-MIRAGE-2WIRE-SHARED-RETURN-SHUNT-ERROR","sha256":"000c60f01fa46a337e5c6fd60c9f86e71037a77a04d34ea4e90ed07e584fcfef","status":"REFUTED_IN_VOL_II","title":"2-wire shared-return shunt measurement confounds motor load current with trace resistance","witness":"i_load=5, r_shunt=2, r_lead=1 => v_2wire=20 != v_ideal=10 (z3_feasible=True)"}`
 
 Measuring motor current across a shared 2-wire return injects 2 * I_load * R_lead voltage error and couples motor ground bounce into logic ADC ground; 4-wire Kelvin differential sensing (TP_SHUNT_KELVIN_P - TP_SHUNT_KELVIN_N) across a >= 2.50mm galvanic moat cancels both. Witness: `i_load=5, r_shunt=2, r_lead=1 => v_2wire=20 != v_ideal=10 (z3_feasible=True)` (`strategy=Z3_SMT_Z3_SMT`).
+
+---
+
+### `JRN-0578` — Refuted HIL-V160-MIRAGE-01_VISCOUS_ONLY_COULOMB_BLINDNESS (v16.0 HIL Digital-Twin Mirage)
+
+- **Cycle:** `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `578`
+- **Valid Time:** `2026-12-27T08:16:03Z` | **Tx Time:** `2026-12-27T08:16:03Z`
+- **Merkle Link:** `7d168d4ee433` → `988926103ccb`
+- **Metadata:** `{"description":"Assuming viscous-only motor damping (b_visc * omega) ignores static/Coulomb friction tau_c != 0.","failure_mode":"HIL_DIGITAL_TWIN_MIRAGE_REFUTED","proof_strategy":"z3_smt","residual_id":"HIL-V160-MIRAGE-01_VISCOUS_ONLY_COULOMB_BLINDNESS","unmined_tombstones":0,"witness":"tau_c=1, b_visc=1, omega=2 -> viscous=2 != total=3","z3_feasible":true}`
+
+Assuming viscous-only motor damping (b_visc * omega) ignores static/Coulomb friction tau_c != 0. Witness: `tau_c=1, b_visc=1, omega=2 -> viscous=2 != total=3` (`strategy=z3_smt`).
+
+---
+
+### `JRN-0579` — Refuted HIL-V160-MIRAGE-02_UNCOMPENSATED_FIXED_C0_THERMAL_TOF_DRIFT (v16.0 HIL Digital-Twin Mirage)
+
+- **Cycle:** `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `579`
+- **Valid Time:** `2026-12-27T08:16:03Z` | **Tx Time:** `2026-12-27T08:16:03Z`
+- **Merkle Link:** `988926103ccb` → `ab9eeef8bf95`
+- **Metadata:** `{"description":"Assuming constant room-temperature speed of sound c_0 misestimates acoustic range across thermal drift.","failure_mode":"HIL_DIGITAL_TWIN_MIRAGE_REFUTED","proof_strategy":"z3_smt","residual_id":"HIL-V160-MIRAGE-02_UNCOMPENSATED_FIXED_C0_THERMAL_TOF_DRIFT","unmined_tombstones":0,"witness":"c_0=343, c_t=358, t_echo=1 -> fixed=343 != thermal=358","z3_feasible":true}`
+
+Assuming constant room-temperature speed of sound c_0 misestimates acoustic range across thermal drift. Witness: `c_0=343, c_t=358, t_echo=1 -> fixed=343 != thermal=358` (`strategy=z3_smt`).
+
+---
+
+### `JRN-0580` — Refuted HIL-V160-MIRAGE-03_SINGLE_MODAL_OPTICAL_SPECULAR_DEPTH_ILLUSION (v16.0 HIL Digital-Twin Mirage)
+
+- **Cycle:** `CYCLE-V16.0.0-SOVEREIGN-OVERNIGHT-HIL-CONSOLIDATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `580`
+- **Valid Time:** `2026-12-27T08:16:03Z` | **Tx Time:** `2026-12-27T08:16:03Z`
+- **Merkle Link:** `ab9eeef8bf95` → `0a8e8cd09c9f`
+- **Metadata:** `{"description":"Single-modality stereo disparity equates specular virtual image depth (z_barrier + d_standoff) to true barrier depth.","failure_mode":"HIL_DIGITAL_TWIN_MIRAGE_REFUTED","proof_strategy":"z3_smt","residual_id":"HIL-V160-MIRAGE-03_SINGLE_MODAL_OPTICAL_SPECULAR_DEPTH_ILLUSION","unmined_tombstones":0,"witness":"z_barrier=1, d_standoff=1 -> optical_virtual=2 != true_barrier=1","z3_feasible":true}`
+
+Single-modality stereo disparity equates specular virtual image depth (z_barrier + d_standoff) to true barrier depth. Witness: `z_barrier=1, d_standoff=1 -> optical_virtual=2 != true_barrier=1` (`strategy=z3_smt`).
 
 ---

@@ -200,6 +200,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V160_OMNIBUS.md",
         "scripts/unbox_xreal_dock.sh",
     ):
         p = root / rel
