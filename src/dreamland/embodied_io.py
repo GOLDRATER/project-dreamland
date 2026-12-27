@@ -190,12 +190,17 @@ def decode_drp_hil_frame(line: str) -> dict[str, Any]:
 
 
 def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
-    """Scan HW-LOG-001, dossiers, mirror, firmware, and CAD for PII or firewall violations."""
+    """Scan HW-LOG-001, dossiers, mirror, omnibus, firmware, CAD, Gerbers, STLs, and udev/unbox kits."""
+    import io as _io
+    import zipfile as _zipfile
+
     root = Path(repo_root)
     targets: list[Path] = []
     for rel in (
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
+        "scripts/unbox_xreal_dock.sh",
     ):
         p = root / rel
         if p.is_file():
@@ -206,31 +211,81 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "firmware/rp2350_tetra_pdm_bridge",
         "hardware/hw03_pendulum_rig",
         "hardware/hw02d_tetra_acoustic_array",
+        "hardware/gerbers",
+        "hardware/stl",
+        "hardware/udev",
     ):
         d = root / rel_dir
         if d.is_dir():
             for child in sorted(d.rglob("*")):
                 if child.is_file() and (
                     child.suffix.lower()
-                    in {".md", ".ino", ".h", ".pio", ".cpp", ".c", ".cmake", ".scad", ".net", ".json", ".txt"}
+                    in {
+                        ".md",
+                        ".ino",
+                        ".h",
+                        ".pio",
+                        ".cpp",
+                        ".c",
+                        ".cmake",
+                        ".scad",
+                        ".net",
+                        ".json",
+                        ".txt",
+                        ".stl",
+                        ".rules",
+                        ".sh",
+                        ".zip",
+                    }
                     or child.name == "CMakeLists.txt"
                 ):
                     targets.append(child)
 
     violations: list[dict[str, str]] = []
     scanned_rel: list[str] = []
+
+    def _scan_text_chunk(label: str, text_chunk: str) -> None:
+        try:
+            scrub_text(text_chunk, label)
+        except Exception as exc:
+            violations.append({"file": label, "category": "SCRUBBER_REJECT", "detail": str(exc)})
+        for cat, pat in _PII_PATTERNS:
+            m = pat.search(text_chunk)
+            if m:
+                violations.append({"file": label, "category": cat, "detail": m.group(0)[:60]})
+
     for path in targets:
         rel_s = str(path.relative_to(root))
+        raw_bytes = path.read_bytes()
+        hw_sig = f"hw:{rel_s}:{len(raw_bytes)}:{hashlib.sha256(raw_bytes).hexdigest()}"
+        if _public_scrub_digest_hit(hw_sig):
+            scanned_rel.append(rel_s)
+            continue
+        before_v = len(violations)
+        if path.suffix.lower() == ".zip":
+            scanned_rel.append(rel_s)
+            try:
+                with _zipfile.ZipFile(_io.BytesIO(raw_bytes), "r") as zf:
+                    for inner_name in sorted(zf.namelist()):
+                        if inner_name.endswith("/"):
+                            continue
+                        inner_bytes = zf.read(inner_name)
+                        try:
+                            inner_text = inner_bytes.decode("utf-8")
+                        except UnicodeDecodeError:
+                            continue
+                        _scan_text_chunk(f"{rel_s}::{inner_name}", inner_text)
+            except _zipfile.BadZipFile as exc:
+                violations.append({"file": rel_s, "category": "BAD_ZIP", "detail": str(exc)[:120]})
+            if len(violations) == before_v:
+                _public_scrub_digest_record(hw_sig)
+            continue
+
         scanned_rel.append(rel_s)
-        content = path.read_text(encoding="utf-8")
-        try:
-            scrub_text(content, rel_s)
-        except Exception as exc:
-            violations.append({"file": rel_s, "category": "SCRUBBER_REJECT", "detail": str(exc)})
-        for cat, pat in _PII_PATTERNS:
-            m = pat.search(content)
-            if m:
-                violations.append({"file": rel_s, "category": cat, "detail": m.group(0)[:60]})
+        content = raw_bytes.decode("utf-8")
+        _scan_text_chunk(rel_s, content)
+        if len(violations) == before_v:
+            _public_scrub_digest_record(hw_sig)
 
     return {
         "ok": len(violations) == 0,
@@ -281,7 +336,7 @@ _SCRUB_NEGATIVE_FIXTURE_FILES = frozenset(
 _PII_NEGATIVE_FIXTURE_FILES = frozenset({"tests/test_embodied_io.py"})
 
 
-_PUBLIC_SCRUB_DIGESTS_FILENAME = "clean_public_release_scrub_v1501_r1.txt"
+_PUBLIC_SCRUB_DIGESTS_FILENAME = "clean_public_release_scrub_v151_r1.txt"
 _CLEAN_PUBLIC_SCRUB_DIGESTS: set[str] = set()
 _PUBLIC_SCRUB_LOADED_DIR: str = ""
 _PHONE_SUFFIX_RE = re.compile(r"\d{3}[-.\s]\d{4}\b")
@@ -349,10 +404,12 @@ def _collect_json_strings(obj: Any, out: list[str]) -> None:
 
 
 def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, Any]:
-    """Scan all git-tracked files + LICENSE/README for MIT readiness, zero secrets, zero personal PII, and zero coupling."""
+    """Scan all git-tracked files + LICENSE/README + Gerber ZIPs/STLs for MIT readiness, zero secrets, zero personal PII, and zero coupling."""
     import ast as _ast
+    import io as _io
     import json as _json
     import subprocess as _subprocess
+    import zipfile as _zipfile
 
     root = Path(repo_root)
     violations: list[dict[str, str]] = []
@@ -383,7 +440,17 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
             for p in sorted(root.rglob("*"))
             if p.is_file() and ".git" not in p.parts and ".venv" not in p.parts and "__pycache__" not in p.parts
         ]
-    for extra in ("LICENSE", "README.md", "GEMINI.md"):
+    for extra in (
+        "LICENSE",
+        "README.md",
+        "GEMINI.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
+        "hardware/gerbers/dreamland_drp_hil_carrier_revA_gerbers.zip",
+        "hardware/stl/hw03_pendulum_sled.stl",
+        "hardware/stl/hw02d_tetra_4plus1_mic_spider.stl",
+        "hardware/udev/51-xreal-dreamland.rules",
+        "scripts/unbox_xreal_dock.sh",
+    ):
         if (root / extra).is_file() and extra not in rel_files:
             rel_files.append(extra)
     rel_files = sorted(set(rel_files))
@@ -396,12 +463,39 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "src/dream_mcp/",
         "firmware/",
         "hardware/",
+        "scripts/unbox_xreal_dock.sh",
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
     )
     forbidden_pkg = "gra_" + "ops_mcp"
     scanned_count = 0
+
+    def _scan_pii_and_corp(label: str, text_body: str, *, strict_corp: bool, out_list: list[dict[str, str]]) -> None:
+        has_dash = "-" in text_body
+        for cat, pat in _PII_PATTERNS:
+            if cat in ("EMAIL", "FORBIDDEN_CORP_OR_GRANT"):
+                continue
+            if cat == "SSN" and not has_dash:
+                continue
+            if cat == "PHONE" and _PHONE_SUFFIX_RE.search(text_body) is None:
+                continue
+            if cat == "STREET_ADDRESS" and _STREET_SUFFIX_RE.search(text_body) is None:
+                continue
+            m = pat.search(text_body)
+            if m:
+                out_list.append({"file": label, "category": cat, "detail": m.group(0)[:60]})
+        if "@" in text_body:
+            for em in _EMAIL_RE.finditer(text_body):
+                domain = em.group(2).lower()
+                if domain in _ALLOWED_EMAIL_DOMAINS or domain.endswith(".iam.gserviceaccount.com"):
+                    continue
+                out_list.append({"file": label, "category": "PERSONAL_EMAIL", "detail": em.group(0)[:60]})
+        if strict_corp:
+            m_corp = _PUBLIC_STRICT_CORP_RE.search(text_body)
+            if m_corp:
+                out_list.append({"file": label, "category": "FORBIDDEN_CORP_OR_GRANT", "detail": m_corp.group(0)[:60]})
 
     for rel in rel_files:
         path = root / rel
@@ -413,12 +507,46 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
             scanned_count += 1
             continue
 
+        is_strict_corp = rel in strict_corp_prefixes or any(
+            rel.startswith(pref) for pref in strict_corp_prefixes if pref.endswith("/")
+        )
+
+        if rel.endswith(".zip"):
+            scanned_count += 1
+            file_violations: list[dict[str, str]] = []
+            try:
+                with _zipfile.ZipFile(_io.BytesIO(raw_bytes), "r") as zf:
+                    for inner_name in sorted(zf.namelist()):
+                        if inner_name.endswith("/"):
+                            continue
+                        inner_bytes = zf.read(inner_name)
+                        try:
+                            inner_text = inner_bytes.decode("utf-8")
+                        except UnicodeDecodeError:
+                            continue
+                        inner_label = f"{rel}::{inner_name}"
+                        try:
+                            scrub_text(inner_text, inner_label)
+                        except Exception as exc:
+                            file_violations.append(
+                                {"file": inner_label, "category": "SCRUBBER_REJECT", "detail": str(exc)[:140]}
+                            )
+                        _scan_pii_and_corp(inner_label, inner_text, strict_corp=is_strict_corp, out_list=file_violations)
+            except _zipfile.BadZipFile as exc:
+                file_violations.append({"file": rel, "category": "BAD_ZIP", "detail": str(exc)[:120]})
+
+            if file_violations:
+                violations.extend(file_violations)
+            else:
+                _public_scrub_digest_record(file_sig)
+            continue
+
         try:
             text = raw_bytes.decode("utf-8")
         except UnicodeDecodeError:
             continue
         scanned_count += 1
-        file_violations: list[dict[str, str]] = []
+        file_violations = []
 
         pii_text = text
         if rel.endswith(".json") and len(text) > 128_000:
@@ -447,27 +575,8 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
                 file_violations.append({"file": rel, "category": "SCRUBBER_REJECT", "detail": str(exc)[:140]})
 
         if rel not in _PII_NEGATIVE_FIXTURE_FILES:
-            has_dash = "-" in pii_text
-            for cat, pat in _PII_PATTERNS:
-                if cat in ("EMAIL", "FORBIDDEN_CORP_OR_GRANT"):
-                    continue
-                if cat == "SSN" and not has_dash:
-                    continue
-                if cat == "PHONE" and _PHONE_SUFFIX_RE.search(pii_text) is None:
-                    continue
-                if cat == "STREET_ADDRESS" and _STREET_SUFFIX_RE.search(pii_text) is None:
-                    continue
-                m = pat.search(pii_text)
-                if m:
-                    file_violations.append({"file": rel, "category": cat, "detail": m.group(0)[:60]})
-            if "@" in pii_text:
-                for em in _EMAIL_RE.finditer(pii_text):
-                    domain = em.group(2).lower()
-                    if domain in _ALLOWED_EMAIL_DOMAINS or domain.endswith(".iam.gserviceaccount.com"):
-                        continue
-                    file_violations.append({"file": rel, "category": "PERSONAL_EMAIL", "detail": em.group(0)[:60]})
-
-        if rel in strict_corp_prefixes or any(rel.startswith(pref) for pref in strict_corp_prefixes if pref.endswith("/")):
+            _scan_pii_and_corp(rel, pii_text, strict_corp=is_strict_corp, out_list=file_violations)
+        elif is_strict_corp:
             m_corp = _PUBLIC_STRICT_CORP_RE.search(pii_text)
             if m_corp:
                 file_violations.append({"file": rel, "category": "FORBIDDEN_CORP_OR_GRANT", "detail": m_corp.group(0)[:60]})

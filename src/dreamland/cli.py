@@ -29,6 +29,7 @@ _V2_SUBCOMMANDS = frozenset(
         "sync",
         "dock-xreal",
         "daydream",
+        "fab-drc",
     }
 )
 
@@ -1905,6 +1906,14 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_dd.add_argument("--persist-overlay", action="store_true", help="Include overlay persistence metadata")
     p_dd.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_dd.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_fab = subs.add_parser(
+        "fab-drc",
+        help="Verify PCBWay RS-274X Gerber ZIP galvanic creepage DRC, watertight STL meshes & XREAL udev unboxing kit",
+    )
+    p_fab.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_fab.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_fab.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3257,6 +3266,29 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0
+
+    if args.command == "fab-drc":
+        from dreamland.fab_compiler_drc import verify_fab_artifacts_on_disk
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        res_fab = verify_fab_artifacts_on_disk(root)
+        rendered = json.dumps(res_fab, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            g_rep = res_fab.get("gerber_report") or {}
+            drc = g_rep.get("drc") if isinstance(g_rep.get("drc"), dict) else g_rep
+            print("=" * 96)
+            print(
+                f"DREAMLAND FAB DRC v15.1 | ok={res_fab['ok']} | gerber={res_fab['gerber_zip_drc_and_creepage_verified']} "
+                f"(creepage={float(drc.get('min_galvanic_creepage_mm', 0.0)):.2f}mm, clearance={float(drc.get('min_trace_clearance_mm', 0.0)):.2f}mm) "
+                f"| stl={res_fab['stl_meshes_watertight_manifold_verified']} | udev={res_fab['xreal_udev_rules_verified']}"
+            )
+            print("=" * 96)
+        return 0 if res_fab["ok"] else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

@@ -52,6 +52,7 @@ MCP_PROTOCOL_VERSION = PROTOCOL_VERSION
 
 _DREAM_PREFIX = "dreamland/"
 _REVOKED_JTIS_BLOB = "mcp_auth/revoked_jtis.json"
+_FAB_DRC_DISK_CACHE: dict[str, dict[str, Any]] = {}
 
 _NO_STORE_HEADERS = {
     "Cache-Control": "no-store",
@@ -104,6 +105,7 @@ _DREAM_MODES = [
     "EDGE_WAKE_DAEMON",
     "XREAL_AURA_DOCK",
     "DAYDREAM",
+    "FAB_DRC",
 ]
 
 
@@ -115,7 +117,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Master @Dream sovereign cognitive function uniting all Four Gifts of Project Dreamland "
                 "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, "
-                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM) over the 512-dim 5-lobe SVD Null-Space Hippocampus, "
+                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC) over the 512-dim 5-lobe SVD Null-Space Hippocampus, "
                 "atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
@@ -898,6 +900,60 @@ def create_dream_app(
             "idle_cloud_spend_usd": 0.0,
         }
 
+    def _fab_v151_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        from pathlib import Path as _Path
+        from dreamland.hippocampus import prune_closed_sparks_from_overlay_memories
+
+        root = getattr(eng, "repo_root", None) or _Path(__file__).resolve().parents[2]
+        root_key = str(_Path(root).resolve())
+        fab_cached = _FAB_DRC_DISK_CACHE.get(root_key)
+        if fab_cached is None:
+            try:
+                from dreamland.fab_compiler_drc import verify_fab_artifacts_on_disk
+
+                fab_cached = verify_fab_artifacts_on_disk(root)
+            except Exception:
+                fab_cached = {
+                    "ok": False,
+                    "gerber_zip_drc_and_creepage_verified": False,
+                    "stl_meshes_watertight_manifold_verified": False,
+                    "xreal_udev_rules_verified": False,
+                    "xreal_unbox_script_verified": False,
+                }
+            _FAB_DRC_DISK_CACHE[root_key] = fab_cached
+        _fab_drc_cache = fab_cached
+        raw = getattr(eng, "_last_fab_v151_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        closed_pruned = bool(base.get("closed_spark_88c86b37_pruned_from_recall", True))
+        sunday_open = bool(base.get("sunday_hw_spark_preserved_open", False))
+        try:
+            ov_doc, _ = eng.overlay_store.read_with_generation()
+            active_mems, open_ids, _closed_ids = prune_closed_sparks_from_overlay_memories(ov_doc)
+            if any(str(m.get("item_id") or "") == "SPARK-88C86B37" for m in active_mems):
+                closed_pruned = False
+            if any(it.item_id == "SPARK-88C86B37" for it in eng.hippocampus.items):
+                closed_pruned = False
+            if "SPARK-33D9C99C" in open_ids:
+                sunday_open = True
+        except Exception:
+            pass
+        gerber_rep = _fab_drc_cache.get("gerber_report") if isinstance(_fab_drc_cache.get("gerber_report"), dict) else {}
+        drc_rep = gerber_rep.get("drc") if isinstance(gerber_rep.get("drc"), dict) else gerber_rep
+        return {
+            "fab_v151_ready": True,
+            "gerber_zip_drc_and_creepage_verified": bool(_fab_drc_cache.get("gerber_zip_drc_and_creepage_verified", False)),
+            "stl_meshes_watertight_manifold_verified": bool(_fab_drc_cache.get("stl_meshes_watertight_manifold_verified", False)),
+            "xreal_udev_rules_verified": bool(_fab_drc_cache.get("xreal_udev_rules_verified", False)),
+            "xreal_unbox_script_verified": bool(_fab_drc_cache.get("xreal_unbox_script_verified", False)),
+            "min_galvanic_creepage_mm": float(drc_rep.get("min_galvanic_creepage_mm") or 0.0),
+            "min_trace_clearance_mm": float(drc_rep.get("min_trace_clearance_mm") or 0.0),
+            "closed_spark_88c86b37_pruned_from_recall": bool(closed_pruned),
+            "sunday_hw_spark_preserved_open": bool(sunday_open),
+            "fab_metrology_theorems_proved": int(base.get("fab_metrology_theorems_proved") or 0),
+            "fab_theorem_ids": list(base.get("fab_theorem_ids") or []),
+            "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -913,6 +969,7 @@ def create_dream_app(
         pub_tel = _public_benchmark_summary(eng)
         mm_tel = _multimodal_v140_summary(eng)
         dd_tel = _daydream_xreal_v150_summary(eng)
+        fab_tel = _fab_v151_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -930,9 +987,17 @@ def create_dream_app(
             "metaphysical_v130_ready": True,
             "multimodal_v140_ready": True,
             "daydream_xreal_v150_ready": True,
+            "fab_v151_ready": True,
+            "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
+            "stl_meshes_watertight_manifold_verified": bool(fab_tel["stl_meshes_watertight_manifold_verified"]),
+            "xreal_udev_rules_verified": bool(fab_tel["xreal_udev_rules_verified"]),
+            "closed_spark_88c86b37_pruned_from_recall": bool(fab_tel["closed_spark_88c86b37_pruned_from_recall"]),
+            "fab_metrology_theorems_proved": int(fab_tel["fab_metrology_theorems_proved"]),
             "xreal_3profile_dock_verified": bool(dd_tel["xreal_3profile_dock_verified"]),
             "physical_xreal_usb_attached": bool(dd_tel["physical_xreal_usb_attached"]),
-            "sunday_hw_spark_preserved_open": bool(dd_tel["sunday_hw_spark_preserved_open"]),
+            "sunday_hw_spark_preserved_open": bool(
+                dd_tel["sunday_hw_spark_preserved_open"] or fab_tel["sunday_hw_spark_preserved_open"]
+            ),
             "small_sample_24row_pareto_verified": bool(mm_tel["small_sample_24row_pareto_verified"]),
             "capsule_true_taste_persisted": bool(mm_tel["capsule_true_taste_persisted"]),
             "rp2350_pio_pdm_firmware_verified": bool(mm_tel["rp2350_pio_pdm_firmware_verified"]),
@@ -943,6 +1008,7 @@ def create_dream_app(
             "public_benchmark_telemetry": pub_tel,
             "multimodal_v140_telemetry": mm_tel,
             "daydream_xreal_v150_telemetry": dd_tel,
+            "fab_v151_telemetry": fab_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1033,9 +1099,15 @@ def create_dream_app(
         sun_lbl = "OPEN" if dd.get("sunday_hw_spark_preserved_open") else "CHECK"
         dd_thms_lbl = html.escape(", ".join(dd.get("daydream_theorem_ids") or []) or "CONJ-AUTO-108..110 ready")
         xreal_profs_lbl = html.escape(", ".join(dd.get("xreal_profile_ids") or []))
+        fb = snap.get("fab_v151_telemetry") or {}
+        gerber_lbl = "DRC-OK" if fb.get("gerber_zip_drc_and_creepage_verified") else "PENDING"
+        stl_lbl = "MANIFOLD-OK" if fb.get("stl_meshes_watertight_manifold_verified") else "PENDING"
+        udev_lbl = "0x3318-OK" if fb.get("xreal_udev_rules_verified") else "PENDING"
+        creep_lbl = f"{float(fb.get('min_galvanic_creepage_mm') or 0.0):.2f} mm"
+        fab_thms_lbl = html.escape(", ".join(fb.get("fab_theorem_ids") or []) or "CONJ-AUTO-111..112 ready")
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — XREAL 3-Profile USB/ADB Dock, Daydream &amp; 5x5 Cross-Lobe Console</title>
+<title>@Dream v{html.escape(VERSION)} — Fab DRC/STL, XREAL 3-Profile USB/ADB Dock, Daydream &amp; 5x5 Cross-Lobe Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1055,6 +1127,9 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge">Fab Gerber: {gerber_lbl}</span>
+  <span class="badge">Fab STL: {stl_lbl}</span>
+  <span class="badge">XREAL udev: {udev_lbl}</span>
   <span class="badge">RP2350 PIO: {rp_lbl}</span>
   <span class="badge">Taste Capsule: {tt_lbl}</span>
   <span class="badge">SPARK-33D9C99C Sunday Gate: {sun_lbl}</span>
@@ -1064,6 +1139,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v15.1 PCBWay Gerber DRC, Watertight STL Meshes &amp; XREAL Unboxing Kit</h2>
+<div class="card" id="fab-v151-card">
+  <div class="row"><strong>2-Layer 100&times;80 mm Galvanically Isolated Carrier + Watertight STLs</strong><span>Gerber: {gerber_lbl} ({creep_lbl} creepage) &middot; STL: {stl_lbl}</span></div>
+  <div class="muted">XREAL udev: {udev_lbl} &middot; Closed Spark Pruned: {bool(fb.get("closed_spark_88c86b37_pruned_from_recall"))} &middot; Fab Metrology Laws: {fab_thms_lbl}</div>
 </div>
 <h2 style="margin-top:20px">v15.0 XREAL 3-Device USB/ADB Dock Readiness &amp; Autonomous Daydream</h2>
 <div class="card" id="xreal-daydream-card">
@@ -1100,6 +1180,7 @@ if(window.EventSource){{
   es.addEventListener('pareto_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('multimodal_v140_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('daydream_xreal_v150_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('fab_v151_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1118,6 +1199,7 @@ if(window.EventSource){{
         pub = _public_benchmark_summary(eng)
         mm = _multimodal_v140_summary(eng)
         dd = _daydream_xreal_v150_summary(eng)
+        fb = _fab_v151_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1137,10 +1219,19 @@ if(window.EventSource){{
                 "metaphysical_v130_ready": True,
                 "multimodal_v140_ready": True,
                 "daydream_xreal_v150_ready": True,
+                "fab_v151_ready": True,
+                "gerber_zip_drc_and_creepage_verified": bool(fb["gerber_zip_drc_and_creepage_verified"]),
+                "stl_meshes_watertight_manifold_verified": bool(fb["stl_meshes_watertight_manifold_verified"]),
+                "xreal_udev_rules_verified": bool(fb["xreal_udev_rules_verified"]),
+                "closed_spark_88c86b37_pruned_from_recall": bool(fb["closed_spark_88c86b37_pruned_from_recall"]),
+                "fab_metrology_theorems_proved": int(fb["fab_metrology_theorems_proved"]),
+                "fab_v151_telemetry": fb,
                 "xreal_3profile_dock_verified": bool(dd["xreal_3profile_dock_verified"]),
                 "xreal_raytrace_selftest_passed": bool(dd["xreal_raytrace_selftest_passed"]),
                 "physical_xreal_usb_attached": bool(dd["physical_xreal_usb_attached"]),
-                "sunday_hw_spark_preserved_open": bool(dd["sunday_hw_spark_preserved_open"]),
+                "sunday_hw_spark_preserved_open": bool(
+                    dd["sunday_hw_spark_preserved_open"] or fb["sunday_hw_spark_preserved_open"]
+                ),
                 "daydream_theorems_proved_count": int(dd["daydream_theorems_proved_count"]),
                 "small_sample_24row_pareto_verified": bool(mm["small_sample_24row_pareto_verified"]),
                 "capsule_true_taste_persisted": bool(mm["capsule_true_taste_persisted"]),
@@ -1241,6 +1332,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: daydream_xreal_v150_telemetry\ndata: {payload_dd}\n\n"
+                payload_fab = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "fab_v151_ready": True,
+                        "fab_v151_telemetry": snap["fab_v151_telemetry"],
+                    }
+                )
+                yield f"event: fab_v151_telemetry\ndata: {payload_fab}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:

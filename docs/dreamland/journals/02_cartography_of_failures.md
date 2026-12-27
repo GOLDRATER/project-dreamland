@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `157` · **Merkle Head:** `3f0decfa9e98ed77`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `159` · **Merkle Head:** `1eb2e585f83a1c4e`
 
 ---
 
@@ -1766,5 +1766,27 @@ Estimating Aura-vs-Beam-Pro inter-USB clock skew from a single rotation directio
 - **Metadata:** `{"description":"Co-moving Aura and Beam Pro frames satisfy conjugate similarity R_A @ R_X == R_X @ R_B with identical trace tr(R_A) == tr(R_B), NOT direct equality R_A == R_B when [R_A, R_X] != 0.","failure_mode":"SE3_HAND_EYE_NON_COMMUTATIVE_MIRAGE","proof_strategy":"SO3_NON_COMMUTATIVE_MATRIX_WITNESS","rejected_expr":"R_A == R_B","residual_id":"RES-V150-MIRAGE-SE3-DIRECT-ROTATION-EQUALITY","sha256":"3d6211c9ea6dd28b62513820dfd2dd3b04c73be44ba0451238e296aaca4e0b59","status":"REFUTED_IN_VOL_II","title":"Naive SO(3) hand-eye identity R_A == R_B fails under non-identity extrinsic rotation R_X","witness":"||R_A - R_B||_F=1.8708 > 0 while ||R_A@R_X - R_X@R_B||_F=0.00e+00, |tr diff|=0.00e+00"}`
 
 Co-moving Aura and Beam Pro frames satisfy conjugate similarity R_A @ R_X == R_X @ R_B with identical trace tr(R_A) == tr(R_B), NOT direct equality R_A == R_B when [R_A, R_X] != 0. Witness: `||R_A - R_B||_F=1.8708 > 0 while ||R_A@R_X - R_X@R_B||_F=0.00e+00, |tr diff|=0.00e+00` (`strategy=SO3_NON_COMMUTATIVE_MATRIX_WITNESS`).
+
+---
+
+### `JRN-0563` — Refuted RES-V151-MIRAGE-OPEN-MESH-ORIGIN-DEPENDENT-VOLUME (v15.1 Fabrication/Metrology Mirage)
+
+- **Cycle:** `CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING` | **Volume:** `VOL-II_FAILURES` | **Seq:** `563`
+- **Valid Time:** `2026-12-27T04:16:34Z` | **Tx Time:** `2026-12-27T04:16:34Z`
+- **Merkle Link:** `3e4826299115` → `46480b6c2215`
+- **Metadata:** `{"description":"Omitting a single boundary cap leaves unpaired half-edges (sum_f n_f * A_f != 0) so the signed tetrahedral volume sum shifts linearly with coordinate origin tz; watertight 2-manifold closure (0 open boundary edges) is necessary and sufficient for translation-invariant volume.","failure_mode":"NON_WATERTIGHT_OPEN_BOUNDARY_MIRAGE","proof_strategy":"HALF_EDGE_AND_Z3_Z3_SMT","rejected_expr":"V_tet_sum(mesh + shift) == V_tet_sum(mesh)","residual_id":"RES-V151-MIRAGE-OPEN-MESH-ORIGIN-DEPENDENT-VOLUME","sha256":"31e915822202841845f827f2af2e2bdf50ed6d2ff5efb64b82ca96f08eff9973","status":"REFUTED_IN_VOL_II","title":"Open non-watertight STL mesh yields origin-dependent volume and slicer rejection","witness":"open_box boundary_edges=4, flux_norm=12.00mm2, z3_feasible=True"}`
+
+Omitting a single boundary cap leaves unpaired half-edges (sum_f n_f * A_f != 0) so the signed tetrahedral volume sum shifts linearly with coordinate origin tz; watertight 2-manifold closure (0 open boundary edges) is necessary and sufficient for translation-invariant volume. Witness: `open_box boundary_edges=4, flux_norm=12.00mm2, z3_feasible=True` (`strategy=HALF_EDGE_AND_Z3_Z3_SMT`).
+
+---
+
+### `JRN-0564` — Refuted RES-V151-MIRAGE-2WIRE-SHARED-RETURN-SHUNT-ERROR (v15.1 Fabrication/Metrology Mirage)
+
+- **Cycle:** `CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING` | **Volume:** `VOL-II_FAILURES` | **Seq:** `564`
+- **Valid Time:** `2026-12-27T04:16:34Z` | **Tx Time:** `2026-12-27T04:16:34Z`
+- **Merkle Link:** `46480b6c2215` → `2f868f7bc7dd`
+- **Metadata:** `{"description":"Measuring motor current across a shared 2-wire return injects 2 * I_load * R_lead voltage error and couples motor ground bounce into logic ADC ground; 4-wire Kelvin differential sensing (TP_SHUNT_KELVIN_P - TP_SHUNT_KELVIN_N) across a >= 2.50mm galvanic moat cancels both.","failure_mode":"SHARED_RETURN_GROUND_LOOP_MIRAGE","proof_strategy":"Z3_SMT_Z3_SMT","rejected_expr":"v_2wire == i_load * r_shunt","residual_id":"RES-V151-MIRAGE-2WIRE-SHARED-RETURN-SHUNT-ERROR","sha256":"000c60f01fa46a337e5c6fd60c9f86e71037a77a04d34ea4e90ed07e584fcfef","status":"REFUTED_IN_VOL_II","title":"2-wire shared-return shunt measurement confounds motor load current with trace resistance","witness":"i_load=5, r_shunt=2, r_lead=1 => v_2wire=20 != v_ideal=10 (z3_feasible=True)"}`
+
+Measuring motor current across a shared 2-wire return injects 2 * I_load * R_lead voltage error and couples motor ground bounce into logic ADC ground; 4-wire Kelvin differential sensing (TP_SHUNT_KELVIN_P - TP_SHUNT_KELVIN_N) across a >= 2.50mm galvanic moat cancels both. Witness: `i_load=5, r_shunt=2, r_lead=1 => v_2wire=20 != v_ideal=10 (z3_feasible=True)` (`strategy=Z3_SMT_Z3_SMT`).
 
 ---

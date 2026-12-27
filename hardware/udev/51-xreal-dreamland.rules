@@ -1,0 +1,24 @@
+# Project Dreamland v15.1 — Linux udev rules for HW-01 XREAL USB 3.1 / ADB Bundle
+# Hardware targets:
+#   - XREAL Aura (Android XR compute puck + X1S 70-deg 6-DoF SLAM & perception + 4-mic array)
+#   - XREAL Beam Pro (50.0 mm dual-50 MP SBS stereo + Android SensorManager 6-axis IMU)
+#   - XREAL Eye (Model X7011 12 MP f/2.25 1600x1200@60fps EIS camera)
+#
+# Grants non-root desktop/plugdev sessions read/write access (uaccess + 0660) strictly
+# for TaintLevel = 3 sensory ingestion (`sensory.raw.xreal.*`). Zero PII. MIT License.
+#
+# Installation (explicit human operator step):
+#   sudo cp hardware/udev/51-xreal-dreamland.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# 1. USB device nodes for XREAL vendor ID 0x3318 (ADB, UVC, composite HID/audio)
+SUBSYSTEM=="usb", ATTR{idVendor}=="3318", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{ID_DREAMLAND_HW01}="1", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# 2. HIDRAW interfaces (MCU / IMU telemetry streams under VID 0x3318)
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3318", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{ID_DREAMLAND_HW01}="1"
+
+# 3. Video4Linux2 capture interfaces (XREAL Eye X7011 / UVC tracking cameras under VID 0x3318)
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="3318", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{ID_DREAMLAND_HW01}="1"
+
+# 4. USB tty/ACM diagnostic ports under VID 0x3318 (if exposed by compute puck)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="3318", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{ID_DREAMLAND_HW01}="1"

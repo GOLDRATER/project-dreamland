@@ -1,11 +1,11 @@
-# Project Dreamland v9.0–v15.0.1 Consolidated Research & Hardware Mirror
+# Project Dreamland v9.0–v15.1.0 Consolidated Research & Hardware Mirror
 
-- **Scope:** Standalone `project-dreamland` mirror spanning `v9.0.0` → `v10.0.0` → `v11.0.0` → `v11.1.0` → `v11.2.0` → `v12.0.0` → `v13.0.0` → `v14.0.0` → `v15.0.0` → `v15.0.1`
+- **Scope:** Standalone `project-dreamland` mirror spanning `v9.0.0` → `v10.0.0` → `v11.0.0` → `v11.1.0` → `v11.2.0` → `v12.0.0` → `v13.0.0` → `v14.0.0` → `v15.0.0` → `v15.0.1` → `v15.1.0`
 - **Privacy & Firewall:** Scrubbed — zero personal PII, addresses, Drive IDs, secrets, or external control-plane imports.
 
 ---
 
-## 1. Release Trajectory (`v9.0.0` → `v15.0.1`)
+## 1. Release Trajectory (`v9.0.0` → `v15.1.0`)
 
 | Version | Work Order | Core Milestone | New Theorems / Macros | Key Verification |
 | :--- | :--- | :--- | :--- | :--- |
@@ -18,11 +18,12 @@
 | **`v13.0.0`** | `WO-DRM-008` | `AutonomousCrossLobeSynthesizer` (`5x5` affinity/bridge-deficit tensor, alpha-renamed AST skeletons, `agenda_origin='ENDOGENOUS_CROSS_LOBE_FUNCTOR'`, `SAR`), Lobe-5 orthogonal Shannon `erank` growth (`21.24 -> 25.32`), SHA-256 verified `PublicScientificBenchmarkObservatory` (NIST StRD Wampler/Norris/Hahn1 + OLS conditioning trap refutation, EuRoC 6-DoF SE(3) quaternion/baseline, Feynman thin-lens/Doppler, 3 non-stationary decoys), `public:*` presets on `dream_open_collider`, `5x5` console SSE | `CONJ-AUTO-102..104`, `MOP_78..79` | `531` Merkle entries, `340` fast (`13.06s`) / `44` deep (`41.18s`), `12/12` predicates, Cloud Run `dream-mcp-cortex-00011-c8d`, inline receipt `5,376 B` |
 | **`v14.0.0`** | `WO-DRM-009` | Small-sample (`N=14..40`) K-fold OOF Pareto Ville calibration (Q75+LTS RANSAC, `10/10` 24-row 2-spike seeds, `16/16` short decoys abstained), true 4-axis `theorem_taste_index` capsule persistence + boundary-aware recall hot-reload, cycle-accurate `RP2350` 3-lane PIO 5-mic PDM firmware (`3.072 MHz -> 96 kHz`, `0`-cycle skew, `JRN-0054` closed), `$0.00`-idle `SurpriseGatedEdgeWakeDaemon`, and `MultiModalCrossOrganDiscrepancyHunter` (`HW-01` + `HW-02D` + `HW-03`) | `CONJ-AUTO-105..107`, `MOP_80..81` | `542` Merkle entries, `355` fast (`14.28s`) / `50` deep (`71.52s`), `13/13` predicates, Cloud Run `dream-mcp-cortex-00012-jmz`, inline receipt `2,923 B` |
 | **`v15.0.0`** | `WO-DRM-010` | Active Pre-Embodiment Vigilance: 3-profile `XRealAuraDock` (`AURA_COMPUTE_PUCK_ADB`, `BEAM_PRO_50MM_DUAL50MP_ADB`, `XREAL_EYE_X7011_PROBE` + pure-NumPy 2D ZNCC parabolic sub-pixel stereo + `JRN-0544` `SE(3)` hand-eye & bidirectional clock skew + ray-traced calibration self-test), `AutonomousDaydreamEngine` (`top_underbridged_pairs` + live Linux host cache/scheduler physics + `TW_1` quiescence), `JRN-0543`/`JRN-0544` assimilation preserving `SPARK-33D9C99C` & `SPARK-A9DCFC70` OPEN, zero-refresh `@Dream` routing (`TRANSDUCER_DOCK` & `PLAY`) + `/console` readiness panel | `CONJ-AUTO-108..110`, `MOP_82..84` | `555` Merkle entries, `374` fast (`13.33s`) / `56` deep (`37.46s`), `14/14` predicates, `total_theorems=110`, Cloud Run `dream-mcp-cortex-00014-wkx` |
-| **`v15.0.1`** | `WO-DRM-011` | Cloud Run gVisor `DAYDREAM` HTTP 500 hotfix (`_safe_clock_ns` + proportional Kalman-Joseph Pareto noise scaling across `host_scale in [0.2, 4.0]`), strict zero-write dry-run overlay discipline on `DAYDREAM` & `PLAY` (`persist_overlay=False` / `auto_commit_overlay=False`), authoritative 16-digit GCS `get_blob_metadata` & idempotent `RECONCILE_INDEX` across `WO-DRM-001..011`, `JRN-0556` assimilation closing diagnostic `SPARK-88C86B37` while preserving `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` OPEN, MIT `LICENSE` + public `README.md` + full git-tracked PII/firewall scrub | Hotfix (`CONJ-AUTO-01..110`, `PLAN-71`) | Hermetic `/tmp` no-`docs/` HTTP 200 verified, fast `>= 380` (`<= 15.0s`), deep `>= 58` (`<= 120.0s`), `14/14` predicates, live Cloud Run `DAYDREAM` & `PLAY` HTTP 200 with zero overlay mutation |
+| **`v15.0.1`** | `WO-DRM-011` | Cloud Run gVisor `DAYDREAM` HTTP 500 hotfix (`_safe_clock_ns` + proportional Kalman-Joseph Pareto noise scaling across `host_scale in [0.2, 4.0]`), strict zero-write dry-run overlay discipline on `DAYDREAM` & `PLAY` (`persist_overlay=False` / `auto_commit_overlay=False`), authoritative 16-digit GCS `get_blob_metadata` & idempotent `RECONCILE_INDEX` across `WO-DRM-001..011`, `JRN-0556` assimilation closing diagnostic `SPARK-88C86B37` while preserving `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` OPEN, MIT `LICENSE` + public `README.md` + full git-tracked PII/firewall scrub | Hotfix (`CONJ-AUTO-01..110`, `PLAN-71`) | `561` Merkle entries, `382` fast (`13.33s`) / `58` deep (`21.45s`), `14/14` predicates, Cloud Run `dream-mcp-cortex-00015-9hm` |
+| **`v15.1.0`** | `WO-DRM-012` | Upload-ready deterministic PCBWay 2-layer `100.0x80.0 mm` RS-274X Gerber/Excellon ZIP (`dreamland_drp_hil_carrier_revA_gerbers.zip`, `6.02 mm >= 2.50 mm` galvanic creepage moat, `0.80 mm >= 0.25 mm` trace clearance, `'SPONSORED BY PCBWAY.COM'`, 6 `2P0X1` PMEL test loops), watertight 2-manifold STLs (`hw03_pendulum_sled.stl` `1,000` tris / `275,628.48 mm^3`, `hw02d_tetra_4plus1_mic_spider.stl` `364` tris / `20,612.33 mm^3` / `L=80.0 mm`), XREAL `VID 0x3318` `udev` + `scripts/unbox_xreal_dock.sh`, closed `SPARK-88C86B37` recall pruning, `NOTEBOOK_V9_TO_V151_OMNIBUS.md`, `FAB_DRC` mode + `dreamland fab-drc` CLI | `CONJ-AUTO-111..112`, `MOP_85..86`, `PLAN-72` | `570` Merkle entries, fast `>= 390` (`<= 15.0s`), deep `>= 60` (`<= 120.0s`), `14/14` predicates, `total_theorems=112`, `.zip`/`.stl` scrubbed `0` violations |
 
 ---
 
-## 2. Theorem Registry Summary (`CONJ-AUTO-89..110`)
+## 2. Theorem Registry Summary (`CONJ-AUTO-89..112`)
 
 - **`CONJ-AUTO-89` (`v10.0`):** Rational Keplerian central-force angular momentum conservation over `Q(t)` with pole safety.
 - **`CONJ-AUTO-90` (`v10.0`):** Asymmetric Euler top Cayley-`SO(3)` Casimir norm conservation over `Q(ux, uy, uz, l0x, l0y, l0z)`.
@@ -46,16 +47,18 @@
 - **`CONJ-AUTO-108` (`v15.0`, Endogenous Daydream):** Projective 4-point perspective-inversion cross-ratio invariance (`((f/z1 - f/z3)*(f/z2 - f/z4)) / ((f/z1 - f/z4)*(f/z2 - f/z3)) == DD_cr_num/DD_cr_den`, `Q(f, z1, z2, z3, z4)` + Z3, `taste >= 0.76`).
 - **`CONJ-AUTO-109` (`v15.0`, Endogenous Daydream / `JRN-0544`):** `SE(3)` hand-eye Cayley norm & bidirectional motion-reversal inter-USB clock-skew cancellation (`(DD_bidir_diff(b0, omega, dt) * SO3_cayley_den) / (2*omega*SO3_cayley_den) == dt`, `Q` + Z3 + `MatrixLieProofVerifier`, `taste >= 0.85`).
 - **`CONJ-AUTO-110` (`v15.0`, Endogenous Daydream / Host Linux):** Discrete-time predict-update Kalman Joseph-Riccati Fisher precision additivity (`DD_joseph_num / DD_kalman_sum^2 == DD_kalman_prod / DD_kalman_sum`, `Q(p_prior, q_proc, r_meas)` + Z3, `taste >= 0.72`).
+- **`CONJ-AUTO-111` (`v15.1`, Fabrication Metrology):** Closed 2-manifold polyhedral divergence translation-invariance law (`FAB_closed_flux_ratio_num(dx, dy, dz, tx, ty, tz) / (dx + dy + dz) == FAB_box_vol6(dx, dy, dz)`, `Q(dx, dy, dz, tx, ty, tz)` + Z3, `taste = 0.8785`, `MOP_85`).
+- **`CONJ-AUTO-112` (`v15.1`, Fabrication Metrology):** 4-wire Kelvin differential shunt parasitic-resistance & motor-return ground-bounce rejection law (`FAB_kelvin_r_est_num(i_load, r_shunt, r_lead_n, v_gnd, r_in) / (i_load * r_in) == r_shunt`, `Q(i_load, r_shunt, r_lead_n, v_gnd, r_in)` + Z3, `taste = 0.7762`, `MOP_86`).
 
 ---
 
 ## 3. Hardware Roadmap Mirror (`HW-LOG-001`)
 
-- **Owned / Inbound Primary Optical-Inertial-Acoustic Bundle (`HW-01`):** XREAL Aura + Beam Pro (`50.0 mm` SBS) + Eye (`X7011`) backed by 3-profile `XRealAuraDock` (`physical_xreal_usb_attached == false` until physically docked; `PLAN-59` in `QUARANTINED_EMPIRICAL`, `SPARK-A9DCFC70` OPEN).
+- **Owned / Inbound Primary Optical-Inertial-Acoustic Bundle (`HW-01`):** XREAL Aura + Beam Pro (`50.0 mm` SBS) + Eye (`X7011`) backed by 3-profile `XRealAuraDock` + Linux `VID 0x3318` `udev` rules & `scripts/unbox_xreal_dock.sh` (`physical_xreal_usb_attached == false` until physically docked; `PLAN-59` in `QUARANTINED_EMPIRICAL`, `SPARK-A9DCFC70` OPEN).
 - **Tier A (`$0.00` out-of-pocket, `SPARK-33D9C99C` OPEN for Sunday 2026-12-27 gate):**
   - Hackster / Renesas / Arduino **"Emotion in Motion"** UNO R4 WiFi seeding (`HW-02A`, `HW-03A`, `HW-02`, deadline **January 10, 2027**).
   - **element14 RoadTest Open Call (`<= $175`) & Infineon Sample Evaluation** (`HW-02D` `KIT_IM72D128V01_FLEX` / `KITIM72D128V01FLEXTOBO1` 5-flex PDM array, `72 dB(A) SNR`, `128 dB SPL AOP`, `1.62–3.6 V VDD`).
-  - **PCBWay Open-Source Sponsorship** (`HW-03` 2-layer opto-isolated PCB + OpenSCAD frame, and `HW-02D` `tetra_4plus1_mic_spider.scad` 3D print).
+  - **PCBWay Open-Source Sponsorship** (upload-ready `hardware/gerbers/dreamland_drp_hil_carrier_revA_gerbers.zip` + watertight `hardware/stl/{hw03_pendulum_sled,hw02d_tetra_4plus1_mic_spider}.stl`).
   - **element14 RoadTests** (`HW-02`, `HW-05` evaluation kits) & **Hackster Holidays / Junk Drawer** (`HW-02A`, `HW-03`, deadline **January 10, 2027**).
 - **Tier B (Human Allocation Review Log):** `REV-HW01-XREAL-USB` (`QUARANTINED_EMPIRICAL`), `REV-HW02D-JRN0054` (firmware closed via `firmware/rp2350_tetra_pdm_bridge/`), `REV-HW03-BENCH`, `REV-HW04-PLAN59` (`QUARANTINED_EMPIRICAL`), and `REV-HW05-ISO` (`DEFERRED_0USD`).
 
@@ -63,13 +66,12 @@
 
 ## 4. Key Architectural Invariants
 
-1. **Zero Hardcoded Target Formulas (`ENR == 1.0000`, `SAR == 1.0`):** Every law in `CONJ-AUTO-89..110`, all `7/7` public benchmarks, ray-traced XREAL stereo calibration, and all 24-row 2-spike multi-modal/Daydream streams are discovered/verified blindly without hardcoded target discovery equations.
+1. **Zero Hardcoded Target Formulas (`ENR == 1.0000`, `SAR == 1.0`):** Every law in `CONJ-AUTO-89..112`, all `7/7` public benchmarks, ray-traced XREAL stereo calibration, and all 24-row 2-spike multi-modal/Daydream/fabrication streams are discovered/verified blindly without hardcoded target discovery equations.
 2. **Noise Abstention (`spurious_noise_laws_admitted == 0`):** Hash/PRNG, chaotic logistic, Brownian, colored AR(1), ARMA(2,1), quantized random-walk, impulse-spike, GARCH heteroscedastic, and short `N=14..30` noise decoys are all rejected.
 3. **Dual-Certificate Biba Separation (`TaintLevel 3 -> 1 -> 0`):** Empirical Pareto manifolds remain at `TaintLevel = 1` (`EMPIRICAL_PARETO_MANIFOLD`), while only lattice-snapped algebraic/conservative backbones certified universally over `Q(x) + Z3` promote to `TaintLevel = 0`.
-4. **True Multi-Axis Capsule Taste & Hot-Reload:** `latest_capsule.json` persists full 4-axis `theorem_taste_index` across `CONJ-AUTO-01..110+`, refreshing warm Cloud Run containers in-place whenever GCS blob generations advance.
-5. **Honest Pre-Embodiment Vigilance & Open Spark Preservation:** `physical_xreal_usb_attached` remains honestly `false` when no physical USB device is plugged in (`PLAN-59` in `QUARANTINED_EMPIRICAL`); `preserve_open_spark_ids` keeps `SPARK-33D9C99C`, `SPARK-A9DCFC70`, and newly self-planted sparks `INCUBATING`.
-6. **Physical Safety Envelope (`HW-03` / `HW-02D`):** Bounded torque (`|u_pwm| <= 0.65`), angular-rate cutoff (`|omega_rad_s| <= 18.0`), monotonic frame sequence IDs, `<= 100 ms` deadman watchdog auto-coast-to-zero, and `0`-cycle 3-lane PIO PDM skew.
-7. **Compact Bus Receipts (`<= 24,576 B`):** `DreamWorkOrderBus` enforces `MAX_COMPLETION_RECEIPT_BYTES = 24_576` on inline completion receipts while archiving full snapshots to immutable GCS sidecars.
-8. **Zero Idle Cloud Spend (`$0.00`):** `dream-mcp-cortex` scales to zero (`2 vCPU / 2 GiB / 300s / --min-instances=0`), and both `SurpriseGatedEdgeWakeDaemon` and `AutonomousDaydreamEngine` (`TW_1` saturation) consume `$0.00` idle spend.
+4. **True Multi-Axis Capsule Taste, Hot-Reload & Closed-Spark Hygiene:** `latest_capsule.json` persists full 4-axis `theorem_taste_index` across `CONJ-AUTO-01..112+`, refreshes warm Cloud Run containers in-place on GCS generation advances, and prunes closed `SPARK-88C86B37` from recall while preserving `SPARK-33D9C99C`, `SPARK-A9DCFC70`, and `SPARK-69284AA7` OPEN.
+5. **Upload-Ready Fabrication & Galvanic Isolation Envelope:** Deterministic Gerber ZIP (`6.02 mm >= 2.50 mm` creepage moat, `0.80 mm >= 0.25 mm` trace clearance, `0` shorts, `'SPONSORED BY PCBWAY.COM'`, 6 `2P0X1` PMEL test points), watertight 2-manifold STL meshes (`0` boundary/non-manifold edges), and `<= 100 ms` deadman watchdog safety hypervisor.
+6. **Compact Bus Receipts (`<= 24,576 B`) & One-Paste Omnibus:** `DreamWorkOrderBus` enforces `MAX_COMPLETION_RECEIPT_BYTES = 24_576` with reconciled 16-digit GCS generations; `docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md` provides one-paste archival continuity from `JRN-0459` through `v15.1.0`.
+7. **Zero Idle Cloud Spend (`$0.00`):** `dream-mcp-cortex` scales to zero (`2 vCPU / 2 GiB / 300s / --min-instances=0`), and both `SurpriseGatedEdgeWakeDaemon` and `AutonomousDaydreamEngine` (`TW_1` saturation) consume `$0.00` idle spend.
 
 

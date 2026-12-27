@@ -449,6 +449,32 @@ def drain_and_reanchor_overlay_doc(
         )
     else:
         out["open_sparks_count"] = count_open_sparks(out)
+
+    # Prune closed/assimilated sparks from recall overlay_memories while retaining historical record in sparks (zero deletes)
+    closed_recall_statuses = CLOSED_SPARK_STATUSES | {"ASSIMILATED"}
+    closed_spark_ids: set[str] = set()
+    raw_sp_final = out.get("sparks")
+    if isinstance(raw_sp_final, list):
+        for sp in raw_sp_final:
+            if isinstance(sp, Mapping):
+                sid = str(sp.get("spark_id") or "").strip()
+                st = str(sp.get("status") or "").strip().upper()
+                if sid and st in closed_recall_statuses:
+                    closed_spark_ids.add(sid)
+    elif isinstance(raw_sp_final, Mapping):
+        for key, sp in raw_sp_final.items():
+            if isinstance(sp, Mapping):
+                sid = str(sp.get("spark_id") or key).strip()
+                st = str(sp.get("status") or "").strip().upper()
+                if sid and st in closed_recall_statuses:
+                    closed_spark_ids.add(sid)
+    if isinstance(out.get("overlay_memories"), list) and closed_spark_ids:
+        out["overlay_memories"] = [
+            m
+            for m in out["overlay_memories"]
+            if not (isinstance(m, Mapping) and str(m.get("item_id") or "").strip() in closed_spark_ids)
+        ]
+
     assert_no_nan_or_inf(out)
     scrub_payload(out)
     return out

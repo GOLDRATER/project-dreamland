@@ -1466,6 +1466,52 @@ class HippocampusDreamSynthesizer:
 # ---------------------------------------------------------------------------
 
 
+PRUNED_RECALL_SPARK_STATUSES: frozenset[str] = frozenset({"CONSOLIDATED", "RESOLVED", "CLOSED", "ASSIMILATED"})
+
+
+def prune_closed_sparks_from_overlay_memories(
+    overlay_doc: Mapping[str, Any] | None,
+) -> tuple[list[dict[str, Any]], list[str], list[str]]:
+    """Filter closed/assimilated sparks out of recall memories while preserving open sparks.
+
+    Returns ``(active_overlay_memories, active_open_spark_ids, pruned_closed_spark_ids)``.
+    """
+    if not isinstance(overlay_doc, Mapping):
+        return [], [], []
+    raw_sparks = overlay_doc.get("sparks")
+    sparks_list: list[Mapping[str, Any]] = []
+    if isinstance(raw_sparks, list):
+        sparks_list = [s for s in raw_sparks if isinstance(s, Mapping)]
+    elif isinstance(raw_sparks, Mapping):
+        for k, v in raw_sparks.items():
+            if isinstance(v, Mapping):
+                s_copy = dict(v)
+                s_copy.setdefault("spark_id", str(k))
+                sparks_list.append(s_copy)
+
+    closed_ids: set[str] = set()
+    open_ids: set[str] = set()
+    for sp in sparks_list:
+        sid = str(sp.get("spark_id") or "").strip()
+        if not sid:
+            continue
+        st = str(sp.get("status") or "INCUBATING").strip().upper()
+        if st in PRUNED_RECALL_SPARK_STATUSES:
+            closed_ids.add(sid)
+        else:
+            open_ids.add(sid)
+
+    active_mems: list[dict[str, Any]] = []
+    for raw_m in overlay_doc.get("overlay_memories") or []:
+        if not isinstance(raw_m, Mapping):
+            continue
+        mid = str(raw_m.get("item_id") or "").strip()
+        if mid and mid in closed_ids:
+            continue
+        active_mems.append(dict(raw_m))
+    return active_mems, sorted(open_ids), sorted(closed_ids)
+
+
 @dataclass(frozen=True)
 class WakeIntuitionCapsule:
     """Hash-chained waking intuition brief projected through SVD-compressed null-space eigen-modes."""
@@ -1489,6 +1535,8 @@ class WakeIntuitionCapsule:
     cortical_5_lobe_atlas: dict[str, Any] | None = None
     exogenous_theorem_index: list[dict[str, Any]] | None = None
     theorem_taste_index: dict[str, dict[str, Any]] | None = None
+    active_open_spark_ids: list[str] | None = None
+    pruned_closed_spark_ids: list[str] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -2260,6 +2308,7 @@ class EpistemicHippocampusBridge:
         posterior_sigma2_overrides: Mapping[str, float] | None = None,
         calibrated_at_utc: str | None = None,
         autonomy_scorecard_summary: Mapping[str, Any] | None = None,
+        live_overlay_doc: Mapping[str, Any] | None = None,
         capsule_path: str | Path | None = None,
         brief_path: str | Path | None = None,
     ) -> dict[str, Any]:
@@ -2304,6 +2353,13 @@ class EpistemicHippocampusBridge:
         top_analogies = analogies[: max(1, int(top_k))]
 
         # (b) Applicable callable runtime meta-operators
+        if len(self._op_feats) != len(self.operators):
+            self._op_feats = [
+                _encode_structural_features(
+                    f"{op.get('operator_id', '')} {op.get('registered_concept_id', '')} {op.get('title', '')}"
+                )
+                for op in self.operators
+            ]
         op_hits: list[dict[str, Any]] = []
         for idx, op in enumerate(self.operators):
             score = max(0.0, float(np.dot(self._op_feats[idx], q_feat)))
@@ -2436,6 +2492,11 @@ class EpistemicHippocampusBridge:
                         "sha12": str(t.sha256)[:12],
                     }
                 )
+        _ov_active_mems, active_open_spark_ids, pruned_closed_spark_ids = (
+            prune_closed_sparks_from_overlay_memories(live_overlay_doc)
+            if live_overlay_doc is not None
+            else ([], [], [])
+        )
         capsule = WakeIntuitionCapsule(
             schema="goldrater.dreamland.wake_intuition_capsule.v1",
             generated_at_utc=_utc_now_iso(),
@@ -2456,6 +2517,8 @@ class EpistemicHippocampusBridge:
             cortical_5_lobe_atlas=dict(eff_atlas) if isinstance(eff_atlas, Mapping) else None,
             exogenous_theorem_index=exogenous_index,
             theorem_taste_index=theorem_taste_index,
+            active_open_spark_ids=active_open_spark_ids if live_overlay_doc is not None else None,
+            pruned_closed_spark_ids=pruned_closed_spark_ids if live_overlay_doc is not None else None,
         ).to_dict()
         assert_no_nan_or_inf(capsule)
         scrub_payload(capsule)
@@ -2521,6 +2584,13 @@ class EpistemicHippocampusBridge:
                         "key_perp": [float(x) for x in self._thm_keys_perp[idx].tolist()],
                     }
                 )
+            if len(self._op_feats) != len(self.operators):
+                self._op_feats = [
+                    _encode_structural_features(
+                        f"{op.get('operator_id', '')} {op.get('registered_concept_id', '')} {op.get('title', '')}"
+                    )
+                    for op in self.operators
+                ]
             operator_index: list[dict[str, Any]] = [
                 {
                     "operator_id": str(op["operator_id"]),
@@ -2867,9 +2937,10 @@ def project_hippocampus_query_from_sidecars(
     if isinstance(live_overlay_doc, Mapping):
         from dreamland.sovereign_play import CLOSED_SPARK_STATUSES, count_open_sparks
 
-        ov_memories = [
-            dict(m) for m in (live_overlay_doc.get("overlay_memories") or []) if isinstance(m, Mapping)
-        ]
+        ov_memories, active_open_spark_ids, pruned_closed_spark_ids = prune_closed_sparks_from_overlay_memories(
+            live_overlay_doc
+        )
+        closed_spark_set = set(pruned_closed_spark_ids)
         ov_chronicle = [
             dict(e) for e in (live_overlay_doc.get("chronicle_entries") or []) if isinstance(e, Mapping)
         ]
@@ -2893,6 +2964,8 @@ def project_hippocampus_query_from_sidecars(
         overlay_matches: list[dict[str, Any]] = []
         for mem in ov_memories:
             mid = str(mem.get("item_id") or "")
+            if mid and mid in closed_spark_set:
+                continue
             if mid:
                 unique_live_ids.add(mid)
             m_text = f"{mid} {mem.get('expression', '')} {mem.get('summary', '')}"
@@ -2913,7 +2986,7 @@ def project_hippocampus_query_from_sidecars(
             )
         for sp in sparks_list:
             sid = str(sp.get("spark_id") or "")
-            if sid:
+            if sid and sid not in closed_spark_set:
                 unique_live_ids.add(sid)
         overlay_matches.sort(key=lambda r: (-float(r["resonance_score"]), r["item_id"]))
         merged_rank = min(max(1, d_in - d_core), base_rank + len(unique_live_ids))
@@ -2930,6 +3003,8 @@ def project_hippocampus_query_from_sidecars(
             "overlay_memories_count": len(ov_memories),
             "open_sparks_count": open_sparks,
             "consolidated_sparks_count": consolidated_sparks,
+            "active_open_spark_ids": active_open_spark_ids,
+            "pruned_closed_spark_ids": pruned_closed_spark_ids,
             "merged_effective_svd_rank": merged_rank,
             "top_overlay_matches": overlay_matches[:k_limit],
         }

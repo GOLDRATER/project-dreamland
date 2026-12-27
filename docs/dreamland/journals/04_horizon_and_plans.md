@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `210` · **Merkle Head:** `3f0decfa9e98ed77`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `213` · **Merkle Head:** `1eb2e585f83a1c4e`
 
 ---
 
@@ -2313,5 +2313,38 @@ Status `ACTIVE` for `PLAN-71_CLOUDRUN_GVISOR_DAYDREAM_AND_GCS_GEN_HOTFIX_V1501` 
 - **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-71_CLOUDRUN_GVISOR_DAYDREAM_AND_GCS_GEN_HOTFIX_V1501","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
 
 Status `FULFILLED` for `PLAN-71_CLOUDRUN_GVISOR_DAYDREAM_AND_GCS_GEN_HOTFIX_V1501` (`ENR=1.0000`, `daydream_http200=True`, `play_daydream_http200=True`, `dry_run_zero_overlay=True`, `gcs_16digit_index_reconciled=True`, `public_scrub=True`, `PLAN-59` preserved in `QUARANTINED_EMPIRICAL`, `$0.00` idle spend).
+
+---
+
+### `JRN-0567` — PROPOSED — PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151
+
+- **Cycle:** `CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `567`
+- **Valid Time:** `2026-12-27T04:16:34Z` | **Tx Time:** `2026-12-27T04:16:34Z`
+- **Merkle Link:** `812ae600eae0` → `4ac4bd299d2c`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151` (`ENR=1.0000`, `gerber_drc=True`, `creepage=6.02mm`, `stl_watertight=True`, `fab_laws=2`, `spurious=0`, `SPARK-88C86B37` pruned from recall, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` preserved OPEN, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0568` — ACTIVE — PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151
+
+- **Cycle:** `CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `568`
+- **Valid Time:** `2026-12-27T04:16:34Z` | **Tx Time:** `2026-12-27T04:16:34Z`
+- **Merkle Link:** `4ac4bd299d2c` → `dfd1f8190957`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151` (`ENR=1.0000`, `gerber_drc=True`, `creepage=6.02mm`, `stl_watertight=True`, `fab_laws=2`, `spurious=0`, `SPARK-88C86B37` pruned from recall, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` preserved OPEN, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0569` — FULFILLED — PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151
+
+- **Cycle:** `CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `569`
+- **Valid Time:** `2026-12-27T04:16:34Z` | **Tx Time:** `2026-12-27T04:16:34Z`
+- **Merkle Link:** `dfd1f8190957` → `3d5575142eab`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151` (`ENR=1.0000`, `gerber_drc=True`, `creepage=6.02mm`, `stl_watertight=True`, `fab_laws=2`, `spurious=0`, `SPARK-88C86B37` pruned from recall, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` preserved OPEN, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
 
 ---

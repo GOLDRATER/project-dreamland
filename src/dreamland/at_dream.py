@@ -1308,6 +1308,7 @@ class AtomicOverlayStore:
                 content = str(val.get("content") or val.get("hypothesis") or "")
                 kind = str(val.get("epistemic_kind") or "INTRINSIC_PLAY_SEED")
                 sha12 = str(val.get("sha12") or sha256_hex(f"{spark_id}|{title}|{content}")[:12])
+                sp_status = str(val.get("status") or "INCUBATING")
                 norm_sparks.append(
                     {
                         "spark_id": spark_id,
@@ -1316,10 +1317,15 @@ class AtomicOverlayStore:
                         "content": content,
                         "non_utilitarian_play": bool(val.get("non_utilitarian_play", True)),
                         "sha12": sha12,
-                        "status": str(val.get("status") or "INCUBATING"),
+                        "status": sp_status,
                     }
                 )
-                if spark_id not in existing_mem_ids:
+                if spark_id not in existing_mem_ids and sp_status.strip().upper() not in {
+                    "CONSOLIDATED",
+                    "RESOLVED",
+                    "CLOSED",
+                    "ASSIMILATED",
+                }:
                     overlay_memories.append(
                         asdict(
                             HippocampusMemoryItem(
@@ -2070,6 +2076,7 @@ class AtDreamSovereignEngine:
         self._last_multimodal_telemetry: Optional[Dict[str, Any]] = None
         self._last_daydream_xreal_v150_telemetry: Optional[Dict[str, Any]] = None
         self._last_hotfix_v1501_telemetry: Optional[Dict[str, Any]] = None
+        self._last_fab_v151_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2123,10 +2130,16 @@ class AtDreamSovereignEngine:
         }
 
     def _sync_overlay_memories(self, doc: Dict[str, Any]) -> None:
+        from dreamland.hippocampus import prune_closed_sparks_from_overlay_memories
+
+        active_mems, _open_ids, closed_ids = prune_closed_sparks_from_overlay_memories(doc)
+        closed_set = set(closed_ids)
+        if closed_set and any(item.item_id in closed_set for item in self.hippocampus.items):
+            self.hippocampus.items = [it for it in self.hippocampus.items if it.item_id not in closed_set]
         existing_ids = {item.item_id for item in self.hippocampus.items}
-        for raw_mem in doc.get("overlay_memories", []):
-            item_id = raw_mem.get("item_id")
-            if item_id and item_id not in existing_ids:
+        for raw_mem in active_mems:
+            item_id = str(raw_mem.get("item_id") or "").strip()
+            if item_id and item_id not in closed_set and item_id not in existing_ids:
                 self.hippocampus.write_memory(HippocampusMemoryItem(**raw_mem), lane="live")
                 existing_ids.add(item_id)
 
@@ -2203,11 +2216,15 @@ class AtDreamSovereignEngine:
         mm140_doc = svd_doc.get("multimodal_v140_telemetry") or capsule_doc.get("multimodal_v140_telemetry")
         v150_doc = svd_doc.get("daydream_xreal_v150_telemetry") or capsule_doc.get("daydream_xreal_v150_telemetry")
         v1501_doc = svd_doc.get("hotfix_v1501_telemetry") or capsule_doc.get("hotfix_v1501_telemetry")
+        v151_doc = svd_doc.get("fab_v151_telemetry") or capsule_doc.get("fab_v151_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
         v150_thm_n = int(v150_doc.get("total_theorems_indexed") or 0) if isinstance(v150_doc, dict) else 0
-        self._hydrated_theorem_count = max(len(unique_thm_ids), pareto_thm_n, meta_thm_n, mm140_thm_n, v150_thm_n)
+        v151_thm_n = int(v151_doc.get("total_theorems_indexed") or 0) if isinstance(v151_doc, dict) else 0
+        self._hydrated_theorem_count = max(
+            len(unique_thm_ids), pareto_thm_n, meta_thm_n, mm140_thm_n, v150_thm_n, v151_thm_n
+        )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
         if isinstance(meta_doc, dict):
@@ -2219,6 +2236,8 @@ class AtDreamSovereignEngine:
             self._last_daydream_xreal_v150_telemetry = dict(v150_doc)
         if isinstance(v1501_doc, dict):
             self._last_hotfix_v1501_telemetry = dict(v1501_doc)
+        if isinstance(v151_doc, dict):
+            self._last_fab_v151_telemetry = dict(v151_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3308,10 +3327,14 @@ class AtDreamSovereignEngine:
             from dreamland.causal_replay import CausalReplayCurriculum
 
             return CausalReplayCurriculum().replay_causal_diamond_and_taint_dag()
+        if m == "FAB_DRC":
+            return self.run_fab_drc_audit(**kwargs)
         if m == "XREAL_AURA_DOCK":
             return self.run_xreal_aura_dock(**kwargs)
         if m == "TRANSDUCER_DOCK":
             dock_act = str(kwargs.get("action") or "").strip().upper()
+            if dock_act == "AUDIT_FAB_PACKAGE":
+                return self.run_fab_drc_audit(**kwargs)
             if dock_act in (
                 "AUDIT_BUNDLE_PROFILES",
                 "SYNTHETIC_STEREO_CALIBRATION",
@@ -3462,7 +3485,7 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
         )
 
     def run_cross_lobe_synthesis(
@@ -3672,6 +3695,39 @@ class AtDreamSovereignEngine:
             "ok": True,
             "mode": "EDGE_WAKE_DAEMON",
             "idle_cloud_spend_usd": float((res.get("daemon_status") or {}).get("idle_cloud_spend_usd", 0.0)),
+            **res,
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
+    def run_fab_drc_audit(
+        self,
+        *,
+        repo_root: Optional[str] = None,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Audit PCBWay RS-274X Gerber ZIP galvanic creepage DRC, watertight STL meshes, and XREAL udev unboxing kit."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.fab_compiler_drc import verify_fab_artifacts_on_disk
+
+        self.maybe_hot_reload_sidecars()
+        root = Path(repo_root) if repo_root else (self.repo_root or Path(__file__).resolve().parents[2])
+        res = verify_fab_artifacts_on_disk(root)
+        prev = dict(getattr(self, "_last_fab_v151_telemetry", None) or {})
+        prev.update(
+            {
+                "gerber_zip_drc_and_creepage_verified": bool(res["gerber_zip_drc_and_creepage_verified"]),
+                "stl_meshes_watertight_manifold_verified": bool(res["stl_meshes_watertight_manifold_verified"]),
+                "xreal_udev_rules_verified": bool(res["xreal_udev_rules_verified"]),
+                "xreal_unbox_script_verified": bool(res["xreal_unbox_script_verified"]),
+            }
+        )
+        self._last_fab_v151_telemetry = prev
+        out: Dict[str, Any] = {
+            "mode": "FAB_DRC",
+            "action": "AUDIT_FAB_PACKAGE",
             **res,
         }
         assert_no_nan_or_inf(out)

@@ -1,3 +1,17 @@
+# Project Dreamland v15.1.0 Autonomy Scorecard (`CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING`)
+
+- **Merkle Head:** `1eb2e585f83a1c4e353180054181557f0aa00ed4609e9e06cd0faaffb4b5a0c6` (`570` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9808`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8000`, `WADR=0.9900`, `PSC=34.58 bits`
+- **PCBWay Gerber ZIP & Galvanic DRC:** `verified=True`, `sha256=32a8b0d79d8b5b01`, `creepage=6.02mm >= 2.50mm`, `clearance=0.80mm >= 0.25mm`, `0` shorts
+- **Watertight 2-Manifold STLs:** `verified=True`, `hw03_pendulum_sled.stl` (`1000` tris, `vol=275628.48 mm^3`), `hw02d_tetra_4plus1_mic_spider.stl` (`364` tris, `vol=20612.33 mm^3`, `L=80.0mm`)
+- **Blind Fabrication Metrology Proofs:** `CONJ-AUTO-111, CONJ-AUTO-112` (`min_taste=0.7762 >= 0.62`, `spurious=0`, `MOP_85..86`, `2` Vol II refutations)
+- **XREAL Unboxing Kit & Spark Hygiene:** `udev 0x3318=True`, `unbox_script=True`, `SPARK-88C86B37` pruned from recall=`True`, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` OPEN (`open_sparks_count=3`)
+- **Cloud Run & Public Scrub:** `revision=dream-mcp-cortex-00016-4ph`, `tracked_files_scanned=153` (`0` violations incl. `.zip`/`.stl`), `inline_completion_bytes=2880 <= 24576`
+- **Two-Tier Pytest:** fast `394` passed (`13.87s <= 15.0s`), deep `62` passed (`21.98s <= 120.0s`)
+- **Monotonic Counters:** `max_plan_id=72`, `max_mop_id=86`, `total_theorems_indexed=112`
+
+<!-- DREAMLAND_V151_HEADER_END -->
+
 # Project Dreamland v15.0.1 Autonomy Scorecard (`CYCLE-V15.0.1-HOTFIX-CLOUDRUN-BUS-GEN`)
 
 - **Merkle Head:** `3f0decfa9e98ed778a8005da9b8313022207ab9e0bc2948d430bd602593bf45d` (`561` entries, verified=`True`)

@@ -1,36 +1,36 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `Cloud Run gVisor Daydream Kalman Joseph CONJ-AUTO-110 XREAL Aura 16-digit GCS work order bus`
-- **Journal Merkle Head:** `3f0decfa9e98ed77`
-- **Capsule SHA-256:** `cd732278a4c57af7` (prev `a9b527183718`)
+- **Query:** `PCBWay RS-274X Gerber galvanic creepage watertight STL polyhedral divergence 4-wire Kelvin differential shunt CONJ-AUTO-111 CONJ-AUTO-112 XREAL 0x3318`
+- **Journal Merkle Head:** `1eb2e585f83a1c4e`
+- **Capsule SHA-256:** `96a0e186ea561644` (prev `cd732278a4c5`)
 - **Elapsed Silence Since Calibration:** `0.10` hr
-- **SVD Null-Space Core:** `d_in=512`, `701` writes → rank `64` (`-91.7%`, energy `100.0000%`, `core_drift=1.50e-14`, `leak=2.73e-16`)
+- **SVD Null-Space Core:** `d_in=512`, `719` writes → rank `64` (`-91.9%`, energy `100.0000%`, `core_drift=1.41e-14`, `leak=3.68e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
 | Theorem | Wake Score | Taste `T(phi)` | `Delta_r_SVD` | Expression |
 | :--- | ---: | ---: | ---: | :--- |
-| **`CONJ-AUTO-87`** | `0.8515` | `0.7872` | `5.3142` | `DYN_cayley_spin_sq(wx, wy, wz, vx, vy, vz) == VEC3_norm_sq(vx, vy, vz) + 2 * ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz))) + ((VEC3_norm_sq(wx, wy, wz) ** 2) * VEC3_norm_sq(vx, vy, vz))` |
-| **`CONJ-AUTO-109`** | `0.8306` | `0.8550` | `3.5117` | `DD_bidir_diff(b0, omega, dt) * SO3_cayley_den(wx, wy, wz) == 2 * omega * dt * SO3_cayley_den(wx, wy, wz)` |
-| **`CONJ-AUTO-107`** | `0.8122` | `0.7074` | `2.1876` | `MM_cayley_x_num(t, r_arm) * MM_cayley_x_num(t, r_arm) + MM_cayley_y_num(t, r_arm) * MM_cayley_y_num(t, r_arm) == r_arm * r_arm * MM_cayley_den(t) * MM_cayley_den(t)` |
-| **`CONJ-AUTO-99`** | `0.7831` | `0.8026` | `2.8508` | `DYN_rotary_energy(q1,w1,J,k) == DYN_rotary_energy(q0,w0,J,k) + 2*u*(q1-q0)` |
-| **`CONJ-AUTO-102`** | `0.7701` | `0.7614` | `3.5000` | `((ay*bz - az*by)**2 + (az*bx - ax*bz)**2 + (ax*by - ay*bx)**2) + (ax*bx + ay*by + az*bz)**2 == (ax*ax + ay*ay + az*az) * (bx*bx + by*by + bz*bz)` |
+| **`CONJ-AUTO-111`** | `0.9417` | `0.8785` | `3.5117` | `FAB_closed_box_shifted_vol6(dx, dy, dz, tx, ty, tz) == FAB_box_vol6(dx, dy, dz)` |
+| **`CONJ-AUTO-67`** | `0.7241` | `0.4253` | `0.0000` | `s_lat_next == 0.5549 + 0.4096 * s_lat + 0.1704 * ((u_mem - 0.5500) if (u_mem > 0.5500) else 0.0) + 1.4586 * u_br * (1.0 - u_br) + 0.6237 * z_hat_slow` |
+| **`CONJ-AUTO-66`** | `0.6733` | `0.3193` | `0.0000` | `s_ent_next == 0.1160 + 0.4348 * s_ent + 1.5885 * u_br * (1.0 - u_br) + 0.4781 * s_star_eq` |
+| **`CONJ-AUTO-29`** | `0.6076` | `0.4566` | `0.3629` | `R_biv_shift_div(d, n) == U_simplex(d - 2, n + 1)` |
+| **`CONJ-AUTO-22`** | `0.4444` | `0.2400` | `0.0560` | `R_plan17_hex_div(n) == 6 * C_hex(n) - 42` |
 
 ## 2. Applicable Callable Meta-Operators
 
-- **`MOP_68_DC_MACRO_5CCF7F`** (`gen=23`, res=`0.8932`): `DC_macro_5ccf7f(_v0, _v1, _v2)`
-- **`MOP_68_DC_MACRO_5CCF7F`** (`gen=23`, res=`0.8932`): `DC_macro_5ccf7f(_v0, _v1, _v2)`
-- **`MOP_68_DC_MACRO_5CCF7F`** (`gen=23`, res=`0.8932`): `DC_macro_5ccf7f(_v0, _v1, _v2)`
-- **`MOP_71_ACTIVE_FISHER_WORK_ENERGY_BRIDGE`** (`gen=24`, res=`0.8924`): `DYN_rotary_energy(q, w, J, k)`
-- **`MOP_71_ACTIVE_FISHER_WORK_ENERGY_BRIDGE`** (`gen=24`, res=`0.8924`): `DYN_rotary_energy(q, w, J, k)`
+- **`MOP_85_MANIFOLD_DIVERGENCE_CLOSURE`** (`gen=30`, res=`1.0000`): `M_MOP_85_MANIFOLD_DIVERGENCE_CLOSURE(dx, dy, dz, tx, ty, tz)`
+- **`MOP_86_KELVIN_4WIRE_DIFF_SHUNT`** (`gen=30`, res=`0.0000`): `M_MOP_86_KELVIN_4WIRE_DIFF_SHUNT(i_load, r_shunt, r_lead_n, v_gnd)`
+- **`MOP_82_PROJECTIVE_CROSS_RATIO_INVARIANT`** (`gen=29`, res=`0.0000`): `DD_cr_num(z1, z2, z3, z4)`
+- **`MOP_83_SE3_BIDIR_CLOCK_SKEW_CANCELLER`** (`gen=29`, res=`0.0000`): `DD_bidir_diff(b0, omega, dt)`
+- **`MOP_84_KALMAN_JOSEPH_FISHER_PRECISION`** (`gen=29`, res=`0.0000`): `DD_joseph_num(p_prior, q_proc, r_meas)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 
-- **`PLAN-50_RANK42_TREADMILL_VETO`** (sim=`0.8086`): Vetoed PLAN-50_RECURSIVE_CHAIN6_SEMIGROUP_CLOSURE (Rank-42 Spectral Treadmill) — witness `Rank-42 plateau across 275->342 writes; E_innov(Gen-11)=0.0164 < tau_innov=0.1595 < E_innov(pivot)=1.0000`
-- **`TASTE_PRUNE_EP2_FIXED_D2_SLICE`** (sim=`0.7780`): Ep 2 Taste-Pruned — TASTE_PRUNE_EP2_FIXED_D2_SLICE — witness `FIXED_SLICE_OF_HIGHER_VARIATE_LAW`
-- **`JRN-0004`** (sim=`0.7604`): Euler's Forty-Step Prime Illusion — witness `40`
-- **`TASTE_PRUNE_EP1_ZERO_ADD`** (sim=`0.7292`): Ep 1 Taste-Pruned — TASTE_PRUNE_EP1_ZERO_ADD — witness `TAUTOLOGICAL_IDENTITY_WRAPPER`
-- **`TASTE_PRUNE_EP3_SCALAR_DUP`** (sim=`0.6440`): Ep 3 Taste-Pruned — TASTE_PRUNE_EP3_SCALAR_DUP — witness `SCALAR_DUPLICATE_COROLLARY`
+- **`BICAM_EP3_UNSHIFTED_PASCAL_DIFF`** (sim=`1.0000`): Ep 3 Skeptic Refuted — BICAM_EP3_UNSHIFTED_PASCAL_DIFF — witness `d=2, n=1 (1 != 0)`
+- **`BICAM_EP5_ISOMORPHISM_OFFBYONE_PRIOR`** (sim=`1.0000`): Ep 5 Skeptic Refuted — BICAM_EP5_ISOMORPHISM_OFFBYONE_PRIOR — witness `n=3 (1 != 0)`
+- **`CONJ-LIVE-4D-SHELL-NAIVE`** (sim=`1.0000`): Refuted CONJ-LIVE-4D-SHELL-NAIVE at n=1 — witness `n=1 (13 != 15)`
+- **`G10_ADDITIVE_CHAIN_PRIOR`** (sim=`1.0000`): Refuted G10_ADDITIVE_CHAIN_PRIOR — witness `lam1=0, lam2=0, lam3=1, q1=1, p1=0, q2=0, p2=1 (0 != 1)`
+- **`G10_BLOCK_SIGN_FLIP_PRIOR`** (sim=`1.0000`): Refuted G10_BLOCK_SIGN_FLIP_PRIOR — witness `lam1=1, lam2=1, lam3=1, q1=1, p1=0, q2=0, p2=1 (1 != -1)`
 
 ## 4. Chronos Proper-Time Belief-Decay Uncertainty Intervals
 
