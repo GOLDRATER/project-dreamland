@@ -450,6 +450,8 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "hardware/stl/hw02d_tetra_4plus1_mic_spider.stl",
         "hardware/udev/51-xreal-dreamland.rules",
         "scripts/unbox_xreal_dock.sh",
+        "scripts/agy_bus_dispatcher.py",
+        "scripts/install_agy_dispatcher_systemd.sh",
     ):
         if (root / extra).is_file() and extra not in rel_files:
             rel_files.append(extra)
@@ -464,6 +466,8 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "firmware/",
         "hardware/",
         "scripts/unbox_xreal_dock.sh",
+        "scripts/agy_bus_dispatcher.py",
+        "scripts/install_agy_dispatcher_systemd.sh",
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",

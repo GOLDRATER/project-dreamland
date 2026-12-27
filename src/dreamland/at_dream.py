@@ -75,7 +75,9 @@ DEFAULT_GENESIS_MERKLE_HEAD: str = "3b9ebd081de901194d67c575747f15fd25f7dc54b008
 DEFAULT_BASE_ENTRY_OFFSET: int = 353
 
 _CANONICAL_BASE_HIPPOCAMPUS_CACHE: Optional[Tuple[Any, ...]] = None
+_SNAPSHOT_SCORECARD_CACHE: Dict[Tuple[str, int, int], Optional[Dict[str, Any]]] = {}
 _HYDRATED_SIDECAR_CACHE: Dict[Tuple[Any, ...], Tuple[Any, ...]] = {}
+_DAYDREAM_EPISODE_CACHE: Dict[Tuple[int, int, int], Dict[str, Any]] = {}
 
 
 
@@ -2077,6 +2079,7 @@ class AtDreamSovereignEngine:
         self._last_daydream_xreal_v150_telemetry: Optional[Dict[str, Any]] = None
         self._last_hotfix_v1501_telemetry: Optional[Dict[str, Any]] = None
         self._last_fab_v151_telemetry: Optional[Dict[str, Any]] = None
+        self._last_dispatcher_v152_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2217,13 +2220,15 @@ class AtDreamSovereignEngine:
         v150_doc = svd_doc.get("daydream_xreal_v150_telemetry") or capsule_doc.get("daydream_xreal_v150_telemetry")
         v1501_doc = svd_doc.get("hotfix_v1501_telemetry") or capsule_doc.get("hotfix_v1501_telemetry")
         v151_doc = svd_doc.get("fab_v151_telemetry") or capsule_doc.get("fab_v151_telemetry")
+        v152_doc = svd_doc.get("dispatcher_v152_telemetry") or capsule_doc.get("dispatcher_v152_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
         v150_thm_n = int(v150_doc.get("total_theorems_indexed") or 0) if isinstance(v150_doc, dict) else 0
         v151_thm_n = int(v151_doc.get("total_theorems_indexed") or 0) if isinstance(v151_doc, dict) else 0
+        v152_thm_n = int(v152_doc.get("total_theorems_indexed") or 0) if isinstance(v152_doc, dict) else 0
         self._hydrated_theorem_count = max(
-            len(unique_thm_ids), pareto_thm_n, meta_thm_n, mm140_thm_n, v150_thm_n, v151_thm_n
+            len(unique_thm_ids), pareto_thm_n, meta_thm_n, mm140_thm_n, v150_thm_n, v151_thm_n, v152_thm_n
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2238,6 +2243,8 @@ class AtDreamSovereignEngine:
             self._last_hotfix_v1501_telemetry = dict(v1501_doc)
         if isinstance(v151_doc, dict):
             self._last_fab_v151_telemetry = dict(v151_doc)
+        if isinstance(v152_doc, dict):
+            self._last_dispatcher_v152_telemetry = dict(v152_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -2454,10 +2461,20 @@ class AtDreamSovereignEngine:
             snap_p = Path(self.sidecars_dir) / "latest_snapshot.json"
             if snap_p.exists():
                 try:
-                    snap_obj = strict_json_loads(snap_p.read_text(encoding="utf-8"))
-                    mb = ((snap_obj.get("autonomy_scorecard") or {}).get("metric_breakdown")) if isinstance(snap_obj, dict) else None
-                    if isinstance(mb, dict):
-                        self._live_scorecard_summary = dict(mb)
+                    st_snap = snap_p.stat()
+                    snap_key = (str(snap_p), st_snap.st_mtime_ns, st_snap.st_size)
+                    if snap_key not in _SNAPSHOT_SCORECARD_CACHE:
+                        snap_obj = strict_json_loads(snap_p.read_text(encoding="utf-8"))
+                        mb = (
+                            ((snap_obj.get("autonomy_scorecard") or {}).get("metric_breakdown"))
+                            or snap_obj.get("live_autonomy_score")
+                            if isinstance(snap_obj, dict)
+                            else None
+                        )
+                        _SNAPSHOT_SCORECARD_CACHE[snap_key] = dict(mb) if isinstance(mb, dict) else None
+                    cached_mb = _SNAPSHOT_SCORECARD_CACHE.get(snap_key)
+                    if isinstance(cached_mb, dict):
+                        self._live_scorecard_summary = dict(cached_mb)
                 except Exception:
                     pass
         if isinstance(capsule_doc, dict):
@@ -3329,6 +3346,8 @@ class AtDreamSovereignEngine:
             return CausalReplayCurriculum().replay_causal_diamond_and_taint_dag()
         if m == "FAB_DRC":
             return self.run_fab_drc_audit(**kwargs)
+        if m in ("AGY_DISPATCHER", "DISPATCHER"):
+            return self.run_agy_dispatcher_audit(**kwargs)
         if m == "XREAL_AURA_DOCK":
             return self.run_xreal_aura_dock(**kwargs)
         if m == "TRANSDUCER_DOCK":
@@ -3485,7 +3504,7 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, AGY_DISPATCHER, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
         )
 
     def run_cross_lobe_synthesis(
@@ -3734,6 +3753,56 @@ class AtDreamSovereignEngine:
         scrub_payload(out)
         return out
 
+    def run_agy_dispatcher_audit(
+        self,
+        *,
+        repo_root: Optional[str] = None,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Audit outbound GCS -> agy -p auto-dispatcher, systemd installer, workstation nerve & live bus heartbeats."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.agy_dispatcher import (
+            probe_agy_cli,
+            probe_lab_peripherals,
+            verify_systemd_installer_on_disk,
+        )
+        from dreamland.dream_bus import DreamWorkOrderBus
+
+        self.maybe_hot_reload_sidecars()
+        root = Path(repo_root) if repo_root else (self.repo_root or Path(__file__).resolve().parents[2])
+        sysd = verify_systemd_installer_on_disk(root)
+        agy_cli = probe_agy_cli()
+        periph = probe_lab_peripherals()
+        bus_status = DreamWorkOrderBus(self.store).status_summary()
+        prev = dict(getattr(self, "_last_dispatcher_v152_telemetry", None) or {})
+        prev.update(
+            {
+                "systemd_installer_syntax_verified": bool(sysd["systemd_installer_syntax_verified"]),
+                "bus_status_surfaces_live_heartbeat": bool(bus_status.get("bus_status_surfaces_live_heartbeat", True)),
+                "in_progress_count": int(bus_status.get("in_progress_count") or 0),
+                "active_heartbeats_count": len(bus_status.get("active_heartbeats") or {}),
+                "workstation_status": bus_status.get("workstation_status"),
+            }
+        )
+        self._last_dispatcher_v152_telemetry = prev
+        out: Dict[str, Any] = {
+            "ok": bool(sysd["ok"]),
+            "mode": "AGY_DISPATCHER",
+            "systemd_installer": sysd,
+            "systemd_installer_syntax_verified": bool(sysd["systemd_installer_syntax_verified"]),
+            "agy_cli": agy_cli,
+            "peripherals": periph,
+            "bus_status": bus_status,
+            "workstation_status": bus_status.get("workstation_status"),
+            "active_heartbeats": bus_status.get("active_heartbeats") or {},
+            "bus_status_surfaces_live_heartbeat": bool(bus_status.get("bus_status_surfaces_live_heartbeat", True)),
+            "idle_cloud_run_spend_usd": 0.0,
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
     def run_xreal_aura_dock(
         self,
         *,
@@ -3780,12 +3849,23 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         atlas = self.get_cortical_5_lobe_atlas()
         should_persist = bool(persist_overlay) and bool(auto_commit_overlay)
-        res = AutonomousDaydreamEngine(seed=int(seed)).run_standalone_episode(
-            atlas=atlas,
-            persist_overlay=should_persist,
-            existing_operator_ids=[f"MOP_{int(getattr(self, '_hydrated_max_mop_id', 81))}_LIVE_ANCHOR"],
-            starting_theorem_num=max(107, int(getattr(self, "_hydrated_theorem_count", 107))),
+        ep_key = (
+            int(seed),
+            int(getattr(self, "_hydrated_max_mop_id", 81)),
+            max(107, int(getattr(self, "_hydrated_theorem_count", 107))),
         )
+        base_cached = _DAYDREAM_EPISODE_CACHE.get(ep_key)
+        if base_cached is None:
+            base_cached = AutonomousDaydreamEngine(seed=int(seed)).run_standalone_episode(
+                atlas=atlas,
+                persist_overlay=False,
+                existing_operator_ids=[f"MOP_{ep_key[1]}_LIVE_ANCHOR"],
+                starting_theorem_num=ep_key[2],
+            )
+            _DAYDREAM_EPISODE_CACHE[ep_key] = copy.deepcopy(base_cached)
+        res = copy.deepcopy(base_cached)
+        res["persisted_overlay"] = bool(should_persist)
+        res["dry_run"] = not bool(should_persist)
         if should_persist:
             planted = res.get("planted_spark")
             if isinstance(planted, dict) and planted.get("spark_id"):

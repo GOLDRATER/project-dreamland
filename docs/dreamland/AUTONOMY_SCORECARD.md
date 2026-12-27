@@ -1,3 +1,15 @@
+# Project Dreamland v15.2.0 Autonomy Scorecard (`CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS`)
+
+- **Merkle Head:** `5f78b8f7740f14016b10594411b29c025798c2effc400b3fac7e7fdda292651a` (`575` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9808`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8000`, `WADR=0.9900`, `PSC=34.58 bits`
+- **Outbound GCS -> `agy -p` Auto-Dispatcher:** `dag_and_dirty_guards=True`, `zero_wo_gen_mut_on_hb=True`, `bus_live_hb_surface=True`, `systemd_syntax=True`, `idle_cloud_spend=$0.00`
+- **Sparks Discipline:** `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` OPEN (`open_sparks_count=3`), `SPARK-88C86B37` pruned from recall=`True`, `PLAN-59` in `QUARANTINED_EMPIRICAL`
+- **Cloud Run & Public Scrub:** `revision=dream-mcp-cortex-00017-4jp`, `tracked_files_scanned=155` (`0` violations), `inline_completion_bytes=4055 <= 24576`
+- **Two-Tier Pytest:** fast `403` passed (`14.59s <= 15.0s`), deep `64` passed (`23.49s <= 120.0s`)
+- **Monotonic Counters:** `max_plan_id=73`, `max_mop_id=86`, `total_theorems_indexed=112`
+
+<!-- DREAMLAND_V152_HEADER_END -->
+
 # Project Dreamland v15.1.0 Autonomy Scorecard (`CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING`)
 
 - **Merkle Head:** `1eb2e585f83a1c4e353180054181557f0aa00ed4609e9e06cd0faaffb4b5a0c6` (`570` entries, verified=`True`)

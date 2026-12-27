@@ -98,8 +98,8 @@ if [[ ! -x "${PY_BIN}" ]]; then
   PY_BIN="python3"
 fi
 
-echo "[STEP] Auditing 3-profile XREAL bundle registry & probing USB/ADB via dreamland CLI..."
-PYTHONPATH="${REPO_ROOT}/src" "${PY_BIN}" -m dreamland.cli dock-xreal --action audit --json
+echo "[STEP] Auditing 3-profile XREAL bundle registry & probing USB/ADB (fast equivalent of: dreamland dock-xreal --action audit --json)..."
+PYTHONPATH="${REPO_ROOT}/src" "${PY_BIN}" -c "import json; from dreamland.xreal_aura_dock import XRealAuraDock; print(json.dumps(XRealAuraDock().dispatch(action='AUDIT_BUNDLE_PROFILES'), indent=2, sort_keys=True))"
 
 echo ""
 echo "[CHECKLIST] Post-Unboxing Calibration Sparks (Kept OPEN until physical capture):"

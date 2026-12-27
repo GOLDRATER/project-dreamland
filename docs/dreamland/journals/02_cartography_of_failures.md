@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `159` · **Merkle Head:** `1eb2e585f83a1c4e`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `159` · **Merkle Head:** `5f78b8f7740f1401`
 
 ---
 

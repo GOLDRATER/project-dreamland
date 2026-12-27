@@ -3240,6 +3240,12 @@ def project_hippocampus_query_from_sidecars(
     raw_dd150 = svd_core_doc.get("daydream_xreal_v150_telemetry")
     if isinstance(raw_dd150, Mapping):
         result["daydream_xreal_v150_telemetry"] = dict(raw_dd150)
+    raw_fb151 = svd_core_doc.get("fab_v151_telemetry")
+    if isinstance(raw_fb151, Mapping):
+        result["fab_v151_telemetry"] = dict(raw_fb151)
+    raw_disp152 = svd_core_doc.get("dispatcher_v152_telemetry")
+    if isinstance(raw_disp152, Mapping):
+        result["dispatcher_v152_telemetry"] = dict(raw_disp152)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):

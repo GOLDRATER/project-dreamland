@@ -30,6 +30,7 @@ _V2_SUBCOMMANDS = frozenset(
         "dock-xreal",
         "daydream",
         "fab-drc",
+        "agy-dispatch",
     }
 )
 
@@ -1914,6 +1915,14 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_fab.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_fab.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_fab.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    from dreamland.agy_dispatcher import configure_agy_dispatch_parser
+
+    p_agy = subs.add_parser(
+        "agy-dispatch",
+        help="Outbound GCS -> Antigravity (agy -p) single-flight auto-dispatcher (--pause|--resume|--status|--once|--daemon)",
+    )
+    configure_agy_dispatch_parser(p_agy)
     return parser
 
 
@@ -3289,6 +3298,11 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_fab["ok"] else 1
+
+    if args.command == "agy-dispatch":
+        from dreamland.agy_dispatcher import run_cli_from_args
+
+        return run_cli_from_args(args)
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

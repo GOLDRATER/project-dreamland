@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `109` · **Merkle Head:** `1eb2e585f83a1c4e`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `109` · **Merkle Head:** `5f78b8f7740f1401`
 
 ---
 

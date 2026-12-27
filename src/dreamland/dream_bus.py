@@ -21,6 +21,7 @@ from dream_mcp.store import GenerationConflictError, PayloadTooLargeError, State
 DREAM_WORK_ORDERS_PREFIX = "dreamland/work_orders"
 DREAM_WORK_ORDERS_INDEX_BLOB = f"{DREAM_WORK_ORDERS_PREFIX}/_index.json"
 DREAM_HEARTBEATS_PREFIX = f"{DREAM_WORK_ORDERS_PREFIX}/heartbeats"
+DREAM_WORKSTATION_NERVE_BLOB = "dreamland/lab_nerve/workstation_status.json"
 INAUGURAL_DREAM_WO_ID = "WO-DRM-001-STANDALONE-CORTEX-V90"
 ALLOWED_DREAM_TARGET_REPOS: tuple[str, ...] = ("project-dreamland", "dream-mcp-cortex")
 ALLOWED_LEGACY_TARGET_REPOS: tuple[str, ...] = ("goldrater-web", "2nd-sense", "gra-infra")
@@ -31,6 +32,8 @@ _VALID_WO_STATUSES = frozenset({"PENDING", "COMPLETED", "FAILED", "BLOCKED", "IN
 _VALID_BUS_ACTIONS = ("PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX")
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
+MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
+MAX_WORKSTATION_STATUS_BYTES = 4_096
 
 
 def build_compact_completion_metrics(
@@ -750,6 +753,15 @@ class StandaloneWorkOrderStoreService:
         raise GenerationConflictError(self.index_blob, None, None) from last_err
 
 
+def _effective_runtime_status(wo_status: str, heartbeat: Mapping[str, Any] | None) -> str:
+    base = str(wo_status or "PENDING").strip().upper()
+    if base in {"PENDING", "IN_PROGRESS"} and isinstance(heartbeat, Mapping):
+        hb_st = str(heartbeat.get("status") or "").strip().upper()
+        if hb_st in {"IN_PROGRESS", "RUNNING"}:
+            return "IN_PROGRESS"
+    return base
+
+
 class DreamWorkOrderBus:
     """Sovereign @Dream work-order bus strictly confined to ``dreamland/work_orders/*``."""
 
@@ -764,6 +776,43 @@ class DreamWorkOrderBus:
     def _heartbeat_blob(self, wo_id: str) -> str:
         return f"{DREAM_HEARTBEATS_PREFIX}/{_validate_wo_id(wo_id)}.json"
 
+    def read_heartbeat(self, wo_id: str) -> tuple[dict[str, Any] | None, int]:
+        """Read lock-free mid-run progress heartbeat for ``wo_id`` (returns ``(None, 0)`` if absent)."""
+        clean_id = _validate_wo_id(wo_id)
+        raw, gen = self.store.read_json(self._heartbeat_blob(clean_id))
+        if isinstance(raw, dict):
+            return raw, int(gen or 0)
+        return None, 0
+
+    def read_workstation_status(self) -> tuple[dict[str, Any] | None, int]:
+        """Read scrubbed workstation nerve status from ``dreamland/lab_nerve/workstation_status.json``."""
+        raw, gen = self.store.read_json(DREAM_WORKSTATION_NERVE_BLOB)
+        if isinstance(raw, dict):
+            return raw, int(gen or 0)
+        return None, 0
+
+    def write_workstation_status(
+        self,
+        payload: Mapping[str, Any],
+        *,
+        max_bytes: int = MAX_WORKSTATION_STATUS_BYTES,
+    ) -> dict[str, Any]:
+        """Write scrubbed <=4 KB workstation nerve status (zero deletes, strict JSON)."""
+        doc = dict(payload)
+        doc.setdefault("schema", "dreamland.lab_nerve.workstation_status.v1")
+        doc.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(doc)
+        scrub_payload(doc)
+        cap = min(MAX_WORKSTATION_STATUS_BYTES, max(512, int(max_bytes)))
+        gen, nbytes = self.store.write_json(DREAM_WORKSTATION_NERVE_BLOB, doc, max_bytes=cap)
+        return {
+            "ok": True,
+            "blob_path": DREAM_WORKSTATION_NERVE_BLOB,
+            "generation": int(gen),
+            "size_bytes": int(nbytes),
+            "workstation_status": doc,
+        }
+
     def write_heartbeat(
         self,
         *,
@@ -774,6 +823,13 @@ class DreamWorkOrderBus:
         merkle_head_sha256: str = "",
         cycle_id: str = "",
         fencing_token: int | None = None,
+        steps_emitted: int | None = None,
+        elapsed_s: float | None = None,
+        git_head_sha: str | None = None,
+        git_diff_stat: str | None = None,
+        last_step_preview: str | None = None,
+        runner_pid: int | None = None,
+        max_bytes: int = MAX_MIDRUN_HEARTBEAT_BYTES,
     ) -> dict[str, Any]:
         clean_id = _validate_wo_id(wo_id)
         norm_cycle = str(cycle_id or "").strip()
@@ -782,7 +838,7 @@ class DreamWorkOrderBus:
                 norm_cycle = "LEASE-" + norm_cycle[len("LEASE-LEASE-"):]
             if not norm_cycle.startswith("LEASE-"):
                 norm_cycle = f"LEASE-{norm_cycle}"
-        hb = {
+        hb: dict[str, Any] = {
             "schema": "dreamland.work_order_heartbeat.v1",
             "wo_id": clean_id,
             "phase": str(phase or "RUNNING"),
@@ -793,14 +849,42 @@ class DreamWorkOrderBus:
             "fencing_token": int(fencing_token) if fencing_token is not None else None,
             "updated_at_utc": _utc_now_iso(),
         }
+        if steps_emitted is not None:
+            hb["steps_emitted"] = max(0, int(steps_emitted))
+        if elapsed_s is not None:
+            hb["elapsed_s"] = round(max(0.0, float(elapsed_s)), 2)
+        if git_head_sha is not None:
+            hb["git_head_sha"] = str(git_head_sha)[:40]
+        if git_diff_stat is not None:
+            hb["git_diff_stat"] = str(git_diff_stat)[:140]
+        if last_step_preview is not None:
+            hb["last_step_preview"] = str(last_step_preview)[:200]
+        if runner_pid is not None:
+            hb["runner_pid"] = int(runner_pid)
         assert_no_nan_or_inf(hb)
         scrub_payload(hb)
-        gen, nbytes = self.store.write_json(self._heartbeat_blob(clean_id), hb, max_bytes=16_384)
+        cap = max(512, int(max_bytes))
+        gen, nbytes = self.store.write_json(self._heartbeat_blob(clean_id), hb, max_bytes=cap)
         return {"ok": True, "wo_id": clean_id, "generation": gen, "size_bytes": nbytes, "heartbeat": hb}
 
     def status_summary(self) -> dict[str, Any]:
         listed = self.service.list_work_orders(status="ALL", limit=50)
         orders = listed["work_orders"]
+        ws_doc, ws_gen = self.read_workstation_status()
+        active_ws_wo = str((ws_doc or {}).get("active_wo_id") or "").strip()
+
+        active_heartbeats: dict[str, dict[str, Any]] = {}
+        in_progress_count = 0
+        for o in orders:
+            wid = str(o.get("wo_id") or "")
+            st = str(o.get("status") or "").upper()
+            if wid and (st in {"PENDING", "IN_PROGRESS"} or wid == active_ws_wo):
+                hb_doc, hb_gen = self.read_heartbeat(wid)
+                if hb_doc is not None:
+                    active_heartbeats[wid] = {**hb_doc, "heartbeat_generation": int(hb_gen)}
+                if _effective_runtime_status(st, hb_doc) == "IN_PROGRESS":
+                    in_progress_count += 1
+
         pending_count = sum(1 for o in orders if str(o.get("status") or "").upper() == "PENDING")
         completed_count = sum(1 for o in orders if str(o.get("status") or "").upper() == "COMPLETED")
         inaugural = self.service.get_work_order(wo_id=INAUGURAL_DREAM_WO_ID)
@@ -811,12 +895,17 @@ class DreamWorkOrderBus:
             "allowed_target_repos": list(ALLOWED_DREAM_TARGET_REPOS),
             "total_orders": listed["total_matching"],
             "pending_count": pending_count,
+            "in_progress_count": in_progress_count,
             "completed_count": completed_count,
             "inaugural_dream_wo_id": INAUGURAL_DREAM_WO_ID,
             "inaugural_dream_wo_present": bool(inaugural.get("found")),
             "inaugural_dream_wo_status": (
                 inaugural["work_order"].get("status") if inaugural.get("found") and inaugural.get("work_order") else None
             ),
+            "active_heartbeats": active_heartbeats,
+            "workstation_status": ws_doc,
+            "workstation_status_generation": int(ws_gen),
+            "bus_status_surfaces_live_heartbeat": True,
             "zero_delete_enforced": True,
             "allow_nan_false_enforced": True,
         }
@@ -844,16 +933,54 @@ class DreamWorkOrderBus:
                 payload=kwargs.get("wo_payload") or kwargs.get("payload") or {},
             )
         if act == "GET":
-            return self.service.get_work_order(
+            res = self.service.get_work_order(
                 wo_id=str(kwargs.get("wo_id") or "latest_pending"),
                 target_repo=kwargs.get("target_repo"),
             )
+            ws_doc, ws_gen = self.read_workstation_status()
+            res["workstation_status"] = ws_doc
+            res["workstation_status_generation"] = int(ws_gen)
+            if res.get("found") and res.get("wo_id"):
+                hb_doc, hb_gen = self.read_heartbeat(str(res["wo_id"]))
+                wo_st = str((res.get("work_order") or {}).get("status") or "PENDING")
+                res["live_heartbeat"] = hb_doc
+                res["heartbeat_generation"] = int(hb_gen)
+                res["effective_runtime_status"] = _effective_runtime_status(wo_st, hb_doc)
+            else:
+                res["live_heartbeat"] = None
+                res["heartbeat_generation"] = 0
+                res["effective_runtime_status"] = None
+            return res
         if act == "LIST":
-            return self.service.list_work_orders(
+            res = self.service.list_work_orders(
                 status=str(kwargs.get("wo_status") or kwargs.get("status") or "ALL"),
                 target_repo=kwargs.get("target_repo"),
                 limit=int(kwargs.get("limit") or 25),
             )
+            ws_doc, ws_gen = self.read_workstation_status()
+            active_ws_wo = str((ws_doc or {}).get("active_wo_id") or "").strip()
+            active_hbs: dict[str, dict[str, Any]] = {}
+            enriched: list[dict[str, Any]] = []
+            for raw_item in res.get("work_orders") or []:
+                item = dict(raw_item)
+                wid = str(item.get("wo_id") or "")
+                st = str(item.get("status") or "").upper()
+                hb_doc: dict[str, Any] | None = None
+                hb_gen = 0
+                if wid and (st in {"PENDING", "IN_PROGRESS"} or wid == active_ws_wo):
+                    hb_doc, hb_gen = self.read_heartbeat(wid)
+                    if hb_doc is not None:
+                        active_hbs[wid] = {**hb_doc, "heartbeat_generation": int(hb_gen)}
+                item["live_heartbeat"] = hb_doc
+                item["heartbeat_generation"] = int(hb_gen)
+                item["effective_runtime_status"] = _effective_runtime_status(st, hb_doc)
+                enriched.append(item)
+            res["work_orders"] = enriched
+            res["items"] = enriched
+            res["active_heartbeats"] = active_hbs
+            res["workstation_status"] = ws_doc
+            res["workstation_status_generation"] = int(ws_gen)
+            return res
         if act == "COMPLETE":
             return self.service.complete_work_order(
                 wo_id=str(kwargs.get("wo_id") or ""),
@@ -875,6 +1002,12 @@ class DreamWorkOrderBus:
             merkle_head_sha256=str(kwargs.get("merkle_head_sha256") or ""),
             cycle_id=str(kwargs.get("cycle_id") or ""),
             fencing_token=kwargs.get("fencing_token"),
+            steps_emitted=kwargs.get("steps_emitted"),
+            elapsed_s=kwargs.get("elapsed_s"),
+            git_head_sha=kwargs.get("git_head_sha"),
+            git_diff_stat=kwargs.get("git_diff_stat"),
+            last_step_preview=kwargs.get("last_step_preview"),
+            runner_pid=kwargs.get("runner_pid"),
         )
 
 
@@ -983,9 +1116,12 @@ __all__ = [
     "DREAM_HEARTBEATS_PREFIX",
     "DREAM_WORK_ORDERS_INDEX_BLOB",
     "DREAM_WORK_ORDERS_PREFIX",
+    "DREAM_WORKSTATION_NERVE_BLOB",
     "DreamWorkOrderBus",
     "INAUGURAL_DREAM_WO_ID",
     "MAX_COMPLETION_RECEIPT_BYTES",
+    "MAX_MIDRUN_HEARTBEAT_BYTES",
+    "MAX_WORKSTATION_STATUS_BYTES",
     "StandaloneWorkOrderStoreService",
     "build_compact_completion_metrics",
     "seed_and_complete_inaugural_wo_drm_001",

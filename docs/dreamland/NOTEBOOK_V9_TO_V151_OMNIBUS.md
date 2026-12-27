@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v15.1.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v15.1.0`, journal span `JRN-0459..JRN-0570` (`112` Merkle-chained entries; total ledger `570`, head `1eb2e585f83a1c4e`), theorem catalog `CONJ-AUTO-89..112`, operator macros `MOP_62..86`, and PCBWay/XREAL fabrication readiness.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v15.1.0`, journal span `JRN-0459..JRN-0575` (`117` Merkle-chained entries; total ledger `575`, head `5f78b8f7740f1401`), theorem catalog `CONJ-AUTO-89..112`, operator macros `MOP_62..86`, and PCBWay/XREAL fabrication readiness.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v15.1.0`)
 
@@ -17,6 +17,7 @@
 | `v15.0.0` | `WO-DRM-010` | 3-Profile XREAL Aura + Beam Pro + Eye USB 3.1/ADB Dock (pure-NumPy ZNCC sub-pixel stereo, `SE(3)` hand-eye) & Autonomous Daydream Engine | `CONJ-AUTO-108..110`, `MOP_82..84` |
 | `v15.0.1` | `WO-DRM-011` | Cloud Run gVisor `DAYDREAM` HTTP 200 Fix, Strict Dry-Run Zero-Overlay Discipline, Authoritative 16-Digit GCS Bus Index, Public MIT Release | `PLAN-71` Consolidation |
 | `v15.1.0` | `WO-DRM-012` | Upload-Ready PCBWay RS-274X Gerber/Excellon ZIP (`6.02 mm` creepage), Watertight STL Meshes, XREAL `VID 0x3318` `udev` Unboxing Kit, Closed-Spark Recall Prune | `CONJ-AUTO-111..112`, `MOP_85..86` |
+| `v15.2.0` | `WO-DRM-013` | Hands-Free Outbound GCS -> `agy -p` Single-Flight Auto-Dispatcher, Lock-Free `<= 2 KB` Mid-Run Heartbeats, Workstation Nerve, User-Space `systemd` Service & Live `/console` Telemetry | `PLAN-73`, `112` Theorems Indexed |
 
 ## 2. Fabrication, Metrology & Unboxing Package (`v15.1.0`)
 
@@ -27,7 +28,7 @@
 - **Sparks Discipline:** `SPARK-33D9C99C` (Sunday 2026-12-27 `$0` hardware gate), `SPARK-A9DCFC70`, and `SPARK-69284AA7` preserved `OPEN`; `SPARK-88C86B37` kept `CLOSED` in history (zero deletes) and pruned from `overlay_memories` + `latest_capsule.json` recall.
 - **Blind Fabrication Metrology Proofs (`ENR=1.0000`):** `CONJ-AUTO-111` (Closed 2-Manifold Polyhedral Divergence Translation-Invariance) & `CONJ-AUTO-112` (4-Wire Kelvin Differential Shunt Parasitic-Rejection), `MOP_85..86`, `spurious_noise_laws_admitted=0`.
 
-## 3. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0570`)
+## 3. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0575`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -143,3 +144,8 @@
 | `JRN-0568` | `VOL-IV_HORIZON` | `CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING` | `2026-12-27T04:16:34Z` | ACTIVE — PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151 | `dfd1f8190957` |
 | `JRN-0569` | `VOL-IV_HORIZON` | `CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING` | `2026-12-27T04:16:34Z` | FULFILLED — PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151 | `3d5575142eab` |
 | `JRN-0570` | `VOL-V_MEDITATIONS` | `CYCLE-V15.1.0-FAB-GERBER-STL-UNBOXING` | `2026-12-27T04:16:35Z` | Dreamland v15.1 Fabrication Readiness: PCBWay Gerbers, Watertight STLs & XREAL Unboxing — Rank 68 | `1eb2e585f83a` |
+| `JRN-0571` | `VOL-I_NOTIONS` | `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | `2026-12-27T05:13:04Z` | Outbound GCS -> Antigravity (agy -p) Auto-Dispatcher, Lock-Free Heartbeats & Workstation Nerve v15.2.0 (PLAN-73) | `6e428cd923ed` |
+| `JRN-0572` | `VOL-IV_HORIZON` | `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | `2026-12-27T05:13:04Z` | PROPOSED — PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152 | `e9467f5b5419` |
+| `JRN-0573` | `VOL-IV_HORIZON` | `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | `2026-12-27T05:13:04Z` | ACTIVE — PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152 | `fc3ed3dbe256` |
+| `JRN-0574` | `VOL-IV_HORIZON` | `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | `2026-12-27T05:13:04Z` | FULFILLED — PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152 | `540367a4df39` |
+| `JRN-0575` | `VOL-V_MEDITATIONS` | `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | `2026-12-27T05:13:04Z` | Dreamland v15.2 Hands-Free Outbound agy Auto-Dispatcher & Live Heartbeats — Rank 64 | `5f78b8f7740f` |

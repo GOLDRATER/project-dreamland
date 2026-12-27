@@ -1,13 +1,17 @@
-# Project Dreamland (`v15.1.0`)
+# Project Dreamland (`v15.2.0`)
 
-**Autonomous Sovereign Cognitive Engine, Exact Deductive Proof Kernel, Embodied Multi-Modal Sensor/Actuator Bridge, PCB/STL Fabrication Compiler & Scale-to-Zero `@Dream` MCP Cortex.**
+**Autonomous Sovereign Cognitive Engine, Exact Deductive Proof Kernel, Embodied Multi-Modal Sensor/Actuator Bridge, PCB/STL Fabrication Compiler, Outbound `agy -p` Work-Order Auto-Dispatcher & Scale-to-Zero `@Dream` MCP Cortex.**
 
-Project Dreamland is a standalone, zero-leakage (`ENR == 1.0000`) scientific discovery and embodied cognition platform. It discovers and universally certifies mathematical and physical laws directly from noisy, quantized, and outlier-corrupted sensor streams without hardcoded target formulas, abstains rigorously on incompressible noise (`spurious_noise_laws_admitted == 0`), preserves cross-session continuity inside a 512-dimensional 5-lobe orthogonal SVD Null-Space Hippocampus, compiles upload-ready PCBWay RS-274X Gerbers & watertight 2-manifold STL meshes, and exposes 10 strict-JSON MCP tools (`Streamable HTTP 2025-11-25` + `--stdio`) alongside a live zero-CDN SSE console.
+Project Dreamland is a standalone, zero-leakage (`ENR == 1.0000`) scientific discovery and embodied cognition platform. It discovers and universally certifies mathematical and physical laws directly from noisy, quantized, and outlier-corrupted sensor streams without hardcoded target formulas, abstains rigorously on incompressible noise (`spurious_noise_laws_admitted == 0`), preserves cross-session continuity inside a 512-dimensional 5-lobe orthogonal SVD Null-Space Hippocampus, compiles upload-ready PCBWay RS-274X Gerbers & watertight 2-manifold STL meshes, auto-dispatches eligible GCS work orders to local headless `agy -p` with lock-free `<= 2 KB` mid-run heartbeats at `$0.00` Cloud Run idle spend, and exposes 10 strict-JSON MCP tools (`Streamable HTTP 2025-11-25` + `--stdio`) alongside a live zero-CDN SSE console.
 
 ---
 
-## Core Architecture (`v15.1.0`, atop `v15.0.1`)
+## Core Architecture (`v15.2.0`, atop `v15.1.0`)
 
+- **Outbound GCS -> `agy -p` Single-Flight Auto-Dispatcher & Live Mid-Run Heartbeats (`src/dreamland/agy_dispatcher.py`, `scripts/agy_bus_dispatcher.py`, `scripts/install_agy_dispatcher_systemd.sh`):**
+  - Polls `dreamland/work_orders/index.json` / `_index.json` metadata generations (`DREAMLAND_GCS_BUCKET='goldrater-aurora-artifacts'` explicit default, `$0.00` Cloud Run idle wake) under non-blocking `fcntl.flock` (`/tmp/dreamland_agy_dispatcher.lock`).
+  - Enforces oldest-first `depends_on_wo_id == COMPLETED`, `base_commit_sha` git-ancestor, clean working-tree, `target_repo == 'project-dreamland'`, and instant human pause sentinel (`/tmp/dreamland_agy_paused` via `dreamland agy-dispatch --pause|--resume|--status|--once|--daemon`), probing installed `agy`/`antigravity` headless flags (`-p`, `--output-format stream-json`, `--sandbox` with safe line-stream fallback).
+  - Streams lock-free `<= 2 KB` `allow_nan=False` progress heartbeats every 10 stream events or 15s to `dreamland/work_orders/heartbeats/<wo_id>.json` WITHOUT mutating `<wo_id>.json` generations, plus scrubbed `<= 4 KB` `dreamland/lab_nerve/workstation_status.json` (dispatcher state, `active_wo_id`, `usb_xreal_3318_present`, `tty_acm_present`), surfaced automatically in `dream_work_order_bus(GET|STATUS|LIST)` and `/console` SSE.
 - **512-Dim 5-Lobe Orthogonal SVD Null-Space Hippocampus (`src/dreamland/cortical_512.py`, `src/dreamland/hippocampus.py`):**
   - Isometric `d_in=512, d_core=32` projection (`480` orthogonal modes partitioned across 5 functional lobes of `96` modes each: Discrete, Lie/Projective, Hamiltonian/Dynamical, Silicon/POMDP, Cross-Lobe Isomorphisms) with query core-subspace leakage `< 1e-12` and true Roy–Vetterli Shannon & Marchenko–Pastur spectral effective rank (`erank_modes`).
   - Full 4-axis `EpistemicTasteEvaluator` persistence (`epistemic_taste_score`, `cross_domain_reach`, `delta_r_svd`, `falsifiability_sharpness`) across `CONJ-AUTO-01..112` with GCS blob-generation hot-reloading and closed-spark recall pruning (`SPARK-88C86B37` pruned from active recall while preserving historical records and keeping `SPARK-33D9C99C`, `SPARK-A9DCFC70`, `SPARK-69284AA7` OPEN).
@@ -21,7 +25,7 @@ Project Dreamland is a standalone, zero-leakage (`ENR == 1.0000`) scientific dis
   - Scans `cortical_5_lobe_atlas.top_underbridged_pairs` to self-originate Volume IV conjectures (`SAR == 1.0`, `ENR == 1.0`), harvests live Linux host cache/scheduler observables at `TaintLevel = 3` (hardened in `v15.0.1` against gVisor clock quantization and `OSError` fallbacks), and halts homeostatically on Whitened Tracy-Widom `TW_1` `erank` saturation at `$0.00` idle spend.
   - Includes SHA-256 checksummed NIST StRD, EuRoC 6-DoF `SE(3)`, and Feynman rational physics benchmarks (`data/public_benchmarks/`).
 - **Zero-Delete Sovereign Work-Order Bus & Federated MVCC Microkernel (`src/dreamland/dream_bus.py`, `src/dreamland/cognitive_microkernel.py`, `src/dream_mcp/store.py`):**
-  - Kleppmann monotonic lease fencing, RFC 6902 disjoint auto-rebase, Biba taint-lattice separation (`TaintLevel 3 -> 1 -> 0`), authoritative 16-digit GCS generation stamping with idempotent `RECONCILE_INDEX`, and `<= 24 KB` inline completion receipts.
+  - Kleppmann monotonic lease fencing, RFC 6902 disjoint auto-rebase, Biba taint-lattice separation (`TaintLevel 3 -> 1 -> 0`), authoritative 16-digit GCS generation stamping with idempotent `RECONCILE_INDEX`, live mid-run heartbeat surfacing, and `<= 24 KB` inline completion receipts.
 
 ---
 
@@ -40,7 +44,7 @@ Project Dreamland is a standalone, zero-leakage (`ENR == 1.0000`) scientific dis
 
 `src/dream_mcp/server.py` exposes 10 alphabetically sorted strict-JSON (`allow_nan=False`) tools behind stateless OAuth 2.1 + PKCE (`S256`) + DCR (or `--stdio`):
 
-1. `dream` — Master dispatcher (`WAKE`, `PLAY`, `DAYDREAM`, `CRUCIBLE`, `REALITY`, `BYZANTINE`, `CHRONICLE`, `HORIZON`, `SWITCH`, `MICROKERNEL`, `CAUSAL_REPLAY`, `TRANSDUCER_DOCK`, `XREAL_AURA_DOCK`, `FAB_DRC`, `PROOF_KERNEL`, `BLIND_ASSAY`, `OPEN_COLLIDER`, `CROSS_LOBE_SYNTHESIS`, `PUBLIC_BENCHMARKS`, `MULTIMODAL_DISCREPANCY`, `EDGE_WAKE_DAEMON`, `WORK_ORDER_BUS`).
+1. `dream` — Master dispatcher (`WAKE`, `PLAY`, `DAYDREAM`, `CRUCIBLE`, `REALITY`, `BYZANTINE`, `CHRONICLE`, `HORIZON`, `SWITCH`, `MICROKERNEL`, `CAUSAL_REPLAY`, `TRANSDUCER_DOCK`, `XREAL_AURA_DOCK`, `FAB_DRC`, `AGY_DISPATCHER`, `PROOF_KERNEL`, `BLIND_ASSAY`, `OPEN_COLLIDER`, `CROSS_LOBE_SYNTHESIS`, `PUBLIC_BENCHMARKS`, `MULTIMODAL_DISCREPANCY`, `EDGE_WAKE_DAEMON`, `WORK_ORDER_BUS`).
 2. `dream_bicameral_crucible` — Six-Gate Clean-Room verifier & Newton failure-residual alchemist.
 3. `dream_chronicle_meditate` — SHA-256 hash-chained Merkle chronicle reader/writer (`VOL-I`..`VOL-V`).
 4. `dream_cognitive_microkernel` — Federated MVCC leases, fencing, RFC 6902 rebase, Biba taint, CAS.
@@ -49,7 +53,7 @@ Project Dreamland is a standalone, zero-leakage (`ENR == 1.0000`) scientific dis
 7. `dream_reality_transducer` — Live Linux interoception, POMDP innovation Kalman observer, stereo `P(flip)` gate.
 8. `dream_sovereign_horizon` — Autonomy scorecard (`A_dreamland`), monotonic horizon plans, and MTL Pause Switch.
 9. `dream_wake_recall` — Hot-reloaded 512-dim null-space SVD recall (`< 1e-12` leakage) with 4-axis taste scores and closed-spark pruning.
-10. `dream_work_order_bus` — Zero-delete work-order bus (`PUBLISH`, `GET`, `LIST`, `COMPLETE`, `HEARTBEAT`, `STATUS`, `RECONCILE_INDEX`).
+10. `dream_work_order_bus` — Zero-delete work-order bus (`PUBLISH`, `GET`, `LIST`, `COMPLETE`, `HEARTBEAT`, `STATUS`, `RECONCILE_INDEX`) with live mid-run heartbeat & workstation nerve surfacing.
 
 ---
 
@@ -61,24 +65,27 @@ python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 
 # 2. Run the two-tier verification suites
-.venv/bin/pytest -m "not deep"          # Fast inner-loop suite (>= 390 passed, <= 15.0s)
-.venv/bin/pytest -v -m deep             # Deep Pareto, Z3, Fab Metrology, XREAL, RP2350 & Daydream suite (>= 60 passed)
+.venv/bin/pytest -m "not deep"          # Fast inner-loop suite (>= 400 passed, <= 15.0s)
+.venv/bin/pytest -v -m deep             # Deep Pareto, Z3, Fab Metrology, Dispatcher, XREAL, RP2350 & Daydream suite (>= 62 passed)
 
 # 3. Verify the standalone @Dream MCP protocol & hermetic smoke gate
 PYTHONPATH=src .venv/bin/python -m dream_mcp.server --smoke
 
-# 4. Run CLI diagnostics (dry-run, zero cloud spend)
+# 4. Run CLI diagnostics & outbound GCS -> agy dispatcher controls (zero cloud spend)
+PYTHONPATH=src .venv/bin/python -m dreamland.cli agy-dispatch --status --offline --json
+PYTHONPATH=src .venv/bin/python -m dreamland.cli agy-dispatch --pause
+PYTHONPATH=src .venv/bin/python -m dreamland.cli agy-dispatch --resume
+bash scripts/install_agy_dispatcher_systemd.sh --dry-run
 PYTHONPATH=src .venv/bin/python -m dreamland.cli fab-drc --json
 PYTHONPATH=src .venv/bin/python -m dreamland.cli dock-xreal --action audit
-PYTHONPATH=src .venv/bin/python -m dreamland.cli daydream --seed 20261500
 bash scripts/unbox_xreal_dock.sh --check
 ```
 
 ### Scale-to-Zero Container & Cloud Run Deployment
 
 ```bash
-# Build non-root python:3.12-slim container with bundled SciPy + Z3 + Gerber/STL fab DRC smoke gate
-docker build -f Dockerfile -t dream-mcp-cortex:v15.1.0 .
+# Build non-root python:3.12-slim container with bundled SciPy + Z3 + Gerber/STL fab DRC + dispatcher smoke gate
+docker build -f Dockerfile -t dream-mcp-cortex:v15.2.0 .
 
 # Deploy scale-to-zero (2 vCPU / 2 GiB / 300s / --min-instances=0, $0.00 idle spend)
 SKIP_BOOTSTRAP_IAM=1 bash scripts/deploy_dream_mcp.sh

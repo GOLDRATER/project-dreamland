@@ -45,20 +45,10 @@ from dream_mcp.json_strict import assert_no_nan_or_inf
 from dream_mcp.scrubber import scrub_payload
 from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
 
-from dreamland.at_dream_cycle import StereoDepthFlipRiskController
 from dreamland.cognitive_microkernel import (
     FederatedCognitiveMicrokernel,
     TaintLevel,
     TaintViolationError,
-)
-from dreamland.edge_wake_daemon import (
-    SurpriseGatedEdgeWakeDaemon,
-    build_multimodal_organ_frame,
-)
-from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider
-from dreamland.rational_matrix_proof import (
-    ExactRationalFieldVerifier,
-    get_solver_backend_info,
 )
 
 XREAL_USB_VENDOR_IDS: tuple[str, ...] = ("3318",)
@@ -920,6 +910,17 @@ class XRealAuraDock:
         n_rows: int = 24,
     ) -> dict[str, Any]:
         """Run full ray-traced pixel -> ZNCC sub-pixel -> Pareto SVD-TLS -> Z3 + SE(3) + multi-organ pipe self-test."""
+        from dreamland.at_dream_cycle import StereoDepthFlipRiskController
+        from dreamland.edge_wake_daemon import (
+            SurpriseGatedEdgeWakeDaemon,
+            build_multimodal_organ_frame,
+        )
+        from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider
+        from dreamland.rational_matrix_proof import (
+            ExactRationalFieldVerifier,
+            get_solver_backend_info,
+        )
+
         profile_audit = self.registry.audit_bundle_profiles()
         usb_probe = self.probe_adb_and_usb()
 

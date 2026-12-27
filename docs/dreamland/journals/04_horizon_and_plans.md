@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `213` · **Merkle Head:** `1eb2e585f83a1c4e`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `216` · **Merkle Head:** `5f78b8f7740f1401`
 
 ---
 
@@ -2346,5 +2346,38 @@ Status `ACTIVE` for `PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V15
 - **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
 
 Status `FULFILLED` for `PLAN-72_PCBWAY_GERBER_WATERTIGHT_STL_AND_XREAL_UNBOXING_V151` (`ENR=1.0000`, `gerber_drc=True`, `creepage=6.02mm`, `stl_watertight=True`, `fab_laws=2`, `spurious=0`, `SPARK-88C86B37` pruned from recall, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` preserved OPEN, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`).
+
+---
+
+### `JRN-0572` — PROPOSED — PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152
+
+- **Cycle:** `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `572`
+- **Valid Time:** `2026-12-27T05:13:04Z` | **Tx Time:** `2026-12-27T05:13:04Z`
+- **Merkle Link:** `6e428cd923ed` → `e9467f5b5419`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152","status":"PROPOSED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `PROPOSED` for `PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152` (`ENR=1.0000`, `zero_wo_gen_mut=True`, `dag_and_dirty_guards=True`, `systemd_syntax=True`, `bus_live_hb=True`, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` preserved OPEN, `SPARK-88C86B37` pruned from recall, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`, `$0.00` idle spend).
+
+---
+
+### `JRN-0573` — ACTIVE — PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152
+
+- **Cycle:** `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `573`
+- **Valid Time:** `2026-12-27T05:13:04Z` | **Tx Time:** `2026-12-27T05:13:04Z`
+- **Merkle Link:** `e9467f5b5419` → `fc3ed3dbe256`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152","status":"ACTIVE","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `ACTIVE` for `PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152` (`ENR=1.0000`, `zero_wo_gen_mut=True`, `dag_and_dirty_guards=True`, `systemd_syntax=True`, `bus_live_hb=True`, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` preserved OPEN, `SPARK-88C86B37` pruned from recall, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`, `$0.00` idle spend).
+
+---
+
+### `JRN-0574` — FULFILLED — PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152
+
+- **Cycle:** `CYCLE-V15.2.0-AGY-AUTO-DISPATCHER-HEARTBEATS` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `574`
+- **Valid Time:** `2026-12-27T05:13:04Z` | **Tx Time:** `2026-12-27T05:13:04Z`
+- **Merkle Link:** `fc3ed3dbe256` → `540367a4df39`
+- **Metadata:** `{"enr_zero_leakage_verified":true,"plan_id":"PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152","status":"FULFILLED","tier_v4_stereo_quarantine_preserved":true}`
+
+Status `FULFILLED` for `PLAN-73_AGY_AUTO_DISPATCHER_AND_LOCKFREE_HEARTBEATS_V152` (`ENR=1.0000`, `zero_wo_gen_mut=True`, `dag_and_dirty_guards=True`, `systemd_syntax=True`, `bus_live_hb=True`, `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` preserved OPEN, `SPARK-88C86B37` pruned from recall, `PLAN-59` kept in `QUARANTINED_EMPIRICAL`, `$0.00` idle spend).
 
 ---

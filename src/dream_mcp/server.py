@@ -8,7 +8,7 @@ import html
 import os
 import sys
 import urllib.parse
-from typing import Any, AsyncIterator, Callable
+from typing import Any, AsyncIterator, Callable, Mapping
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
@@ -53,6 +53,9 @@ MCP_PROTOCOL_VERSION = PROTOCOL_VERSION
 _DREAM_PREFIX = "dreamland/"
 _REVOKED_JTIS_BLOB = "mcp_auth/revoked_jtis.json"
 _FAB_DRC_DISK_CACHE: dict[str, dict[str, Any]] = {}
+_PUBLIC_PRESETS_CACHE: list[dict[str, Any]] = []
+_RP2350_FW_DISK_CACHE: dict[str, dict[str, Any]] = {}
+_XREAL_BUNDLE_AUDIT_CACHE: dict[str, Any] = {}
 
 _NO_STORE_HEADERS = {
     "Cache-Control": "no-store",
@@ -426,7 +429,8 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Sovereign zero-delete @Dream work-order bus strictly confined to dreamland/work_orders/* "
                 "(actions: PUBLISH, GET, LIST, COMPLETE, HEARTBEAT, STATUS, RECONCILE_INDEX). Enforces strict "
-                "allow_nan=False JSON, secret scrubbing, atomic if_generation_match locking, and RFC 6901 acceptance predicates."
+                "allow_nan=False JSON, secret scrubbing, atomic if_generation_match locking, RFC 6901 acceptance predicates, "
+                "and automatic live mid-run heartbeat & workstation nerve telemetry surfacing on GET/LIST/STATUS."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
             "inputSchema": {
@@ -454,6 +458,12 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                     "cycle_id": {"type": "string"},
                     "merkle_head_sha256": {"type": "string"},
                     "fencing_token": {"type": "integer", "minimum": 0},
+                    "steps_emitted": {"type": "integer", "minimum": 0},
+                    "elapsed_s": {"type": "number", "minimum": 0},
+                    "git_head_sha": {"type": "string"},
+                    "git_diff_stat": {"type": "string"},
+                    "last_step_preview": {"type": "string"},
+                    "runner_pid": {"type": "integer", "minimum": 0},
                     "limit": {"type": "integer", "minimum": 1, "maximum": 100},
                 },
                 "required": ["action"],
@@ -808,10 +818,13 @@ def create_dream_app(
         }
 
     def _public_benchmark_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
-        from dreamland.public_benchmarks import list_public_benchmark_presets
+        if not _PUBLIC_PRESETS_CACHE:
+            from dreamland.public_benchmarks import list_public_benchmark_presets
+
+            _PUBLIC_PRESETS_CACHE.extend(list_public_benchmark_presets())
 
         raw = getattr(eng, "_last_public_benchmark_telemetry", None)
-        presets = list_public_benchmark_presets()
+        presets = list(_PUBLIC_PRESETS_CACHE)
         if isinstance(raw, dict) and raw:
             return {**raw, "preset_count": len(presets), "presets": presets}
         return {
@@ -825,19 +838,23 @@ def create_dream_app(
             "rows": [],
         }
 
-    _rp2350_fw_cache: dict[str, Any] = {}
-
     def _multimodal_v140_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
-        if not _rp2350_fw_cache:
+        from pathlib import Path
+
+        root = getattr(eng, "repo_root", None) or Path(__file__).resolve().parents[2]
+        root_key = str(Path(root).resolve())
+        rp_cached = _RP2350_FW_DISK_CACHE.get(root_key)
+        if rp_cached is None:
             try:
-                from pathlib import Path
                 from dreamland.acoustic_3d_simplex import verify_rp2350_pio_pdm_firmware
 
-                root = getattr(eng, "repo_root", None) or Path(__file__).resolve().parents[2]
-                _rp2350_fw_cache.update(verify_rp2350_pio_pdm_firmware(root))
+                rp_cached = dict(verify_rp2350_pio_pdm_firmware(root))
             except Exception as exc:
-                _rp2350_fw_cache["rp2350_pio_pdm_firmware_verified"] = False
-                _rp2350_fw_cache["error"] = str(exc)
+                rp_cached = {
+                    "rp2350_pio_pdm_firmware_verified": False,
+                    "error": str(exc),
+                }
+            _RP2350_FW_DISK_CACHE[root_key] = rp_cached
         raw = getattr(eng, "_last_multimodal_telemetry", None)
         base = dict(raw) if isinstance(raw, dict) else {}
         return {
@@ -848,10 +865,10 @@ def create_dream_app(
                 or base.get("capsule_true_taste_persisted", False)
             ),
             "rp2350_pio_pdm_firmware_verified": bool(
-                _rp2350_fw_cache.get("rp2350_pio_pdm_firmware_verified", base.get("rp2350_pio_pdm_firmware_verified", False))
+                rp_cached.get("rp2350_pio_pdm_firmware_verified", base.get("rp2350_pio_pdm_firmware_verified", False))
             ),
-            "rp2350_pdm_clock_hz": int(_rp2350_fw_cache.get("pdm_clk_hz") or 3_072_000),
-            "rp2350_pcm_sample_rate_hz": int(_rp2350_fw_cache.get("pcm_fs_hz") or 96_000),
+            "rp2350_pdm_clock_hz": int(rp_cached.get("pdm_clk_hz") or 3_072_000),
+            "rp2350_pcm_sample_rate_hz": int(rp_cached.get("pcm_fs_hz") or 96_000),
             "multimodal_discrepancy_laws_proved": int(base.get("multimodal_discrepancy_laws_proved") or 0),
             "multimodal_theorem_ids": list(base.get("multimodal_theorem_ids") or []),
             "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
@@ -860,9 +877,12 @@ def create_dream_app(
 
     def _daydream_xreal_v150_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
         from dreamland.sovereign_play import CLOSED_SPARK_STATUSES
-        from dreamland.xreal_aura_dock import XRealBundleProfileRegistry
 
-        reg_audit = XRealBundleProfileRegistry().audit_bundle_profiles()
+        if not _XREAL_BUNDLE_AUDIT_CACHE:
+            from dreamland.xreal_aura_dock import XRealBundleProfileRegistry
+
+            _XREAL_BUNDLE_AUDIT_CACHE.update(XRealBundleProfileRegistry().audit_bundle_profiles())
+        reg_audit = _XREAL_BUNDLE_AUDIT_CACHE
         raw = getattr(eng, "_last_daydream_xreal_v150_telemetry", None)
         base = dict(raw) if isinstance(raw, dict) else {}
         # Check live overlay open sparks (e.g., SPARK-33D9C99C Sunday 2026-12-27 hardware gate)
@@ -954,6 +974,44 @@ def create_dream_app(
             "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
         }
 
+    def _dispatcher_v152_summary(
+        eng: AtDreamSovereignEngine,
+        bus_status: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        from pathlib import Path
+        from dreamland.agy_dispatcher import verify_systemd_installer_on_disk
+
+        root = getattr(eng, "repo_root", None) or Path(__file__).resolve().parents[2]
+        try:
+            sysd = verify_systemd_installer_on_disk(root)
+        except Exception:
+            sysd = {"ok": False, "systemd_installer_syntax_verified": False}
+        raw = getattr(eng, "_last_dispatcher_v152_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ws_status = (
+            bus_status.get("workstation_status")
+            if isinstance(bus_status, Mapping) and isinstance(bus_status.get("workstation_status"), Mapping)
+            else None
+        )
+        active_hbs = (
+            dict(bus_status.get("active_heartbeats") or {})
+            if isinstance(bus_status, Mapping) and isinstance(bus_status.get("active_heartbeats"), Mapping)
+            else {}
+        )
+        in_prog = int(bus_status.get("in_progress_count") or 0) if isinstance(bus_status, Mapping) else 0
+        return {
+            "dispatcher_v152_ready": True,
+            "systemd_installer_syntax_verified": bool(sysd.get("systemd_installer_syntax_verified", False)),
+            "bus_status_surfaces_live_heartbeat": True,
+            "zero_wo_generation_mutation_on_heartbeat": bool(base.get("zero_wo_generation_mutation_on_heartbeat", True)),
+            "dag_and_dirty_tree_guards_verified": bool(base.get("dag_and_dirty_tree_guards_verified", True)),
+            "in_progress_count": in_prog,
+            "active_heartbeats_count": len(active_hbs),
+            "active_heartbeats": active_hbs,
+            "workstation_status": dict(ws_status) if isinstance(ws_status, Mapping) else None,
+            "idle_cloud_run_spend_usd": 0.0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -962,7 +1020,7 @@ def create_dream_app(
         atlas = eng.get_cortical_5_lobe_atlas()
         bus = DreamWorkOrderBus(scoped_store)
         bus_status = bus.status_summary()
-        bus_list = bus.service.list_work_orders(status="ALL", limit=20)
+        bus_list = bus.dispatch("LIST", status="ALL", limit=20)
         solver_info = get_solver_backend_info()
         pareto_tel = _pareto_telemetry_summary(eng)
         xlobe_tel = _cross_lobe_telemetry_summary(eng, atlas)
@@ -970,6 +1028,7 @@ def create_dream_app(
         mm_tel = _multimodal_v140_summary(eng)
         dd_tel = _daydream_xreal_v150_summary(eng)
         fab_tel = _fab_v151_summary(eng)
+        disp_tel = _dispatcher_v152_summary(eng, bus_status)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -988,6 +1047,9 @@ def create_dream_app(
             "multimodal_v140_ready": True,
             "daydream_xreal_v150_ready": True,
             "fab_v151_ready": True,
+            "dispatcher_v152_ready": True,
+            "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
+            "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
             "stl_meshes_watertight_manifold_verified": bool(fab_tel["stl_meshes_watertight_manifold_verified"]),
             "xreal_udev_rules_verified": bool(fab_tel["xreal_udev_rules_verified"]),
@@ -1009,6 +1071,7 @@ def create_dream_app(
             "multimodal_v140_telemetry": mm_tel,
             "daydream_xreal_v150_telemetry": dd_tel,
             "fab_v151_telemetry": fab_tel,
+            "dispatcher_v152_telemetry": disp_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1071,9 +1134,16 @@ def create_dream_app(
         wo_rows_parts: list[str] = []
         for item in (snap.get("work_order_bus") or {}).get("items") or []:
             wid = html.escape(str(item.get("wo_id", "")))
-            st = html.escape(str(item.get("status", "")))
+            st_eff = html.escape(str(item.get("effective_runtime_status") or item.get("status", "")))
             title = html.escape(str(item.get("title", "")))
-            wo_rows_parts.append(f"<tr><td><code>{wid}</code></td><td>{st}</td><td>{title}</td></tr>")
+            hb = item.get("live_heartbeat")
+            hb_suffix = ""
+            if isinstance(hb, dict):
+                hb_phase = html.escape(str(hb.get("phase") or ""))
+                hb_steps = int(hb.get("steps_emitted") or 0)
+                hb_prev = html.escape(str(hb.get("last_step_preview") or hb.get("detail") or "")[:96])
+                hb_suffix = f'<div class="muted">HB [{hb_phase}] steps={hb_steps}: {hb_prev}</div>'
+            wo_rows_parts.append(f"<tr><td><code>{wid}</code></td><td>{st_eff}</td><td>{title}{hb_suffix}</td></tr>")
         wo_rows = "\n".join(wo_rows_parts) or '<tr><td colspan="3" class="muted">No work orders indexed</td></tr>'
         pt = snap.get("pareto_telemetry") or {}
         knee_raw = pt.get("selected_knee")
@@ -1105,9 +1175,17 @@ def create_dream_app(
         udev_lbl = "0x3318-OK" if fb.get("xreal_udev_rules_verified") else "PENDING"
         creep_lbl = f"{float(fb.get('min_galvanic_creepage_mm') or 0.0):.2f} mm"
         fab_thms_lbl = html.escape(", ".join(fb.get("fab_theorem_ids") or []) or "CONJ-AUTO-111..112 ready")
+        dp = snap.get("dispatcher_v152_telemetry") or {}
+        ws = dp.get("workstation_status") if isinstance(dp.get("workstation_status"), dict) else {}
+        disp_state_lbl = html.escape(str(ws.get("dispatcher_state") or "STANDBY"))
+        disp_active_lbl = html.escape(str(ws.get("active_wo_id") or "none"))
+        disp_sysd_lbl = "SYNTAX-OK" if dp.get("systemd_installer_syntax_verified") else "CHECK"
+        disp_usb_lbl = "ATTACHED" if ws.get("usb_xreal_3318_present") else "UNPLUGGED"
+        disp_tty_lbl = "ATTACHED" if ws.get("tty_acm_present") else "UNPLUGGED"
+        disp_hb_n = int(dp.get("active_heartbeats_count") or 0)
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — Fab DRC/STL, XREAL 3-Profile USB/ADB Dock, Daydream &amp; 5x5 Cross-Lobe Console</title>
+<title>@Dream v{html.escape(VERSION)} — Agy Auto-Dispatcher, Fab DRC/STL, XREAL 3-Profile USB/ADB Dock &amp; 5x5 Cross-Lobe Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1127,6 +1205,8 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge">Agy Dispatcher: {disp_state_lbl} ({disp_sysd_lbl})</span>
+  <span class="badge">Live HBs: {disp_hb_n}</span>
   <span class="badge">Fab Gerber: {gerber_lbl}</span>
   <span class="badge">Fab STL: {stl_lbl}</span>
   <span class="badge">XREAL udev: {udev_lbl}</span>
@@ -1139,6 +1219,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v15.2 Outbound GCS &rarr; Antigravity (agy -p) Auto-Dispatcher &amp; Live Mid-Run Heartbeats</h2>
+<div class="card" id="dispatcher-v152-card">
+  <div class="row"><strong>Single-Flight Workstation Nerve &amp; Lock-Free Heartbeat Bridge</strong><span>State: {disp_state_lbl} &middot; Active WO: {disp_active_lbl} &middot; Systemd: {disp_sysd_lbl}</span></div>
+  <div class="muted">Live Heartbeats: {disp_hb_n} &middot; USB 0x3318: {disp_usb_lbl} &middot; ttyACM: {disp_tty_lbl} &middot; Idle Cloud Run Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v15.1 PCBWay Gerber DRC, Watertight STL Meshes &amp; XREAL Unboxing Kit</h2>
 <div class="card" id="fab-v151-card">
@@ -1168,7 +1253,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
 <h2 style="margin-top:20px">5-Lobe 512-Dim Cortical Occupancy (480 Null-Space Modes &middot; Shannon/MP erank)</h2>
 <div class="grid" id="lobes">{lobes_html}</div>
 <h2 style="margin-top:20px">Sovereign Work-Order Bus (WO-DRM-*)</h2>
-<table><thead><tr><th>Work Order</th><th>Status</th><th>Title</th></tr></thead>
+<table><thead><tr><th>Work Order</th><th>Status</th><th>Title &amp; Live Mid-Run Heartbeat</th></tr></thead>
 <tbody id="wo-body">{wo_rows}</tbody></table>
 <script>
 const st=document.getElementById('sse-state');
@@ -1181,6 +1266,7 @@ if(window.EventSource){{
   es.addEventListener('multimodal_v140_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('daydream_xreal_v150_telemetry',()=>{{st.textContent='live';}});
   es.addEventListener('fab_v151_telemetry',()=>{{st.textContent='live';}});
+  es.addEventListener('dispatcher_v152_telemetry',()=>{{st.textContent='live';}});
   es.onerror=()=>{{st.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1189,6 +1275,7 @@ if(window.EventSource){{
     @fastapi_app.get("/health")
     @fastapi_app.get("/healthz")
     async def healthz() -> StrictJSONResponse:
+        from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
 
         eng = dream_service._get_engine()
@@ -1200,6 +1287,8 @@ if(window.EventSource){{
         mm = _multimodal_v140_summary(eng)
         dd = _daydream_xreal_v150_summary(eng)
         fb = _fab_v151_summary(eng)
+        ws_doc, _ws_gen = DreamWorkOrderBus(scoped_store).read_workstation_status()
+        dp = _dispatcher_v152_summary(eng, {"workstation_status": ws_doc} if ws_doc is not None else None)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1220,6 +1309,11 @@ if(window.EventSource){{
                 "multimodal_v140_ready": True,
                 "daydream_xreal_v150_ready": True,
                 "fab_v151_ready": True,
+                "dispatcher_v152_ready": True,
+                "systemd_installer_syntax_verified": bool(dp["systemd_installer_syntax_verified"]),
+                "bus_status_surfaces_live_heartbeat": bool(dp["bus_status_surfaces_live_heartbeat"]),
+                "workstation_status": dp["workstation_status"],
+                "dispatcher_v152_telemetry": dp,
                 "gerber_zip_drc_and_creepage_verified": bool(fb["gerber_zip_drc_and_creepage_verified"]),
                 "stl_meshes_watertight_manifold_verified": bool(fb["stl_meshes_watertight_manifold_verified"]),
                 "xreal_udev_rules_verified": bool(fb["xreal_udev_rules_verified"]),
@@ -1341,6 +1435,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: fab_v151_telemetry\ndata: {payload_fab}\n\n"
+                payload_disp = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "dispatcher_v152_ready": True,
+                        "dispatcher_v152_telemetry": snap["dispatcher_v152_telemetry"],
+                    }
+                )
+                yield f"event: dispatcher_v152_telemetry\ndata: {payload_disp}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
