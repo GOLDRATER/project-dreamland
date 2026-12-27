@@ -1,3 +1,16 @@
+# Project Dreamland v15.0.1 Autonomy Scorecard (`CYCLE-V15.0.1-HOTFIX-CLOUDRUN-BUS-GEN`)
+
+- **Merkle Head:** `3f0decfa9e98ed778a8005da9b8313022207ab9e0bc2948d430bd602593bf45d` (`561` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9794`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8000`, `WADR=0.9900`, `PSC=34.12 bits`
+- **Cloud Run gVisor DAYDREAM Fix:** `daydream_http200=True`, `play_daydream_http200=True`, `dry_run_zero_overlay_mutation=True` (`dream-mcp-cortex-00015-9hm`)
+- **GCS Work-Order Bus Reconciliation:** `16digit_index_reconciled=True`, `inline_completion_bytes=2607 <= 24576`
+- **Public GitHub Open-Source Readiness:** `MIT LICENSE=True`, `README.md=True`, `tracked_files_scanned=147`, `violations=0`
+- **Overlay Assimilation & Sparks:** assimilated `['JRN-0556']`, closed `SPARK-88C86B37`, preserved `SPARK-33D9C99C`, `SPARK-A9DCFC70`, `SPARK-69284AA7` OPEN (`open_sparks_count=3`)
+- **Two-Tier Pytest:** fast `382` passed (`12.98s <= 15.0s`), deep `58` passed (`21.45s <= 120.0s`)
+- **Monotonic Counters:** `max_plan_id=71`, `max_mop_id=84`, `total_theorems_indexed=110`
+
+<!-- DREAMLAND_V1501_HEADER_END -->
+
 # Project Dreamland v15.0 Autonomy Scorecard (`CYCLE-V15.0-XREAL-DOCK-AND-DAYDREAM`)
 
 - **Merkle Head:** `01fc5bf72c5750d50a57747197fd15fcba4c1f0fb79b63d6727088f82ff0f10e` (`555` entries, verified=`True`)

@@ -70,6 +70,10 @@ class StateStore(Protocol):
         """Return current blob generation integer without downloading payload (0 if missing)."""
         ...
 
+    def get_blob_metadata(self, blob_path: str) -> tuple[int, int]:
+        """Return authoritative (generation, size_bytes) for a blob ((0, 0) if missing)."""
+        ...
+
 
 class InMemoryGcsStore:
     """Thread-safe in-memory simulation of GCS JSON generation locking (zero deletes)."""
@@ -83,6 +87,14 @@ class InMemoryGcsStore:
         with self._lock:
             entry = self._objects.get(blob_path)
             return 0 if entry is None else int(entry[1])
+
+    def get_blob_metadata(self, blob_path: str) -> tuple[int, int]:
+        with self._lock:
+            entry = self._objects.get(blob_path)
+            if entry is None:
+                return 0, 0
+            raw_bytes, generation = entry
+            return int(generation), len(raw_bytes)
 
     def read_json(self, blob_path: str) -> tuple[dict[str, Any] | list[Any] | None, int]:
         with self._lock:
@@ -156,6 +168,10 @@ class GcsJsonStore:
             return self._client.bucket(self.bucket_name)
 
     def get_generation(self, blob_path: str) -> int:
+        gen, _ = self.get_blob_metadata(blob_path)
+        return int(gen)
+
+    def get_blob_metadata(self, blob_path: str) -> tuple[int, int]:
         from google.api_core import exceptions as api_exceptions
 
         bucket = self._get_bucket()
@@ -163,8 +179,8 @@ class GcsJsonStore:
         try:
             blob.reload()
         except api_exceptions.NotFound:
-            return 0
-        return int(blob.generation or 0)
+            return 0, 0
+        return int(blob.generation or 0), int(blob.size or 0)
 
     def read_json(self, blob_path: str) -> tuple[dict[str, Any] | list[Any] | None, int]:
         from google.api_core import exceptions as api_exceptions
@@ -210,7 +226,10 @@ class GcsJsonStore:
                 actual_generation=None,
             ) from exc
 
-        return int(blob.generation or 0), len(encoded)
+        if not blob.generation or int(blob.generation) <= 0:
+            blob.reload()
+        actual_size = int(blob.size) if blob.size is not None else len(encoded)
+        return int(blob.generation or 0), actual_size
 
     def list_json_blobs(self, prefix: str) -> list[str]:
         bucket = self._get_bucket()
@@ -235,6 +254,19 @@ class DreamScopedStore:
             return int(fn(blob_path))
         _, gen = self._backing.read_json(blob_path)
         return int(gen)
+
+    def get_blob_metadata(self, blob_path: str) -> tuple[int, int]:
+        if not (blob_path.startswith(DREAM_PREFIX) or blob_path == REVOKED_JTIS_BLOB):
+            raise PermissionError(
+                f"DreamScopedStore denied metadata read outside '{DREAM_PREFIX}' prefix: {blob_path}"
+            )
+        fn = getattr(self._backing, "get_blob_metadata", None)
+        if callable(fn):
+            gen, size = fn(blob_path)
+            return int(gen), int(size)
+        doc, gen = self._backing.read_json(blob_path)
+        size = len(strict_json_dumps(doc).encode("utf-8")) if doc is not None else 0
+        return int(gen), int(size)
 
     def read_json(self, blob_path: str) -> tuple[dict[str, Any] | list[Any] | None, int]:
         if not (blob_path.startswith(DREAM_PREFIX) or blob_path == REVOKED_JTIS_BLOB):

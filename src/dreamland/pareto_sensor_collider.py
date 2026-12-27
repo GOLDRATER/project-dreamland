@@ -23,16 +23,19 @@ Implements:
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import math
+import os
 import re
 from dataclasses import dataclass
 from fractions import Fraction
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from dream_mcp.json_strict import assert_no_nan_or_inf
+from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_dumps, strict_json_loads
 from dream_mcp.scrubber import scrub_payload
 from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
 
@@ -57,6 +60,10 @@ PARETO_COMBINATORS: tuple[str, ...] = (
     "TWO_PART_MDL_PARETO_KNEE",
     "VILLE_PREQUENTIAL_MARTINGALE_GATE",
 )
+
+_PARETO_CODE_SHA16 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+_PARETO_DISCOVERY_CACHE_MAX = 128
+_PARETO_DISCOVERY_CACHE: dict[str, dict[str, Any]] = {}
 
 
 def _sha256_hex(text: str) -> str:
@@ -948,8 +955,46 @@ class ParetoNoisySensorCollider:
                 taint_level=TaintLevel.UNTRUSTED_WEB,
             )
 
-        perm = rng.permutation(n_rows)
         col_sigmas = _estimate_column_sigmas(x_mat, col_names, sensor_sigma_map)
+        is_weak_traj = bool(trajectory_id_col and time_col and rows is not None)
+        kh = hashlib.sha256()
+        kh.update(
+            (
+                f"{_PARETO_CODE_SHA16}|{self.snapper.q_max}|{self.max_support_size}|"
+                f"{self.ransac_trials}|{self.inlier_z_thresh:.8f}|{self.seed}|"
+                f"{','.join(col_names)}|{x_mat.shape[0]}x{x_mat.shape[1]}|"
+                f"{int(is_weak_traj)}|{int(eff_deg1)}|{int(bool(include_cross))}"
+            ).encode("utf-8")
+        )
+        kh.update(b"\x00")
+        kh.update(np.ascontiguousarray(x_mat).tobytes())
+        kh.update(b"\x00")
+        kh.update(np.ascontiguousarray(col_sigmas).tobytes())
+        disk_key_hex = kh.hexdigest()[:32]
+
+        cached = _PARETO_DISCOVERY_CACHE.get(disk_key_hex)
+        if cached is not None:
+            hit = copy.deepcopy(cached)
+            hit["dataset_id"] = str(dataset_id)
+            return hit
+
+        cache_dir = os.environ.get("DREAMLAND_MERKLE_CACHE_DIR", "").strip()
+        disk_slot: Path | None = None
+        if cache_dir and Path(cache_dir).is_dir():
+            disk_slot = Path(cache_dir) / "pareto_discovery_v1501" / f"{disk_key_hex}.json"
+            if disk_slot.is_file():
+                try:
+                    loaded = strict_json_loads(disk_slot.read_text(encoding="utf-8"))
+                    if isinstance(loaded, dict):
+                        if len(_PARETO_DISCOVERY_CACHE) >= _PARETO_DISCOVERY_CACHE_MAX:
+                            _PARETO_DISCOVERY_CACHE.clear()
+                        _PARETO_DISCOVERY_CACHE[disk_key_hex] = copy.deepcopy(loaded)
+                        loaded["dataset_id"] = str(dataset_id)
+                        return loaded
+                except (OSError, ValueError):
+                    pass
+
+        perm = rng.permutation(n_rows)
         use_kfold_oof = n_rows <= 45
 
         def _build_all_bases(
@@ -1112,7 +1157,7 @@ class ParetoNoisySensorCollider:
         frontier = self._compute_pareto_frontier(admitted)
         cal_mode = "KFOLD_OOF_VILLE" if use_kfold_oof else "HOLDOUT_70_30_VILLE"
         if not frontier:
-            return {
+            out: dict[str, Any] = {
                 "ok": True,
                 "dataset_id": str(dataset_id),
                 "discovery_mode_used": "PARETO_NOISY",
@@ -1134,31 +1179,44 @@ class ParetoNoisySensorCollider:
                 "solver_backend": get_solver_backend_info(),
                 "enr_zero_leakage_verified": True,
             }
+        else:
+            # Select Pareto knee maximizing log-likelihood gain per model bit
+            knee = max(frontier, key=lambda c: (c["ll_gain_per_bit"], c["net_mdl_gain_bits"], -c["mdl_model_bits"]))
+            out = {
+                "ok": True,
+                "dataset_id": str(dataset_id),
+                "discovery_mode_used": "PARETO_NOISY",
+                "calibration_mode": cal_mode,
+                "columns": col_names,
+                "row_count": n_rows,
+                "abstained": False,
+                "abstention_reason": None,
+                "discovered_count": len(frontier),
+                "discovered_candidates": [knee] + [c for c in frontier if c is not knee],
+                "pareto_frontier": frontier,
+                "selected_knee": knee,
+                "outliers_masked_count": int(knee["outliers_masked_count"]),
+                "chi2_red_holdout": float(knee["chi2_red_holdout"]),
+                "ville_log_wealth_bits": float(knee["ville_log_wealth_bits"]),
+                "taint_in": int(TaintLevel.UNTRUSTED_WEB),
+                "taint_out": int(TaintLevel.VERIFIED_WORKSPACE),  # TaintLevel = 1 for empirical Pareto manifold
+                "epistemic_relation_class": "EMPIRICAL_PARETO_MANIFOLD",
+                "solver_backend": get_solver_backend_info(),
+                "enr_zero_leakage_verified": True,
+            }
 
-        # Select Pareto knee maximizing log-likelihood gain per model bit
-        knee = max(frontier, key=lambda c: (c["ll_gain_per_bit"], c["net_mdl_gain_bits"], -c["mdl_model_bits"]))
-        return {
-            "ok": True,
-            "dataset_id": str(dataset_id),
-            "discovery_mode_used": "PARETO_NOISY",
-            "calibration_mode": cal_mode,
-            "columns": col_names,
-            "row_count": n_rows,
-            "abstained": False,
-            "abstention_reason": None,
-            "discovered_count": len(frontier),
-            "discovered_candidates": [knee] + [c for c in frontier if c is not knee],
-            "pareto_frontier": frontier,
-            "selected_knee": knee,
-            "outliers_masked_count": int(knee["outliers_masked_count"]),
-            "chi2_red_holdout": float(knee["chi2_red_holdout"]),
-            "ville_log_wealth_bits": float(knee["ville_log_wealth_bits"]),
-            "taint_in": int(TaintLevel.UNTRUSTED_WEB),
-            "taint_out": int(TaintLevel.VERIFIED_WORKSPACE),  # TaintLevel = 1 for empirical Pareto manifold
-            "epistemic_relation_class": "EMPIRICAL_PARETO_MANIFOLD",
-            "solver_backend": get_solver_backend_info(),
-            "enr_zero_leakage_verified": True,
-        }
+        if len(_PARETO_DISCOVERY_CACHE) >= _PARETO_DISCOVERY_CACHE_MAX:
+            _PARETO_DISCOVERY_CACHE.clear()
+        _PARETO_DISCOVERY_CACHE[disk_key_hex] = copy.deepcopy(out)
+        if disk_slot is not None:
+            try:
+                disk_slot.parent.mkdir(parents=True, exist_ok=True)
+                tmp_slot = disk_slot.with_suffix(f".tmp.{os.getpid()}")
+                tmp_slot.write_text(strict_json_dumps(out), encoding="utf-8")
+                os.replace(tmp_slot, disk_slot)
+            except OSError:
+                pass
+        return out
 
 
 # ==============================================================================

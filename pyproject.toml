@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "15.0.0"
-description = "Project Dreamland v11.0 — Temporal Trajectory & Noether Conservation Collider, Ideal-Quotient Canonicalization, Z3/SciPy Cloud Run Parity & True Spectral 5-Lobe Hippocampus"
+version = "15.0.1"
+description = "Project Dreamland v15.0.1 — Autonomous Sovereign Cognitive Engine, Exact Deductive Proof Kernel, Embodied Multi-Modal Sensor/Actuator Bridge & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0,<1.0.0",

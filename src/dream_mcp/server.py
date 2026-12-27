@@ -312,6 +312,8 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                     },
                     "content": {"type": "string"},
                     "non_utilitarian_play": {"type": "boolean"},
+                    "auto_commit_overlay": {"type": "boolean"},
+                    "persist_overlay": {"type": "boolean"},
                 },
                 "required": ["title", "epistemic_kind", "content"],
                 "additionalProperties": False,
@@ -421,8 +423,8 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "name": "dream_work_order_bus",
             "description": (
                 "[Dream] Sovereign zero-delete @Dream work-order bus strictly confined to dreamland/work_orders/* "
-                "(actions: PUBLISH, GET, LIST, COMPLETE, HEARTBEAT, STATUS). Enforces strict allow_nan=False JSON, "
-                "secret scrubbing, atomic if_generation_match locking, and RFC 6901 acceptance predicates."
+                "(actions: PUBLISH, GET, LIST, COMPLETE, HEARTBEAT, STATUS, RECONCILE_INDEX). Enforces strict "
+                "allow_nan=False JSON, secret scrubbing, atomic if_generation_match locking, and RFC 6901 acceptance predicates."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
             "inputSchema": {
@@ -430,7 +432,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS"],
+                        "enum": ["PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX"],
                     },
                     "wo_id": {"type": "string"},
                     "title": {"type": "string"},
@@ -537,6 +539,8 @@ class DreamMcpService:
             epistemic_kind=str(args.get("epistemic_kind", "")),
             content=str(args.get("content", "")),
             non_utilitarian_play=bool(args.get("non_utilitarian_play", True)),
+            auto_commit_overlay=bool(args.get("auto_commit_overlay", True)),
+            persist_overlay=bool(args.get("persist_overlay", True)),
         )
 
     def dream_bicameral_crucible(self, args: dict[str, Any]) -> dict[str, Any]:
@@ -681,7 +685,7 @@ def _dispatch_jsonrpc_message(msg: Any, dream_service: DreamMcpService) -> dict[
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {
                     "name": DREAM_SERVER_NAME,
-                    "title": "Project Dreamland v15.0 Sovereign @Dream MCP Cortex",
+                    "title": f"Project Dreamland v{VERSION} Sovereign @Dream MCP Cortex",
                     "version": VERSION,
                 },
             },
@@ -723,6 +727,8 @@ def _dispatch_jsonrpc_message(msg: Any, dream_service: DreamMcpService) -> dict[
             return _jsonrpc_result(req_id, _tool_error_result("SCOPE_VIOLATION", str(exc)))
         except (ValueError, TypeError) as exc:
             return _jsonrpc_result(req_id, _tool_error_result("INVALID_VALUE", str(exc)))
+        except RuntimeError as exc:
+            return _jsonrpc_result(req_id, _tool_error_result("RUNTIME_ERROR", str(exc)))
 
         return _jsonrpc_result(
             req_id,
@@ -759,7 +765,7 @@ def create_dream_app(
     dream_service = DreamMcpService(scoped_store, engine=engine)
 
     fastapi_app = FastAPI(
-        title="Dream MCP Cortex (Project Dreamland v15.0)",
+        title=f"Dream MCP Cortex (Project Dreamland v{VERSION})",
         version=VERSION,
         default_response_class=StrictJSONResponse,
         docs_url=None,

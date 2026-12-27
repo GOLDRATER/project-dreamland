@@ -28,7 +28,7 @@ VALID_WORK_PACKAGES: tuple[str, ...] = ("WP1", "WP2", "WP3", "WP4", "WP5", "WP6"
 
 _WO_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$")
 _VALID_WO_STATUSES = frozenset({"PENDING", "COMPLETED", "FAILED", "BLOCKED", "IN_PROGRESS"})
-_VALID_BUS_ACTIONS = ("PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS")
+_VALID_BUS_ACTIONS = ("PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX")
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
 
@@ -204,6 +204,29 @@ class StandaloneWorkOrderStoreService:
     def _wo_blob(self, wo_id: str) -> str:
         return f"{self.orders_prefix}/{wo_id}.json"
 
+    def _is_gcs_backed(self) -> bool:
+        backing = getattr(self.store, "_backing", self.store)
+        return type(backing).__name__ == "GcsJsonStore"
+
+    def _authoritative_blob_meta(
+        self,
+        blob_path: str,
+        *,
+        fallback_gen: int = 0,
+        fallback_size: int = 0,
+    ) -> tuple[int, int]:
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            m_gen, m_size = meta_fn(blob_path)
+            auth_gen = int(m_gen) if int(m_gen or 0) > 0 else int(fallback_gen or 0)
+            auth_size = int(m_size) if int(m_size or 0) > 0 else int(fallback_size or 0)
+            return auth_gen, auth_size
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            m_gen = int(gen_fn(blob_path) or 0)
+            return (m_gen if m_gen > 0 else int(fallback_gen or 0)), int(fallback_size or 0)
+        return int(fallback_gen or 0), int(fallback_size or 0)
+
     def _load_index(self) -> tuple[dict[str, Any], int]:
         raw, gen = self.store.read_json(self.index_blob)
         if isinstance(raw, dict) and isinstance(raw.get("items"), list):
@@ -331,6 +354,11 @@ class StandaloneWorkOrderStoreService:
             if_generation_match=0,
             max_bytes=MAX_WORK_ORDER_BYTES,
         )
+        auth_gen, auth_size = self._authoritative_blob_meta(
+            wo_blob,
+            fallback_gen=gen,
+            fallback_size=byte_len,
+        )
         index_entry = {
             "wo_id": clean_wo_id,
             "title": clean_title,
@@ -339,8 +367,8 @@ class StandaloneWorkOrderStoreService:
             "status": "PENDING",
             "published_at": now_iso,
             "updated_at": now_iso,
-            "generation": gen,
-            "size_bytes": byte_len,
+            "generation": auth_gen,
+            "size_bytes": auth_size,
             "blob_path": wo_blob,
         }
         self._upsert_index_entry(index_entry)
@@ -348,8 +376,8 @@ class StandaloneWorkOrderStoreService:
             "ok": True,
             "wo_id": clean_wo_id,
             "status": "PENDING",
-            "generation": gen,
-            "size_bytes": byte_len,
+            "generation": auth_gen,
+            "size_bytes": auth_size,
             "blob_path": wo_blob,
             "work_order": wo_doc,
         }
@@ -376,19 +404,38 @@ class StandaloneWorkOrderStoreService:
         cap = max(1, min(200, int(limit)))
 
         idx_doc, idx_gen = self._load_index()
+        gcs_backed = self._is_gcs_backed()
         by_id: dict[str, dict[str, Any]] = {}
         for it in idx_doc.get("items", []):
             if isinstance(it, dict) and it.get("wo_id"):
-                by_id[str(it["wo_id"])] = dict(it)
+                rec = dict(it)
+                rec_gen = int(rec.get("generation") or 0)
+                rec_blob = str(rec.get("blob_path") or self._wo_blob(str(rec["wo_id"])))
+                if rec_gen <= 0 or (gcs_backed and rec_gen < 10**12):
+                    auth_gen, auth_size = self._authoritative_blob_meta(
+                        rec_blob,
+                        fallback_gen=rec_gen,
+                        fallback_size=int(rec.get("size_bytes") or 0),
+                    )
+                    if auth_gen > 0:
+                        rec["generation"] = auth_gen
+                    if auth_size > 0:
+                        rec["size_bytes"] = auth_size
+                by_id[str(rec["wo_id"])] = rec
 
         # Reconcile any unindexed blobs even when index already has entries
         for blob_path in self.store.list_json_blobs(f"{self.orders_prefix}/"):
-            if blob_path.endswith("/_index.json") or "/heartbeats/" in blob_path:
+            if blob_path.endswith("/_index.json") or blob_path.endswith("/index.json") or "/heartbeats/" in blob_path:
                 continue
             doc, gen = self.store.read_json(blob_path)
             if isinstance(doc, dict) and doc.get("wo_id"):
                 wid = str(doc["wo_id"])
                 if wid not in by_id:
+                    auth_gen, auth_size = self._authoritative_blob_meta(
+                        blob_path,
+                        fallback_gen=gen,
+                        fallback_size=len(strict_json_dumps(doc).encode("utf-8")),
+                    )
                     by_id[wid] = {
                         "wo_id": wid,
                         "title": str(doc.get("title") or ""),
@@ -397,7 +444,8 @@ class StandaloneWorkOrderStoreService:
                         "status": str(doc.get("status") or "PENDING"),
                         "published_at": str(doc.get("published_at") or ""),
                         "updated_at": str(doc.get("updated_at") or ""),
-                        "generation": gen,
+                        "generation": auth_gen,
+                        "size_bytes": auth_size,
                         "blob_path": blob_path,
                     }
 
@@ -559,6 +607,11 @@ class StandaloneWorkOrderStoreService:
             if_generation_match=match_gen,
             max_bytes=MAX_WORK_ORDER_BYTES,
         )
+        auth_gen, auth_size = self._authoritative_blob_meta(
+            blob_path,
+            fallback_gen=new_gen,
+            fallback_size=byte_len,
+        )
         self._upsert_index_entry(
             {
                 "wo_id": clean_id,
@@ -568,8 +621,8 @@ class StandaloneWorkOrderStoreService:
                 "status": target_status,
                 "published_at": str(updated.get("published_at") or now_iso),
                 "updated_at": now_iso,
-                "generation": new_gen,
-                "size_bytes": byte_len,
+                "generation": auth_gen,
+                "size_bytes": auth_size,
                 "blob_path": blob_path,
             }
         )
@@ -577,14 +630,124 @@ class StandaloneWorkOrderStoreService:
             "ok": True,
             "wo_id": clean_id,
             "status": target_status,
-            "generation": new_gen,
-            "size_bytes": byte_len,
+            "generation": auth_gen,
+            "size_bytes": auth_size,
             "completion_bytes": len(completion_encoded),
             "blob_path": blob_path,
             "acceptance_predicate_report": pred_report,
             "completion": updated["completion"],
             "work_order": updated,
         }
+
+    def reconcile_index_generations(self) -> dict[str, Any]:
+        """Idempotently reconcile _index.json generations and sizes against authoritative store blobs (zero deletes)."""
+        last_err: Exception | None = None
+        for _ in range(5):
+            idx_doc, idx_gen = self._load_index()
+            existing_by_id: dict[str, dict[str, Any]] = {
+                str(it["wo_id"]): dict(it)
+                for it in idx_doc.get("items", [])
+                if isinstance(it, dict) and it.get("wo_id")
+            }
+
+            canonical_by_id: dict[str, dict[str, Any]] = {}
+            for blob_path in self.store.list_json_blobs(f"{self.orders_prefix}/"):
+                if blob_path.endswith("/_index.json") or blob_path.endswith("/index.json") or "/heartbeats/" in blob_path:
+                    continue
+                doc, read_gen = self.store.read_json(blob_path)
+                if not isinstance(doc, dict) or not doc.get("wo_id"):
+                    continue
+                wid = str(doc["wo_id"])
+                encoded_len = len(strict_json_dumps(doc).encode("utf-8"))
+                auth_gen, auth_size = self._authoritative_blob_meta(
+                    blob_path,
+                    fallback_gen=read_gen,
+                    fallback_size=encoded_len,
+                )
+                canonical_by_id[wid] = {
+                    "wo_id": wid,
+                    "title": str(doc.get("title") or ""),
+                    "target_repo": str(doc.get("target_repo") or ""),
+                    "work_package": str(doc.get("work_package") or "WP4"),
+                    "status": str(doc.get("status") or "PENDING"),
+                    "published_at": str(doc.get("published_at") or ""),
+                    "updated_at": str(doc.get("updated_at") or ""),
+                    "generation": int(auth_gen),
+                    "size_bytes": int(auth_size),
+                    "blob_path": blob_path,
+                }
+
+            # Zero-delete preservation: retain any pre-existing index item whose blob wasn't returned by list
+            for wid, prev_it in existing_by_id.items():
+                if wid not in canonical_by_id:
+                    canonical_by_id[wid] = dict(prev_it)
+
+            drifted_wo_ids: list[str] = []
+            compare_fields = (
+                "wo_id",
+                "title",
+                "target_repo",
+                "work_package",
+                "status",
+                "published_at",
+                "updated_at",
+                "generation",
+                "size_bytes",
+                "blob_path",
+            )
+            for wid in sorted(canonical_by_id.keys()):
+                prev_it = existing_by_id.get(wid)
+                cand_it = canonical_by_id[wid]
+                if prev_it is None or any(prev_it.get(k) != cand_it.get(k) for k in compare_fields):
+                    drifted_wo_ids.append(wid)
+
+            reconciled_items = sorted(
+                canonical_by_id.values(),
+                key=lambda r: (str(r.get("updated_at") or ""), str(r.get("wo_id") or "")),
+            )
+            if not drifted_wo_ids and idx_gen > 0:
+                return {
+                    "ok": True,
+                    "orders_prefix": self.orders_prefix,
+                    "index_blob": self.index_blob,
+                    "index_generation": int(idx_gen),
+                    "total_blobs_scanned": len(reconciled_items),
+                    "reconciled_count": 0,
+                    "drifted_wo_ids": [],
+                    "idempotent_noop": True,
+                    "all_generations_match_blobs": True,
+                    "items": reconciled_items,
+                }
+
+            updated_index = {
+                "schema_version": "1.0.0",
+                "updated_at": _utc_now_iso(),
+                "orders_prefix": self.orders_prefix,
+                "items": reconciled_items,
+            }
+            assert_no_nan_or_inf(updated_index)
+            scrub_payload(updated_index)
+            try:
+                new_idx_gen, _ = self.store.write_json(
+                    self.index_blob,
+                    updated_index,
+                    if_generation_match=idx_gen,
+                )
+                return {
+                    "ok": True,
+                    "orders_prefix": self.orders_prefix,
+                    "index_blob": self.index_blob,
+                    "index_generation": int(new_idx_gen),
+                    "total_blobs_scanned": len(reconciled_items),
+                    "reconciled_count": len(drifted_wo_ids),
+                    "drifted_wo_ids": drifted_wo_ids,
+                    "idempotent_noop": False,
+                    "all_generations_match_blobs": True,
+                    "items": reconciled_items,
+                }
+            except GenerationConflictError as exc:
+                last_err = exc
+        raise GenerationConflictError(self.index_blob, None, None) from last_err
 
 
 class DreamWorkOrderBus:
@@ -667,6 +830,8 @@ class DreamWorkOrderBus:
             raise ValueError(f"Unsupported dream_work_order_bus action {act!r}; expected one of {_VALID_BUS_ACTIONS}")
         if act == "STATUS":
             return self.status_summary()
+        if act == "RECONCILE_INDEX":
+            return self.service.reconcile_index_generations()
         if act == "PUBLISH":
             return self.service.publish_work_order(
                 wo_id=kwargs.get("wo_id"),

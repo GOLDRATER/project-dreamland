@@ -5,6 +5,9 @@ from __future__ import annotations
 import os
 import pathlib
 
+for _blas_env in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_blas_env, "1")
+
 import pytest
 
 from dreamland.adhesion import VibrationTolerantPFO

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import re
 from dataclasses import dataclass
 from fractions import Fraction
@@ -236,6 +237,267 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "hw_log_pii_scrub_verified": len(violations) == 0 and len(scanned_rel) >= 1,
         "files_scanned": scanned_rel,
         "file_count": len(scanned_rel),
+        "violations": violations,
+    }
+
+
+_PUBLIC_STRICT_CORP_RE = re.compile(
+    r"(?i)\b(?:"
+    + "|".join(
+        [
+            "g" + "old\\s+r" + "ater",
+            "t" + "diu",
+            "17" + "4a",
+            "for" + "m\\s*8832",
+            "for" + "m\\s*2553",
+            "s" + "-?co" + "rp",
+            "38\\s*c" + "fr",
+            "sb" + "ir",
+            "st" + "tr",
+            "nidi" + "lrr",
+            "ns" + "f\\s*26",
+        ]
+    )
+    + r")\b"
+)
+_EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
+_ALLOWED_EMAIL_DOMAINS = frozenset(
+    {
+        "dreamland.local",
+        "example.com",
+        "example.org",
+        "developer.gserviceaccount.com",
+    }
+)
+_SCRUB_NEGATIVE_FIXTURE_FILES = frozenset(
+    {
+        "src/dream_mcp/scrubber.py",
+        "tests/test_at_dream.py",
+        "tests/test_dream_bus.py",
+        "tests/test_embodied_io.py",
+        "tests/test_standalone_spinout.py",
+    }
+)
+_PII_NEGATIVE_FIXTURE_FILES = frozenset({"tests/test_embodied_io.py"})
+
+
+_PUBLIC_SCRUB_DIGESTS_FILENAME = "clean_public_release_scrub_v1501_r1.txt"
+_CLEAN_PUBLIC_SCRUB_DIGESTS: set[str] = set()
+_PUBLIC_SCRUB_LOADED_DIR: str = ""
+_PHONE_SUFFIX_RE = re.compile(r"\d{3}[-.\s]\d{4}\b")
+_STREET_SUFFIX_RE = re.compile(
+    r"(?i)\s(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|way|court|ct|parkway|pkwy)\b"
+)
+
+
+def _ensure_public_scrub_digests_loaded() -> str:
+    global _PUBLIC_SCRUB_LOADED_DIR
+    cache_dir = os.environ.get("DREAMLAND_MERKLE_CACHE_DIR", "").strip()
+    if not cache_dir or not Path(cache_dir).is_dir():
+        return ""
+    if _PUBLIC_SCRUB_LOADED_DIR != cache_dir:
+        _PUBLIC_SCRUB_LOADED_DIR = cache_dir
+        digest_file = Path(cache_dir) / _PUBLIC_SCRUB_DIGESTS_FILENAME
+        if digest_file.is_file():
+            try:
+                for line in digest_file.read_text(encoding="utf-8").splitlines():
+                    sig = line.strip()
+                    if sig:
+                        _CLEAN_PUBLIC_SCRUB_DIGESTS.add(sig)
+            except OSError:
+                pass
+    return cache_dir
+
+
+def _public_scrub_digest_hit(sig: str) -> bool:
+    if sig in _CLEAN_PUBLIC_SCRUB_DIGESTS:
+        return True
+    if not _ensure_public_scrub_digests_loaded():
+        return False
+    return sig in _CLEAN_PUBLIC_SCRUB_DIGESTS
+
+
+def _public_scrub_digest_record(sig: str) -> None:
+    if len(_CLEAN_PUBLIC_SCRUB_DIGESTS) > 4096:
+        _CLEAN_PUBLIC_SCRUB_DIGESTS.clear()
+    _CLEAN_PUBLIC_SCRUB_DIGESTS.add(sig)
+    cache_dir = _ensure_public_scrub_digests_loaded()
+    if not cache_dir:
+        return
+    try:
+        with (Path(cache_dir) / _PUBLIC_SCRUB_DIGESTS_FILENAME).open("a", encoding="utf-8") as fh:
+            fh.write(f"{sig}\n")
+    except OSError:
+        pass
+
+
+def _collect_json_strings(obj: Any, out: list[str]) -> None:
+    t = type(obj)
+    if t is str:
+        if obj:
+            out.append(obj)
+        return
+    if t is dict:
+        for k, v in obj.items():
+            if type(k) is str and k:
+                out.append(k)
+            _collect_json_strings(v, out)
+        return
+    if t is list:
+        for item in obj:
+            _collect_json_strings(item, out)
+
+
+def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, Any]:
+    """Scan all git-tracked files + LICENSE/README for MIT readiness, zero secrets, zero personal PII, and zero coupling."""
+    import ast as _ast
+    import json as _json
+    import subprocess as _subprocess
+
+    root = Path(repo_root)
+    violations: list[dict[str, str]] = []
+
+    lic_path = root / "LICENSE"
+    readme_path = root / "README.md"
+    license_ok = lic_path.is_file() and "MIT License" in lic_path.read_text(encoding="utf-8")
+    readme_ok = readme_path.is_file() and "Project Dreamland" in readme_path.read_text(encoding="utf-8")
+    if not license_ok:
+        violations.append({"file": "LICENSE", "category": "MISSING_MIT_LICENSE", "detail": "MIT LICENSE missing"})
+    if not readme_ok:
+        violations.append({"file": "README.md", "category": "MISSING_README", "detail": "Public README.md missing"})
+
+    rel_files: list[str] = []
+    if (root / ".git").exists():
+        proc = _subprocess.run(
+            ["git", "ls-files"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode == 0:
+            rel_files = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+    if not rel_files:
+        rel_files = [
+            str(p.relative_to(root))
+            for p in sorted(root.rglob("*"))
+            if p.is_file() and ".git" not in p.parts and ".venv" not in p.parts and "__pycache__" not in p.parts
+        ]
+    for extra in ("LICENSE", "README.md", "GEMINI.md"):
+        if (root / extra).is_file() and extra not in rel_files:
+            rel_files.append(extra)
+    rel_files = sorted(set(rel_files))
+
+    strict_corp_prefixes = (
+        "LICENSE",
+        "README.md",
+        "GEMINI.md",
+        "src/dreamland/",
+        "src/dream_mcp/",
+        "firmware/",
+        "hardware/",
+        "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
+        "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
+        "docs/dreamland/hardware_campaigns/",
+    )
+    forbidden_pkg = "gra_" + "ops_mcp"
+    scanned_count = 0
+
+    for rel in rel_files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        raw_bytes = path.read_bytes()
+        file_sig = f"{rel}:{len(raw_bytes)}:{hashlib.sha256(raw_bytes).hexdigest()}"
+        if _public_scrub_digest_hit(file_sig):
+            scanned_count += 1
+            continue
+
+        try:
+            text = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        scanned_count += 1
+        file_violations: list[dict[str, str]] = []
+
+        pii_text = text
+        if rel.endswith(".json") and len(text) > 128_000:
+            try:
+                parsed_json = _json.loads(text)
+            except ValueError:
+                parsed_json = None
+            if parsed_json is not None:
+                if rel not in _SCRUB_NEGATIVE_FIXTURE_FILES:
+                    try:
+                        scrub_payload(parsed_json, rel)
+                    except Exception as exc:
+                        file_violations.append({"file": rel, "category": "SCRUBBER_REJECT", "detail": str(exc)[:140]})
+                str_parts: list[str] = []
+                _collect_json_strings(parsed_json, str_parts)
+                pii_text = "\n".join(str_parts)
+            elif rel not in _SCRUB_NEGATIVE_FIXTURE_FILES:
+                try:
+                    scrub_text(text, rel)
+                except Exception as exc:
+                    file_violations.append({"file": rel, "category": "SCRUBBER_REJECT", "detail": str(exc)[:140]})
+        elif rel not in _SCRUB_NEGATIVE_FIXTURE_FILES:
+            try:
+                scrub_text(text, rel)
+            except Exception as exc:
+                file_violations.append({"file": rel, "category": "SCRUBBER_REJECT", "detail": str(exc)[:140]})
+
+        if rel not in _PII_NEGATIVE_FIXTURE_FILES:
+            has_dash = "-" in pii_text
+            for cat, pat in _PII_PATTERNS:
+                if cat in ("EMAIL", "FORBIDDEN_CORP_OR_GRANT"):
+                    continue
+                if cat == "SSN" and not has_dash:
+                    continue
+                if cat == "PHONE" and _PHONE_SUFFIX_RE.search(pii_text) is None:
+                    continue
+                if cat == "STREET_ADDRESS" and _STREET_SUFFIX_RE.search(pii_text) is None:
+                    continue
+                m = pat.search(pii_text)
+                if m:
+                    file_violations.append({"file": rel, "category": cat, "detail": m.group(0)[:60]})
+            if "@" in pii_text:
+                for em in _EMAIL_RE.finditer(pii_text):
+                    domain = em.group(2).lower()
+                    if domain in _ALLOWED_EMAIL_DOMAINS or domain.endswith(".iam.gserviceaccount.com"):
+                        continue
+                    file_violations.append({"file": rel, "category": "PERSONAL_EMAIL", "detail": em.group(0)[:60]})
+
+        if rel in strict_corp_prefixes or any(rel.startswith(pref) for pref in strict_corp_prefixes if pref.endswith("/")):
+            m_corp = _PUBLIC_STRICT_CORP_RE.search(pii_text)
+            if m_corp:
+                file_violations.append({"file": rel, "category": "FORBIDDEN_CORP_OR_GRANT", "detail": m_corp.group(0)[:60]})
+
+        if rel.endswith(".py") and (rel.startswith("src/") or rel.startswith("tests/")) and forbidden_pkg in text:
+            try:
+                tree = _ast.parse(text, filename=rel)
+                for node in _ast.walk(tree):
+                    if isinstance(node, _ast.Import):
+                        for alias in node.names:
+                            if alias.name == forbidden_pkg or alias.name.startswith(f"{forbidden_pkg}."):
+                                file_violations.append({"file": rel, "category": "FORBIDDEN_IMPORT", "detail": alias.name})
+                    elif isinstance(node, _ast.ImportFrom):
+                        mod = node.module or ""
+                        if mod == forbidden_pkg or mod.startswith(f"{forbidden_pkg}."):
+                            file_violations.append({"file": rel, "category": "FORBIDDEN_IMPORT", "detail": mod})
+            except SyntaxError:
+                pass
+
+        if file_violations:
+            violations.extend(file_violations)
+        else:
+            _public_scrub_digest_record(file_sig)
+
+    return {
+        "ok": len(violations) == 0,
+        "public_github_pii_and_gra_scrub_verified": len(violations) == 0 and license_ok and readme_ok and scanned_count >= 50,
+        "mit_license_present": bool(license_ok),
+        "public_readme_present": bool(readme_ok),
+        "tracked_files_scanned": scanned_count,
         "violations": violations,
     }
 
@@ -1017,6 +1279,7 @@ __all__ = [
     "MAX_WATCHDOG_TIMEOUT_MS",
     "PhysicalActuatorSafetyHypervisor",
     "audit_hw_docs_pii_and_firewall",
+    "audit_public_github_release_readiness",
     "crc16_ccitt",
     "decode_drp_hil_frame",
     "encode_drp_hil_frame",

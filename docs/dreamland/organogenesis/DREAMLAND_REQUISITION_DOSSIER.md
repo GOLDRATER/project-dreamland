@@ -41,7 +41,7 @@
 
 - 1. Review DREAMLAND_REQUISITION_DOSSIER.md and flip human_fiduciary_signoff_required approval switch (total immediate cash: $226.15 USD).
 - 2. Open digikey_fastadd_requisition.json, inspect CSV BOM rows / FastAdd loader URL, and place the Rail A WP3 order manually (zero autonomous purchasing).
-- 3. Review VENDOR_SEEDING_DISPATCHES.md and send approved corporate sample/credit requests from djwick21@goldrater.io for $2829.95 USD in zero-cash Rail B seeding.
+- 3. Review VENDOR_SEEDING_DISPATCHES.md and send approved corporate sample/credit requests from research@dreamland.local for $2829.95 USD in zero-cash Rail B seeding.
 - 4. Route Rail C Line G.1 schedules ($940.00 USD across WP1/WP3/WP4, every unit < $5,000) into active grant budgets.
 - 5. Inspect dreamland_carrier_v1.net and dreamland_pod_sled.scad in KiCad/OpenSCAD prior to any Rail D prototype fab release.
 - 6. After Rail A hardware arrives, plug in via USB-C and execute `log_rd_or_revenue_entry` using assimilation_report.ledger_entry_template.

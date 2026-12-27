@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import math
 import shutil
+import time
 from pathlib import Path
 from typing import Any
 
@@ -16,8 +17,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from dream_mcp import VERSION
-from dream_mcp.auth import AuthSettings
-from dream_mcp.json_strict import strict_json_dumps
+from dream_mcp.auth import AuthSettings, OAuthManager, compute_pkce_s256
+from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_dumps
 from dream_mcp.server import DREAM_TOOL_NAMES, DreamMcpService, create_dream_app
 from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
 from dreamland.at_dream import AtDreamSovereignEngine
@@ -28,13 +29,21 @@ from dreamland.cognitive_microkernel import FederatedCognitiveMicrokernel, Taint
 from dreamland.daydream_engine import (
     AGENDA_ORIGIN_DAYDREAM,
     AutonomousDaydreamEngine,
+    generate_daydream_kalman_joseph_stream,
+    harvest_live_linux_host_observables,
     refute_daydream_pre_embodiment_mirages,
 )
-from dreamland.embodied_io import audit_hw_docs_pii_and_firewall
+from dreamland.dream_bus import DreamWorkOrderBus
+from dreamland.embodied_io import (
+    audit_hw_docs_pii_and_firewall,
+    audit_public_github_release_readiness,
+)
 from dreamland.journals import CognitiveJournalEngine
+from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider
 from dreamland.sovereign_play import (
     CLOSED_SPARK_STATUSES,
     assimilate_live_overlay_into_journals,
+    count_open_sparks,
     drain_and_reanchor_overlay_doc,
 )
 from dreamland.xreal_aura_dock import (
@@ -129,12 +138,12 @@ def _v150_shared_runtime() -> tuple[DreamScopedStore, AtDreamSovereignEngine, Te
 
 
 # ---------------------------------------------------------------------------
-# Fast Tier (19 ultra-fast unit tests -> >= 374 fast tests in <= 15.0s)
+# Fast Tier (27 ultra-fast unit tests -> >= 382 fast tests in <= 15.0s)
 # ---------------------------------------------------------------------------
 
 
 def test_v150_version_ten_tools_gemini_budget_and_zero_gra_coupling() -> None:
-    assert VERSION == "15.0.0"
+    assert VERSION == "15.0.1"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
@@ -419,7 +428,7 @@ def test_v150_health_console_and_sse_expose_xreal_readiness_and_sunday_gate(
 ) -> None:
     _, _, client = _v150_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "15.0.0"
+    assert hd["version"] == "15.0.1"
     assert hd["tool_count"] == 10
     assert hd["daydream_xreal_v150_ready"] is True
     assert hd["xreal_3profile_dock_verified"] is True
@@ -462,8 +471,340 @@ def test_hw_log_v150_hw01_xreal_bundle_and_zero_pii_firewall() -> None:
     assert "X7011" in hw_txt
 
 
+def _mint_test_dream_bearer(store: DreamScopedStore) -> str:
+    mgr = OAuthManager(
+        store,
+        AuthSettings(master_key=MASTER_KEY, owner_passcode=OWNER_PASSCODE),
+        resource_name="Dream",
+        supported_scopes=("mcp:tools", "dream:cortex"),
+    )
+    verifier = "v" * 64
+    reg = mgr.register_client({"redirect_uris": ["http://127.0.0.1:8080/cb"]})
+    loc = mgr.issue_authorization_code(
+        passcode=OWNER_PASSCODE,
+        client_id=reg["client_id"],
+        redirect_uri="http://127.0.0.1:8080/cb",
+        response_type="code",
+        code_challenge=compute_pkce_s256(verifier),
+        code_challenge_method="S256",
+        scope="mcp:tools dream:cortex",
+        resource="https://dream.local/mcp",
+        state="v1501",
+        issuer="https://dream.local",
+    )
+    code = loc.split("code=")[1].split("&")[0]
+    tok = mgr.exchange_token(
+        {
+            "grant_type": "authorization_code",
+            "code": code,
+            "client_id": reg["client_id"],
+            "redirect_uri": "http://127.0.0.1:8080/cb",
+            "code_verifier": verifier,
+        }
+    )
+    return f"Bearer {tok['access_token']}"
+
+
+def test_v1501_hermetic_no_docs_dir_daydream_and_play_http200_zero_overlay_mutation(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify DreamMcpService/FastAPI in an isolated directory without docs/ returns HTTP 200 and zero overlay writes."""
+    monkeypatch.chdir(tmp_path)
+    assert not (tmp_path / "docs").exists()
+
+    mem_store = DreamScopedStore(InMemoryGcsStore())
+    mem_store.write_json("dreamland/live_overlay/overlay_state.json", _sample_v150_overlay_seed())
+    gen_before = mem_store.get_generation("dreamland/live_overlay/overlay_state.json")
+
+    app = create_dream_app(
+        store=mem_store,
+        auth_settings=AuthSettings(master_key=MASTER_KEY, owner_passcode=OWNER_PASSCODE),
+    )
+    client = TestClient(app)
+    headers = {"Authorization": _mint_test_dream_bearer(mem_store)}
+
+    r_dd = client.post(
+        "/mcp",
+        headers=headers,
+        json={
+            "jsonrpc": "2.0",
+            "id": 101,
+            "method": "tools/call",
+            "params": {"name": "dream", "arguments": {"mode": "DAYDREAM", "persist_overlay": False}},
+        },
+    )
+    assert r_dd.status_code == 200
+    res_dd = r_dd.json()["result"]
+    assert res_dd["isError"] is False
+    sc_dd = res_dd["structuredContent"]
+    assert sc_dd["ok"] is True
+    assert sc_dd["persisted_overlay"] is False
+    assert sc_dd["dry_run"] is True
+    assert sc_dd["daydream_theorems_proved_count"] == 3
+
+    r_pl_dd = client.post(
+        "/mcp",
+        headers=headers,
+        json={
+            "jsonrpc": "2.0",
+            "id": 102,
+            "method": "tools/call",
+            "params": {
+                "name": "dream",
+                "arguments": {"mode": "PLAY", "action": "DAYDREAM_EPISODE", "auto_commit_overlay": False},
+            },
+        },
+    )
+    assert r_pl_dd.status_code == 200
+    res_pl_dd = r_pl_dd.json()["result"]
+    assert res_pl_dd["isError"] is False
+    sc_pl_dd = res_pl_dd["structuredContent"]
+    assert sc_pl_dd["ok"] is True
+    assert sc_pl_dd["persisted_overlay"] is False
+    assert sc_pl_dd["dry_run"] is True
+
+    r_pl_sp = client.post(
+        "/mcp",
+        headers=headers,
+        json={
+            "jsonrpc": "2.0",
+            "id": 103,
+            "method": "tools/call",
+            "params": {"name": "dream", "arguments": {"mode": "PLAY", "auto_commit_overlay": False}},
+        },
+    )
+    assert r_pl_sp.status_code == 200
+    res_pl_sp = r_pl_sp.json()["result"]
+    assert res_pl_sp["isError"] is False
+    sc_pl_sp = res_pl_sp["structuredContent"]
+    assert sc_pl_sp["ok"] is True
+    assert sc_pl_sp["persisted_overlay"] is False
+    assert sc_pl_sp["dry_run"] is True
+    assert bool(sc_pl_sp["title"]) and bool(sc_pl_sp["content"])
+
+    assert mem_store.get_generation("dreamland/live_overlay/overlay_state.json") == gen_before
+
+
+def test_v1501_kalman_joseph_pareto_snaps_across_full_gvisor_host_scale_range() -> None:
+    col = ParetoNoisySensorCollider(seed=20261500, ransac_trials=32)
+    for hs in (0.2, 0.5, 0.55, 4.0):
+        cols, sigs = generate_daydream_kalman_joseph_stream(host_scale=hs, seed=20261503)
+        res = col.discover_from_noisy_table(
+            dataset_id=f"daydream_kj_hs_{hs}",
+            columns=cols,
+            sensor_sigma_map=sigs,
+            include_degree1=True,
+            include_cross=True,
+        )
+        assert res["abstained"] is False, f"Abstained at host_scale={hs}: {res}"
+        assert res["selected_knee"] is not None
+        assert "col_2" in str(res["selected_knee"]["equation_expr"])
+
+
+def test_v1501_linux_host_harvester_survives_gvisor_zero_delta_and_oserror_clocks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(time, "clock_gettime_ns", lambda _cid: 1_000_000)
+    obs_zero = harvest_live_linux_host_observables(n_rows=24, seed=20261500)
+    assert_no_nan_or_inf(obs_zero)
+    assert obs_zero["clock_fallback_used"] is True
+    assert obs_zero["scheduler_pareto_abstained"] is False
+    assert 0.75 <= float(obs_zero["host_variance_scale"]) <= 2.5
+
+    def _deny(_cid: int) -> int:
+        raise PermissionError("gVisor seccomp clock blocked")
+
+    monkeypatch.setattr(time, "clock_gettime_ns", _deny)
+    obs_err = harvest_live_linux_host_observables(n_rows=24, seed=20261500)
+    assert_no_nan_or_inf(obs_err)
+    assert obs_err["clock_fallback_used"] is True
+    assert obs_err["scheduler_pareto_abstained"] is False
+
+
+class _Mock16DigitGcsStore(InMemoryGcsStore):
+    """Simulates Google Cloud Storage 16-digit microsecond object generations."""
+
+    def __init__(self, start_gen: int = 1798337000000000) -> None:
+        super().__init__()
+        self._next_gen = int(start_gen)
+
+    def write_preencoded_json(
+        self,
+        blob_path: str,
+        encoded: bytes,
+        *,
+        if_generation_match: int | None = None,
+        max_bytes: int | None = None,
+    ) -> tuple[int, int]:
+        with self._lock:
+            entry = self._objects.get(blob_path)
+            current_gen = 0 if entry is None else int(entry[1])
+            if if_generation_match is not None and if_generation_match != current_gen:
+                from dream_mcp.store import GenerationConflictError
+
+                raise GenerationConflictError(blob_path, if_generation_match, current_gen)
+            self._next_gen += 137
+            new_gen = self._next_gen
+            self._objects[blob_path] = (encoded, new_gen)
+            return new_gen, len(encoded)
+
+
+def test_v1501_authoritative_16digit_gcs_generation_stamping_and_index_reconciliation() -> None:
+    backing = _Mock16DigitGcsStore(start_gen=1798337000000000)
+    scoped = DreamScopedStore(backing)
+    bus = DreamWorkOrderBus(scoped)
+
+    p1 = bus.dispatch(
+        "PUBLISH",
+        wo_id="WO-DRM-901-GEN-TEST",
+        title="Gen test 1",
+        target_repo="project-dreamland",
+        objective="Verify 16-digit GCS generation stamping",
+    )
+    p2 = bus.dispatch(
+        "PUBLISH",
+        wo_id="WO-DRM-902-GEN-TEST",
+        title="Gen test 2",
+        target_repo="project-dreamland",
+        objective="Verify 16-digit GCS generation completion and reconciliation",
+    )
+    assert int(p1["generation"]) >= 10**15
+    assert int(p2["generation"]) >= 10**15
+
+    c2 = bus.dispatch(
+        "COMPLETE",
+        wo_id="WO-DRM-902-GEN-TEST",
+        expected_generation=int(p2["generation"]),
+        summary="Completed gen test 2",
+        status="COMPLETED",
+        verification_passed=True,
+    )
+    assert int(c2["generation"]) >= 10**15
+
+    # Corrupt _index.json with stale local generation=2 and synthetic expected_generation+1
+    idx_doc, idx_gen = scoped.read_json("dreamland/work_orders/_index.json")
+    assert isinstance(idx_doc, dict)
+    for it in idx_doc["items"]:
+        if it["wo_id"] == "WO-DRM-901-GEN-TEST":
+            it["generation"] = 2
+        elif it["wo_id"] == "WO-DRM-902-GEN-TEST":
+            it["generation"] = int(p2["generation"]) + 1
+    scoped.write_json("dreamland/work_orders/_index.json", idx_doc, if_generation_match=idx_gen)
+
+    rec1 = bus.dispatch("RECONCILE_INDEX")
+    assert rec1["ok"] is True
+    assert rec1["idempotent_noop"] is False
+    assert rec1["reconciled_count"] == 2
+    assert set(rec1["drifted_wo_ids"]) == {"WO-DRM-901-GEN-TEST", "WO-DRM-902-GEN-TEST"}
+
+    listed = bus.dispatch("LIST", limit=25)
+    for item in listed["work_orders"]:
+        got = bus.dispatch("GET", wo_id=item["wo_id"])
+        assert int(item["generation"]) == int(got["generation"]) >= 10**15
+
+    # Second call must be a zero-write idempotent no-op
+    idx_gen_after_rec1 = scoped.get_generation("dreamland/work_orders/_index.json")
+    rec2 = bus.dispatch("RECONCILE_INDEX")
+    assert rec2["ok"] is True
+    assert rec2["idempotent_noop"] is True
+    assert rec2["reconciled_count"] == 0
+    assert scoped.get_generation("dreamland/work_orders/_index.json") == idx_gen_after_rec1
+
+
+def test_v1501_jrn_0556_assimilation_closes_diagnostic_spark_and_preserves_three_open_sparks(
+    tmp_path: Path,
+) -> None:
+    jdir = tmp_path / "journals"
+    j = CognitiveJournalEngine(jdir)
+    ov_v1501 = {
+        "schema": "goldrater.dreamland.live_overlay_crdt.v1",
+        "base_entry_offset": 555,
+        "merkle_head_sha256": "4ac8fd5476ff9a9bac434002c571215d7a2562c40fac0ec5690e0035a29a8b2d",
+        "chronicle_entries": [
+            {
+                "entry_id": "JRN-0556",
+                "volume_id": "VOL-I_NOTIONS",
+                "title": "Incubated SPARK-88C86B37: Untitled Sovereign Spark",
+                "body": "[INTRINSIC_PLAY_SEED | play=True] ",
+                "created_at_utc": "2026-12-27T02:11:12Z",
+                "entry_sha256": "4ac8fd5476ff9a9bac434002c571215d7a2562c40fac0ec5690e0035a29a8b2d",
+            }
+        ],
+        "sparks": [
+            {"spark_id": "SPARK-33D9C99C", "title": "Sunday HW gate", "status": "INCUBATING"},
+            {"spark_id": "SPARK-A9DCFC70", "title": "XREAL USB PEQ", "status": "INCUBATING"},
+            {"spark_id": "SPARK-69284AA7", "title": "Thermal baseline PEQ", "status": "INCUBATING"},
+            {"spark_id": "SPARK-88C86B37", "title": "Untitled Sovereign Spark", "content": "", "status": "INCUBATING"},
+        ],
+        "horizon_plans": [],
+        "overlay_memories": [],
+        "drained_entry_shas": [],
+    }
+    assim = assimilate_live_overlay_into_journals(j, ov_v1501, cycle_id="CYCLE-V15.0.1-UNIT")
+    assert assim["assimilated_count"] == 1
+    assert assim["assimilated_orig_entry_ids"] == ["JRN-0556"]
+    assert j.verify_merkle_chain() is True
+
+    reanchored = drain_and_reanchor_overlay_doc(
+        ov_v1501,
+        new_git_merkle_head_sha256="b" * 64,
+        new_base_entry_offset=560,
+        drained_shas=assim["drained_shas"],
+        assimilated_spark_ids=["SPARK-88C86B37"],
+        preserve_open_spark_ids=["SPARK-33D9C99C", "SPARK-A9DCFC70", "SPARK-69284AA7"],
+    )
+    for sp in reanchored["sparks"]:
+        if sp["spark_id"] == "SPARK-88C86B37":
+            sp["status"] = "CLOSED"
+    reanchored["open_sparks_count"] = count_open_sparks(reanchored)
+    by_id = {s["spark_id"]: s["status"] for s in reanchored["sparks"]}
+    assert by_id["SPARK-33D9C99C"] == "INCUBATING"
+    assert by_id["SPARK-A9DCFC70"] == "INCUBATING"
+    assert by_id["SPARK-69284AA7"] == "INCUBATING"
+    assert by_id["SPARK-88C86B37"] == "CLOSED"
+    assert reanchored["open_sparks_count"] == 3
+    assert reanchored["chronicle_entries"] == []
+
+
+def test_v1501_mit_license_and_public_readme_present_and_complete() -> None:
+    lic = (REPO_ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert "MIT License" in lic
+    assert "Permission is hereby granted, free of charge" in lic
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    for token in ("15.0.1", "UNO R4 WiFi", "RP2350", "IM72D128V01", "XREAL Aura", "Beam Pro", "MIT License"):
+        assert token in readme, f"Missing {token!r} in README.md"
+
+
+def test_v1501_public_github_release_readiness_full_git_scrub() -> None:
+    rep = audit_public_github_release_readiness(REPO_ROOT)
+    assert rep["ok"] is True, rep["violations"]
+    assert rep["public_github_pii_and_gra_scrub_verified"] is True
+    assert rep["mit_license_present"] is True
+    assert rep["public_readme_present"] is True
+    assert rep["tracked_files_scanned"] >= 100
+    assert rep["violations"] == []
+
+
+def test_v1501_incubate_spark_empty_strings_get_nonempty_defaults_and_dry_run_guard() -> None:
+    mem = DreamScopedStore(InMemoryGcsStore())
+    eng = AtDreamSovereignEngine(store=mem)
+    dry = eng.incubate_spark(
+        title="",
+        epistemic_kind="INTRINSIC_PLAY_SEED",
+        content="",
+        auto_commit_overlay=False,
+    )
+    assert dry["ok"] is True
+    assert dry["dry_run"] is True
+    assert dry["persisted_overlay"] is False
+    assert dry["title"] == "Untitled Sovereign Spark"
+    assert "INTRINSIC_PLAY_SEED" in dry["content"]
+    assert mem.get_generation("dreamland/live_overlay/overlay_state.json") == 0
+
+
 # ---------------------------------------------------------------------------
-# Deep Tier (6 end-to-end tests -> 50 + 6 == 56 deep tests total in <= 120s)
+# Deep Tier (8 end-to-end tests -> 50 + 8 == 58 deep tests total in <= 120s)
 # ---------------------------------------------------------------------------
 
 
@@ -626,3 +967,119 @@ def test_deep_gcs_sidecar_hot_reload_refreshes_v150_theorems_and_4axis_taste(
     assert isinstance(top0["taste_axes"], dict)
     for axis in ("cross_domain_reach", "delta_r_svd", "falsifiability_sharpness"):
         assert axis in top0["taste_axes"]
+
+
+@pytest.mark.deep
+def test_deep_v1501_hermetic_gvisor_daydream_episode_under_clock_faults(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify full AutonomousDaydreamEngine inside empty /tmp cwd under gVisor clock quantization & PermissionError."""
+    monkeypatch.chdir(tmp_path)
+    assert not (tmp_path / "docs").exists()
+
+    # 1. Zero-delta quantized clock (exact Cloud Run gVisor failure mode reproduced from rev 00014-wkx)
+    monkeypatch.setattr(time, "clock_gettime_ns", lambda _cid: 42_000_000)
+    out_q = AutonomousDaydreamEngine(seed=20261500).run_standalone_episode(persist_overlay=False)
+    assert out_q["ok"] is True
+    assert out_q["dry_run"] is True
+    assert out_q["daydream_theorems_proved_count"] == 3
+    assert out_q["spurious_noise_laws_admitted"] == 0
+    assert out_q["host_linux_observables"]["clock_fallback_used"] is True
+
+    # 2. Hard PermissionError on clock_gettime_ns
+    def _deny(_cid: int) -> int:
+        raise PermissionError("gVisor seccomp blocked")
+
+    monkeypatch.setattr(time, "clock_gettime_ns", _deny)
+    out_e = AutonomousDaydreamEngine(seed=20261500).run_standalone_episode(persist_overlay=False)
+    assert out_e["ok"] is True
+    assert out_e["daydream_theorems_proved_count"] == 3
+    assert out_e["spurious_noise_laws_admitted"] == 0
+
+    # 3. Full 8-point host_scale grid across [0.2, 4.0]
+    col = ParetoNoisySensorCollider(seed=20261500)
+    for hs in (0.2, 0.3, 0.4, 0.5, 0.52, 0.55, 1.0, 4.0):
+        cols, sigs = generate_daydream_kalman_joseph_stream(host_scale=hs, seed=20261503)
+        res = col.discover_from_noisy_table(
+            dataset_id=f"deep_daydream_kj_hs_{hs}",
+            columns=cols,
+            sensor_sigma_map=sigs,
+            include_degree1=True,
+            include_cross=True,
+        )
+        assert res["abstained"] is False, f"Deep grid abstained at host_scale={hs}: {res}"
+
+
+@pytest.mark.deep
+def test_deep_v1501_hotfix_consolidation_epoch_14_predicates(tmp_path: Path) -> None:
+    """Verify v15.0.1 hotfix epoch assimilates JRN-0556, closes SPARK-88C86B37, preserves 3 open sparks, and passes all 14 predicates."""
+    dst_docs = tmp_path / "dreamland"
+    shutil.copytree(REPO_ROOT / "docs/dreamland", dst_docs)
+    _write_journal_prefix(dst_docs / "journals", 555)
+    mem_store = DreamScopedStore(InMemoryGcsStore())
+    ov_seed = {
+        "schema": "goldrater.dreamland.live_overlay_crdt.v1",
+        "base_entry_offset": 555,
+        "merkle_head_sha256": "4ac8fd5476ff9a9bac434002c571215d7a2562c40fac0ec5690e0035a29a8b2d",
+        "chronicle_entries": [
+            {
+                "entry_id": "JRN-0556",
+                "volume_id": "VOL-I_NOTIONS",
+                "title": "Incubated SPARK-88C86B37: Untitled Sovereign Spark",
+                "body": "[INTRINSIC_PLAY_SEED | play=True] ",
+                "created_at_utc": "2026-12-27T02:11:12Z",
+                "entry_sha256": "4ac8fd5476ff9a9bac434002c571215d7a2562c40fac0ec5690e0035a29a8b2d",
+            }
+        ],
+        "sparks": [
+            {"spark_id": "SPARK-33D9C99C", "title": "Sunday HW gate", "status": "INCUBATING"},
+            {"spark_id": "SPARK-A9DCFC70", "title": "XREAL USB PEQ", "status": "INCUBATING"},
+            {"spark_id": "SPARK-69284AA7", "title": "Thermal baseline PEQ", "status": "INCUBATING"},
+            {"spark_id": "SPARK-88C86B37", "title": "Untitled Sovereign Spark", "content": "", "status": "INCUBATING"},
+        ],
+        "horizon_plans": [],
+        "overlay_memories": [],
+        "drained_entry_shas": [],
+    }
+    res = FreeRunningAutonomyHarness.run_hotfix_v1501_epoch(
+        journals_dir=dst_docs / "journals",
+        sidecars_dir=dst_docs / "sidecars",
+        capsule_path=dst_docs / "HIPPOCAMPUS_WAKE_CAPSULE.json",
+        brief_path=dst_docs / "WAKE_INTUITION_BRIEF.md",
+        scorecard_path=dst_docs / "AUTONOMY_SCORECARD.md",
+        live_overlay_doc=ov_seed,
+        store=mem_store,
+        repo_root=REPO_ROOT,
+        simd_pytest_telemetry={
+            "v40_reference_duration_s": 54.0,
+            "v42_full_suite_duration_s": 13.8,
+            "full_suite_duration_s": 13.8,
+            "speedup_factor": 3.91,
+            "passed": 382,
+            "failed": 0,
+            "overflow_fallback_verified": True,
+            "parity_probes_checked": 2,
+            "parity_mismatches": 0,
+        },
+        deep_tier_pytest_passed=58,
+        deep_tier_duration_s=52.0,
+        cloud_run_revision="dream-mcp-cortex-v1501-test",
+    )
+    assert res["ok"] is True
+    assert res["acceptance_predicate_report"]["passed"] is True
+    assert res["acceptance_predicate_report"]["checked_count"] == 14
+    assert res["assim_out"]["assimilated_orig_entry_ids"] == ["JRN-0556"]
+    tel = res["hotfix_v1501_telemetry"]
+    assert tel["public_github_pii_and_gra_scrub_verified"] is True
+    assert tel["sunday_hw_spark_preserved_open"] is True
+    assert tel["inline_completion_bytes"] <= 24576
+    assert tel["max_plan_id"] >= 71
+    sparks_by_id = {s["spark_id"]: s["status"] for s in res["live_overlay_doc"]["sparks"]}
+    assert sparks_by_id["SPARK-33D9C99C"] == "INCUBATING"
+    assert sparks_by_id["SPARK-A9DCFC70"] == "INCUBATING"
+    assert sparks_by_id["SPARK-69284AA7"] == "INCUBATING"
+    assert sparks_by_id["SPARK-88C86B37"] == "CLOSED"
+    assert res["live_overlay_doc"]["open_sparks_count"] == 3
+    assert res["live_overlay_doc"]["chronicle_entries"] == []
+

@@ -1625,7 +1625,7 @@ def test_drp_v24_self_directed_organogenesis_artifacts_journals_and_cli(
     assert "GRA-WP3-" in fastadd["csv_bom_text"]
 
     dispatches = (art_dir / "VENDOR_SEEDING_DISPATCHES.md").read_text(encoding="utf-8")
-    assert "djwick21@goldrater.io" in dispatches
+    assert "research@dreamland.local" in dispatches
 
     net_text = (art_dir / "dreamland_carrier_v1.net").read_text(encoding="utf-8")
     assert net_text.startswith('(export (version "E")')

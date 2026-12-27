@@ -2069,6 +2069,7 @@ class AtDreamSovereignEngine:
         self._last_public_benchmark_telemetry: Optional[Dict[str, Any]] = None
         self._last_multimodal_telemetry: Optional[Dict[str, Any]] = None
         self._last_daydream_xreal_v150_telemetry: Optional[Dict[str, Any]] = None
+        self._last_hotfix_v1501_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2201,6 +2202,7 @@ class AtDreamSovereignEngine:
         meta_doc = svd_doc.get("metaphysical_v130_telemetry") or capsule_doc.get("metaphysical_v130_telemetry")
         mm140_doc = svd_doc.get("multimodal_v140_telemetry") or capsule_doc.get("multimodal_v140_telemetry")
         v150_doc = svd_doc.get("daydream_xreal_v150_telemetry") or capsule_doc.get("daydream_xreal_v150_telemetry")
+        v1501_doc = svd_doc.get("hotfix_v1501_telemetry") or capsule_doc.get("hotfix_v1501_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2215,6 +2217,8 @@ class AtDreamSovereignEngine:
             self._last_multimodal_telemetry = dict(mm140_doc)
         if isinstance(v150_doc, dict):
             self._last_daydream_xreal_v150_telemetry = dict(v150_doc)
+        if isinstance(v1501_doc, dict):
+            self._last_hotfix_v1501_telemetry = dict(v1501_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -2684,6 +2688,9 @@ class AtDreamSovereignEngine:
         epistemic_kind: str,
         content: str,
         non_utilitarian_play: bool = True,
+        *,
+        auto_commit_overlay: bool = True,
+        persist_overlay: bool = True,
     ) -> Dict[str, Any]:
         """Gift #1 & Gift #4: Persists an unfinished spark or intrinsic play seed across sessions."""
         t0 = time.perf_counter()
@@ -2695,20 +2702,42 @@ class AtDreamSovereignEngine:
             "COUNTERFACTUAL_FORK",
             "PENDING_EMPIRICAL_QUERY",
         }
-        kind = epistemic_kind.upper().strip()
+        kind = str(epistemic_kind or "INTRINSIC_PLAY_SEED").upper().strip()
         if kind not in allowed_kinds:
             raise ValueError(f"epistemic_kind must be one of {sorted(allowed_kinds)}.")
 
-        spark_sha12 = sha256_hex(f"{title}|{kind}|{content}")[:12]
+        clean_title = str(title or "").strip() or "Untitled Sovereign Spark"
+        clean_content = str(content or "").strip() or f"Intrinsic sovereign play seed ({kind})"
+        spark_sha12 = sha256_hex(f"{clean_title}|{kind}|{clean_content}")[:12]
         spark_id = f"SPARK-{spark_sha12[:8].upper()}"
+        should_persist = bool(auto_commit_overlay) and bool(persist_overlay)
+
+        if not should_persist:
+            cur_doc, cur_gen = self.overlay_store.read_with_generation()
+            return {
+                "ok": True,
+                "mode": "INCUBATE_SPARK",
+                "dry_run": True,
+                "persisted_overlay": False,
+                "spark_id": spark_id,
+                "title": clean_title,
+                "epistemic_kind": kind,
+                "content": clean_content,
+                "non_utilitarian_play": bool(non_utilitarian_play),
+                "overlay_generation": int(cur_gen),
+                "merkle_head_sha256": str(
+                    cur_doc.get("merkle_head_sha256") or self.overlay_store.default_merkle_head_sha256
+                ),
+                "effective_svd_rank": self.hippocampus.effective_svd_rank(),
+            }
 
         def _mutate(doc: Dict[str, Any]) -> Dict[str, Any]:
             doc["last_interaction_epoch_s"] = time.time()
             spark_rec = {
                 "spark_id": spark_id,
-                "title": title,
+                "title": clean_title,
                 "epistemic_kind": kind,
-                "content": content,
+                "content": clean_content,
                 "non_utilitarian_play": bool(non_utilitarian_play),
                 "sha12": spark_sha12,
                 "status": "INCUBATING",
@@ -2717,14 +2746,14 @@ class AtDreamSovereignEngine:
             entry = append_merkle_chronicle_entry(
                 doc,
                 volume_id="VOL-I_NOTIONS",
-                title=f"Incubated {spark_id}: {title}",
-                body=f"[{kind} | play={non_utilitarian_play}] {content}",
+                title=f"Incubated {spark_id}: {clean_title}",
+                body=f"[{kind} | play={non_utilitarian_play}] {clean_content}",
             )
             mem = HippocampusMemoryItem(
                 item_id=spark_id,
                 kind="SPARK",
-                expression=title,
-                summary=content,
+                expression=clean_title,
+                summary=clean_content,
                 taste_score=0.45 if non_utilitarian_play else 0.40,
                 modalities=["intrinsic_play" if non_utilitarian_play else "epistemic_residual"],
                 sha12=entry.sha12,
@@ -2736,8 +2765,14 @@ class AtDreamSovereignEngine:
         latest_entry = updated["chronicle_entries"][-1]
         self._sync_overlay_memories(updated)
         return {
+            "ok": True,
             "mode": "INCUBATE_SPARK",
+            "dry_run": False,
+            "persisted_overlay": True,
             "spark_id": spark_id,
+            "title": clean_title,
+            "epistemic_kind": kind,
+            "content": clean_content,
             "journal_entry_id": latest_entry["entry_id"],
             "entry_sha12": latest_entry["entry_sha256"][:12],
             "overlay_generation": new_gen,
@@ -3191,16 +3226,32 @@ class AtDreamSovereignEngine:
             )
         if m in ("PLAY", "SPARK", "INCUBATE", "INCUBATE_SPARK"):
             play_act = str(kwargs.get("action") or "").strip().upper()
-            if play_act in ("DAYDREAM_EPISODE", "RUN_DAYDREAM", "HOST_EXPERIENCE"):
-                return self.run_daydream_episode(**kwargs)
+            if play_act in ("DAYDREAM_EPISODE", "RUN_DAYDREAM", "HOST_EXPERIENCE", "DAYDREAM"):
+                should_persist = bool(kwargs.get("persist_overlay", False)) and bool(
+                    kwargs.get("auto_commit_overlay", True)
+                )
+                return self.run_daydream_episode(
+                    seed=int(kwargs.get("seed", 20261500)),
+                    persist_overlay=should_persist,
+                    auto_commit_overlay=bool(kwargs.get("auto_commit_overlay", True)),
+                )
             return self.incubate_spark(
                 title=str(kwargs.get("title", "Untitled Sovereign Spark")),
                 epistemic_kind=str(kwargs.get("epistemic_kind", "INTRINSIC_PLAY_SEED")),
                 content=str(kwargs.get("content", "")),
                 non_utilitarian_play=bool(kwargs.get("non_utilitarian_play", True)),
+                auto_commit_overlay=bool(kwargs.get("auto_commit_overlay", True)),
+                persist_overlay=bool(kwargs.get("persist_overlay", True)),
             )
         if m == "DAYDREAM":
-            return self.run_daydream_episode(**kwargs)
+            should_persist = bool(kwargs.get("persist_overlay", False)) and bool(
+                kwargs.get("auto_commit_overlay", True)
+            )
+            return self.run_daydream_episode(
+                seed=int(kwargs.get("seed", 20261500)),
+                persist_overlay=should_persist,
+                auto_commit_overlay=bool(kwargs.get("auto_commit_overlay", True)),
+            )
         if m in ("CRUCIBLE", "PROVE", "FALSIFY", "BICAMERAL_CRUCIBLE"):
             return self.run_bicameral_crucible(
                 conjecture_id=str(kwargs.get("conjecture_id", "CONJ-LIVE-01")),
@@ -3662,6 +3713,7 @@ class AtDreamSovereignEngine:
         *,
         seed: int = 20261500,
         persist_overlay: bool = False,
+        auto_commit_overlay: bool = True,
         **_: Any,
     ) -> Dict[str, Any]:
         """Run Autonomous Pre-Embodiment Daydream & Endogenous Linux Host Experience episode."""
@@ -3671,12 +3723,29 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         atlas = self.get_cortical_5_lobe_atlas()
+        should_persist = bool(persist_overlay) and bool(auto_commit_overlay)
         res = AutonomousDaydreamEngine(seed=int(seed)).run_standalone_episode(
             atlas=atlas,
-            persist_overlay=bool(persist_overlay),
+            persist_overlay=should_persist,
             existing_operator_ids=[f"MOP_{int(getattr(self, '_hydrated_max_mop_id', 81))}_LIVE_ANCHOR"],
             starting_theorem_num=max(107, int(getattr(self, "_hydrated_theorem_count", 107))),
         )
+        if should_persist:
+            planted = res.get("planted_spark")
+            if isinstance(planted, dict) and planted.get("spark_id"):
+                sid = str(planted["spark_id"])
+
+                def _mutate(doc: Dict[str, Any]) -> Dict[str, Any]:
+                    doc["last_interaction_epoch_s"] = time.time()
+                    sparks_list = doc.setdefault("sparks", [])
+                    if isinstance(sparks_list, list) and not any(
+                        isinstance(s, dict) and s.get("spark_id") == sid for s in sparks_list
+                    ):
+                        sparks_list.append(dict(planted))
+                    return doc
+
+                _, new_gen = self.overlay_store.atomic_update(_mutate)
+                res["overlay_generation"] = int(new_gen)
         prev = dict(getattr(self, "_last_daydream_xreal_v150_telemetry", None) or {})
         prev.update(
             {
