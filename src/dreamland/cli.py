@@ -1937,18 +1937,24 @@ def _build_v2_parser() -> argparse.ArgumentParser:
 
     p_qm = subs.add_parser(
         "quartermaster",
-        help="Run Quartermaster v1.0 JRN-0054 Z3 hardware closure audit, sabotage suite, or HW-02D 5-mic dossier (v16.1)",
+        help="Run Quartermaster v1.1 8-gate JRN-0054/PMEL Z3 hardware closure audit, sabotage suite, HW-02D/HW-03 dossiers, or Master Bench Cart (v16.2)",
+    )
+    p_qm.add_argument(
+        "--target",
+        choices=["hw02d", "hw03", "master", "audit"],
+        default=None,
+        help="Target rig or view (hw02d, hw03, master, audit); overrides --action when set",
     )
     p_qm.add_argument(
         "--action",
-        choices=["audit", "hw02d-dossier", "sabotage-suite"],
+        choices=["audit", "hw02d-dossier", "hw03-dossier", "master-cart", "sabotage-suite"],
         default="audit",
         help="Quartermaster action to execute",
     )
     p_qm.add_argument(
         "--write-dossier",
         action="store_true",
-        help="Write HW02D_5MIC_CLOSURE_CART_DOSSIER.md and hw02d_5mic_closure_cart.json to docs/dreamland/quartermaster/",
+        help="Write HW02D, HW03, and MASTER consolidated cart artifacts to docs/dreamland/quartermaster/",
     )
     p_qm.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_qm.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
@@ -3362,21 +3368,42 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
     if args.command == "quartermaster":
         from dreamland.quartermaster import (
             build_hw02d_5mic_closure_cart_dossier,
+            build_hw03_pendulum_and_bench_supply_dossier,
+            build_master_consolidated_bench_cart,
             run_jrn0054_sabotage_suite,
-            run_quartermaster_v161_verification_suite,
+            run_quartermaster_v162_verification_suite,
         )
 
         root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
-        if args.action == "sabotage-suite":
+        target_map = {
+            "hw02d": "hw02d-dossier",
+            "hw03": "hw03-dossier",
+            "master": "master-cart",
+            "audit": "audit",
+        }
+        effective_action = target_map[args.target] if getattr(args, "target", None) else args.action
+        if effective_action == "sabotage-suite":
             res_qm: dict[str, Any] = run_jrn0054_sabotage_suite()
-        elif args.action == "hw02d-dossier":
+        elif effective_action == "hw02d-dossier":
             d_out = build_hw02d_5mic_closure_cart_dossier(
                 write_artifacts=bool(args.write_dossier),
                 repo_root=root,
             )
             res_qm = {k: v for k, v in d_out.items() if k != "markdown"}
+        elif effective_action == "hw03-dossier":
+            d_out = build_hw03_pendulum_and_bench_supply_dossier(
+                write_artifacts=bool(args.write_dossier),
+                repo_root=root,
+            )
+            res_qm = {k: v for k, v in d_out.items() if k != "markdown"}
+        elif effective_action == "master-cart":
+            d_out = build_master_consolidated_bench_cart(
+                write_artifacts=bool(args.write_dossier),
+                repo_root=root,
+            )
+            res_qm = {k: v for k, v in d_out.items() if k != "markdown"}
         else:
-            res_qm = run_quartermaster_v161_verification_suite(
+            res_qm = run_quartermaster_v162_verification_suite(
                 repo_root=root,
                 write_dossier=bool(args.write_dossier),
             )
@@ -3389,7 +3416,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print("=" * 96)
             print(
-                f"DREAMLAND QUARTERMASTER v16.1 | action={args.action} | ok={res_qm.get('ok')} "
+                f"DREAMLAND QUARTERMASTER v16.2 | action={effective_action} | ok={res_qm.get('ok')} "
                 f"| traps_caught={res_qm.get('jrn0054_sabotage_traps_caught')} "
                 f"| actual_spend={res_qm.get('actual_spend_executed_usd', 0.0):.2f} USD "
                 f"| auto_checkout={res_qm.get('auto_checkout_permitted', False)}"

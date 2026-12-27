@@ -62,7 +62,7 @@ def _v161_shared_runtime():
 
 
 def test_v161_version_sorted_tools_and_gemini_line_bounds() -> None:
-    assert VERSION == "16.1.0"
+    assert VERSION == "16.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -213,7 +213,17 @@ def test_cart_synthesis_engine_digikey_mouser_and_shopify_exports() -> None:
     assert "TC4427CPA" in carts["digikey"]["bom_csv"]
     assert "MA40S4S" in carts["mouser"]["bom_pipe_text"]
     assert carts["mouser"]["cart_items_rest_descriptor"]["network_call_executed"] is False
-    adafruit_url = carts["shopify"]["storefront_permalinks"]["www.adafruit.com"]["cart_permalink_url"]
+    # v16.2 forensic purge: unverified synthetic Shopify variant_id stubs must be stripped by default
+    assert carts["shopify"]["storefront_permalinks"] == {}
+    # Verified live Shopify variant_id still generates a safe non-checkout permalink
+    verified_line = {
+        **bom["line_items"][0],
+        "shopify_store_host": "www.adafruit.com",
+        "shopify_variant_id": "561300001",
+        "verified_live_variant": True,
+    }
+    verified_carts = synth.synthesize_all_carts([verified_line])
+    adafruit_url = verified_carts["shopify"]["storefront_permalinks"]["www.adafruit.com"]["cart_permalink_url"]
     assert adafruit_url.startswith("https://www.adafruit.com/cart/")
     assert "/checkout" not in adafruit_url
 
@@ -308,7 +318,7 @@ def test_at_dream_quartermaster_and_horizon_action_routing(_v161_shared_runtime)
 def test_console_health_and_sse_quartermaster_v161_badge(_v161_shared_runtime) -> None:
     _store, _svc, client = _v161_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "16.1.0"
+    assert hd["version"] == "16.2.0"
     assert hd["tool_count"] == 10
     assert hd["quartermaster_v161_ready"] is True
     assert hd["synthetic_physics_churn_frozen"] is True
@@ -337,7 +347,7 @@ def test_deep_jrn0054_all_sabotage_traps_and_alternate_usbc_400st160_parity() ->
     sab = run_jrn0054_sabotage_suite(gate)
     assert sab["ok"] is True
     assert sab["z3_available"] is True
-    assert sab["jrn0054_sabotage_traps_caught"] == 6
+    assert sab["jrn0054_sabotage_traps_caught"] >= 12
     assert sab["all_traps_z3_python_parity"] is True
 
     prim = gate.evaluate_bom_with_parity(build_hw02d_5mic_closure_bom(variant="primary_pico2_micro_b"))

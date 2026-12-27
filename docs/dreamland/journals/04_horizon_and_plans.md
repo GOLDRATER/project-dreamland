@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `221` · **Merkle Head:** `1cb72df831bfd171`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `222` · **Merkle Head:** `cba4b04653ab54cd`
 
 ---
 
@@ -2434,5 +2434,16 @@ Status `FULFILLED` for `PLAN-74_SOVEREIGN_OVERNIGHT_HIL_CONSOLIDATION_V160` (`EN
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"plan_id":"PLAN-75_QUARTERMASTER_HW02D_5MIC_CLOSURE_CART_V161","plan_status":"PROPOSED","primary_fisher_bits_per_usd":0.8623,"primary_net_subtotal_usd":33.05,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161"}`
 
 Staged Z3-certified `HW-02D` 5-mic tetrahedral closure cart conditioned on pending `0.00 USD` `SPARK-33D9C99C` assets (`SKU 32AK9232`, PCBWay `W1212523AS6C1` & `C-6C3W1212523A`) and `#MG62781`: 4x pre-mounted 6-pin 0.5mm ZIF-to-2.54mm DIP breakouts, 5x 150mm 6-pin 0.5mm FFC ribbons, 1x Raspberry Pi Pico 2 (`SC1632`/`SC1631`) + `USB Micro-B` cable (plus verified `USB-C` RP2350 alt), 1x `MA40S4S` 16.0mm 40kHz emitter (`400ST160` alt), 1x DIP-8 `TC4427CPA`, 47-ohm `PDM_CLK` resistors, and 5x 100nF 3.3V bypass caps (`docs/dreamland/quartermaster/HW02D_5MIC_CLOSURE_CART_DOSSIER.md`). Strictly gated by `FiduciaryAirGapEnforcer` (`human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`).
+
+---
+
+### `JRN-0592` — PROPOSED — PLAN-76: Quartermaster v1.1 HW-03 Pendulum/Isolation/KA3005D PSU & Master Consolidated Bench Cart (0.00 USD Executed)
+
+- **Cycle:** `CYCLE-V16.2.0-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `592`
+- **Valid Time:** `2026-12-27T20:26:50Z` | **Tx Time:** `2026-12-27T20:26:50Z`
+- **Merkle Link:** `4b7811758836` → `37eab11b03c9`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"hw02d_l1_sku_crosswire_repaired":true,"hw03_strategy_a_subtotal_usd":195.09,"hw03_strategy_b_subtotal_usd":225.69,"master_strategy_a_subtotal_usd":225.94,"master_strategy_b_subtotal_usd":256.54,"owned_usbc_cables_deducted":true,"plan_id":"PLAN-76_QUARTERMASTER_V11_HW03_AND_MASTER_BENCH_CART_V162","plan_status":"PROPOSED","status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-016-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE-V162"}`
+
+Z3-certified companion `HW-03` Rotary Pendulum, `ADuM4160` Galvanic USB Isolation & `12V` Linear CV/CC Bench Supply Dossier (`docs/dreamland/quartermaster/HW03_PENDULUM_AND_BENCH_SUPPLY_DOSSIER.md`) and merged `MASTER_CONSOLIDATED_BENCH_CART.md` deducting `0.00 USD` pending/owned assets (`UNO R4 WiFi` slug `26e7b8`, PCBWay `W1212523AS6C1` + `C-6C2W1212523A` + `C-6C3W1212523A`, `SKU 32AK9232`, `#MG62781`, and custodian-owned `USB-C` cables). Strategy A (Split-Vendor Optimal: DigiKey `KA3005D`, `Olimex USB-ISO`, `4x 6N137`, `2x MSR1-0R1F1`, `ISM330DHCX` + DFRobot Direct `FIT1034`/`DRI0058`): HW-03 `195.09 USD`, Master `225.94 USD`. Strategy B (All-DigiKey In-Stock substituting `1471-MIKROE-5294-ND` + `1597-101020692-ND`): HW-03 `225.69 USD`, Master `256.54 USD`. Strictly gated by `FiduciaryAirGapEnforcer` (`human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`).
 
 ---

@@ -1,0 +1,1412 @@
+{
+  "actual_spend_executed_usd": 0.0,
+  "auto_checkout_permitted": false,
+  "biba_workspace_promotion": {
+    "certification_sha256": "fad9b7cf5ac1ef0be85f25743adbec40cd364c8c6b6369ed96d0579bc31304ef",
+    "effective_taint": 1,
+    "ok": true,
+    "promoted_namespace": "core.quartermaster_dossiers",
+    "revision": 1,
+    "slot_key": "hw03-pendulum-psu-v162-strat-a-split"
+  },
+  "generated_at_utc": "2026-12-27T20:26:49Z",
+  "human_fiduciary_signoff_required": true,
+  "owned_usbc_cables_deducted": true,
+  "pending_and_owned_zero_usd_assets": [
+    {
+      "asset_id": "SPARK-33D9C99C-UNO-R4-WIFI",
+      "description": "Arduino UNO R4 WiFi (Hackster Emotion in Motion submission slug 26e7b8 \u2014 pending 0.00 USD seeding)",
+      "incremental_usd": 0.0,
+      "mpn": "ABX00087",
+      "qty_to_order": 0,
+      "sku": "26E7B8",
+      "spark_id": "SPARK-33D9C99C"
+    },
+    {
+      "asset_id": "SPARK-33D9C99C-PCBWAY-CARRIER",
+      "description": "PCBWay saved quote: 2-layer opto-isolated carrier PCB (6.02mm galvanic moat, 0.00 USD sponsorship)",
+      "incremental_usd": 0.0,
+      "mpn": "DREAMLAND_DRP_HIL_CARRIER_REVA",
+      "qty_to_order": 0,
+      "sku": "W1212523AS6C1",
+      "spark_id": "SPARK-33D9C99C"
+    },
+    {
+      "asset_id": "SPARK-33D9C99C-PCBWAY-SLED",
+      "description": "PCBWay saved quote: watertight 3D-printed rotary pendulum sled & concentric AS5600 hub (0.00 USD)",
+      "incremental_usd": 0.0,
+      "mpn": "HW03_PENDULUM_SLED_STL",
+      "qty_to_order": 0,
+      "sku": "C-6C2W1212523A",
+      "spark_id": "SPARK-33D9C99C"
+    },
+    {
+      "asset_id": "INBOUND-MG62781-XREAL",
+      "description": "Inbound XREAL Aura + Beam Pro + Eye optical rig (PLAN-59 held QUARANTINED_EMPIRICAL; never routed through 12Mbps USB isolator)",
+      "incremental_usd": 0.0,
+      "mpn": "XREAL_AURA_BEAM_PRO_EYE_BUNDLE",
+      "qty_to_order": 0,
+      "sku": "MG62781",
+      "spark_id": "SPARK-A9DCFC70"
+    },
+    {
+      "asset_id": "OWNED-CUSTODIAN-USBC-CABLES",
+      "description": "Custodian-owned USB-C data cables deducted at qty=0 / 0.00 USD (owned_usbc_cables_deducted=True)",
+      "incremental_usd": 0.0,
+      "mpn": "CUSTODIAN_USBC_DATA_CABLES",
+      "qty_to_order": 0,
+      "sku": "OWNED-USBC-DATA",
+      "spark_id": "CUSTODIAN-OWNED-INVENTORY"
+    }
+  ],
+  "plan_id": "PLAN-76",
+  "playwright_mcp_staging_recipe": {
+    "actual_spend_executed_usd": 0.0,
+    "allowed_hosts": [
+      "api.digikey.com",
+      "api.mouser.com",
+      "shop.pimoroni.com",
+      "www.adafruit.com",
+      "www.dfrobot.com",
+      "www.digikey.com",
+      "www.mikroe.com",
+      "www.mouser.com",
+      "www.olimex.com",
+      "www.pcbway.com",
+      "www.seeedstudio.com",
+      "www.sparkfun.com"
+    ],
+    "auto_checkout_permitted": false,
+    "bom_id": "HW03-PENDULUM-PSU-V162-STRAT-A-SPLIT",
+    "execution_mode": "STAGING_ONLY_HALT_BEFORE_CHECKOUT",
+    "halt_at_cart_review": true,
+    "human_fiduciary_signoff_required": true,
+    "mcp_server": "@playwright/mcp",
+    "prohibited_url_patterns": [
+      "/checkout",
+      "/payment",
+      "/billing",
+      "/place-order",
+      "/place_order",
+      "/order/submit",
+      "/orders/create",
+      "/orders/submit",
+      "/credit-card",
+      "/credit_card",
+      "/wallet",
+      "/pay/",
+      "/pay?",
+      "submit_order",
+      "auto_checkout",
+      "execute_payment"
+    ],
+    "schema": "dreamland.playwright_mcp_cart_recipe.v1",
+    "steps": [
+      {
+        "purpose": "Open DigiKey FastAdd/MyLists staging view (read & stage only)",
+        "step_id": 1,
+        "tool": "browser_navigate",
+        "url": "https://www.digikey.com/en/mylists/fastadd"
+      },
+      {
+        "purpose": "Populate Z3-certified HW03-PENDULUM-PSU-V162-STRAT-A-SPLIT DigiKey line items into MyLists",
+        "step_id": 2,
+        "target": "fast_add_bom_textarea",
+        "tool": "browser_fill",
+        "value_ref": "cart_exports.digikey.fast_add_text"
+      },
+      {
+        "purpose": "Stage items in DigiKey cart and halt before any checkout navigation",
+        "step_id": 3,
+        "target": "add_to_list_or_cart_button",
+        "tool": "browser_click"
+      },
+      {
+        "purpose": "Open Mouser Project BOM staging tool for alternate / cross-stock pricing",
+        "step_id": 4,
+        "tool": "browser_navigate",
+        "url": "https://www.mouser.com/Bom/"
+      },
+      {
+        "purpose": "Stage Z3-certified Mouser cross-reference BOM without ordering",
+        "step_id": 5,
+        "target": "mouser_bom_pipe_input",
+        "tool": "browser_fill",
+        "value_ref": "cart_exports.mouser.bom_pipe_text"
+      },
+      {
+        "purpose": "Stage split-routed DFRobot Direct FIT1034 (qty=1) into cart without checkout",
+        "step_id": 6,
+        "tool": "browser_navigate",
+        "url": "https://www.dfrobot.com/product-2911.html"
+      },
+      {
+        "purpose": "Stage split-routed DFRobot Direct DRI0058 (qty=1) into cart without checkout",
+        "step_id": 7,
+        "tool": "browser_navigate",
+        "url": "https://www.dfrobot.com/product-2910.html"
+      },
+      {
+        "purpose": "Halt at DFRobot Direct cart review summary (zero checkout)",
+        "step_id": 8,
+        "tool": "browser_navigate",
+        "url": "https://www.dfrobot.com/cart"
+      },
+      {
+        "purpose": "Verify saved PCBWay quotes W1212523AS6C1, C-6C2W1212523A status (0.00 USD sponsorship hold)",
+        "step_id": 9,
+        "tool": "browser_navigate",
+        "url": "https://www.pcbway.com/quote/"
+      },
+      {
+        "purpose": "Capture cart subtotal snapshot and hand off to human fiduciary for manual review",
+        "step_id": 10,
+        "target": "staged_cart_review_summary",
+        "tool": "browser_snapshot"
+      }
+    ]
+  },
+  "schema": "dreamland.quartermaster.v162",
+  "self_requeue_work_orders_published": 0,
+  "strategy_a_split_vendor_optimal": {
+    "bom_id": "HW03-PENDULUM-PSU-V162-STRAT-A-SPLIT",
+    "cart_synthesis": {
+      "actual_spend_executed_usd": 0.0,
+      "auto_checkout_permitted": false,
+      "dfrobot_direct": {
+        "actual_spend_executed_usd": 0.0,
+        "auto_checkout_permitted": false,
+        "cart_review_url": "https://www.dfrobot.com/cart",
+        "distributor": "dfrobot_direct",
+        "estimated_subtotal_usd": 24.8,
+        "halts_at_cart_review": true,
+        "human_fiduciary_signoff_required": true,
+        "item_count": 2,
+        "items": [
+          {
+            "backordered_digikey_pn": "1738-FIT1034-ND",
+            "mpn": "FIT1034",
+            "product_url": "https://www.dfrobot.com/product-2911.html",
+            "qty": 1,
+            "sku": "DFR-FIT1034",
+            "unit_price_usd": 18.9
+          },
+          {
+            "backordered_digikey_pn": "1738-DRI0058-ND",
+            "mpn": "DRI0058",
+            "product_url": "https://www.dfrobot.com/product-2910.html",
+            "qty": 1,
+            "sku": "DFR-DRI0058",
+            "unit_price_usd": 5.9
+          }
+        ],
+        "network_call_executed": false
+      },
+      "digikey": {
+        "actual_spend_executed_usd": 0.0,
+        "auto_checkout_permitted": false,
+        "bom_csv": "Quantity,Manufacturer Part Number,DigiKey Part Number,Customer Reference\n1,KA3005D,2260-KA3005D-ND,PS_12V_CVCC\n2,CABLE-BANANA-ALIGATOR,1188-CABLE-BANANA-ALIGATOR-ND,W_PSU1..W_PSU2\n1,USB-ISO,1188-1019-ND,ISO_USB_4160\n4,6N137,751-1262-5-ND,U_OPTO1..U_OPTO4\n2,MSR1-0R1F1,MSR1-0R1F1-ND,R_SHUNT1..R_SHUNT2\n4,1729128,277-1247-ND,J_PWR1..J_PWR4\n1,SEN-19764,1568-19764-ND,U_IMU_ISM330\n2,PRT-17259,1568-17259-ND,W_QWIIC1..W_QWIIC2\n",
+        "bom_json": [
+          {
+            "CustomerReference": "PS_12V_CVCC",
+            "ManufacturerPartNumber": "KA3005D",
+            "Quantity": 1,
+            "RequestedPartNumber": "2260-KA3005D-ND"
+          },
+          {
+            "CustomerReference": "W_PSU1..W_PSU2",
+            "ManufacturerPartNumber": "CABLE-BANANA-ALIGATOR",
+            "Quantity": 2,
+            "RequestedPartNumber": "1188-CABLE-BANANA-ALIGATOR-ND"
+          },
+          {
+            "CustomerReference": "ISO_USB_4160",
+            "ManufacturerPartNumber": "USB-ISO",
+            "Quantity": 1,
+            "RequestedPartNumber": "1188-1019-ND"
+          },
+          {
+            "CustomerReference": "U_OPTO1..U_OPTO4",
+            "ManufacturerPartNumber": "6N137",
+            "Quantity": 4,
+            "RequestedPartNumber": "751-1262-5-ND"
+          },
+          {
+            "CustomerReference": "R_SHUNT1..R_SHUNT2",
+            "ManufacturerPartNumber": "MSR1-0R1F1",
+            "Quantity": 2,
+            "RequestedPartNumber": "MSR1-0R1F1-ND"
+          },
+          {
+            "CustomerReference": "J_PWR1..J_PWR4",
+            "ManufacturerPartNumber": "1729128",
+            "Quantity": 4,
+            "RequestedPartNumber": "277-1247-ND"
+          },
+          {
+            "CustomerReference": "U_IMU_ISM330",
+            "ManufacturerPartNumber": "SEN-19764",
+            "Quantity": 1,
+            "RequestedPartNumber": "1568-19764-ND"
+          },
+          {
+            "CustomerReference": "W_QWIIC1..W_QWIIC2",
+            "ManufacturerPartNumber": "PRT-17259",
+            "Quantity": 2,
+            "RequestedPartNumber": "1568-17259-ND"
+          }
+        ],
+        "bom_manager_url": "https://www.digikey.com/en/mylists/bom",
+        "distributor": "digikey",
+        "fast_add_text": "1,2260-KA3005D-ND,PS_12V_CVCC\n2,1188-CABLE-BANANA-ALIGATOR-ND,W_PSU1..W_PSU2\n1,1188-1019-ND,ISO_USB_4160\n4,751-1262-5-ND,U_OPTO1..U_OPTO4\n2,MSR1-0R1F1-ND,R_SHUNT1..R_SHUNT2\n4,277-1247-ND,J_PWR1..J_PWR4\n1,1568-19764-ND,U_IMU_ISM330\n2,1568-17259-ND,W_QWIIC1..W_QWIIC2",
+        "fast_add_url": "https://www.digikey.com/en/mylists/fastadd",
+        "human_fiduciary_signoff_required": true,
+        "mylists_rest_descriptor": {
+          "auth_mode": "env_oauth2_optional_unexecuted",
+          "client_id_env_var": "DIGIKEY_CLIENT_ID",
+          "client_secret_env_var": "DIGIKEY_CLIENT_SECRET",
+          "endpoint": "https://api.digikey.com/mylists/v1/lists",
+          "method": "POST",
+          "network_call_executed": false,
+          "oauth2_env_configured": false,
+          "request_body": {
+            "ListName": "Dreamland_HW03_StrategyA_SplitVendor_v162",
+            "Parts": [
+              {
+                "CustomerReference": "PS_12V_CVCC",
+                "ManufacturerPartNumber": "KA3005D",
+                "Quantity": 1,
+                "RequestedPartNumber": "2260-KA3005D-ND"
+              },
+              {
+                "CustomerReference": "W_PSU1..W_PSU2",
+                "ManufacturerPartNumber": "CABLE-BANANA-ALIGATOR",
+                "Quantity": 2,
+                "RequestedPartNumber": "1188-CABLE-BANANA-ALIGATOR-ND"
+              },
+              {
+                "CustomerReference": "ISO_USB_4160",
+                "ManufacturerPartNumber": "USB-ISO",
+                "Quantity": 1,
+                "RequestedPartNumber": "1188-1019-ND"
+              },
+              {
+                "CustomerReference": "U_OPTO1..U_OPTO4",
+                "ManufacturerPartNumber": "6N137",
+                "Quantity": 4,
+                "RequestedPartNumber": "751-1262-5-ND"
+              },
+              {
+                "CustomerReference": "R_SHUNT1..R_SHUNT2",
+                "ManufacturerPartNumber": "MSR1-0R1F1",
+                "Quantity": 2,
+                "RequestedPartNumber": "MSR1-0R1F1-ND"
+              },
+              {
+                "CustomerReference": "J_PWR1..J_PWR4",
+                "ManufacturerPartNumber": "1729128",
+                "Quantity": 4,
+                "RequestedPartNumber": "277-1247-ND"
+              },
+              {
+                "CustomerReference": "U_IMU_ISM330",
+                "ManufacturerPartNumber": "SEN-19764",
+                "Quantity": 1,
+                "RequestedPartNumber": "1568-19764-ND"
+              },
+              {
+                "CustomerReference": "W_QWIIC1..W_QWIIC2",
+                "ManufacturerPartNumber": "PRT-17259",
+                "Quantity": 2,
+                "RequestedPartNumber": "1568-17259-ND"
+              }
+            ]
+          }
+        }
+      },
+      "human_fiduciary_signoff_required": true,
+      "mouser": {
+        "actual_spend_executed_usd": 0.0,
+        "auto_checkout_permitted": false,
+        "bom_csv": "Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference\n578-KA3005D,KA3005D,1,PS_12V_CVCC\n909-CABLE-BANANA-AL,CABLE-BANANA-ALIGATOR,2,W_PSU1..W_PSU2\n909-USB-ISO,USB-ISO,1,ISO_USB_4160\n782-6N137,6N137,4,U_OPTO1..U_OPTO4\n652-MSR1-0R1F1,MSR1-0R1F1,2,R_SHUNT1..R_SHUNT2\n651-1729128,1729128,4,J_PWR1..J_PWR4\n474-SEN-19764,SEN-19764,1,U_IMU_ISM330\n474-PRT-17259,PRT-17259,2,W_QWIIC1..W_QWIIC2\n",
+        "bom_pipe_text": "578-KA3005D|1|PS_12V_CVCC\n909-CABLE-BANANA-AL|2|W_PSU1..W_PSU2\n909-USB-ISO|1|ISO_USB_4160\n782-6N137|4|U_OPTO1..U_OPTO4\n652-MSR1-0R1F1|2|R_SHUNT1..R_SHUNT2\n651-1729128|4|J_PWR1..J_PWR4\n474-SEN-19764|1|U_IMU_ISM330\n474-PRT-17259|2|W_QWIIC1..W_QWIIC2",
+        "bom_upload_url": "https://www.mouser.com/Bom/",
+        "cart_items_rest_descriptor": {
+          "auth_mode": "env_token_optional_unexecuted",
+          "cart_token_env_var": "MOUSER_CART_TOKEN",
+          "endpoint": "https://api.mouser.com/api/v1/cart/items/insert",
+          "method": "POST",
+          "network_call_executed": false,
+          "request_body": {
+            "CartItems": [
+              {
+                "CustomerPartNumber": "PS_12V_CVCC",
+                "MouserPartNumber": "578-KA3005D",
+                "Quantity": 1
+              },
+              {
+                "CustomerPartNumber": "W_PSU1..W_PSU2",
+                "MouserPartNumber": "909-CABLE-BANANA-AL",
+                "Quantity": 2
+              },
+              {
+                "CustomerPartNumber": "ISO_USB_4160",
+                "MouserPartNumber": "909-USB-ISO",
+                "Quantity": 1
+              },
+              {
+                "CustomerPartNumber": "U_OPTO1..U_OPTO4",
+                "MouserPartNumber": "782-6N137",
+                "Quantity": 4
+              },
+              {
+                "CustomerPartNumber": "R_SHUNT1..R_SHUNT2",
+                "MouserPartNumber": "652-MSR1-0R1F1",
+                "Quantity": 2
+              },
+              {
+                "CustomerPartNumber": "J_PWR1..J_PWR4",
+                "MouserPartNumber": "651-1729128",
+                "Quantity": 4
+              },
+              {
+                "CustomerPartNumber": "U_IMU_ISM330",
+                "MouserPartNumber": "474-SEN-19764",
+                "Quantity": 1
+              },
+              {
+                "CustomerPartNumber": "W_QWIIC1..W_QWIIC2",
+                "MouserPartNumber": "474-PRT-17259",
+                "Quantity": 2
+              }
+            ],
+            "CartKey": "DREAMLAND_QUARTERMASTER_V162_STAGING"
+          },
+          "token_env_configured": false
+        },
+        "distributor": "mouser",
+        "human_fiduciary_signoff_required": true
+      },
+      "shopify": {
+        "actual_spend_executed_usd": 0.0,
+        "auto_checkout_permitted": false,
+        "distributor": "shopify_storefronts",
+        "human_fiduciary_signoff_required": true,
+        "storefront_permalinks": {},
+        "unverified_synthetic_variants_purged": true,
+        "unverified_variants_skipped_count": 0
+      }
+    },
+    "isolation_and_bandwidth_spec": {
+      "carrier_opto_channels": [
+        {
+          "channel_id": "CARRIER_MOAT_FOC_PWM_32KHZ",
+          "f_pwm_hz": 32000,
+          "opto_bitrate_bps": 10000000,
+          "opto_model": "6N137"
+        }
+      ],
+      "isolated_usb_links": [
+        {
+          "device_usb_rate_mbps": 12,
+          "downstream_5v_draw_ma": 180,
+          "galvanic_isolation_vrms": 2500,
+          "isolator_dcdc_max_ma": 350,
+          "isolator_max_mbps": 12,
+          "isolator_model": "Olimex USB-ISO (ADuM4160)",
+          "link_id": "UNO_R4_WIFI_FULLSPEED_CDC"
+        },
+        {
+          "device_usb_rate_mbps": 12,
+          "downstream_5v_draw_ma": 140,
+          "galvanic_isolation_vrms": 2500,
+          "isolator_dcdc_max_ma": 350,
+          "isolator_max_mbps": 12,
+          "isolator_model": "Olimex USB-ISO (ADuM4160)",
+          "link_id": "RP2350_PDM_FULLSPEED_CDC"
+        }
+      ]
+    },
+    "line_items": [
+      {
+        "available_stock_qty": 45,
+        "cable_or_assembly": true,
+        "component_category": "LINEAR_CVCC_BENCH_PSU",
+        "designator": "PS_12V_CVCC",
+        "digikey_pn": "2260-KA3005D-ND",
+        "line_id": "H3_L1_LINEAR_PSU",
+        "mouser_pn": "578-KA3005D",
+        "mpn": "KA3005D",
+        "order_qty": 1,
+        "package_type": "BENCH_INSTRUMENT_PREASSEMBLED",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 45,
+        "role": "SRA KA3005D 0-30V 0-5A Linear Transformer CV/CC Bench Power Supply (<=2.0mVrms ripple; zero >=25kHz SMPS ultrasonic hash)",
+        "sku": "2260-KA3005D-ND",
+        "slot_required_category": "LINEAR_CVCC_BENCH_PSU",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 104.14
+      },
+      {
+        "available_stock_qty": 380,
+        "cable_or_assembly": true,
+        "component_category": "PSU_BANANA_TEST_LEADS_3A",
+        "designator": "W_PSU1..W_PSU2",
+        "digikey_pn": "1188-CABLE-BANANA-ALIGATOR-ND",
+        "line_id": "H3_L2_BANANA_LEADS",
+        "mouser_pn": "909-CABLE-BANANA-AL",
+        "mpn": "CABLE-BANANA-ALIGATOR",
+        "order_qty": 2,
+        "package_type": "PRETERMINATED_CABLE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 380,
+        "role": "2x pairs Olimex CABLE-BANANA-ALIGATOR 4mm banana-to-alligator 3A test leads for KA3005D to carrier 12V motor rail",
+        "sku": "1188-CABLE-BANANA-ALIGATOR-ND",
+        "slot_required_category": "PSU_BANANA_TEST_LEADS_3A",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 2.56
+      },
+      {
+        "available_stock_qty": 115,
+        "cable_or_assembly": true,
+        "component_category": "USB_GALVANIC_ISOLATOR_12MBPS",
+        "designator": "ISO_USB_4160",
+        "digikey_pn": "1188-1019-ND",
+        "documented_alternates": [
+          "Adafruit 2900 (ADuM3160)",
+          "Analog Devices EVAL-ADUM4160EBZ"
+        ],
+        "line_id": "H3_L3_USB_ISOLATOR",
+        "mouser_pn": "909-USB-ISO",
+        "mpn": "USB-ISO",
+        "order_qty": 1,
+        "package_type": "ENCLOSED_MODULE_PREASSEMBLED",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 115,
+        "role": "Olimex USB-ISO ADuM4160 1000V/2.5kVrms 12Mbps Full-Speed Galvanic USB Isolator (documented alternates: Adafruit 2900 ADuM3160 & Analog Devices EVAL-ADUM4160EBZ; dedicated to 12Mbps UNO R4 WiFi / RP2350 CDC, never 480Mbps XREAL video)",
+        "sku": "1188-1019-ND",
+        "slot_required_category": "USB_GALVANIC_ISOLATOR_12MBPS",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 20.83
+      },
+      {
+        "available_stock_qty": 4500,
+        "cable_or_assembly": false,
+        "component_category": "HIGH_SPEED_OPTOISOLATOR_DIP8_10MBD",
+        "designator": "U_OPTO1..U_OPTO4",
+        "digikey_pn": "751-1262-5-ND",
+        "line_id": "H3_L4_CARRIER_OPTOS",
+        "mouser_pn": "782-6N137",
+        "mpn": "6N137",
+        "order_qty": 4,
+        "package_type": "DIP_8_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 4500,
+        "role": "4x Vishay/Lite-On 6N137 DIP-8 10MBd high-speed digital optoisolators spanning 6.02mm carrier moat (W1212523AS6C1)",
+        "sku": "751-1262-5-ND",
+        "slot_required_category": "HIGH_SPEED_OPTOISOLATOR_DIP8_10MBD",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 0.94
+      },
+      {
+        "available_stock_qty": 850,
+        "cable_or_assembly": false,
+        "component_category": "KELVIN_SHUNT_0P1OHM_1W",
+        "designator": "R_SHUNT1..R_SHUNT2",
+        "digikey_pn": "MSR1-0R1F1-ND",
+        "line_id": "H3_L5_KELVIN_SHUNT",
+        "mouser_pn": "652-MSR1-0R1F1",
+        "mpn": "MSR1-0R1F1",
+        "order_qty": 2,
+        "package_type": "AXIAL_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 850,
+        "role": "2x Bourns/Riedon MSR1-0R1F1 0.10-ohm 1% 1W non-inductive 4-wire Kelvin current-sense shunt resistor (<=50% derated at 1.2A = 0.144W)",
+        "sku": "MSR1-0R1F1-ND",
+        "slot_required_category": "KELVIN_SHUNT_0P1OHM_1W",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 1.62
+      },
+      {
+        "available_stock_qty": 3200,
+        "cable_or_assembly": false,
+        "component_category": "CARRIER_SCREW_TERM_AND_HDR_THT",
+        "designator": "J_PWR1..J_PWR4",
+        "digikey_pn": "277-1247-ND",
+        "line_id": "H3_L6_CARRIER_TERMINALS_HDR",
+        "mouser_pn": "651-1729128",
+        "mpn": "1729128",
+        "order_qty": 4,
+        "package_type": "THT_TERMINAL_HEADER",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 3200,
+        "role": "4x 5.08mm 2-pos screw terminals & 2.54mm carrier pin-header kit populating PCBWay carrier W1212523AS6C1",
+        "sku": "277-1247-ND",
+        "slot_required_category": "CARRIER_SCREW_TERM_AND_HDR_THT",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 0.95
+      },
+      {
+        "available_stock_qty": 140,
+        "cable_or_assembly": false,
+        "component_category": "QWIIC_6DOF_IMU_BREAKOUT",
+        "designator": "U_IMU_ISM330",
+        "digikey_pn": "1568-19764-ND",
+        "line_id": "H3_L7_QWIIC_IMU",
+        "mouser_pn": "474-SEN-19764",
+        "mpn": "SEN-19764",
+        "order_qty": 1,
+        "package_type": "PREMOUNTED_254MM_BREAKOUT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 140,
+        "role": "SparkFun ISM330DHCX Qwiic 6-DoF Industrial IMU breakout (3.3V I2C, 2.54mm + Qwiic JST-SH)",
+        "sku": "1568-19764-ND",
+        "slot_required_category": "QWIIC_6DOF_IMU_BREAKOUT",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 25.5
+      },
+      {
+        "available_stock_qty": 950,
+        "cable_or_assembly": true,
+        "component_category": "QWIIC_JST_SH_CABLE_100MM",
+        "designator": "W_QWIIC1..W_QWIIC2",
+        "digikey_pn": "1568-17259-ND",
+        "line_id": "H3_L8_QWIIC_CABLES",
+        "mouser_pn": "474-PRT-17259",
+        "mpn": "PRT-17259",
+        "order_qty": 2,
+        "package_type": "PRETERMINATED_CABLE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 950,
+        "role": "2x SparkFun 100mm Qwiic JST-SH 4-pin shielded I2C cables linking UNO R4 WiFi Qwiic to ISM330DHCX",
+        "sku": "1568-17259-ND",
+        "slot_required_category": "QWIIC_JST_SH_CABLE_100MM",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 1.95
+      },
+      {
+        "available_stock_qty": 120,
+        "backorder_split_routed": true,
+        "cable_or_assembly": true,
+        "component_category": "BLDC_12V_GIMBAL_MOTOR_WITH_AS5600",
+        "designator": "M_BLDC_2804",
+        "digikey_pn": "1738-FIT1034-ND",
+        "line_id": "H3_L9_GIMBAL_BLDC_AS5600",
+        "mpn": "FIT1034",
+        "order_qty": 1,
+        "original_primary_distributor": "digikey",
+        "package_type": "PREASSEMBLED_ACTUATOR_MODULE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "dfrobot_direct",
+        "primary_distributor_stock_qty": 0,
+        "role": "DFRobot FIT1034 12V 2804 Gimbal BLDC Motor w/ Integrated AS5600 12-bit Magnetic Encoder (0 stock DigiKey 1738-FIT1034-ND -> DFRobot Direct)",
+        "secondary_distributor": "dfrobot_direct",
+        "secondary_vendor_stock_qty": 120,
+        "sku": "DFR-FIT1034",
+        "slot_required_category": "BLDC_12V_GIMBAL_MOTOR_WITH_AS5600",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 18.9,
+        "vendor_product_url": "https://www.dfrobot.com/product-2911.html"
+      },
+      {
+        "available_stock_qty": 210,
+        "backorder_split_routed": true,
+        "cable_or_assembly": false,
+        "component_category": "DRV8313_FOC_DRIVER_BREAKOUT",
+        "designator": "U_DRV8313",
+        "digikey_pn": "1738-DRI0058-ND",
+        "line_id": "H3_L10_DRV8313_SIMPLEFOC",
+        "mpn": "DRI0058",
+        "order_qty": 1,
+        "original_primary_distributor": "digikey",
+        "package_type": "PREMOUNTED_254MM_BREAKOUT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "dfrobot_direct",
+        "primary_distributor_stock_qty": 0,
+        "role": "DFRobot DRI0058 SimpleFOCmini DRV8313 3-Phase BLDC Driver breakout (0 stock DigiKey 1738-DRI0058-ND -> DFRobot Direct)",
+        "secondary_distributor": "dfrobot_direct",
+        "secondary_vendor_stock_qty": 210,
+        "sku": "DFR-DRI0058",
+        "slot_required_category": "DRV8313_FOC_DRIVER_BREAKOUT",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 5.9,
+        "vendor_product_url": "https://www.dfrobot.com/product-2910.html"
+      }
+    ],
+    "psu_and_thermal_spec": {
+      "adjustable_cc_clamp": true,
+      "i_cc_set_ma": 1200,
+      "i_lead_max_ma": 3000,
+      "i_motor_max_ma": 1500,
+      "p_shunt_rated_w": 1.0,
+      "psu_model": "KA3005D",
+      "r_shunt_ohm": 0.1,
+      "regulator_topology": "LINEAR_TRANSFORMER",
+      "smps_switching_freq_hz": 0,
+      "v_ripple_rms_mv": 2.0
+    },
+    "split_vendor_routing_events": [
+      {
+        "from_distributor": "digikey",
+        "line_id": "H3_L9_GIMBAL_BLDC_AS5600",
+        "mpn": "FIT1034",
+        "order_qty": 1,
+        "primary_stock_qty": 0,
+        "secondary_stock_qty": 120,
+        "sku": "DFR-FIT1034",
+        "to_distributor": "dfrobot_direct"
+      },
+      {
+        "from_distributor": "digikey",
+        "line_id": "H3_L10_DRV8313_SIMPLEFOC",
+        "mpn": "DRI0058",
+        "order_qty": 1,
+        "primary_stock_qty": 0,
+        "secondary_stock_qty": 210,
+        "sku": "DFR-DRI0058",
+        "to_distributor": "dfrobot_direct"
+      }
+    ],
+    "strategy": "strategy_a_split_vendor_optimal",
+    "z3_closure_certificate": {
+      "all_eight_gates_passed": true,
+      "all_five_gates_passed": true,
+      "all_gates_passed": true,
+      "backend": "z3_smt",
+      "bom_id": "HW03-PENDULUM-PSU-V162-STRAT-A-SPLIT",
+      "failed_gates": [],
+      "fisher_information_bits_per_usd": 0.3204,
+      "gate_results": {
+        "ANTI_BARE_IC_BENCH_PACKAGING_GATE": {
+          "backend": "z3_smt",
+          "gate": "ANTI_BARE_IC_BENCH_PACKAGING_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE": {
+          "backend": "z3_smt",
+          "gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+          "passed": true,
+          "witnesses": []
+        },
+        "PSU_RIPPLE_CC_CLAMP_AND_THERMAL_DERATING_GATE": {
+          "backend": "z3_smt",
+          "gate": "PSU_RIPPLE_CC_CLAMP_AND_THERMAL_DERATING_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "RAIL_VOLTAGE_AND_GALVANIC_SAFETY": {
+          "backend": "z3_smt",
+          "gate": "RAIL_VOLTAGE_AND_GALVANIC_SAFETY",
+          "passed": true,
+          "witnesses": []
+        },
+        "SKU_CATEGORY_AND_BACKORDER_ROUTING_GATE": {
+          "backend": "z3_smt",
+          "gate": "SKU_CATEGORY_AND_BACKORDER_ROUTING_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE": {
+          "backend": "z3_smt",
+          "gate": "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE",
+          "passed": true,
+          "skipped_not_applicable": true,
+          "witnesses": []
+        },
+        "USB_ISOLATOR_SPEED_AND_CARRIER_OPTO_BANDWIDTH_GATE": {
+          "backend": "z3_smt",
+          "gate": "USB_ISOLATOR_SPEED_AND_CARRIER_OPTO_BANDWIDTH_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE": {
+          "backend": "z3_smt",
+          "fisher_information_bits_per_usd": 0.3204,
+          "gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+          "net_cart_subtotal_usd": 195.09,
+          "passed": true,
+          "seeded_assets_deducted_count": 5,
+          "witnesses": []
+        }
+      },
+      "gates_passed_count": 8,
+      "gates_total_count": 8,
+      "minimal_witnesses": [],
+      "net_cart_subtotal_usd": 195.09,
+      "python_fallback_failed_gates": [],
+      "seeded_assets_deducted_count": 5,
+      "z3_available": true,
+      "z3_eight_gate_verifier_active": true,
+      "z3_vs_python_parity": true
+    }
+  },
+  "strategy_b_all_digikey_instock": {
+    "bom_id": "HW03-PENDULUM-PSU-V162-STRAT-B-ALL-DK",
+    "cart_synthesis": {
+      "actual_spend_executed_usd": 0.0,
+      "auto_checkout_permitted": false,
+      "dfrobot_direct": {
+        "actual_spend_executed_usd": 0.0,
+        "auto_checkout_permitted": false,
+        "cart_review_url": "https://www.dfrobot.com/cart",
+        "distributor": "dfrobot_direct",
+        "estimated_subtotal_usd": 0.0,
+        "halts_at_cart_review": true,
+        "human_fiduciary_signoff_required": true,
+        "item_count": 0,
+        "items": [],
+        "network_call_executed": false
+      },
+      "digikey": {
+        "actual_spend_executed_usd": 0.0,
+        "auto_checkout_permitted": false,
+        "bom_csv": "Quantity,Manufacturer Part Number,DigiKey Part Number,Customer Reference\n1,KA3005D,2260-KA3005D-ND,PS_12V_CVCC\n2,CABLE-BANANA-ALIGATOR,1188-CABLE-BANANA-ALIGATOR-ND,W_PSU1..W_PSU2\n1,USB-ISO,1188-1019-ND,ISO_USB_4160\n4,6N137,751-1262-5-ND,U_OPTO1..U_OPTO4\n2,MSR1-0R1F1,MSR1-0R1F1-ND,R_SHUNT1..R_SHUNT2\n4,1729128,277-1247-ND,J_PWR1..J_PWR4\n1,SEN-19764,1568-19764-ND,U_IMU_ISM330\n2,PRT-17259,1568-17259-ND,W_QWIIC1..W_QWIIC2\n1,MIKROE-5294,1471-MIKROE-5294-ND,U_DRV8313_CLICK\n1,101020692,1597-101020692-ND,U_AS5600_GROVE\n1,114992796,1597-114992796-ND,M_BLDC_12V_DK\n",
+        "bom_json": [
+          {
+            "CustomerReference": "PS_12V_CVCC",
+            "ManufacturerPartNumber": "KA3005D",
+            "Quantity": 1,
+            "RequestedPartNumber": "2260-KA3005D-ND"
+          },
+          {
+            "CustomerReference": "W_PSU1..W_PSU2",
+            "ManufacturerPartNumber": "CABLE-BANANA-ALIGATOR",
+            "Quantity": 2,
+            "RequestedPartNumber": "1188-CABLE-BANANA-ALIGATOR-ND"
+          },
+          {
+            "CustomerReference": "ISO_USB_4160",
+            "ManufacturerPartNumber": "USB-ISO",
+            "Quantity": 1,
+            "RequestedPartNumber": "1188-1019-ND"
+          },
+          {
+            "CustomerReference": "U_OPTO1..U_OPTO4",
+            "ManufacturerPartNumber": "6N137",
+            "Quantity": 4,
+            "RequestedPartNumber": "751-1262-5-ND"
+          },
+          {
+            "CustomerReference": "R_SHUNT1..R_SHUNT2",
+            "ManufacturerPartNumber": "MSR1-0R1F1",
+            "Quantity": 2,
+            "RequestedPartNumber": "MSR1-0R1F1-ND"
+          },
+          {
+            "CustomerReference": "J_PWR1..J_PWR4",
+            "ManufacturerPartNumber": "1729128",
+            "Quantity": 4,
+            "RequestedPartNumber": "277-1247-ND"
+          },
+          {
+            "CustomerReference": "U_IMU_ISM330",
+            "ManufacturerPartNumber": "SEN-19764",
+            "Quantity": 1,
+            "RequestedPartNumber": "1568-19764-ND"
+          },
+          {
+            "CustomerReference": "W_QWIIC1..W_QWIIC2",
+            "ManufacturerPartNumber": "PRT-17259",
+            "Quantity": 2,
+            "RequestedPartNumber": "1568-17259-ND"
+          },
+          {
+            "CustomerReference": "U_DRV8313_CLICK",
+            "ManufacturerPartNumber": "MIKROE-5294",
+            "Quantity": 1,
+            "RequestedPartNumber": "1471-MIKROE-5294-ND"
+          },
+          {
+            "CustomerReference": "U_AS5600_GROVE",
+            "ManufacturerPartNumber": "101020692",
+            "Quantity": 1,
+            "RequestedPartNumber": "1597-101020692-ND"
+          },
+          {
+            "CustomerReference": "M_BLDC_12V_DK",
+            "ManufacturerPartNumber": "114992796",
+            "Quantity": 1,
+            "RequestedPartNumber": "1597-114992796-ND"
+          }
+        ],
+        "bom_manager_url": "https://www.digikey.com/en/mylists/bom",
+        "distributor": "digikey",
+        "fast_add_text": "1,2260-KA3005D-ND,PS_12V_CVCC\n2,1188-CABLE-BANANA-ALIGATOR-ND,W_PSU1..W_PSU2\n1,1188-1019-ND,ISO_USB_4160\n4,751-1262-5-ND,U_OPTO1..U_OPTO4\n2,MSR1-0R1F1-ND,R_SHUNT1..R_SHUNT2\n4,277-1247-ND,J_PWR1..J_PWR4\n1,1568-19764-ND,U_IMU_ISM330\n2,1568-17259-ND,W_QWIIC1..W_QWIIC2\n1,1471-MIKROE-5294-ND,U_DRV8313_CLICK\n1,1597-101020692-ND,U_AS5600_GROVE\n1,1597-114992796-ND,M_BLDC_12V_DK",
+        "fast_add_url": "https://www.digikey.com/en/mylists/fastadd",
+        "human_fiduciary_signoff_required": true,
+        "mylists_rest_descriptor": {
+          "auth_mode": "env_oauth2_optional_unexecuted",
+          "client_id_env_var": "DIGIKEY_CLIENT_ID",
+          "client_secret_env_var": "DIGIKEY_CLIENT_SECRET",
+          "endpoint": "https://api.digikey.com/mylists/v1/lists",
+          "method": "POST",
+          "network_call_executed": false,
+          "oauth2_env_configured": false,
+          "request_body": {
+            "ListName": "Dreamland_HW03_StrategyB_AllDigiKey_v162",
+            "Parts": [
+              {
+                "CustomerReference": "PS_12V_CVCC",
+                "ManufacturerPartNumber": "KA3005D",
+                "Quantity": 1,
+                "RequestedPartNumber": "2260-KA3005D-ND"
+              },
+              {
+                "CustomerReference": "W_PSU1..W_PSU2",
+                "ManufacturerPartNumber": "CABLE-BANANA-ALIGATOR",
+                "Quantity": 2,
+                "RequestedPartNumber": "1188-CABLE-BANANA-ALIGATOR-ND"
+              },
+              {
+                "CustomerReference": "ISO_USB_4160",
+                "ManufacturerPartNumber": "USB-ISO",
+                "Quantity": 1,
+                "RequestedPartNumber": "1188-1019-ND"
+              },
+              {
+                "CustomerReference": "U_OPTO1..U_OPTO4",
+                "ManufacturerPartNumber": "6N137",
+                "Quantity": 4,
+                "RequestedPartNumber": "751-1262-5-ND"
+              },
+              {
+                "CustomerReference": "R_SHUNT1..R_SHUNT2",
+                "ManufacturerPartNumber": "MSR1-0R1F1",
+                "Quantity": 2,
+                "RequestedPartNumber": "MSR1-0R1F1-ND"
+              },
+              {
+                "CustomerReference": "J_PWR1..J_PWR4",
+                "ManufacturerPartNumber": "1729128",
+                "Quantity": 4,
+                "RequestedPartNumber": "277-1247-ND"
+              },
+              {
+                "CustomerReference": "U_IMU_ISM330",
+                "ManufacturerPartNumber": "SEN-19764",
+                "Quantity": 1,
+                "RequestedPartNumber": "1568-19764-ND"
+              },
+              {
+                "CustomerReference": "W_QWIIC1..W_QWIIC2",
+                "ManufacturerPartNumber": "PRT-17259",
+                "Quantity": 2,
+                "RequestedPartNumber": "1568-17259-ND"
+              },
+              {
+                "CustomerReference": "U_DRV8313_CLICK",
+                "ManufacturerPartNumber": "MIKROE-5294",
+                "Quantity": 1,
+                "RequestedPartNumber": "1471-MIKROE-5294-ND"
+              },
+              {
+                "CustomerReference": "U_AS5600_GROVE",
+                "ManufacturerPartNumber": "101020692",
+                "Quantity": 1,
+                "RequestedPartNumber": "1597-101020692-ND"
+              },
+              {
+                "CustomerReference": "M_BLDC_12V_DK",
+                "ManufacturerPartNumber": "114992796",
+                "Quantity": 1,
+                "RequestedPartNumber": "1597-114992796-ND"
+              }
+            ]
+          }
+        }
+      },
+      "human_fiduciary_signoff_required": true,
+      "mouser": {
+        "actual_spend_executed_usd": 0.0,
+        "auto_checkout_permitted": false,
+        "bom_csv": "Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference\n578-KA3005D,KA3005D,1,PS_12V_CVCC\n909-CABLE-BANANA-AL,CABLE-BANANA-ALIGATOR,2,W_PSU1..W_PSU2\n909-USB-ISO,USB-ISO,1,ISO_USB_4160\n782-6N137,6N137,4,U_OPTO1..U_OPTO4\n652-MSR1-0R1F1,MSR1-0R1F1,2,R_SHUNT1..R_SHUNT2\n651-1729128,1729128,4,J_PWR1..J_PWR4\n474-SEN-19764,SEN-19764,1,U_IMU_ISM330\n474-PRT-17259,PRT-17259,2,W_QWIIC1..W_QWIIC2\n932-MIKROE-5294,MIKROE-5294,1,U_DRV8313_CLICK\n713-101020692,101020692,1,U_AS5600_GROVE\n713-114992796,114992796,1,M_BLDC_12V_DK\n",
+        "bom_pipe_text": "578-KA3005D|1|PS_12V_CVCC\n909-CABLE-BANANA-AL|2|W_PSU1..W_PSU2\n909-USB-ISO|1|ISO_USB_4160\n782-6N137|4|U_OPTO1..U_OPTO4\n652-MSR1-0R1F1|2|R_SHUNT1..R_SHUNT2\n651-1729128|4|J_PWR1..J_PWR4\n474-SEN-19764|1|U_IMU_ISM330\n474-PRT-17259|2|W_QWIIC1..W_QWIIC2\n932-MIKROE-5294|1|U_DRV8313_CLICK\n713-101020692|1|U_AS5600_GROVE\n713-114992796|1|M_BLDC_12V_DK",
+        "bom_upload_url": "https://www.mouser.com/Bom/",
+        "cart_items_rest_descriptor": {
+          "auth_mode": "env_token_optional_unexecuted",
+          "cart_token_env_var": "MOUSER_CART_TOKEN",
+          "endpoint": "https://api.mouser.com/api/v1/cart/items/insert",
+          "method": "POST",
+          "network_call_executed": false,
+          "request_body": {
+            "CartItems": [
+              {
+                "CustomerPartNumber": "PS_12V_CVCC",
+                "MouserPartNumber": "578-KA3005D",
+                "Quantity": 1
+              },
+              {
+                "CustomerPartNumber": "W_PSU1..W_PSU2",
+                "MouserPartNumber": "909-CABLE-BANANA-AL",
+                "Quantity": 2
+              },
+              {
+                "CustomerPartNumber": "ISO_USB_4160",
+                "MouserPartNumber": "909-USB-ISO",
+                "Quantity": 1
+              },
+              {
+                "CustomerPartNumber": "U_OPTO1..U_OPTO4",
+                "MouserPartNumber": "782-6N137",
+                "Quantity": 4
+              },
+              {
+                "CustomerPartNumber": "R_SHUNT1..R_SHUNT2",
+                "MouserPartNumber": "652-MSR1-0R1F1",
+                "Quantity": 2
+              },
+              {
+                "CustomerPartNumber": "J_PWR1..J_PWR4",
+                "MouserPartNumber": "651-1729128",
+                "Quantity": 4
+              },
+              {
+                "CustomerPartNumber": "U_IMU_ISM330",
+                "MouserPartNumber": "474-SEN-19764",
+                "Quantity": 1
+              },
+              {
+                "CustomerPartNumber": "W_QWIIC1..W_QWIIC2",
+                "MouserPartNumber": "474-PRT-17259",
+                "Quantity": 2
+              },
+              {
+                "CustomerPartNumber": "U_DRV8313_CLICK",
+                "MouserPartNumber": "932-MIKROE-5294",
+                "Quantity": 1
+              },
+              {
+                "CustomerPartNumber": "U_AS5600_GROVE",
+                "MouserPartNumber": "713-101020692",
+                "Quantity": 1
+              },
+              {
+                "CustomerPartNumber": "M_BLDC_12V_DK",
+                "MouserPartNumber": "713-114992796",
+                "Quantity": 1
+              }
+            ],
+            "CartKey": "DREAMLAND_QUARTERMASTER_V162_STAGING"
+          },
+          "token_env_configured": false
+        },
+        "distributor": "mouser",
+        "human_fiduciary_signoff_required": true
+      },
+      "shopify": {
+        "actual_spend_executed_usd": 0.0,
+        "auto_checkout_permitted": false,
+        "distributor": "shopify_storefronts",
+        "human_fiduciary_signoff_required": true,
+        "storefront_permalinks": {},
+        "unverified_synthetic_variants_purged": true,
+        "unverified_variants_skipped_count": 0
+      }
+    },
+    "line_items": [
+      {
+        "available_stock_qty": 45,
+        "cable_or_assembly": true,
+        "component_category": "LINEAR_CVCC_BENCH_PSU",
+        "designator": "PS_12V_CVCC",
+        "digikey_pn": "2260-KA3005D-ND",
+        "line_id": "H3_L1_LINEAR_PSU",
+        "mouser_pn": "578-KA3005D",
+        "mpn": "KA3005D",
+        "order_qty": 1,
+        "package_type": "BENCH_INSTRUMENT_PREASSEMBLED",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 45,
+        "role": "SRA KA3005D 0-30V 0-5A Linear Transformer CV/CC Bench Power Supply (<=2.0mVrms ripple; zero >=25kHz SMPS ultrasonic hash)",
+        "sku": "2260-KA3005D-ND",
+        "slot_required_category": "LINEAR_CVCC_BENCH_PSU",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 104.14
+      },
+      {
+        "available_stock_qty": 380,
+        "cable_or_assembly": true,
+        "component_category": "PSU_BANANA_TEST_LEADS_3A",
+        "designator": "W_PSU1..W_PSU2",
+        "digikey_pn": "1188-CABLE-BANANA-ALIGATOR-ND",
+        "line_id": "H3_L2_BANANA_LEADS",
+        "mouser_pn": "909-CABLE-BANANA-AL",
+        "mpn": "CABLE-BANANA-ALIGATOR",
+        "order_qty": 2,
+        "package_type": "PRETERMINATED_CABLE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 380,
+        "role": "2x pairs Olimex CABLE-BANANA-ALIGATOR 4mm banana-to-alligator 3A test leads for KA3005D to carrier 12V motor rail",
+        "sku": "1188-CABLE-BANANA-ALIGATOR-ND",
+        "slot_required_category": "PSU_BANANA_TEST_LEADS_3A",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 2.56
+      },
+      {
+        "available_stock_qty": 115,
+        "cable_or_assembly": true,
+        "component_category": "USB_GALVANIC_ISOLATOR_12MBPS",
+        "designator": "ISO_USB_4160",
+        "digikey_pn": "1188-1019-ND",
+        "documented_alternates": [
+          "Adafruit 2900 (ADuM3160)",
+          "Analog Devices EVAL-ADUM4160EBZ"
+        ],
+        "line_id": "H3_L3_USB_ISOLATOR",
+        "mouser_pn": "909-USB-ISO",
+        "mpn": "USB-ISO",
+        "order_qty": 1,
+        "package_type": "ENCLOSED_MODULE_PREASSEMBLED",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 115,
+        "role": "Olimex USB-ISO ADuM4160 1000V/2.5kVrms 12Mbps Full-Speed Galvanic USB Isolator (documented alternates: Adafruit 2900 ADuM3160 & Analog Devices EVAL-ADUM4160EBZ; dedicated to 12Mbps UNO R4 WiFi / RP2350 CDC, never 480Mbps XREAL video)",
+        "sku": "1188-1019-ND",
+        "slot_required_category": "USB_GALVANIC_ISOLATOR_12MBPS",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 20.83
+      },
+      {
+        "available_stock_qty": 4500,
+        "cable_or_assembly": false,
+        "component_category": "HIGH_SPEED_OPTOISOLATOR_DIP8_10MBD",
+        "designator": "U_OPTO1..U_OPTO4",
+        "digikey_pn": "751-1262-5-ND",
+        "line_id": "H3_L4_CARRIER_OPTOS",
+        "mouser_pn": "782-6N137",
+        "mpn": "6N137",
+        "order_qty": 4,
+        "package_type": "DIP_8_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 4500,
+        "role": "4x Vishay/Lite-On 6N137 DIP-8 10MBd high-speed digital optoisolators spanning 6.02mm carrier moat (W1212523AS6C1)",
+        "sku": "751-1262-5-ND",
+        "slot_required_category": "HIGH_SPEED_OPTOISOLATOR_DIP8_10MBD",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 0.94
+      },
+      {
+        "available_stock_qty": 850,
+        "cable_or_assembly": false,
+        "component_category": "KELVIN_SHUNT_0P1OHM_1W",
+        "designator": "R_SHUNT1..R_SHUNT2",
+        "digikey_pn": "MSR1-0R1F1-ND",
+        "line_id": "H3_L5_KELVIN_SHUNT",
+        "mouser_pn": "652-MSR1-0R1F1",
+        "mpn": "MSR1-0R1F1",
+        "order_qty": 2,
+        "package_type": "AXIAL_THT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 850,
+        "role": "2x Bourns/Riedon MSR1-0R1F1 0.10-ohm 1% 1W non-inductive 4-wire Kelvin current-sense shunt resistor (<=50% derated at 1.2A = 0.144W)",
+        "sku": "MSR1-0R1F1-ND",
+        "slot_required_category": "KELVIN_SHUNT_0P1OHM_1W",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 1.62
+      },
+      {
+        "available_stock_qty": 3200,
+        "cable_or_assembly": false,
+        "component_category": "CARRIER_SCREW_TERM_AND_HDR_THT",
+        "designator": "J_PWR1..J_PWR4",
+        "digikey_pn": "277-1247-ND",
+        "line_id": "H3_L6_CARRIER_TERMINALS_HDR",
+        "mouser_pn": "651-1729128",
+        "mpn": "1729128",
+        "order_qty": 4,
+        "package_type": "THT_TERMINAL_HEADER",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 3200,
+        "role": "4x 5.08mm 2-pos screw terminals & 2.54mm carrier pin-header kit populating PCBWay carrier W1212523AS6C1",
+        "sku": "277-1247-ND",
+        "slot_required_category": "CARRIER_SCREW_TERM_AND_HDR_THT",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 0.95
+      },
+      {
+        "available_stock_qty": 140,
+        "cable_or_assembly": false,
+        "component_category": "QWIIC_6DOF_IMU_BREAKOUT",
+        "designator": "U_IMU_ISM330",
+        "digikey_pn": "1568-19764-ND",
+        "line_id": "H3_L7_QWIIC_IMU",
+        "mouser_pn": "474-SEN-19764",
+        "mpn": "SEN-19764",
+        "order_qty": 1,
+        "package_type": "PREMOUNTED_254MM_BREAKOUT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 140,
+        "role": "SparkFun ISM330DHCX Qwiic 6-DoF Industrial IMU breakout (3.3V I2C, 2.54mm + Qwiic JST-SH)",
+        "sku": "1568-19764-ND",
+        "slot_required_category": "QWIIC_6DOF_IMU_BREAKOUT",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 25.5
+      },
+      {
+        "available_stock_qty": 950,
+        "cable_or_assembly": true,
+        "component_category": "QWIIC_JST_SH_CABLE_100MM",
+        "designator": "W_QWIIC1..W_QWIIC2",
+        "digikey_pn": "1568-17259-ND",
+        "line_id": "H3_L8_QWIIC_CABLES",
+        "mouser_pn": "474-PRT-17259",
+        "mpn": "PRT-17259",
+        "order_qty": 2,
+        "package_type": "PRETERMINATED_CABLE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 950,
+        "role": "2x SparkFun 100mm Qwiic JST-SH 4-pin shielded I2C cables linking UNO R4 WiFi Qwiic to ISM330DHCX",
+        "sku": "1568-17259-ND",
+        "slot_required_category": "QWIIC_JST_SH_CABLE_100MM",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 1.95
+      },
+      {
+        "available_stock_qty": 88,
+        "cable_or_assembly": false,
+        "component_category": "DRV8313_FOC_DRIVER_BREAKOUT",
+        "designator": "U_DRV8313_CLICK",
+        "digikey_pn": "1471-MIKROE-5294-ND",
+        "line_id": "H3_L9_DRV8313_MIKROE",
+        "mouser_pn": "932-MIKROE-5294",
+        "mpn": "MIKROE-5294",
+        "order_qty": 1,
+        "package_type": "PREMOUNTED_254MM_BREAKOUT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 88,
+        "role": "MikroElektronika MIKROE-5294 Brushless 20 Click DRV8313 3-Phase BLDC driver board (All-DigiKey in-stock)",
+        "sku": "1471-MIKROE-5294-ND",
+        "slot_required_category": "DRV8313_FOC_DRIVER_BREAKOUT",
+        "through_hole_dip_or_radial": true,
+        "unit_price_usd": 29.0
+      },
+      {
+        "available_stock_qty": 160,
+        "cable_or_assembly": false,
+        "component_category": "AS5600_MAGNETIC_ENCODER_BREAKOUT",
+        "designator": "U_AS5600_GROVE",
+        "digikey_pn": "1597-101020692-ND",
+        "line_id": "H3_L10_AS5600_GROVE",
+        "mouser_pn": "713-101020692",
+        "mpn": "101020692",
+        "order_qty": 1,
+        "package_type": "PREMOUNTED_254MM_BREAKOUT",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": true,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 160,
+        "role": "Seeed Studio 101020692 Grove AS5600 12-bit magnetic rotary position sensor breakout (All-DigiKey in-stock)",
+        "sku": "1597-101020692-ND",
+        "slot_required_category": "AS5600_MAGNETIC_ENCODER_BREAKOUT",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 6.5
+      },
+      {
+        "available_stock_qty": 64,
+        "cable_or_assembly": true,
+        "component_category": "BLDC_12V_GIMBAL_MOTOR",
+        "designator": "M_BLDC_12V_DK",
+        "digikey_pn": "1597-114992796-ND",
+        "line_id": "H3_L11_BLDC_GIMBAL_DK",
+        "mouser_pn": "713-114992796",
+        "mpn": "114992796",
+        "order_qty": 1,
+        "package_type": "PREASSEMBLED_ACTUATOR_MODULE",
+        "paired_pcba_service": false,
+        "pre_mounted_254mm_breakout": false,
+        "primary_distributor": "digikey",
+        "primary_distributor_stock_qty": 64,
+        "role": "In-stock 12V 2804 hollow-shaft gimbal BLDC rotary actuator with diametric magnet rotor (All-DigiKey in-stock)",
+        "sku": "1597-114992796-ND",
+        "slot_required_category": "BLDC_12V_GIMBAL_MOTOR",
+        "through_hole_dip_or_radial": false,
+        "unit_price_usd": 19.9
+      }
+    ],
+    "strategy": "strategy_b_all_digikey_instock",
+    "z3_closure_certificate": {
+      "all_eight_gates_passed": true,
+      "all_five_gates_passed": true,
+      "all_gates_passed": true,
+      "backend": "z3_smt",
+      "bom_id": "HW03-PENDULUM-PSU-V162-STRAT-B-ALL-DK",
+      "failed_gates": [],
+      "fisher_information_bits_per_usd": 0.2769,
+      "gate_results": {
+        "ANTI_BARE_IC_BENCH_PACKAGING_GATE": {
+          "backend": "z3_smt",
+          "gate": "ANTI_BARE_IC_BENCH_PACKAGING_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE": {
+          "backend": "z3_smt",
+          "gate": "CONNECTOR_PITCH_PINCOUNT_AND_GENDER_CLOSURE",
+          "passed": true,
+          "witnesses": []
+        },
+        "PSU_RIPPLE_CC_CLAMP_AND_THERMAL_DERATING_GATE": {
+          "backend": "z3_smt",
+          "gate": "PSU_RIPPLE_CC_CLAMP_AND_THERMAL_DERATING_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "RAIL_VOLTAGE_AND_GALVANIC_SAFETY": {
+          "backend": "z3_smt",
+          "gate": "RAIL_VOLTAGE_AND_GALVANIC_SAFETY",
+          "passed": true,
+          "witnesses": []
+        },
+        "SKU_CATEGORY_AND_BACKORDER_ROUTING_GATE": {
+          "backend": "z3_smt",
+          "gate": "SKU_CATEGORY_AND_BACKORDER_ROUTING_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE": {
+          "backend": "z3_smt",
+          "gate": "SYNC_CHANNEL_AND_SIGNAL_INTEGRITY_CLOSURE",
+          "passed": true,
+          "skipped_not_applicable": true,
+          "witnesses": []
+        },
+        "USB_ISOLATOR_SPEED_AND_CARRIER_OPTO_BANDWIDTH_GATE": {
+          "backend": "z3_smt",
+          "gate": "USB_ISOLATOR_SPEED_AND_CARRIER_OPTO_BANDWIDTH_GATE",
+          "passed": true,
+          "witnesses": []
+        },
+        "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE": {
+          "backend": "z3_smt",
+          "fisher_information_bits_per_usd": 0.2769,
+          "gate": "VERIFIED_SKU_STOCK_AND_SEEDING_PATIENCE_GATE",
+          "net_cart_subtotal_usd": 225.69,
+          "passed": true,
+          "seeded_assets_deducted_count": 5,
+          "witnesses": []
+        }
+      },
+      "gates_passed_count": 8,
+      "gates_total_count": 8,
+      "minimal_witnesses": [],
+      "net_cart_subtotal_usd": 225.69,
+      "python_fallback_failed_gates": [],
+      "seeded_assets_deducted_count": 5,
+      "z3_available": true,
+      "z3_eight_gate_verifier_active": true,
+      "z3_vs_python_parity": true
+    }
+  },
+  "synthetic_physics_churn_frozen": true,
+  "taint3_catalog_isolation": {
+    "core_direct_write_blocked": true,
+    "digikey_effective_taint": 3,
+    "exec_dependency_taint_write_blocked": true,
+    "injection_patterns_neutralized": 4,
+    "mouser_effective_taint": 3,
+    "ok": true,
+    "taint3_catalog_isolation_verified": true
+  },
+  "taint3_ingested_frames": [
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "2260-ka3005d-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "1188-cable-banana-aligator-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "1188-1019-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "751-1262-5-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "msr1-0r1f1-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "277-1247-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "1568-19764-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.digikey",
+      "revision": 1,
+      "slot_key": "1568-17259-nd"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.dfrobot_direct",
+      "revision": 1,
+      "slot_key": "dfr-fit1034"
+    },
+    {
+      "effective_taint": 3,
+      "namespace": "sensory.raw.catalog.dfrobot_direct",
+      "revision": 1,
+      "slot_key": "dfr-dri0058"
+    }
+  ],
+  "target_rig": "HW-03_ROTARY_PENDULUM_ISOLATION_AND_12V_LINEAR_PSU",
+  "total_theorems_indexed": 115,
+  "wo_id": "WO-DRM-016-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE-V162",
+  "z3_eight_gate_verifier_active": true
+}

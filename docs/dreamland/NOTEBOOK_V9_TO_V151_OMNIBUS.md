@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v15.1.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v15.1.0`, journal span `JRN-0459..JRN-0590` (`132` Merkle-chained entries; total ledger `590`, head `1cb72df831bfd171`), theorem catalog `CONJ-AUTO-89..112`, operator macros `MOP_62..86`, and PCBWay/XREAL fabrication readiness.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v15.1.0`, journal span `JRN-0459..JRN-0593` (`135` Merkle-chained entries; total ledger `593`, head `cba4b04653ab54cd`), theorem catalog `CONJ-AUTO-89..112`, operator macros `MOP_62..86`, and PCBWay/XREAL fabrication readiness.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v15.1.0`)
 
@@ -30,7 +30,7 @@
 - **Sparks Discipline:** `SPARK-33D9C99C` (Sunday 2026-12-27 `$0` hardware gate), `SPARK-A9DCFC70`, and `SPARK-69284AA7` preserved `OPEN`; `SPARK-88C86B37` kept `CLOSED` in history (zero deletes) and pruned from `overlay_memories` + `latest_capsule.json` recall.
 - **Blind Fabrication Metrology Proofs (`ENR=1.0000`):** `CONJ-AUTO-111` (Closed 2-Manifold Polyhedral Divergence Translation-Invariance) & `CONJ-AUTO-112` (4-Wire Kelvin Differential Shunt Parasitic-Rejection), `MOP_85..86`, `spurious_noise_laws_admitted=0`.
 
-## 3. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0590`)
+## 3. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0593`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -166,3 +166,6 @@
 | `JRN-0588` | `VOL-II_FAILURES` | `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | `2026-12-27T16:16:24Z` | JRN-0054 Quartermaster Z3 SMT Hardware Closure Sabotage Audit (6/6 Traps Caught) | `428f2013cab7` |
 | `JRN-0589` | `VOL-IV_HORIZON` | `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | `2026-12-27T16:16:24Z` | PROPOSED — PLAN-75: Quartermaster Air-Gapped HW-02D 5-Mic Closure Cart Dossier (0.00 USD Executed) | `325ca10cacea` |
 | `JRN-0590` | `VOL-V_MEDITATIONS` | `CYCLE-V16.1.0-QUARTERMASTER-BOM-CART-AGENT` | `2026-12-27T16:16:24Z` | Dreamland v16.1.0 Quartermaster Air-Gapped BOM Closure & Frozen-Physics Seal — 115 Theorems / Rank 64 | `1cb72df831bf` |
+| `JRN-0591` | `VOL-II_FAILURES` | `CYCLE-V16.2.0-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE` | `2026-12-27T20:26:50Z` | RES-V162-SKU-CATEGORY-CROSSWIRE — Offline HW-02D Line L1 SKU Cross-Wire Scar & 8-Gate PMEL/Z3 Sabotage Audit (12/12 Traps Caught) | `4b7811758836` |
+| `JRN-0592` | `VOL-IV_HORIZON` | `CYCLE-V16.2.0-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE` | `2026-12-27T20:26:50Z` | PROPOSED — PLAN-76: Quartermaster v1.1 HW-03 Pendulum/Isolation/KA3005D PSU & Master Consolidated Bench Cart (0.00 USD Executed) | `37eab11b03c9` |
+| `JRN-0593` | `VOL-V_MEDITATIONS` | `CYCLE-V16.2.0-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE` | `2026-12-27T20:26:50Z` | Dreamland v16.2.0 Quartermaster v1.1 Dual-Rig Bench Closure & 8-Gate PMEL/Z3 Seal — 115 Theorems / Rank 64 | `cba4b04653ab` |

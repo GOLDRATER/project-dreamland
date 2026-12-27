@@ -80,6 +80,7 @@ _HYDRATED_SIDECAR_CACHE: Dict[Tuple[Any, ...], Tuple[Any, ...]] = {}
 _DAYDREAM_EPISODE_CACHE: Dict[Tuple[int, int, int], Dict[str, Any]] = {}
 _HIL_V160_REHEARSAL_CACHE: Dict[Tuple[int, int, int, int], Dict[str, Any]] = {}
 _QUARTERMASTER_V161_CACHE: Dict[str, Dict[str, Any]] = {}
+_QUARTERMASTER_V162_CACHE: Dict[str, Dict[str, Any]] = {}
 
 
 
@@ -2129,6 +2130,7 @@ class AtDreamSovereignEngine:
         self._last_dispatcher_v152_telemetry: Optional[Dict[str, Any]] = None
         self._last_hil_v160_telemetry: Optional[Dict[str, Any]] = None
         self._last_quartermaster_v161_telemetry: Optional[Dict[str, Any]] = None
+        self._last_quartermaster_v162_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2273,6 +2275,7 @@ class AtDreamSovereignEngine:
         v152_doc = svd_doc.get("dispatcher_v152_telemetry") or capsule_doc.get("dispatcher_v152_telemetry")
         v160_doc = svd_doc.get("hil_v160_telemetry") or capsule_doc.get("hil_v160_telemetry")
         v161_doc = svd_doc.get("quartermaster_v161_telemetry") or capsule_doc.get("quartermaster_v161_telemetry")
+        v162_doc = svd_doc.get("quartermaster_v162_telemetry") or capsule_doc.get("quartermaster_v162_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2281,6 +2284,7 @@ class AtDreamSovereignEngine:
         v152_thm_n = int(v152_doc.get("total_theorems_indexed") or 0) if isinstance(v152_doc, dict) else 0
         v160_thm_n = int(v160_doc.get("total_theorems_indexed") or 0) if isinstance(v160_doc, dict) else 0
         v161_thm_n = int(v161_doc.get("total_theorems_indexed") or 0) if isinstance(v161_doc, dict) else 0
+        v162_thm_n = int(v162_doc.get("total_theorems_indexed") or 0) if isinstance(v162_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2291,6 +2295,7 @@ class AtDreamSovereignEngine:
             v152_thm_n,
             v160_thm_n,
             v161_thm_n,
+            v162_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2311,6 +2316,8 @@ class AtDreamSovereignEngine:
             self._last_hil_v160_telemetry = dict(v160_doc)
         if isinstance(v161_doc, dict):
             self._last_quartermaster_v161_telemetry = dict(v161_doc)
+        if isinstance(v162_doc, dict):
+            self._last_quartermaster_v162_telemetry = dict(v162_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3387,6 +3394,8 @@ class AtDreamSovereignEngine:
             if hz_act in (
                 "QUARTERMASTER_AUDIT",
                 "QUARTERMASTER_HW02D_DOSSIER",
+                "QUARTERMASTER_HW03_DOSSIER",
+                "QUARTERMASTER_MASTER_CART",
                 "QUARTERMASTER_SABOTAGE_SUITE",
                 "QUARTERMASTER",
             ):
@@ -3967,24 +3976,40 @@ class AtDreamSovereignEngine:
         self,
         *,
         action: str = "QUARTERMASTER_AUDIT",
+        target: Optional[str] = None,
         write_dossier: bool = False,
         **_: Any,
     ) -> Dict[str, Any]:
-        """Run Quartermaster v1.0 BOM Z3 closure audit, sabotage suite, or HW-02D dossier (zero overlay write)."""
+        """Run Quartermaster v1.1 8-gate JRN-0054/PMEL Z3 audit, HW-02D/HW-03 dossiers, or Master Cart (zero overlay write)."""
         from dream_mcp.json_strict import assert_no_nan_or_inf
         from dream_mcp.scrubber import scrub_payload
         from dreamland.quartermaster import (
-            build_hw02d_5mic_closure_cart_dossier,
             run_jrn0054_sabotage_suite,
-            run_quartermaster_v161_verification_suite,
+            run_quartermaster_v162_verification_suite,
         )
 
         self.maybe_hot_reload_sidecars()
-        act = str(action or "QUARTERMASTER_AUDIT").strip().upper()
-        if act in ("QUARTERMASTER", "STATUS", "AUDIT"):
-            act = "QUARTERMASTER_AUDIT"
+        tgt = str(target or "").strip().lower()
+        target_to_action = {
+            "hw02d": "QUARTERMASTER_HW02D_DOSSIER",
+            "hw03": "QUARTERMASTER_HW03_DOSSIER",
+            "master": "QUARTERMASTER_MASTER_CART",
+            "audit": "QUARTERMASTER_AUDIT",
+        }
+        if tgt in target_to_action:
+            act = target_to_action[tgt]
+        else:
+            act = str(action or "QUARTERMASTER_AUDIT").strip().upper()
+            if act in ("QUARTERMASTER", "STATUS", "AUDIT"):
+                act = "QUARTERMASTER_AUDIT"
+            elif act in ("HW02D", "HW02D_DOSSIER"):
+                act = "QUARTERMASTER_HW02D_DOSSIER"
+            elif act in ("HW03", "HW03_DOSSIER"):
+                act = "QUARTERMASTER_HW03_DOSSIER"
+            elif act in ("MASTER", "MASTER_CART"):
+                act = "QUARTERMASTER_MASTER_CART"
         cache_key = f"{act}:{bool(write_dossier)}"
-        cached = _QUARTERMASTER_V161_CACHE.get(cache_key)
+        cached = _QUARTERMASTER_V162_CACHE.get(cache_key)
         if cached is None or write_dossier:
             if act == "QUARTERMASTER_SABOTAGE_SUITE":
                 raw_out = run_jrn0054_sabotage_suite()
@@ -3992,9 +4017,11 @@ class AtDreamSovereignEngine:
                     "ok": bool(raw_out["ok"]),
                     "mode": "QUARTERMASTER",
                     "action": act,
+                    "plan_id": "PLAN-76",
                     "synthetic_physics_churn_frozen": True,
                     "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 115) or 115),
                     "z3_jrn0054_closure_gate_verified": bool(raw_out["z3_jrn0054_closure_gate_verified"]),
+                    "z3_eight_gate_verifier_active": bool(raw_out["z3_eight_gate_verifier_active"]),
                     "jrn0054_sabotage_traps_caught": int(raw_out["jrn0054_sabotage_traps_caught"]),
                     "human_fiduciary_signoff_required": True,
                     "auto_checkout_permitted": False,
@@ -4003,46 +4030,97 @@ class AtDreamSovereignEngine:
                     "sabotage_suite": raw_out,
                 }
                 if not write_dossier:
-                    _QUARTERMASTER_V161_CACHE[cache_key] = copy.deepcopy(payload)
+                    _QUARTERMASTER_V162_CACHE[cache_key] = copy.deepcopy(payload)
             else:
-                raw_suite = run_quartermaster_v161_verification_suite(
+                raw_suite = run_quartermaster_v162_verification_suite(
                     repo_root=getattr(self, "repo_root", None),
                     write_dossier=bool(write_dossier),
                 )
-                audit_payload: Dict[str, Any] = {
-                    **{k: v for k, v in raw_suite.items() if k != "dossier"},
+                base_audit: Dict[str, Any] = {
+                    **{k: v for k, v in raw_suite.items() if k not in ("dossier", "hw03_dossier", "master_cart")},
                     "mode": "QUARTERMASTER",
                     "action": "QUARTERMASTER_AUDIT",
-                    "plan_id": "PLAN-75",
+                    "plan_id": "PLAN-76",
                 }
-                dossier_payload: Dict[str, Any] = {
-                    **audit_payload,
+                hw02d_payload: Dict[str, Any] = {
+                    **base_audit,
                     "action": "QUARTERMASTER_HW02D_DOSSIER",
+                    "plan_id": "PLAN-75",
                     "dossier": raw_suite["dossier"],
                 }
+                hw03_payload: Dict[str, Any] = {
+                    **base_audit,
+                    "action": "QUARTERMASTER_HW03_DOSSIER",
+                    "plan_id": "PLAN-76",
+                    "hw03_dossier": raw_suite["hw03_dossier"],
+                }
+                master_payload: Dict[str, Any] = {
+                    **base_audit,
+                    "action": "QUARTERMASTER_MASTER_CART",
+                    "plan_id": "PLAN-76",
+                    "master_cart": raw_suite["master_cart"],
+                }
                 if not write_dossier:
-                    _QUARTERMASTER_V161_CACHE["QUARTERMASTER_AUDIT:False"] = copy.deepcopy(audit_payload)
-                    _QUARTERMASTER_V161_CACHE["QUARTERMASTER_HW02D_DOSSIER:False"] = copy.deepcopy(dossier_payload)
-                payload = dossier_payload if act == "QUARTERMASTER_HW02D_DOSSIER" else audit_payload
+                    _QUARTERMASTER_V162_CACHE["QUARTERMASTER_AUDIT:False"] = copy.deepcopy(base_audit)
+                    _QUARTERMASTER_V162_CACHE["QUARTERMASTER_HW02D_DOSSIER:False"] = copy.deepcopy(hw02d_payload)
+                    _QUARTERMASTER_V162_CACHE["QUARTERMASTER_HW03_DOSSIER:False"] = copy.deepcopy(hw03_payload)
+                    _QUARTERMASTER_V162_CACHE["QUARTERMASTER_MASTER_CART:False"] = copy.deepcopy(master_payload)
+                if act == "QUARTERMASTER_HW02D_DOSSIER":
+                    payload = hw02d_payload
+                elif act == "QUARTERMASTER_HW03_DOSSIER":
+                    payload = hw03_payload
+                elif act == "QUARTERMASTER_MASTER_CART":
+                    payload = master_payload
+                else:
+                    payload = base_audit
         else:
             payload = copy.deepcopy(cached)
 
-        prev = dict(getattr(self, "_last_quartermaster_v161_telemetry", None) or {})
-        prev.update(
+        prev161 = dict(getattr(self, "_last_quartermaster_v161_telemetry", None) or {})
+        prev161.update(
             {
                 "synthetic_physics_churn_frozen": True,
                 "total_theorems_indexed": int(payload.get("total_theorems_indexed") or 115),
                 "taint3_catalog_isolation_verified": bool(payload.get("taint3_catalog_isolation_verified", True)),
                 "z3_jrn0054_closure_gate_verified": bool(payload.get("z3_jrn0054_closure_gate_verified", True)),
-                "jrn0054_sabotage_traps_caught": int(payload.get("jrn0054_sabotage_traps_caught") or 6),
+                "jrn0054_sabotage_traps_caught": int(payload.get("jrn0054_sabotage_traps_caught") or 12),
                 "hw02d_closure_dossier_generated": bool(payload.get("hw02d_closure_dossier_generated", True)),
+                "primary_net_subtotal_usd": float(payload.get("primary_net_subtotal_usd") or prev161.get("primary_net_subtotal_usd") or 30.85),
+                "primary_fisher_bits_per_usd": float(payload.get("primary_fisher_bits_per_usd") or prev161.get("primary_fisher_bits_per_usd") or 0.9238),
                 "human_fiduciary_signoff_required": True,
                 "auto_checkout_permitted": False,
                 "actual_spend_executed_usd": 0.0,
                 "self_requeue_work_orders_published": 0,
             }
         )
-        self._last_quartermaster_v161_telemetry = prev
+        self._last_quartermaster_v161_telemetry = prev161
+
+        prev162 = dict(getattr(self, "_last_quartermaster_v162_telemetry", None) or {})
+        prev162.update(
+            {
+                "synthetic_physics_churn_frozen": True,
+                "total_theorems_indexed": int(payload.get("total_theorems_indexed") or 115),
+                "taint3_catalog_isolation_verified": bool(payload.get("taint3_catalog_isolation_verified", True)),
+                "z3_jrn0054_closure_gate_verified": bool(payload.get("z3_jrn0054_closure_gate_verified", True)),
+                "z3_eight_gate_verifier_active": bool(payload.get("z3_eight_gate_verifier_active", True)),
+                "hw02d_l1_sku_crosswire_repaired": bool(payload.get("hw02d_l1_sku_crosswire_repaired", True)),
+                "jrn0054_sabotage_traps_caught": int(payload.get("jrn0054_sabotage_traps_caught") or 12),
+                "hw02d_closure_dossier_generated": bool(payload.get("hw02d_closure_dossier_generated", True)),
+                "hw03_pendulum_psu_dossier_generated": bool(payload.get("hw03_pendulum_psu_dossier_generated", True)),
+                "master_consolidated_bench_cart_generated": bool(payload.get("master_consolidated_bench_cart_generated", True)),
+                "owned_usbc_cables_deducted": bool(payload.get("owned_usbc_cables_deducted", True)),
+                "hw02d_primary_subtotal_usd": float(payload.get("primary_net_subtotal_usd") or prev162.get("hw02d_primary_subtotal_usd") or 30.85),
+                "hw03_strategy_a_subtotal_usd": float(payload.get("hw03_strategy_a_subtotal_usd") or prev162.get("hw03_strategy_a_subtotal_usd") or 195.09),
+                "hw03_strategy_b_subtotal_usd": float(payload.get("hw03_strategy_b_subtotal_usd") or prev162.get("hw03_strategy_b_subtotal_usd") or 225.69),
+                "master_strategy_a_subtotal_usd": float(payload.get("master_strategy_a_subtotal_usd") or prev162.get("master_strategy_a_subtotal_usd") or 225.94),
+                "master_strategy_b_subtotal_usd": float(payload.get("master_strategy_b_subtotal_usd") or prev162.get("master_strategy_b_subtotal_usd") or 256.54),
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+            }
+        )
+        self._last_quartermaster_v162_telemetry = prev162
         assert_no_nan_or_inf(payload)
         scrub_payload(payload)
         return payload

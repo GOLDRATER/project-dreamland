@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `163` · **Merkle Head:** `1cb72df831bfd171`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `164` · **Merkle Head:** `cba4b04653ab54cd`
 
 ---
 
@@ -1832,5 +1832,16 @@ Single-modality stereo disparity equates specular virtual image depth (z_barrier
 - **Metadata:** `{"all_traps_z3_python_parity":true,"jrn0054_sabotage_traps_caught":6,"unmined_tombstones":0,"wo_id":"WO-DRM-015-QUARTERMASTER-BOM-CART-AGENT-V161"}`
 
 Refuted `6/6` sabotage BOM carts with minimal Z3 SMT counterexample witnesses and exact pure-Python parity: (1) 1.8V overdrive on raw 3.3V bus & unisolated 12V motor rail (<2.50mm creepage); (2) missing 4x 6-pin 0.5mm ZIF breakouts & 1.0mm pitch error; (3) USB-C cable ordered for USB Micro-B Pico 2 (SC1631); (4) bare unmounted 0.5mm SMD ZIF & bare LLGA-5 mic cut-tape in bench mode; (5) direct 12mA GPIO driving 2400pF MA40S4S piezo + sub-Nyquist 48kHz PCM + missing 47-ohm PDM_CLK termination; (6) duplicate paid SKU 32AK9232 & synthetic/OOS placeholder SKU.
+
+---
+
+### `JRN-0591` — RES-V162-SKU-CATEGORY-CROSSWIRE — Offline HW-02D Line L1 SKU Cross-Wire Scar & 8-Gate PMEL/Z3 Sabotage Audit (12/12 Traps Caught)
+
+- **Cycle:** `CYCLE-V16.2.0-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE` | **Volume:** `VOL-II_FAILURES` | **Seq:** `591`
+- **Valid Time:** `2026-12-27T20:26:50Z` | **Tx Time:** `2026-12-27T20:26:50Z`
+- **Merkle Link:** `1cb72df831bf` → `4b7811758836`
+- **Metadata:** `{"all_traps_z3_python_parity":true,"hw02d_l1_sku_crosswire_repaired":true,"jrn0054_sabotage_traps_caught":12,"scar_id":"RES-V162-SKU-CATEGORY-CROSSWIRE","unmined_tombstones":0,"wo_id":"WO-DRM-016-QUARTERMASTER-V11-HW03-AND-BENCH-CLOSURE-V162","z3_eight_gate_verifier_active":true}`
+
+Logged forensic scar `RES-V162-SKU-CATEGORY-CROSSWIRE` catching v16.1's offline SKU cross-wire on `HW-02D` Line `L1` (DigiKey `1528-4505-ND` is Adafruit `4505` Air Quality Gas Sensor; Adafruit `334` is 4-pin only). Repaired `HW-02D` Line `L1` to live-verified DigiKey `1528-5613-ND` (`Adafruit 5613` EYESPI pre-soldered 18-pin `0.5mm` FPC-to-`2.54mm` DIP breakout supporting pin-1 left-aligned 6-conductor FFC tabs at `1.95 USD`; custom-solder alt `Molex 0527460671` + `Chip Quik FPC050P010-ND`), and purged unverified synthetic Shopify `variant_id` stubs. Upgraded `Z3QuartermasterClosureGate` to 8 gates catching `12/12` sabotage carts with minimal Z3 SMT witnesses and 100% pure-Python parity (adding Gate 6 SKU Category & Split-Vendor Backorder Routing, Gate 7 Linear PSU Ripple/CC-Clamp/50% Kelvin Derating, and Gate 8 `ADuM3160`/`ADuM4160` USB Speed & `6N137` Opto Bandwidth).
 
 ---

@@ -1607,6 +1607,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.hil_v160_telemetry = dict(hl160) if isinstance(hl160, Mapping) else None
     qm161 = getattr(proto, "quartermaster_v161_telemetry", None)
     clone.quartermaster_v161_telemetry = dict(qm161) if isinstance(qm161, Mapping) else None
+    qm162 = getattr(proto, "quartermaster_v162_telemetry", None)
+    clone.quartermaster_v162_telemetry = dict(qm162) if isinstance(qm162, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -2693,6 +2695,8 @@ class EpistemicHippocampusBridge:
                 static["hil_v160_telemetry"] = dict(self.hil_v160_telemetry)  # type: ignore[arg-type]
             if getattr(self, "quartermaster_v161_telemetry", None) is not None:
                 static["quartermaster_v161_telemetry"] = dict(self.quartermaster_v161_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "quartermaster_v162_telemetry", None) is not None:
+                static["quartermaster_v162_telemetry"] = dict(self.quartermaster_v162_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -3272,6 +3276,11 @@ def project_hippocampus_query_from_sidecars(
         raw_qm161 = capsule_doc.get("quartermaster_v161_telemetry")
     if isinstance(raw_qm161, Mapping):
         result["quartermaster_v161_telemetry"] = dict(raw_qm161)
+    raw_qm162 = svd_core_doc.get("quartermaster_v162_telemetry")
+    if not isinstance(raw_qm162, Mapping) and isinstance(capsule_doc, Mapping):
+        raw_qm162 = capsule_doc.get("quartermaster_v162_telemetry")
+    if isinstance(raw_qm162, Mapping):
+        result["quartermaster_v162_telemetry"] = dict(raw_qm162)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):
