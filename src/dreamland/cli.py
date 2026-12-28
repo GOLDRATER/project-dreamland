@@ -36,6 +36,8 @@ _V2_SUBCOMMANDS = frozenset(
         "pmel",
         "dreamstem",
         "fractal-memory",
+        "mjx-twin",
+        "sleep-job",
     }
 )
 
@@ -2019,6 +2021,47 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_fm.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_fm.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_fm.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_mjx = subs.add_parser(
+        "mjx-twin",
+        help="Run DeepMind MuJoCo XLA (MJX + JAX) CAD Digital Twin v17.0 audit or vmap batch rollout",
+    )
+    p_mjx.add_argument(
+        "--action",
+        choices=["audit", "simulate-vmap"],
+        default="audit",
+        help="MJX digital twin action to execute",
+    )
+    p_mjx.add_argument("--num-envs", type=int, default=32, help="Parallel domain-randomized environments (>= 32)")
+    p_mjx.add_argument("--steps", type=int, default=160, help="Rollout integration steps per environment")
+    p_mjx.add_argument("--use-jax-mjx", action="store_true", help="Execute live @jax.jit + jax.vmap MJX XLA rollout")
+    p_mjx.add_argument("--write-docs", action="store_true", help="Write architecture docs to docs/dreamland/mjx/")
+    p_mjx.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_mjx.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_mjx.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_sj = subs.add_parser(
+        "sleep-job",
+        help="Run Cloud Pub/Sub + Fiduciary-Gated Cloud Run Sleep Job (CPU Free-Tier / NVIDIA L4) v17.0 CLI",
+    )
+    p_sj.add_argument(
+        "--action",
+        choices=["audit", "dry-run-plan", "run-batch"],
+        default="audit",
+        help="Sleep job action to execute",
+    )
+    p_sj.add_argument(
+        "--profile",
+        choices=["cpu-free", "gpu-l4"],
+        default="cpu-free",
+        help="Target Cloud Run Job compute profile (gpu-l4 requires explicit fiduciary sign-off)",
+    )
+    p_sj.add_argument("--num-envs", type=int, default=32, help="Parallel MJX environments for run-batch")
+    p_sj.add_argument("--use-jax-mjx", action="store_true", help="Use live JAX/MJX backend during run-batch")
+    p_sj.add_argument("--write-docs", action="store_true", help="Write docs/dreamland/mjx/MJX_PUBSUB_L4_ARCHITECTURE.md")
+    p_sj.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_sj.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_sj.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3669,6 +3712,137 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_fm.get("ok") else 1
+
+    if args.command == "mjx-twin":
+        from dreamland.mjx_digital_twin import (
+            run_mjx_twin_v170_audit,
+            simulate_hw03_mjx_or_symplectic_batch,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        mjx_act = str(args.action or "audit").strip().lower()
+        if mjx_act == "simulate-vmap":
+            res_mjx = simulate_hw03_mjx_or_symplectic_batch(
+                repo_root=root,
+                num_envs=max(32, int(args.num_envs)),
+                steps=int(args.steps),
+                use_jax_mjx=bool(args.use_jax_mjx),
+            )
+            res_mjx["action"] = "simulate-vmap"
+        else:
+            res_mjx = run_mjx_twin_v170_audit(
+                repo_root=root,
+                include_live_jax_vmap=bool(args.use_jax_mjx),
+                num_envs=max(32, int(args.num_envs)),
+                steps=int(args.steps),
+                write_docs=bool(args.write_docs),
+            )
+            res_mjx["action"] = "audit"
+        rendered = json.dumps(res_mjx, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND MJX DIGITAL TWIN v17.0 | action={mjx_act} | ok={res_mjx.get('ok')} "
+                f"| closure={res_mjx.get('mjcf_stl_inertia_closure_verified')} "
+                f"| vmap={res_mjx.get('jax_mjx_vmap_batch_verified')} "
+                f"| envs={res_mjx.get('mjx_parallel_envs_tested')}"
+            )
+            print("=" * 96)
+        return 0 if res_mjx.get("ok") else 1
+
+    if args.command == "sleep-job":
+        import os
+
+        from dreamland.mjx_digital_twin import simulate_hw03_mjx_or_symplectic_batch
+        from dreamland.pubsub_sleep_jobs import (
+            Z3SleepJobFiduciaryGate,
+            run_pubsub_l4_v170_audit,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        sj_act = str(args.action or "audit").strip().lower()
+        profile = str(getattr(args, "profile", "cpu-free") or "cpu-free").strip().lower()
+        if sj_act == "dry-run-plan":
+            allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+            is_l4 = profile == "gpu-l4"
+            gate_cfg = {
+                "gpu_count": 1 if is_l4 else 0,
+                "cpu_vcpu": 4 if is_l4 else 2,
+                "memory_gib": 16 if is_l4 else 2,
+                "gpu_zonal_redundancy_disabled": 1,
+                "max_retries": 0,
+                "min_instances": 0,
+                "task_timeout_s": 900,
+                "human_fiduciary_signoff": 1,
+                "allow_paid_l4_lease": 1 if (is_l4 and allow_l4) else 0,
+                "u_max_milli": 650,
+                "omega_max_milli": 18000,
+                "deadman_ms": 100,
+                "event_generation": 1798420196363485,
+                "last_processed_generation": 1798417901193431,
+                "inbound_ports_opened": 0,
+                "pubsub_monthly_bytes": 1_048_576,
+                "mint_conj_auto_116": 0,
+                "physical_xreal_usb_attached": 0,
+            }
+            gate_verdict = Z3SleepJobFiduciaryGate().verify_state(gate_cfg, use_z3=True)
+            audit_ref = run_pubsub_l4_v170_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_sj: dict[str, Any] = {
+                "ok": bool(audit_ref["ok"]),
+                "action": "dry-run-plan",
+                "profile": profile,
+                "execution_permitted_now": bool(gate_verdict["safe"]),
+                "fiduciary_gate_verdict": gate_verdict,
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+                "l4_cloud_run_job_manifest_verified": bool(audit_ref["l4_cloud_run_job_manifest_verified"]),
+                "pubsub_streaming_pull_fallback_verified": bool(audit_ref["pubsub_streaming_pull_fallback_verified"]),
+                "fiduciary_sabotage_traps_caught": int(audit_ref["fiduciary_sabotage_traps_caught"]),
+            }
+        elif sj_act == "run-batch":
+            audit_ref = run_pubsub_l4_v170_audit(repo_root=root, write_docs=bool(args.write_docs))
+            sim_ref = simulate_hw03_mjx_or_symplectic_batch(
+                repo_root=root,
+                num_envs=max(32, int(args.num_envs)),
+                steps=160,
+                use_jax_mjx=bool(args.use_jax_mjx),
+            )
+            res_sj = {
+                "ok": bool(audit_ref["ok"] and sim_ref["ok"]),
+                "action": "run-batch",
+                "profile": profile,
+                "local_batch_only": True,
+                "human_fiduciary_signoff_required": True,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+                "simulation": sim_ref,
+                "audit": audit_ref,
+            }
+        else:
+            res_sj = run_pubsub_l4_v170_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_sj["action"] = "audit"
+            res_sj["profile"] = profile
+        rendered = json.dumps(res_sj, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND SLEEP JOB v17.0 | action={sj_act} | profile={profile} | ok={res_sj.get('ok')} "
+                f"| spend_usd={res_sj.get('actual_spend_executed_usd', 0.0)}"
+            )
+            print("=" * 96)
+        return 0 if res_sj.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

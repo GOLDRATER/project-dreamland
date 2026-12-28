@@ -1650,6 +1650,8 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.dreamstem_v164_telemetry = dict(ds164) if isinstance(ds164, Mapping) else None
     fc165 = getattr(proto, "fractal_cls_v165_telemetry", None)
     clone.fractal_cls_v165_telemetry = dict(fc165) if isinstance(fc165, Mapping) else None
+    mj170 = getattr(proto, "mjx_pubsub_v170_telemetry", None)
+    clone.mjx_pubsub_v170_telemetry = dict(mj170) if isinstance(mj170, Mapping) else None
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1863,6 +1865,7 @@ class EpistemicHippocampusBridge:
         self.pmel_v163_telemetry: dict[str, Any] | None = None
         self.dreamstem_v164_telemetry: dict[str, Any] | None = None
         self.fractal_cls_v165_telemetry: dict[str, Any] | None = None
+        self.mjx_pubsub_v170_telemetry: dict[str, Any] | None = None
         self.max_plan_id: int = 62
         self.max_mop_id: int = 64
         self.cortical_5_lobe_atlas: dict[str, Any] | None = None
@@ -2747,6 +2750,8 @@ class EpistemicHippocampusBridge:
                 static["dreamstem_v164_telemetry"] = dict(self.dreamstem_v164_telemetry)  # type: ignore[arg-type]
             if getattr(self, "fractal_cls_v165_telemetry", None) is not None:
                 static["fractal_cls_v165_telemetry"] = dict(self.fractal_cls_v165_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "mjx_pubsub_v170_telemetry", None) is not None:
+                static["mjx_pubsub_v170_telemetry"] = dict(self.mjx_pubsub_v170_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -3448,6 +3453,11 @@ def project_hippocampus_query_from_sidecars(
         raw_fc165 = capsule_doc.get("fractal_cls_v165_telemetry")
     if isinstance(raw_fc165, Mapping):
         result["fractal_cls_v165_telemetry"] = dict(raw_fc165)
+    raw_mj170 = svd_core_doc.get("mjx_pubsub_v170_telemetry")
+    if not isinstance(raw_mj170, Mapping) and isinstance(capsule_doc, Mapping):
+        raw_mj170 = capsule_doc.get("mjx_pubsub_v170_telemetry")
+    if isinstance(raw_mj170, Mapping):
+        result["mjx_pubsub_v170_telemetry"] = dict(raw_mj170)
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):

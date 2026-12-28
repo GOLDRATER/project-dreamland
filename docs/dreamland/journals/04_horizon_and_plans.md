@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `225` · **Merkle Head:** `5404195a313e221f`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `226` · **Merkle Head:** `123ed06194a6a9b3`
 
 ---
 
@@ -2478,5 +2478,16 @@ Certified Tile-4 metabolic architecture (`docs/dreamland/dreamstem/DREAMSTEM_MET
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"cls_sabotage_traps_caught":7,"enr_zero_leakage_verified":true,"episodic_furnace_suppression_verified":true,"haar_parseval_energy_conserved":true,"human_fiduciary_signoff_required":true,"m0_to_m1_eviction_cascade_verified":true,"multiscale_habituation_verified":true,"plan_id":"PLAN-79_FRACTAL_CLS_MEMORY_PYRAMID_AND_RENORMALIZATION_SLEEP_V165","plan_status":"PROPOSED","rg_sleep_zero_scar_forgetting_verified":true,"scale_breaking_gum_floor_verified":true,"slow_multihour_drift_captured":true,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-019-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION-V165"}`
 
 Certified four-tier Fractal Complementary Learning System (`docs/dreamland/memory/FRACTAL_CLS_MEMORY_ARCHITECTURE.md`): inline `M0 -> M1` eviction from `PreTriggerCausalRingBuffer` into `12`-scale `36.41h` orthonormal `FractalHaarCascade` (`56040 B < 256 KiB` RAM, `0` background threads, Parseval rel_err `1.27e-15`), scale-breaking ISO GUM variance floor inside convex `MultiScaleFractalVilleGate` (`>= 99%` stationary `M2` write suppression, slow multi-hour drift capture), scar-pinned `M3` `RenormalizationSleepConsolidator` (`min_scar_cosine_retention >= 0.999999`, `core_subspace_leakage_fro < 1e-12`, `rank_compression_ratio >= 0.50`), `12`-scale linear `Q16.16` habituation, and `Z3FractalMemorySafetyGate` (`7/7` traps caught). Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
+
+---
+
+### `JRN-0604` — PROPOSED — PLAN-80: DeepMind MuJoCo XLA (MJX + JAX) CAD Twin, Outbound Pub/Sub & Fiduciary L4 Sleep Jobs (0.00 USD Executed)
+
+- **Cycle:** `CYCLE-V17.0.0-MJX-PUBSUB-L4-JOBS` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `604`
+- **Valid Time:** `2026-12-28T01:45:33Z` | **Tx Time:** `2026-12-28T01:45:33Z`
+- **Merkle Link:** `9cbe673668aa` → `e8fa6c51bed1`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"fiduciary_sabotage_traps_caught":7,"human_fiduciary_signoff_required":true,"jax_mjx_vmap_batch_verified":true,"l4_cloud_run_job_manifest_verified":true,"mjcf_stl_inertia_closure_verified":true,"mjx_parallel_envs_tested":32,"plan_id":"PLAN-80_MJX_JAX_CAD_TWIN_PUBSUB_AND_FIDUCIARY_L4_JOBS_V170","plan_status":"PROPOSED","pubsub_streaming_pull_fallback_verified":true,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-020-MJX-PUBSUB-L4-JOBS-V170"}`
+
+Certified Immediate Wave I-A (`docs/dreamland/mjx/MJX_PUBSUB_L4_ARCHITECTURE.md`): canonical `hardware/mjcf/hw03_pendulum_sled.xml` closed to STL inertia (`32`-env `@jax.jit` + `jax.vmap` verified, `mj_vs_mjx_max_q_err_rad=0.0`, `DreamStem M0 -> Haar M1` Parseval rel_err `8.89e-16`, Pareto `col_0 == col_1 + col_2`, `ENR=1.0000`), outbound TLS-443 `PubSubWorkOrderStreamer` (`0` inbound ports, `15s` GCS HEAD fallback), lean CPU HTTP MCP container separated from `Dockerfile.dream_job_l4` + `infra/cloud_run_job_l4.yaml` + `scripts/deploy_dream_sleep_job.sh`, and `Z3SleepJobFiduciaryGate` (`7/7` traps caught). Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
 
 ---

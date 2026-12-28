@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "16.5.0"
-description = "Project Dreamland v16.5.0 — Autonomous Sovereign Cognitive Engine, Fractal CLS Memory Pyramid (M0..M3 36.4h Haar Cascade, Scale-Breaking GUM Floor, Scar-Pinned RG Sleep), DreamStem Two-Tier Metabolic Nervous System, PMEL ISO GUM & Z3 2P0X1 Interlock, Quartermaster v1.1 Air-Gapped Bench Cart Agent & Scale-to-Zero @Dream MCP Cortex"
+version = "17.0.0"
+description = "Project Dreamland v17.0.0 — Autonomous Sovereign Cognitive Engine, DeepMind MuJoCo XLA (MJX + JAX) CAD Digital Twin, Outbound Cloud Pub/Sub Streaming Pull & Fiduciary-Gated Cloud Run Sleep Jobs, Fractal CLS Memory Pyramid (M0..M3), DreamStem Tile-4 Nervous System, PMEL ISO GUM & Z3 Interlock, Quartermaster v1.1 & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0,<1.0.0",
     "uvicorn>=0.30.0,<1.0.0",
     "google-cloud-storage>=2.16.0,<4.0.0",
+    "google-cloud-pubsub>=2.21.0,<3.0.0",
     "google-auth>=2.29.0,<3.0.0",
     "python-multipart>=0.0.9,<1.0.0",
     "numpy>=1.26.0,<3.0.0",
@@ -22,6 +23,12 @@ dependencies = [
 dev = [
     "pytest>=8.2.0,<9.0.0",
     "httpx>=0.27.0,<1.0.0",
+]
+mjx = [
+    "jax>=0.4.30",
+    "jaxlib>=0.4.30",
+    "mujoco>=3.2.0",
+    "mujoco-mjx>=3.2.0",
 ]
 
 [project.scripts]

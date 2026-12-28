@@ -1,0 +1,37 @@
+# Dockerfile.dream_job_l4 — Dedicated Cloud Run Batch Sleep Job Container (CPU Free-Tier / NVIDIA L4 GPU)
+# Kept strictly separate from lean HTTP MCP containers (Dockerfile / Dockerfile.dream) to prevent CUDA/XLA bloat on 2 GiB HTTP pods.
+FROM python:3.12-slim
+
+ARG JAX_EXTRAS=cpu
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app/src \
+    DREAMLAND_GCS_BUCKET=goldrater-aurora-artifacts \
+    XLA_PYTHON_CLIENT_PREALLOCATE=false \
+    MUJOCO_GL=egl
+
+WORKDIR /app
+
+COPY requirements.txt pyproject.toml ./
+COPY src/ /app/src/
+COPY hardware/ /app/hardware/
+COPY infra/ /app/infra/
+COPY docs/dreamland/sidecars ./docs/dreamland/sidecars
+COPY docs/dreamland/mjx ./docs/dreamland/mjx
+
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir "jax[${JAX_EXTRAS}]>=0.4.30" "mujoco>=3.2.0" "mujoco-mjx>=3.2.0" \
+    && pip install --no-cache-dir --no-deps . \
+    && useradd --create-home --uid 10001 dreamuser \
+    && chown -R dreamuser:dreamuser /app
+
+USER dreamuser
+
+# Deterministic build-time MJCF inertia closure + Z3 fiduciary air-gap smoke gate ($0.00 spend)
+RUN python3 -c "from dreamland.mjx_digital_twin import verify_mjcf_stl_inertia_closure; from dreamland.pubsub_sleep_jobs import Z3SleepJobFiduciaryGate; c = verify_mjcf_stl_inertia_closure('/app'); assert c['mjcf_stl_inertia_closure_verified'] is True, c; g = Z3SleepJobFiduciaryGate().audit_sabotage_traps(); assert g['ok'] is True and g['fiduciary_sabotage_traps_caught'] >= 6, g"
+
+ENTRYPOINT ["python3", "-m", "dreamland.cli", "sleep-job"]
+CMD ["--action", "run-batch", "--json"]

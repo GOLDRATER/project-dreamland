@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `167` · **Merkle Head:** `5404195a313e221f`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `168` · **Merkle Head:** `123ed06194a6a9b3`
 
 ---
 
@@ -1876,5 +1876,16 @@ Logged DreamStem Tile-4 verification scar `RES-V164-DREAMSTEM-6TRAP-HABITUATION-
 - **Metadata:** `{"cls_sabotage_traps_caught":7,"episodic_furnace_suppression_verified":true,"haar_parseval_energy_conserved":true,"rg_sleep_zero_scar_forgetting_verified":true,"scale_breaking_gum_floor_verified":true,"scar_id":"RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT","unmined_tombstones":0,"wo_id":"WO-DRM-019-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION-V165"}`
 
 Logged Fractal CLS Memory Pyramid verification scar `RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT`: (1) Across `20480` ticks (`17.07h`) of stationary sub-floor quantization bias (`0.75 * u_sys_floor`), naive unfloored `1/sqrt(N)` variance scaling false-triggers at tick `1408`, whereas scale-breaking ISO GUM variance (`u_c^(ell) = sqrt(u_rand^2 / N_ell + u_sys_floor^2) >= u_sys_floor > 0`) inside convex `MultiScaleFractalVilleGate` achieves `0` false wakes (`100.00%` `M2` write suppression) while still capturing a `4h` slow sub-noise creep (`max_single_tick_snr=0.3182 sigma < 0.35`, `M0` wakes `= 0`, `M1` wakes at `ell=7`). (2) Orthonormal `L=12` Haar cascade spans `36.41h` in `56040 B < 262,144 B` RAM (`0` threads, Parseval rel_err `1.27e-15 < 1e-12`, `0` zero-padded gap buckets). (3) `RenormalizationSleepConsolidator` pins Volume II scars (`min_scar_cosine_retention=1.000000000`, `core_subspace_leakage_fro=1.83e-16 < 1e-12`, `rank_compression_ratio=0.9375`) and `Z3FractalMemorySafetyGate` catches `7/7` CLS sabotage traps with 100% Z3/Python parity.
+
+---
+
+### `JRN-0603` — RES-V170-MJX-LAZY-X64-FIDUCIARY-7TRAP-AND-PUBSUB-STALE-AUDIT — Eager JAX Float32 Drift Guard, Stale Pub/Sub Generation Drops & 7-Trap Fiduciary L4 Sleep Job Defenses
+
+- **Cycle:** `CYCLE-V17.0.0-MJX-PUBSUB-L4-JOBS` | **Volume:** `VOL-II_FAILURES` | **Seq:** `603`
+- **Valid Time:** `2026-12-28T01:45:33Z` | **Tx Time:** `2026-12-28T01:45:33Z`
+- **Merkle Link:** `5404195a313e` → `9cbe673668aa`
+- **Metadata:** `{"fiduciary_sabotage_traps_caught":7,"mjcf_stl_inertia_closure_verified":true,"pubsub_streaming_pull_fallback_verified":true,"scar_id":"RES-V170-MJX-LAZY-X64-FIDUCIARY-7TRAP-AND-PUBSUB-STALE-AUDIT","unmined_tombstones":0,"wo_id":"WO-DRM-020-MJX-PUBSUB-L4-JOBS-V170"}`
+
+Logged v17.0.0 engineering & fiduciary verification scar `RES-V170-MJX-LAZY-X64-FIDUCIARY-7TRAP-AND-PUBSUB-STALE-AUDIT`: (1) Gated eager `jax` import in `fast_weights.py` behind `DREAMLAND_FAST_WEIGHTS_USE_JAX=1` (with `x64` enabled on opt-in) so installing `jax`/`mujoco-mjx` locally preserves exact float64 `< 1e-11` null-space orthogonality and sub-13.5s fast-tier pytest. (2) Closed `hardware/mjcf/hw03_pendulum_sled.xml` against watertight `hardware/stl/hw03_pendulum_sled.stl` (`1,000` faces, `mass_rel_err=1.00e-09`, `inertia_rel_err=3.85e-07`, `deadman <= 100 ms`), verified `0` spurious laws on `colored_ar1` noise decoys (`ENR=1.0000`), and kept `CONJ-AUTO-116` unminted. (3) Verified `PubSubWorkOrderStreamer` drops SHA-256 duplicates & stale out-of-order generations while falling back cleanly to `15.0s` GCS HEAD polling, and `Z3SleepJobFiduciaryGate` catches `7/7` cloud/MJX sabotage traps with 100% Z3/Python parity (`actual_spend_executed_usd=0.00`).
 
 ---

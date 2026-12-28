@@ -1937,13 +1937,21 @@ def render_pmel_safe_first_power_runbook_md(
     return rendered
 
 
+_PMEL_AUDIT_CACHE: dict[str, dict[str, Any]] = {}
+
+
 def run_pmel_v163_audit(
     repo_root: str | Path | None = None,
     *,
     write_docs: bool = False,
 ) -> dict[str, Any]:
     """Run unified v16.3.0 ISO GUM, ASME B89.7.3.1, Day-1 XREAL flight plan & Z3 first-power audit."""
+    from dreamland.journals import _fast_json_clone
+
     root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
+    cache_key = str(root.resolve())
+    if not write_docs and cache_key in _PMEL_AUDIT_CACHE:
+        return _fast_json_clone(_PMEL_AUDIT_CACHE[cache_key])
     gum = certify_three_rig_gum_budgets()
     interlock = Z3FirstPowerInterlockGate().run_first_power_hazard_suite()
 
@@ -2016,6 +2024,8 @@ def run_pmel_v163_audit(
     }
     assert_no_nan_or_inf(out)
     scrub_payload(out)
+    if not write_docs:
+        _PMEL_AUDIT_CACHE[cache_key] = _fast_json_clone(out)
     return out
 
 

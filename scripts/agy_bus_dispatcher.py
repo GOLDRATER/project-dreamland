@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable wrapper for Project Dreamland v15.2 Outbound GCS -> `agy -p` Auto-Dispatcher."""
+"""Executable wrapper for Project Dreamland v17.0 Outbound Pub/Sub + GCS -> `agy -p` Auto-Dispatcher."""
 
 from __future__ import annotations
 

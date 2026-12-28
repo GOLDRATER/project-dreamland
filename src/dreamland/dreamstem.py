@@ -2300,6 +2300,9 @@ def render_drp_stem_mcu_spec_md(audit: Mapping[str, Any]) -> str:
     return rendered
 
 
+_DREAMSTEM_AUDIT_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+
+
 def run_dreamstem_v164_audit(
     repo_root: str | Path | None = None,
     *,
@@ -2307,7 +2310,14 @@ def run_dreamstem_v164_audit(
     quiet_steps: int = 10_000,
 ) -> dict[str, Any]:
     """Run unified v16.4.0 DreamStem causal ring, GUM-Ville, Z3 habituation & 4-epoch audit."""
+    from dreamland.journals import _fast_json_clone
+
     root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
+    header_path = root / DRP_STEM_HEADER_REL
+    hdr_mtime = header_path.stat().st_mtime_ns if header_path.is_file() else -1
+    cache_key = (str(root.resolve()), int(quiet_steps), hdr_mtime)
+    if not write_docs and cache_key in _DREAMSTEM_AUDIT_CACHE:
+        return _fast_json_clone(_DREAMSTEM_AUDIT_CACHE[cache_key])
 
     ring_audit = verify_causal_ring_30s_invariants()
     gum_parity = verify_gum_covariance_parity_with_pmel()
@@ -2320,7 +2330,6 @@ def run_dreamstem_v164_audit(
     )
     lifecycle = simulate_dreamstem_four_epoch_lifecycle()
 
-    header_path = root / DRP_STEM_HEADER_REL
     header_present = header_path.is_file()
     if header_present:
         scrub_text(header_path.read_text(encoding="utf-8"), DRP_STEM_HEADER_REL)
@@ -2400,6 +2409,8 @@ def run_dreamstem_v164_audit(
     }
     assert_no_nan_or_inf(prelim)
     scrub_payload(prelim)
+    if not write_docs:
+        _DREAMSTEM_AUDIT_CACHE[cache_key] = _fast_json_clone(prelim)
     return prelim
 
 

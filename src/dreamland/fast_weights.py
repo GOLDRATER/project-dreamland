@@ -3,17 +3,26 @@
 from __future__ import annotations
 
 import math
+import os
 from typing import Any
 
 import numpy as np
 
-try:
-    import jax
-    import jax.numpy as jnp
+if os.environ.get("DREAMLAND_FAST_WEIGHTS_USE_JAX", "").strip() == "1":
+    try:
+        os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+        import jax
+        import jax.numpy as jnp
 
-    HAS_JAX = True
-    XLA_BACKEND = str(jax.default_backend())
-except Exception:
+        jax.config.update("jax_enable_x64", True)
+        HAS_JAX = True
+        XLA_BACKEND = str(jax.default_backend())
+    except Exception:
+        jax = None  # type: ignore[assignment]
+        jnp = None  # type: ignore[assignment]
+        HAS_JAX = False
+        XLA_BACKEND = "numpy-cpu"
+else:
     jax = None  # type: ignore[assignment]
     jnp = None  # type: ignore[assignment]
     HAS_JAX = False

@@ -1794,6 +1794,9 @@ def render_fractal_cls_architecture_md(audit_doc: Mapping[str, Any]) -> str:
     return rendered
 
 
+_FRACTAL_CLS_AUDIT_CACHE: dict[tuple[str, int], dict[str, Any]] = {}
+
+
 def run_fractal_cls_v165_audit(
     repo_root: str | Path | None = None,
     *,
@@ -1801,7 +1804,12 @@ def run_fractal_cls_v165_audit(
     quant_ticks: int = 20_480,
 ) -> dict[str, Any]:
     """Run unified v16.5.0 Fractal CLS Memory Pyramid & Scar-Pinned RG Sleep verification audit."""
+    from dreamland.journals import _fast_json_clone
+
     root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
+    cache_key = (str(root.resolve()), int(quant_ticks))
+    if not write_docs and cache_key in _FRACTAL_CLS_AUDIT_CACHE:
+        return _fast_json_clone(_FRACTAL_CLS_AUDIT_CACHE[cache_key])
 
     m0m1 = verify_m0_to_m1_eviction_and_parseval()
     gum_drift = run_scale_breaking_gum_and_slow_drift_assays(quant_ticks=int(quant_ticks))
@@ -1863,6 +1871,8 @@ def run_fractal_cls_v165_audit(
     }
     assert_no_nan_or_inf(out)
     scrub_payload(out)
+    if not write_docs:
+        _FRACTAL_CLS_AUDIT_CACHE[cache_key] = _fast_json_clone(out)
     return out
 
 

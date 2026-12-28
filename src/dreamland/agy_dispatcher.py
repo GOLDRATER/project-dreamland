@@ -766,6 +766,8 @@ class AgyWorkOrderDispatcher:
         git_state_fn: Callable[[Path], Mapping[str, Any]] | None = None,
         peripheral_probe_fn: Callable[[], Mapping[str, bool]] | None = None,
         prompt_builder: Callable[[Mapping[str, Any], int, Path], str] | None = None,
+        pubsub_subscription: str | None = None,
+        pubsub_subscriber_factory: Callable[[], Any] | None = None,
     ) -> None:
         self.bucket_name = resolve_gcs_bucket(bucket_name)
         backing = store if store is not None else GcsJsonStore(self.bucket_name)
@@ -792,6 +794,14 @@ class AgyWorkOrderDispatcher:
         self.git_state_fn = git_state_fn
         self.peripheral_probe_fn = peripheral_probe_fn or probe_lab_peripherals
         self.prompt_builder = prompt_builder
+        from dreamland.pubsub_sleep_jobs import PubSubWorkOrderStreamer
+
+        self.pubsub_streamer = PubSubWorkOrderStreamer(
+            subscription_path=pubsub_subscription,
+            bucket_name=self.bucket_name,
+            fallback_poll_interval_s=self.poll_interval_s,
+            subscriber_factory=pubsub_subscriber_factory,
+        )
         self._last_seen_index_gens: tuple[int, ...] | None = None
         self._stop_requested = False
 
@@ -900,6 +910,7 @@ class AgyWorkOrderDispatcher:
             "systemd_installer": sysd,
             "workstation_status": ws_status,
             "bus_status": bus_status,
+            "pubsub_streamer_status": self.pubsub_streamer.status(),
             "store_error": store_error,
             "wo_timeout_seconds": self.wo_timeout_seconds,
             "max_consecutive_failures": self.max_consecutive_failures,
@@ -1300,11 +1311,13 @@ class AgyWorkOrderDispatcher:
         polls = 0
         dispatched_count = 0
         last_result: dict[str, Any] = {}
+        pubsub_status = self.pubsub_streamer.start()
         try:
             while not self._stop_requested:
                 if max_polls is not None and polls >= int(max_polls):
                     break
-                res = self.run_once(force=(polls == 0), dry_run=dry_run)
+                woken_events = self.pubsub_streamer.drain_events()
+                res = self.run_once(force=(polls == 0 or bool(woken_events)), dry_run=dry_run)
                 last_result = res
                 polls += 1
                 if res.get("dispatched"):
@@ -1312,8 +1325,12 @@ class AgyWorkOrderDispatcher:
                 if max_polls is not None and polls >= int(max_polls):
                     break
                 if not self._stop_requested:
-                    self.sleep_fn(self.poll_interval_s)
+                    if not self.pubsub_streamer.fallback_active:
+                        self.pubsub_streamer.wait_for_wakeup_or_poll(timeout_s=self.poll_interval_s)
+                    else:
+                        self.sleep_fn(self.poll_interval_s)
         finally:
+            self.pubsub_streamer.stop()
             if prev_term is not None:
                 try:
                     signal.signal(signal.SIGTERM, prev_term)
@@ -1330,6 +1347,7 @@ class AgyWorkOrderDispatcher:
             "polls_executed": polls,
             "dispatched_count": dispatched_count,
             "stopped_by_signal": self._stop_requested,
+            "pubsub_streamer_status": pubsub_status,
             "last_result": last_result,
         }
 
@@ -1353,6 +1371,7 @@ def configure_agy_dispatch_parser(parser: argparse.ArgumentParser) -> argparse.A
     parser.add_argument("--max-consecutive-failures", type=int, default=DEFAULT_MAX_CONSECUTIVE_FAILURES, help="Auto-pause sentinel threshold on consecutive failures")
     parser.add_argument("--max-polls", type=int, default=None, help="Optional poll cap for bounded daemon runs")
     parser.add_argument("--bucket", type=str, default=None, help="Override GCS bucket (default: goldrater-aurora-artifacts)")
+    parser.add_argument("--pubsub-subscription", type=str, default=None, help="Optional Cloud Pub/Sub subscription path for outbound Streaming Pull (falls back to 15s GCS HEAD polling)")
     parser.add_argument("--repo-root", type=str, default=None, help="Standalone project-dreamland repository root")
     parser.add_argument("--lock-path", type=str, default=DEFAULT_LOCK_PATH, help="Single-flight flock file path")
     parser.add_argument("--pause-path", type=str, default=DEFAULT_PAUSE_SENTINEL_PATH, help="Pause sentinel file path")
@@ -1383,6 +1402,7 @@ def run_cli_from_args(args: argparse.Namespace, *, store: StateStore | None = No
             wo_timeout_seconds=float(getattr(args, "wo_timeout_seconds", DEFAULT_WO_TIMEOUT_SECONDS)),
             max_consecutive_failures=int(getattr(args, "max_consecutive_failures", DEFAULT_MAX_CONSECUTIVE_FAILURES)),
             use_sandbox=not bool(getattr(args, "no_sandbox", False)),
+            pubsub_subscription=getattr(args, "pubsub_subscription", None),
         )
         if getattr(args, "once", False):
             res = disp.run_once(force=True, dry_run=bool(args.dry_run))
