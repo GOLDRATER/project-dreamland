@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `166` · **Merkle Head:** `3745effe9a4fd611`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `167` · **Merkle Head:** `5404195a313e221f`
 
 ---
 
@@ -1865,5 +1865,16 @@ Logged metrology and benchmark scar `RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROB
 - **Metadata:** `{"binary_frame_bytes":60,"causal_ring_30s_horizon_verified":true,"emi_glitch_immunity_verified":true,"gum_ville_wake_gate_verified":true,"habituation_sabotage_traps_caught":7,"heteroscedastic_gum_immunity_verified":true,"scar_id":"RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT","unmined_tombstones":0,"wo_id":"WO-DRM-018-DREAMSTEM-CAUSAL-RING-VILLE-HABITUATION-V164"}`
 
 Logged DreamStem Tile-4 verification scar `RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT`: (1) Across a `4x` stereo range excursion (`0.50m -> 2.10m`, `u_c^2` expanding `16.56x`), an unnormalized fixed-sigma wake gate false-triggers immediately, whereas `GUMNormalizedVilleWakeGate` normalized by `GUMUncertaintyEngine` (`max_rel_diff=1.81e-09`) maintains `0` false wakes while absorbing `>= 10`-sigma single and double EMI spikes via symmetric Huber clipping (`c_hub=3.5`). (2) After `10000` quiet steps, the `O(K_max=64)` sleeping-changepoint mixture (`0 < V_tilde_t < V_t`) exhibits zero deep-sleep blindness and localizes anomaly onset within `0.000s <= 0.5s`. (3) `Z3HabituationSafetyGate` blocks `7/7` downlink sabotage traps (taint injection, hypervisor relaxation, `Q16.16` overflow, stale/CRC corruption, `NaN`/lookahead ring frames, variance-inflating rules, and global sensory-deafness masks) with 100% Z3/Python parity.
+
+---
+
+### `JRN-0600` — RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT — Unfloored 1/sqrt(N) Multi-Scale Quantization False-Wakes & 7-Trap Fractal CLS Safety Gate Defenses
+
+- **Cycle:** `CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `600`
+- **Valid Time:** `2026-12-28T00:21:13Z` | **Tx Time:** `2026-12-28T00:21:13Z`
+- **Merkle Link:** `3745effe9a4f` → `ffec81942528`
+- **Metadata:** `{"cls_sabotage_traps_caught":7,"episodic_furnace_suppression_verified":true,"haar_parseval_energy_conserved":true,"rg_sleep_zero_scar_forgetting_verified":true,"scale_breaking_gum_floor_verified":true,"scar_id":"RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT","unmined_tombstones":0,"wo_id":"WO-DRM-019-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION-V165"}`
+
+Logged Fractal CLS Memory Pyramid verification scar `RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT`: (1) Across `20480` ticks (`17.07h`) of stationary sub-floor quantization bias (`0.75 * u_sys_floor`), naive unfloored `1/sqrt(N)` variance scaling false-triggers at tick `1408`, whereas scale-breaking ISO GUM variance (`u_c^(ell) = sqrt(u_rand^2 / N_ell + u_sys_floor^2) >= u_sys_floor > 0`) inside convex `MultiScaleFractalVilleGate` achieves `0` false wakes (`100.00%` `M2` write suppression) while still capturing a `4h` slow sub-noise creep (`max_single_tick_snr=0.3182 sigma < 0.35`, `M0` wakes `= 0`, `M1` wakes at `ell=7`). (2) Orthonormal `L=12` Haar cascade spans `36.41h` in `56040 B < 262,144 B` RAM (`0` threads, Parseval rel_err `1.27e-15 < 1e-12`, `0` zero-padded gap buckets). (3) `RenormalizationSleepConsolidator` pins Volume II scars (`min_scar_cosine_retention=1.000000000`, `core_subspace_leakage_fro=1.83e-16 < 1e-12`, `rank_compression_ratio=0.9375`) and `Z3FractalMemorySafetyGate` catches `7/7` CLS sabotage traps with 100% Z3/Python parity.
 
 ---

@@ -1,3 +1,14 @@
+# Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
+
+- **Merkle Head:** `5404195a313e221f8d7919f5dcf82d8f7dbe02cb2a62965ff1228c9f54c60964` (`602` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9841`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8100`, `WADR=0.9900`, `PSC=35.42 bits`
+- **Fractal CLS (`PLAN-79`):** `parseval=True`, `m0_m1=True`, `slow_drift=True`, `gum_floor=True`, `m2_suppression=True`, `rg_sleep=True`, `multiscale_hab=True`, `traps_caught=7/7`
+- **Fiduciary Air-Gap & Frozen Physics:** `human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`, `synthetic_physics_churn_frozen=True`, `total_theorems_indexed=115`, `max_mop_id=89`, `max_plan_id=79`, `conj_auto_116_reserved=True`
+- **Cloud Run & Public Scrub:** `revision=local`, `tracked_files_scanned=185` (`0` violations), `inline_completion_bytes=2863 <= 24576`
+- **Two-Tier Pytest:** fast `489` passed (`12.18s <= 12.5s`), deep `92` passed (`21.13s <= 120.0s`)
+
+<!-- DREAMLAND_V165_HEADER_END -->
+
 # Project Dreamland v16.4.0 Autonomy Scorecard (`CYCLE-V16.4.0-DREAMSTEM-CAUSAL-RING-VILLE-HABITUATION`)
 
 - **Merkle Head:** `3745effe9a4fd611eb90e9e41193dba648cb0a2d3be84637582d54be65714f99` (`599` entries, verified=`True`)

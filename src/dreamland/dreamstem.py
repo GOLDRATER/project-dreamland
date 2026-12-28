@@ -40,13 +40,14 @@ import ast
 import bisect
 import datetime as dt
 import hashlib
+import heapq
 import math
 import struct
 import sys
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 
@@ -248,6 +249,7 @@ class PreTriggerCausalRingBuffer:
         max_frames_per_channel: int = DEFAULT_MAX_FRAMES_PER_CHANNEL,
         max_memory_bytes: int = MAX_RING_MEMORY_BYTES,
         cooldown_ns: int = DEFAULT_COOLDOWN_NS,
+        on_evict_callback: Callable[[CausalChannelFrame], None] | None = None,
     ) -> None:
         self.channels: tuple[str, ...] = tuple(str(c) for c in channels)
         if not self.channels:
@@ -256,6 +258,7 @@ class PreTriggerCausalRingBuffer:
         self.max_frames_per_channel = max(16, int(max_frames_per_channel))
         self.max_memory_bytes = max(65_536, int(max_memory_bytes))
         self.cooldown_ns = max(0, int(cooldown_ns))
+        self.on_evict_callback: Callable[[CausalChannelFrame], None] | None = on_evict_callback
 
         self._rings: dict[str, deque[CausalChannelFrame]] = {
             ch: deque(maxlen=self.max_frames_per_channel) for ch in self.channels
@@ -266,11 +269,22 @@ class PreTriggerCausalRingBuffer:
 
         self.frames_ingested: int = 0
         self.frames_evicted: int = 0
+        self.eviction_callbacks_emitted: int = 0
         self.quarantined_frames_count: int = 0
         self.quarantine_log: deque[dict[str, Any]] = deque(maxlen=128)
         self.packets_frozen_count: int = 0
         self.cooldown_suppressed_count: int = 0
         self._cooldown_until_ns: int | None = None
+
+    def attach_eviction_listener(self, callback: Callable[[CausalChannelFrame], None] | None) -> None:
+        """Attach or replace the synchronous inline M0->M1 eviction listener (0 background threads)."""
+        self.on_evict_callback = callback
+
+    def _emit_evicted(self, evicted_frame: CausalChannelFrame) -> None:
+        self.frames_evicted += 1
+        if self.on_evict_callback is not None:
+            self.eviction_callbacks_emitted += 1
+            self.on_evict_callback(evicted_frame)
 
     def _quarantine(self, channel: str, reason: str, timestamp_ns: Any, seq: Any) -> dict[str, Any]:
         self.quarantined_frames_count += 1
@@ -308,8 +322,7 @@ class PreTriggerCausalRingBuffer:
         cutoff_ns = self.latest_timestamp_ns - self.horizon_ns
         for dq in self._rings.values():
             while dq and dq[0].timestamp_ns < cutoff_ns:
-                dq.popleft()
-                self.frames_evicted += 1
+                self._emit_evicted(dq.popleft())
         # Hard memory cap guard (drop oldest globally if near 8 MiB ceiling)
         while self.estimate_memory_bytes() > self.max_memory_bytes:
             oldest_ch = None
@@ -320,8 +333,7 @@ class PreTriggerCausalRingBuffer:
                     oldest_ch = ch
             if oldest_ch is None:
                 break
-            self._rings[oldest_ch].popleft()
-            self.frames_evicted += 1
+            self._emit_evicted(self._rings[oldest_ch].popleft())
 
     def append_frame(
         self,
@@ -363,7 +375,8 @@ class PreTriggerCausalRingBuffer:
             clean_pairs.append((sys.intern(str(raw_k)), fv))
 
         dq = self._rings[ch]
-        evicted_by_cap = 1 if len(dq) == self.max_frames_per_channel else 0
+        if len(dq) >= self.max_frames_per_channel:
+            self._emit_evicted(dq.popleft())
         frame = CausalChannelFrame(
             channel=ch,
             taint_namespace=f"sensory.raw.dreamstem.{ch}",
@@ -373,7 +386,6 @@ class PreTriggerCausalRingBuffer:
             values=tuple(clean_pairs),
         )
         dq.append(frame)
-        self.frames_evicted += evicted_by_cap
         self._last_ts_ns[ch] = ts_ns
         self._last_seq[ch] = eff_seq_int
         if ts_ns > self.latest_timestamp_ns:
@@ -561,6 +573,7 @@ class PreTriggerCausalRingBuffer:
             "latest_timestamp_ns": self.latest_timestamp_ns,
             "frames_ingested": self.frames_ingested,
             "frames_evicted": self.frames_evicted,
+            "eviction_callbacks_emitted": self.eviction_callbacks_emitted,
             "quarantined_frames_count": self.quarantined_frames_count,
             "packets_frozen_count": self.packets_frozen_count,
             "cooldown_suppressed_count": self.cooldown_suppressed_count,
@@ -807,80 +820,121 @@ class GUMNormalizedVilleWakeGate:
             raise ValueError("timestamps_ns, residuals, and u_c_values must have identical length")
 
         z_tilde_arr = np.clip(res_arr / uc_arr, -self.c_hub, self.c_hub)
-        ln_e_arr = self._c0 + self._c1 * (z_tilde_arr * z_tilde_arr)
+        ln_e_list = (self._c0 + self._c1 * (z_tilde_arr * z_tilde_arr)).tolist()
+        ts_list = ts_arr.tolist()
 
         k_max = self.k_max
         ln2 = self._ln2
         thresh_nats = self.wake_threshold_bits * ln2
 
-        ak = list(self._anchor_k.tolist())
-        ats = list(self._anchor_ts_ns.tolist())
-        api = list(self._anchor_log_pi.tolist())
-        am = list(self._anchor_log_m.tolist())
+        # Exact static-offset representation:
+        # For anchor j, log(pi_j * M_t^(j)) == b_j + cum_e where b_j = log_pi_j + log_m_initial_j
+        # for pre-existing anchors and b_new = log_pi_t - cum_e_prev for newly inserted anchors.
+        heap: list[tuple[float, int, int, float]] = []
+        max_b = -math.inf
+        best_k = 0
+        best_ts = 0
+        for ak_v, ats_v, api_v, am_v in zip(
+            self._anchor_k.tolist(),
+            self._anchor_ts_ns.tolist(),
+            self._anchor_log_pi.tolist(),
+            self._anchor_log_m.tolist(),
+        ):
+            bv = float(api_v) + float(am_v)
+            heap.append((bv, int(ak_v), int(ats_v), float(api_v)))
+            if bv > max_b:
+                max_b = bv
+                best_k = int(ak_v)
+                best_ts = int(ats_v)
+        heapq.heapify(heap)
+        sum_exp = 0.0
+        if heap:
+            for bv, _, _, _ in heap:
+                diff = bv - max_b
+                if diff > -700.0:
+                    sum_exp += math.exp(diff)
+
+        cum_e = 0.0
         log_s = self.log_s_full
         log_v = self.log_v_full
         t = self.step_count
         max_log2_vt = -100.0
         wake_step: int | None = None
         wake_ts_ns: int | None = None
-        map_k = 0
-        map_ts_ns = 0
+        map_k = best_k
+        map_ts_ns = best_ts
         dom_all = self.dominance_always_held
+        math_log = math.log
+        math_log1p = math.log1p
+        math_exp = math.exp
+        heappush = heapq.heappush
+        heapreplace = heapq.heapreplace
 
         for i in range(n):
             t += 1
-            le = float(ln_e_arr[i])
-            tsi = int(ts_arr[i])
-            lpi = -math.log(float(t) * float(t + 1))
+            le = ln_e_list[i]
+            tsi = ts_list[i]
+            lpi = -math_log(float(t) * float(t + 1))
+            b_new = lpi - cum_e
+            cum_e += le
 
             # Full infinite-horizon recursion
             if log_s == -math.inf:
                 log_s = le + lpi
             elif log_s >= lpi:
-                log_s = le + log_s + math.log1p(math.exp(lpi - log_s))
+                log_s = le + log_s + math_log1p(math_exp(lpi - log_s))
             else:
-                log_s = le + lpi + math.log1p(math.exp(log_s - lpi))
-            ltail = -math.log(float(t + 1))
+                log_s = le + lpi + math_log1p(math_exp(log_s - lpi))
+            ltail = -math_log(float(t + 1))
             if log_s >= ltail:
-                log_v = log_s + math.log1p(math.exp(ltail - log_s))
+                log_v = log_s + math_log1p(math_exp(ltail - log_s))
             else:
-                log_v = ltail + math.log1p(math.exp(log_s - ltail))
+                log_v = ltail + math_log1p(math_exp(log_s - ltail))
 
-            # Update existing active anchors
-            for j in range(len(am)):
-                am[j] += le
-            ak.append(t)
-            ats.append(tsi)
-            api.append(lpi)
-            am.append(le)
+            # Maintain top-k_max anchors by static b_k in O(log k_max)
+            if len(heap) < k_max:
+                heappush(heap, (b_new, t, tsi, lpi))
+                if b_new > max_b:
+                    if max_b == -math.inf:
+                        sum_exp = 1.0
+                    else:
+                        d_shift = max_b - b_new
+                        sum_exp = (sum_exp * math_exp(d_shift) if d_shift > -700.0 else 0.0) + 1.0
+                    max_b = b_new
+                    best_k = t
+                    best_ts = tsi
+                else:
+                    d_add = b_new - max_b
+                    if d_add > -700.0:
+                        sum_exp += math_exp(d_add)
+            elif b_new > heap[0][0]:
+                old_b, _, _, _ = heapreplace(heap, (b_new, t, tsi, lpi))
+                if b_new > max_b:
+                    max_b = b_new
+                    best_k = t
+                    best_ts = tsi
+                    s_acc = 0.0
+                    for bv, _, _, _ in heap:
+                        d_cur = bv - max_b
+                        if d_cur > -700.0:
+                            s_acc += math_exp(d_cur)
+                    sum_exp = s_acc
+                else:
+                    d_new = b_new - max_b
+                    d_old = old_b - max_b
+                    if d_new > -700.0:
+                        sum_exp += math_exp(d_new)
+                    if d_old > -700.0:
+                        sum_exp -= math_exp(d_old)
+                    if sum_exp < 1.0:
+                        s_acc = 0.0
+                        for bv, _, _, _ in heap:
+                            d_cur = bv - max_b
+                            if d_cur > -700.0:
+                                s_acc += math_exp(d_cur)
+                        sum_exp = s_acc
 
-            if len(ak) > k_max:
-                min_idx = 0
-                min_w = api[0] + am[0]
-                for j in range(1, len(ak)):
-                    wj = api[j] + am[j]
-                    if wj < min_w:
-                        min_w = wj
-                        min_idx = j
-                ak.pop(min_idx)
-                ats.pop(min_idx)
-                api.pop(min_idx)
-                am.pop(min_idx)
-
-            # logsumexp & argmax in one tight pass
-            best_idx = 0
-            best_w = api[0] + am[0]
-            for j in range(1, len(ak)):
-                wj = api[j] + am[j]
-                if wj > best_w:
-                    best_w = wj
-                    best_idx = j
-            s_exp = 0.0
-            for j in range(len(ak)):
-                diff = (api[j] + am[j]) - best_w
-                if diff > -700.0:
-                    s_exp += math.exp(diff)
-            log_vt = best_w + math.log(s_exp)
+            log_vt = cum_e + max_b + math_log(sum_exp)
             if not (log_vt < log_v):
                 dom_all = False
             l2_vt = log_vt / ln2
@@ -891,29 +945,37 @@ class GUMNormalizedVilleWakeGate:
                 self.wake_count += 1
                 wake_step = t
                 wake_ts_ns = tsi
-                map_k = ak[best_idx]
-                map_ts_ns = ats[best_idx]
+                map_k = best_k
+                map_ts_ns = best_ts
                 if stop_on_wake:
                     break
 
-        if wake_step is None and ak:
-            best_idx = max(range(len(ak)), key=lambda j: api[j] + am[j])
-            map_k = ak[best_idx]
-            map_ts_ns = ats[best_idx]
+        if wake_step is None and heap:
+            map_k = best_k
+            map_ts_ns = best_ts
 
         self.step_count = t
         self.log_s_full = log_s
         self.log_v_full = log_v
         self.dominance_always_held = dom_all
-        self._anchor_k = np.asarray(ak, dtype=np.int64)
-        self._anchor_ts_ns = np.asarray(ats, dtype=np.int64)
-        self._anchor_log_pi = np.asarray(api, dtype=np.float64)
-        self._anchor_log_m = np.asarray(am, dtype=np.float64)
-        if ak:
+        if heap:
+            heap_sorted = sorted(heap, key=lambda item: item[1])
+            self._anchor_k = np.asarray([item[1] for item in heap_sorted], dtype=np.int64)
+            self._anchor_ts_ns = np.asarray([item[2] for item in heap_sorted], dtype=np.int64)
+            self._anchor_log_pi = np.asarray([item[3] for item in heap_sorted], dtype=np.float64)
+            self._anchor_log_m = np.asarray(
+                [item[0] - item[3] + cum_e for item in heap_sorted],
+                dtype=np.float64,
+            )
             lw = self._anchor_log_pi + self._anchor_log_m
             mx = float(np.max(lw))
             self.log_v_tilde = mx + math.log(float(np.sum(np.exp(lw - mx))))
             self.log2_v_tilde = self.log_v_tilde / ln2
+        else:
+            self._anchor_k = np.empty(0, dtype=np.int64)
+            self._anchor_ts_ns = np.empty(0, dtype=np.int64)
+            self._anchor_log_pi = np.empty(0, dtype=np.float64)
+            self._anchor_log_m = np.empty(0, dtype=np.float64)
 
         return {
             "steps_processed": n if wake_step is None else (wake_step - (t - n) if False else len(ts_arr)),
@@ -927,7 +989,7 @@ class GUMNormalizedVilleWakeGate:
             "final_log2_v_tilde": round(self.log2_v_tilde, 6),
             "final_log2_v_full": round(self.log_v_full / ln2, 6),
             "dominance_v_tilde_lt_v_full": dom_all,
-            "active_anchors": len(ak),
+            "active_anchors": len(heap),
         }
 
 

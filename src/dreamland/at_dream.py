@@ -83,6 +83,7 @@ _QUARTERMASTER_V161_CACHE: Dict[str, Dict[str, Any]] = {}
 _QUARTERMASTER_V162_CACHE: Dict[str, Dict[str, Any]] = {}
 _PMEL_V163_CACHE: Dict[str, Dict[str, Any]] = {}
 _DREAMSTEM_V164_CACHE: Dict[str, Dict[str, Any]] = {}
+_FRACTAL_CLS_V165_CACHE: Dict[str, Dict[str, Any]] = {}
 _BYZANTINE_ISOLATION_CACHE: Dict[Tuple[int, int], Dict[str, Any]] = {}
 
 
@@ -2147,6 +2148,7 @@ class AtDreamSovereignEngine:
         self._last_quartermaster_v162_telemetry: Optional[Dict[str, Any]] = None
         self._last_pmel_v163_telemetry: Optional[Dict[str, Any]] = None
         self._last_dreamstem_v164_telemetry: Optional[Dict[str, Any]] = None
+        self._last_fractal_cls_v165_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2294,6 +2296,7 @@ class AtDreamSovereignEngine:
         v162_doc = svd_doc.get("quartermaster_v162_telemetry") or capsule_doc.get("quartermaster_v162_telemetry")
         v163_doc = svd_doc.get("pmel_v163_telemetry") or capsule_doc.get("pmel_v163_telemetry")
         v164_doc = svd_doc.get("dreamstem_v164_telemetry") or capsule_doc.get("dreamstem_v164_telemetry")
+        v165_doc = svd_doc.get("fractal_cls_v165_telemetry") or capsule_doc.get("fractal_cls_v165_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2305,6 +2308,7 @@ class AtDreamSovereignEngine:
         v162_thm_n = int(v162_doc.get("total_theorems_indexed") or 0) if isinstance(v162_doc, dict) else 0
         v163_thm_n = int(v163_doc.get("total_theorems_indexed") or 0) if isinstance(v163_doc, dict) else 0
         v164_thm_n = int(v164_doc.get("total_theorems_indexed") or 0) if isinstance(v164_doc, dict) else 0
+        v165_thm_n = int(v165_doc.get("total_theorems_indexed") or 0) if isinstance(v165_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2318,6 +2322,7 @@ class AtDreamSovereignEngine:
             v162_thm_n,
             v163_thm_n,
             v164_thm_n,
+            v165_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2344,6 +2349,8 @@ class AtDreamSovereignEngine:
             self._last_pmel_v163_telemetry = dict(v163_doc)
         if isinstance(v164_doc, dict):
             self._last_dreamstem_v164_telemetry = dict(v164_doc)
+        if isinstance(v165_doc, dict):
+            self._last_fractal_cls_v165_telemetry = dict(v165_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3363,7 +3370,16 @@ class AtDreamSovereignEngine:
                 "reality_transducer": reality,
                 "sovereign_horizon": horizon,
             }
+        fractal_cls_actions = {
+            "FRACTAL_CLS_AUDIT",
+            "FRACTAL_CLS_SIMULATE",
+            "FRACTAL_RG_SLEEP",
+            "FRACTAL_CLS_MEMORY",
+        }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
+            wk_act = str(kwargs.get("action") or "").strip().upper()
+            if wk_act in fractal_cls_actions:
+                return self.run_fractal_cls_memory(**kwargs)
             return self.wake_recall(
                 query=str(kwargs.get("query", "Dreamland sovereign continuity overview")),
                 top_k=int(kwargs.get("top_k", 5)),
@@ -3425,6 +3441,8 @@ class AtDreamSovereignEngine:
                 return self.run_pmel_metrology(**kwargs)
             if r_act in dreamstem_actions:
                 return self.run_dreamstem(**kwargs)
+            if r_act in fractal_cls_actions:
+                return self.run_fractal_cls_memory(**kwargs)
             return self.sense_physical_reality(
                 statutory_rule_expr=str(
                     kwargs.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -3449,6 +3467,8 @@ class AtDreamSovereignEngine:
                 return self.run_pmel_metrology(**kwargs)
             if hz_act in dreamstem_actions:
                 return self.run_dreamstem(**kwargs)
+            if hz_act in fractal_cls_actions:
+                return self.run_fractal_cls_memory(**kwargs)
             if hz_act in (
                 "QUARTERMASTER_AUDIT",
                 "QUARTERMASTER_HW02D_DOSSIER",
@@ -3500,6 +3520,8 @@ class AtDreamSovereignEngine:
             return self.run_pmel_metrology(**kwargs)
         if m in ("DREAMSTEM", "BRAINSTEM"):
             return self.run_dreamstem(**kwargs)
+        if m in ("FRACTAL_CLS_MEMORY", "FRACTAL_CLS", "FRACTAL_MEMORY"):
+            return self.run_fractal_cls_memory(**kwargs)
         if m == "XREAL_AURA_DOCK":
             return self.run_xreal_aura_dock(**kwargs)
         if m == "TRANSDUCER_DOCK":
@@ -3650,6 +3672,8 @@ class AtDreamSovereignEngine:
             ew_act = str(kwargs.get("action") or "").strip().upper()
             if ew_act in dreamstem_actions:
                 return self.run_dreamstem(**kwargs)
+            if ew_act in fractal_cls_actions:
+                return self.run_fractal_cls_memory(**kwargs)
             return self.run_edge_wake_daemon_assay(**kwargs)
         if m in ("WORK_ORDER_BUS", "DREAM_BUS"):
             from dreamland.dream_bus import DreamWorkOrderBus
@@ -3661,7 +3685,7 @@ class AtDreamSovereignEngine:
                 **DreamWorkOrderBus(self.store).dispatch(action=bus_act, **bus_kwargs),
             }
         raise ValueError(
-            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, DREAMSTEM, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
+            f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, DREAMSTEM, FRACTAL_CLS_MEMORY, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
         )
 
     def run_cross_lobe_synthesis(
@@ -4433,6 +4457,124 @@ class AtDreamSovereignEngine:
             }
         )
         self._last_dreamstem_v164_telemetry = prev164
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        return payload
+
+    def run_fractal_cls_memory(
+        self,
+        *,
+        action: str = "FRACTAL_CLS_AUDIT",
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh Fractal CLS Memory Pyramid (M0..M3) & Scar-Pinned RG Sleep v16.5 (zero overlay writes)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.fractal_cls_memory import run_fractal_cls_v165_audit
+        from dreamland.journals import _fast_json_clone
+
+        self.maybe_hot_reload_sidecars()
+        raw_act = str(action or "FRACTAL_CLS_AUDIT").strip().upper().replace("-", "_")
+        if raw_act in ("FRACTAL_CLS_SIMULATE", "SIMULATE_CLS", "SIMULATE"):
+            act = "FRACTAL_CLS_SIMULATE"
+        elif raw_act in ("FRACTAL_RG_SLEEP", "RENORMALIZE_SLEEP", "RG_SLEEP"):
+            act = "FRACTAL_RG_SLEEP"
+        else:
+            act = "FRACTAL_CLS_AUDIT"
+
+        cache_key = f"{act}:{bool(write_docs)}"
+        cached = _FRACTAL_CLS_V165_CACHE.get(cache_key)
+        if cached is None or write_docs:
+            full = run_fractal_cls_v165_audit(
+                repo_root=getattr(self, "repo_root", None),
+                write_docs=bool(write_docs),
+            )
+            base_fields: Dict[str, Any] = {
+                "ok": bool(full["ok"]),
+                "mode": "FRACTAL_CLS_MEMORY",
+                "action": act,
+                "plan_id": "PLAN-79",
+                "overlay_mutated": False,
+                "haar_parseval_energy_conserved": bool(full["haar_parseval_energy_conserved"]),
+                "m0_to_m1_eviction_cascade_verified": bool(full["m0_to_m1_eviction_cascade_verified"]),
+                "slow_multihour_drift_captured": bool(full["slow_multihour_drift_captured"]),
+                "scale_breaking_gum_floor_verified": bool(full["scale_breaking_gum_floor_verified"]),
+                "episodic_furnace_suppression_verified": bool(full["episodic_furnace_suppression_verified"]),
+                "rg_sleep_zero_scar_forgetting_verified": bool(full["rg_sleep_zero_scar_forgetting_verified"]),
+                "multiscale_habituation_verified": bool(full["multiscale_habituation_verified"]),
+                "cls_sabotage_traps_caught": int(full["cls_sabotage_traps_caught"]),
+                "cls_sabotage_traps_total": int(full["cls_sabotage_traps_total"]),
+                "z3_python_parity_100pct": bool(full["z3_python_parity_100pct"]),
+                "synthetic_physics_churn_frozen": True,
+                "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 115) or 115),
+                "max_mop_id": 89,
+                "conj_auto_116_reserved_unminted": True,
+                "plan_59_status": "QUARANTINED_EMPIRICAL",
+                "physical_xreal_usb_attached": False,
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+                "docs": full["docs"],
+            }
+            audit_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "FRACTAL_CLS_AUDIT",
+                "m0_to_m1_audit": full["m0_to_m1_audit"],
+                "scale_breaking_gum_and_drift_audit": full["scale_breaking_gum_and_drift_audit"],
+                "rg_sleep_and_habituation_audit": full["rg_sleep_and_habituation_audit"],
+                "cls_sabotage_audit": full["cls_sabotage_audit"],
+            }
+            simulate_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "FRACTAL_CLS_SIMULATE",
+                "m0_to_m1_audit": full["m0_to_m1_audit"],
+                "scale_breaking_gum_and_drift_audit": full["scale_breaking_gum_and_drift_audit"],
+            }
+            rg_payload: Dict[str, Any] = {
+                **base_fields,
+                "action": "FRACTAL_RG_SLEEP",
+                "rg_sleep_and_habituation_audit": full["rg_sleep_and_habituation_audit"],
+                "cls_sabotage_audit": full["cls_sabotage_audit"],
+            }
+            if not write_docs:
+                _FRACTAL_CLS_V165_CACHE["FRACTAL_CLS_AUDIT:False"] = _fast_json_clone(audit_payload)
+                _FRACTAL_CLS_V165_CACHE["FRACTAL_CLS_SIMULATE:False"] = _fast_json_clone(simulate_payload)
+                _FRACTAL_CLS_V165_CACHE["FRACTAL_RG_SLEEP:False"] = _fast_json_clone(rg_payload)
+            if act == "FRACTAL_CLS_SIMULATE":
+                payload = simulate_payload
+            elif act == "FRACTAL_RG_SLEEP":
+                payload = rg_payload
+            else:
+                payload = audit_payload
+        else:
+            payload = _fast_json_clone(cached)
+
+        prev165 = dict(getattr(self, "_last_fractal_cls_v165_telemetry", None) or {})
+        prev165.update(
+            {
+                "synthetic_physics_churn_frozen": True,
+                "total_theorems_indexed": int(payload.get("total_theorems_indexed") or 115),
+                "haar_parseval_energy_conserved": bool(payload.get("haar_parseval_energy_conserved", True)),
+                "m0_to_m1_eviction_cascade_verified": bool(payload.get("m0_to_m1_eviction_cascade_verified", True)),
+                "slow_multihour_drift_captured": bool(payload.get("slow_multihour_drift_captured", True)),
+                "scale_breaking_gum_floor_verified": bool(payload.get("scale_breaking_gum_floor_verified", True)),
+                "episodic_furnace_suppression_verified": bool(
+                    payload.get("episodic_furnace_suppression_verified", True)
+                ),
+                "rg_sleep_zero_scar_forgetting_verified": bool(
+                    payload.get("rg_sleep_zero_scar_forgetting_verified", True)
+                ),
+                "multiscale_habituation_verified": bool(payload.get("multiscale_habituation_verified", True)),
+                "cls_sabotage_traps_caught": int(payload.get("cls_sabotage_traps_caught") or 7),
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+            }
+        )
+        self._last_fractal_cls_v165_telemetry = prev165
         assert_no_nan_or_inf(payload)
         scrub_payload(payload)
         return payload

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "16.4.0"
-description = "Project Dreamland v16.4.0 — Autonomous Sovereign Cognitive Engine, DreamStem Two-Tier Metabolic Nervous System (30s Causal Ring, GUM-Ville Wake Gate, Z3 Q16.16 Habituation Downlink), PMEL ISO GUM & Z3 2P0X1 Interlock, Quartermaster v1.1 Air-Gapped Bench Cart Agent, Embodied Multi-Modal Bridge & Scale-to-Zero @Dream MCP Cortex"
+version = "16.5.0"
+description = "Project Dreamland v16.5.0 — Autonomous Sovereign Cognitive Engine, Fractal CLS Memory Pyramid (M0..M3 36.4h Haar Cascade, Scale-Breaking GUM Floor, Scar-Pinned RG Sleep), DreamStem Two-Tier Metabolic Nervous System, PMEL ISO GUM & Z3 2P0X1 Interlock, Quartermaster v1.1 Air-Gapped Bench Cart Agent & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0,<1.0.0",

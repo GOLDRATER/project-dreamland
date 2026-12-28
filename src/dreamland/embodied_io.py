@@ -203,6 +203,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_V9_TO_V160_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V163_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V164_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "scripts/unbox_xreal_dock.sh",
     ):
         p = root / rel
@@ -213,6 +214,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/quartermaster",
         "docs/dreamland/pmel",
         "docs/dreamland/dreamstem",
+        "docs/dreamland/memory",
         "firmware/include",
         "firmware/uno_r4_dreamland_node",
         "firmware/rp2350_tetra_pdm_bridge",
@@ -454,9 +456,14 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V160_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V163_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V164_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
         "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md",
         "docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md",
+        "docs/dreamland/dreamstem/DREAMSTEM_METABOLIC_ARCHITECTURE.md",
+        "docs/dreamland/dreamstem/DRP_STEM_V1_MCU_DOWNLINK_SPEC.md",
+        "docs/dreamland/memory/FRACTAL_CLS_MEMORY_ARCHITECTURE.md",
         "hardware/gerbers/dreamland_drp_hil_carrier_revA_gerbers.zip",
         "hardware/stl/hw03_pendulum_sled.stl",
         "hardware/stl/hw02d_tetra_4plus1_mic_spider.stl",
@@ -485,9 +492,13 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V160_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V163_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V164_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",
+        "docs/dreamland/dreamstem/",
+        "docs/dreamland/memory/",
     )
     forbidden_pkg = "gra_" + "ops_mcp"
     scanned_count = 0

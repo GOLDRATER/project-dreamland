@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `224` · **Merkle Head:** `3745effe9a4fd611`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `225` · **Merkle Head:** `5404195a313e221f`
 
 ---
 
@@ -2467,5 +2467,16 @@ Certified 3-rig ISO/JCGM 100:2008 GUM budgets (`docs/dreamland/pmel/BENCH_GUM_UN
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"causal_ring_30s_horizon_verified":true,"emi_glitch_immunity_verified":true,"enr_zero_leakage_verified":true,"gum_ville_wake_gate_verified":true,"habituation_sabotage_traps_caught":7,"heteroscedastic_gum_immunity_verified":true,"human_fiduciary_signoff_required":true,"plan_id":"PLAN-78_DREAMSTEM_TILE4_CAUSAL_RING_GUM_VILLE_AND_Z3_HABITUATION_V164","plan_status":"PROPOSED","selective_habituation_non_deafness_verified":true,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"top_down_habituation_downlink_verified":true,"wo_id":"WO-DRM-018-DREAMSTEM-CAUSAL-RING-VILLE-HABITUATION-V164","zero_future_lookahead_verified":true}`
 
 Certified Tile-4 metabolic architecture (`docs/dreamland/dreamstem/DREAMSTEM_METABOLIC_ARCHITECTURE.md`), `DRP-STEM/1.0` `60`-byte naturally aligned `Q16.16` `CRC-16-CCITT` MCU downlink specification (`docs/dreamland/dreamstem/DRP_STEM_V1_MCU_DOWNLINK_SPEC.md`, `firmware/include/drp_stem_v1.h`), 30-second multi-rate `PreTriggerCausalRingBuffer` (`< 8 MiB` RAM, zero future lookahead), `GUMNormalizedVilleWakeGate`, and `Z3HabituationSafetyGate` (`7/7` traps blocked, 4-epoch Selective Habituation Without Sensory Deafness verified). Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
+
+---
+
+### `JRN-0601` — PROPOSED — PLAN-79: Fractal CLS Memory Pyramid (M0..M3), Scale-Breaking GUM Floor & Scar-Pinned RG Sleep (0.00 USD Executed)
+
+- **Cycle:** `CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `601`
+- **Valid Time:** `2026-12-28T00:21:13Z` | **Tx Time:** `2026-12-28T00:21:13Z`
+- **Merkle Link:** `ffec81942528` → `c595fad75c3a`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"cls_sabotage_traps_caught":7,"enr_zero_leakage_verified":true,"episodic_furnace_suppression_verified":true,"haar_parseval_energy_conserved":true,"human_fiduciary_signoff_required":true,"m0_to_m1_eviction_cascade_verified":true,"multiscale_habituation_verified":true,"plan_id":"PLAN-79_FRACTAL_CLS_MEMORY_PYRAMID_AND_RENORMALIZATION_SLEEP_V165","plan_status":"PROPOSED","rg_sleep_zero_scar_forgetting_verified":true,"scale_breaking_gum_floor_verified":true,"slow_multihour_drift_captured":true,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-019-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION-V165"}`
+
+Certified four-tier Fractal Complementary Learning System (`docs/dreamland/memory/FRACTAL_CLS_MEMORY_ARCHITECTURE.md`): inline `M0 -> M1` eviction from `PreTriggerCausalRingBuffer` into `12`-scale `36.41h` orthonormal `FractalHaarCascade` (`56040 B < 256 KiB` RAM, `0` background threads, Parseval rel_err `1.27e-15`), scale-breaking ISO GUM variance floor inside convex `MultiScaleFractalVilleGate` (`>= 99%` stationary `M2` write suppression, slow multi-hour drift capture), scar-pinned `M3` `RenormalizationSleepConsolidator` (`min_scar_cosine_retention >= 0.999999`, `core_subspace_leakage_fro < 1e-12`, `rank_compression_ratio >= 0.50`), `12`-scale linear `Q16.16` habituation, and `Z3FractalMemorySafetyGate` (`7/7` traps caught). Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
 
 ---

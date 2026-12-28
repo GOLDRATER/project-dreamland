@@ -35,6 +35,7 @@ _V2_SUBCOMMANDS = frozenset(
         "quartermaster",
         "pmel",
         "dreamstem",
+        "fractal-memory",
     }
 )
 
@@ -1999,6 +2000,25 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_ds.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_ds.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_ds.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_fm = subs.add_parser(
+        "fractal-memory",
+        help="Run Fractal CLS Memory Pyramid (M0..M3), Scale-Breaking GUM Floor & Scar-Pinned RG Sleep v16.5",
+    )
+    p_fm.add_argument(
+        "--action",
+        choices=["audit", "simulate-cls", "renormalize-sleep"],
+        default="audit",
+        help="Fractal CLS memory action to execute",
+    )
+    p_fm.add_argument(
+        "--write-docs",
+        action="store_true",
+        help="Write Fractal CLS architecture doc to docs/dreamland/memory/",
+    )
+    p_fm.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_fm.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_fm.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3581,6 +3601,74 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_ds.get("ok") else 1
+
+    if args.command == "fractal-memory":
+        from dreamland.fractal_cls_memory import (
+            Z3FractalMemorySafetyGate,
+            run_fractal_cls_v165_audit,
+            run_rg_sleep_and_multiscale_habituation_assay,
+            run_scale_breaking_gum_and_slow_drift_assays,
+            verify_m0_to_m1_eviction_and_parseval,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        fm_act = str(args.action or "audit").strip().lower()
+        if fm_act == "simulate-cls":
+            m0m1 = verify_m0_to_m1_eviction_and_parseval()
+            gum_d = run_scale_breaking_gum_and_slow_drift_assays()
+            res_fm: dict[str, Any] = {
+                "ok": bool(
+                    m0m1["haar_parseval_energy_conserved"]
+                    and m0m1["m0_to_m1_eviction_cascade_verified"]
+                    and gum_d["slow_multihour_drift_captured"]
+                    and gum_d["scale_breaking_gum_floor_verified"]
+                    and gum_d["episodic_furnace_suppression_verified"]
+                ),
+                "action": "simulate-cls",
+                "haar_parseval_energy_conserved": bool(m0m1["haar_parseval_energy_conserved"]),
+                "m0_to_m1_eviction_cascade_verified": bool(m0m1["m0_to_m1_eviction_cascade_verified"]),
+                "slow_multihour_drift_captured": bool(gum_d["slow_multihour_drift_captured"]),
+                "scale_breaking_gum_floor_verified": bool(gum_d["scale_breaking_gum_floor_verified"]),
+                "episodic_furnace_suppression_verified": bool(gum_d["episodic_furnace_suppression_verified"]),
+                "actual_spend_executed_usd": 0.0,
+                "m0_to_m1_audit": m0m1,
+                "scale_breaking_gum_and_drift_audit": gum_d,
+            }
+        elif fm_act == "renormalize-sleep":
+            rg_hab = run_rg_sleep_and_multiscale_habituation_assay()
+            sab = Z3FractalMemorySafetyGate().run_cls_sabotage_suite()
+            res_fm = {
+                "ok": bool(rg_hab["ok"] and sab["ok"]),
+                "action": "renormalize-sleep",
+                "rg_sleep_zero_scar_forgetting_verified": bool(rg_hab["rg_sleep_zero_scar_forgetting_verified"]),
+                "multiscale_habituation_verified": bool(rg_hab["multiscale_habituation_verified"]),
+                "cls_sabotage_traps_caught": int(sab["cls_sabotage_traps_caught"]),
+                "cls_sabotage_traps_total": int(sab["cls_sabotage_traps_total"]),
+                "z3_python_parity_100pct": bool(sab["z3_python_parity_100pct"]),
+                "actual_spend_executed_usd": 0.0,
+                "rg_sleep_and_habituation_audit": rg_hab,
+                "cls_sabotage_audit": sab,
+            }
+        else:
+            res_fm = run_fractal_cls_v165_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_fm["action"] = "audit"
+        rendered = json.dumps(res_fm, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND FRACTAL CLS v16.5 | action={fm_act} | ok={res_fm.get('ok')} "
+                f"| parseval={res_fm.get('haar_parseval_energy_conserved')} "
+                f"| gum_floor={res_fm.get('scale_breaking_gum_floor_verified')} "
+                f"| rg_sleep={res_fm.get('rg_sleep_zero_scar_forgetting_verified')} "
+                f"| traps={res_fm.get('cls_sabotage_traps_caught')}"
+            )
+            print("=" * 96)
+        return 0 if res_fm.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

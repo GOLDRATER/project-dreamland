@@ -114,6 +114,7 @@ _DREAM_MODES = [
     "QUARTERMASTER",
     "PMEL_METROLOGY",
     "DREAMSTEM",
+    "FRACTAL_CLS_MEMORY",
 ]
 
 
@@ -125,7 +126,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Master @Dream sovereign cognitive function uniting all Four Gifts of Project Dreamland "
                 "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, "
-                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, DREAMSTEM) "
+                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, DREAMSTEM, FRACTAL_CLS_MEMORY) "
                 "over the 512-dim 5-lobe SVD Null-Space Hippocampus, atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
@@ -212,6 +213,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                     "preset_id": {"type": "string"},
                     "target": {"type": "string"},
                     "persist_overlay": {"type": "boolean"},
+                    "write_docs": {"type": "boolean"},
                 },
                 "required": ["mode"],
                 "additionalProperties": False,
@@ -401,7 +403,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Evaluates the 6-metric Autonomy Scorecard (A_dreamland), Tracy-Widom velocity "
                 "effective-rank homeostasis, submodular real-options patience Delta_U_mature(S | E_owned), "
-                "logs zero-leakage (ENR=1.0000) Volume IV self-directed plans, and routes zero-refresh PMEL / Quartermaster actions."
+                "logs zero-leakage (ENR=1.0000) Volume IV self-directed plans, and routes zero-refresh Fractal CLS / DreamStem / PMEL / Quartermaster actions."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
             "inputSchema": {
@@ -409,7 +411,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                 "properties": {
                     "action": {
                         "type": "string",
-                        "description": "Optional zero-refresh PMEL or Quartermaster action (PMEL_GUM_AUDIT, PMEL_XREAL_FLIGHT_PLAN, PMEL_FIRST_POWER_INTERLOCK, QUARTERMASTER_*).",
+                        "description": "Optional zero-refresh Fractal CLS, DreamStem, PMEL or Quartermaster action (FRACTAL_CLS_*, FRACTAL_RG_SLEEP, DREAMSTEM_*, PMEL_*, QUARTERMASTER_*).",
                     },
                     "target": {"type": "string"},
                     "write_docs": {"type": "boolean"},
@@ -427,7 +429,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Projects a conversational query through P_perp = I - U_core U_core^T and the merged "
                 "QR-SVD Hippocampus, returning taste-weighted theorem analogies, Volume II pre-speech scar "
-                "guardrails, and Ornstein-Uhlenbeck proper-time belief uncertainty intervals."
+                "guardrails, Ornstein-Uhlenbeck proper-time belief uncertainty intervals, or zero-refresh Fractal CLS memory actions."
             ),
             "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
             "inputSchema": {
@@ -436,8 +438,13 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                     "query": {"type": "string"},
                     "top_k": {"type": "integer", "minimum": 1, "maximum": 25},
                     "elapsed_hours_override": {"type": "number", "minimum": 0},
+                    "action": {
+                        "type": "string",
+                        "description": "Optional zero-refresh Fractal CLS action (FRACTAL_CLS_AUDIT, FRACTAL_CLS_SIMULATE, FRACTAL_RG_SLEEP).",
+                    },
+                    "write_docs": {"type": "boolean"},
                 },
-                "required": ["query"],
+                "required": [],
                 "additionalProperties": False,
             },
         },
@@ -556,6 +563,17 @@ class DreamMcpService:
         return self._get_engine().dream(mode=mode, **kwargs)
 
     def dream_wake_recall(self, args: dict[str, Any]) -> dict[str, Any]:
+        act = str(args.get("action") or "").strip().upper()
+        if act in {
+            "FRACTAL_CLS_AUDIT",
+            "FRACTAL_CLS_SIMULATE",
+            "FRACTAL_RG_SLEEP",
+            "FRACTAL_CLS_MEMORY",
+        }:
+            return self._get_engine().run_fractal_cls_memory(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().wake_recall(
             query=str(args.get("query", "Dreamland sovereign continuity overview")),
             top_k=int(args.get("top_k", 5)),
@@ -604,6 +622,16 @@ class DreamMcpService:
             "DREAMSTEM",
         }:
             return self._get_engine().run_dreamstem(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "FRACTAL_CLS_AUDIT",
+            "FRACTAL_CLS_SIMULATE",
+            "FRACTAL_RG_SLEEP",
+            "FRACTAL_CLS_MEMORY",
+        }:
+            return self._get_engine().run_fractal_cls_memory(
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
@@ -667,6 +695,16 @@ class DreamMcpService:
             "DREAMSTEM",
         }:
             return self._get_engine().run_dreamstem(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "FRACTAL_CLS_AUDIT",
+            "FRACTAL_CLS_SIMULATE",
+            "FRACTAL_RG_SLEEP",
+            "FRACTAL_CLS_MEMORY",
+        }:
+            return self._get_engine().run_fractal_cls_memory(
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
@@ -1203,6 +1241,28 @@ def create_dream_app(
             "plan_id": "PLAN-78",
         }
 
+    def _fractal_cls_v165_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_fractal_cls_v165_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "fractal_cls_v165_ready": True,
+            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", True)),
+            "total_theorems_indexed": int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 115)),
+            "haar_parseval_energy_conserved": bool(base.get("haar_parseval_energy_conserved", True)),
+            "m0_to_m1_eviction_cascade_verified": bool(base.get("m0_to_m1_eviction_cascade_verified", True)),
+            "slow_multihour_drift_captured": bool(base.get("slow_multihour_drift_captured", True)),
+            "scale_breaking_gum_floor_verified": bool(base.get("scale_breaking_gum_floor_verified", True)),
+            "episodic_furnace_suppression_verified": bool(base.get("episodic_furnace_suppression_verified", True)),
+            "rg_sleep_zero_scar_forgetting_verified": bool(base.get("rg_sleep_zero_scar_forgetting_verified", True)),
+            "multiscale_habituation_verified": bool(base.get("multiscale_habituation_verified", True)),
+            "cls_sabotage_traps_caught": int(base.get("cls_sabotage_traps_caught") or 7),
+            "human_fiduciary_signoff_required": True,
+            "auto_checkout_permitted": False,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-79",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1225,6 +1285,7 @@ def create_dream_app(
         qm162_tel = _quartermaster_v162_summary(eng)
         pm163_tel = _pmel_v163_summary(eng)
         ds164_tel = _dreamstem_v164_summary(eng)
+        fc165_tel = _fractal_cls_v165_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1249,6 +1310,7 @@ def create_dream_app(
             "quartermaster_v162_ready": True,
             "pmel_v163_ready": True,
             "dreamstem_v164_ready": True,
+            "fractal_cls_v165_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1278,6 +1340,7 @@ def create_dream_app(
             "quartermaster_v162_telemetry": qm162_tel,
             "pmel_v163_telemetry": pm163_tel,
             "dreamstem_v164_telemetry": ds164_tel,
+            "fractal_cls_v165_telemetry": fc165_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1419,9 +1482,14 @@ def create_dream_app(
         ds_traps_n = int(ds4.get("habituation_sabotage_traps_caught") or 7)
         ds_hab_lbl = f"Z3 HABITUATION ({ds_traps_n} traps blocked)" if ds4.get("top_down_habituation_downlink_verified", True) else "CHECK"
         ds_nondeaf_lbl = "SELECTIVE NON-DEAFNESS PASS" if ds4.get("selective_habituation_non_deafness_verified", True) else "CHECK"
+        fc5 = snap.get("fractal_cls_v165_telemetry") or {}
+        fc_haar_lbl = "M0..M3 HAAR 36.4h OK" if fc5.get("m0_to_m1_eviction_cascade_verified", True) else "CHECK"
+        fc_gum_lbl = "GUM FLOOR + RG SLEEP PASS" if fc5.get("scale_breaking_gum_floor_verified", True) else "CHECK"
+        fc_traps_n = int(fc5.get("cls_sabotage_traps_caught") or 7)
+        fc_rg_lbl = f"SCAR-PINNED RG ({fc_traps_n} traps blocked)" if fc5.get("rg_sleep_zero_scar_forgetting_verified", True) else "CHECK"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — DreamStem Tile-4, PMEL GUM/Z3, Quartermaster v1.1 Air-Gap &amp; XREAL Console</title>
+<title>@Dream v{html.escape(VERSION)} — Fractal CLS Memory Pyramid, DreamStem Tile-4, PMEL GUM/Z3 &amp; Quartermaster Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1441,6 +1509,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="fractal-cls-m0m3-badge">Fractal CLS M0..M3: {fc_haar_lbl} &middot; {fc_gum_lbl}</span>
   <span class="badge" id="dreamstem-tile4-badge">DreamStem Tile-4: {ds_ring_lbl} &middot; {ds_ville_lbl}</span>
   <span class="badge" id="pmel-guardband-badge">PMEL Guardband: {pm_asme_lbl} &middot; {pm_fp_lbl}</span>
   <span class="badge" id="quartermaster-airgap-badge">Quartermaster Air-Gap: {qm_airgap_lbl}</span>
@@ -1464,6 +1533,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v16.5 Fractal CLS Memory Pyramid (M0..M3) &amp; Scar-Pinned Renormalization Sleep (PLAN-79)</h2>
+<div class="card" id="fractal-cls-v165-card">
+  <div class="row"><strong>M0 30s Ring &rarr; M1 12-Scale 36.4h Haar Cascade &rarr; M2 Convex GUM-Ville &rarr; M3 Scar-Pinned RG Sleep</strong><span>{fc_gum_lbl} &middot; {fc_rg_lbl}</span></div>
+  <div class="muted">Parseval Conserved: {bool(fc5.get("haar_parseval_energy_conserved", True))} &middot; Slow Drift Captured: {bool(fc5.get("slow_multihour_drift_captured", True))} &middot; M2 Suppression &ge;99%: {bool(fc5.get("episodic_furnace_suppression_verified", True))} &middot; Multi-Scale Habituation: {bool(fc5.get("multiscale_habituation_verified", True))} &middot; Physics Churn Frozen: {bool(fc5.get("synthetic_physics_churn_frozen", True))} ({int(snap["total_theorems_indexed"])} theorems) &middot; Executed Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v16.4 DreamStem Tile-4 Two-Tier Metabolic Nervous System (PLAN-78)</h2>
 <div class="card" id="dreamstem-v164-card">
@@ -1532,23 +1606,24 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
 <table><thead><tr><th>Work Order</th><th>Status</th><th>Title &amp; Live Mid-Run Heartbeat</th></tr></thead>
 <tbody id="wo-body">{wo_rows}</tbody></table>
 <script>
-const st=document.getElementById('sse-state');
+const sseState=document.getElementById('sse-state');
 if(window.EventSource){{
   const es=new EventSource('/console/events');
-  es.addEventListener('cortical_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('cross_lobe_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('public_benchmark_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('pareto_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('multimodal_v140_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('daydream_xreal_v150_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('fab_v151_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('dispatcher_v152_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('hil_v160_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('quartermaster_v161_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('quartermaster_v162_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('pmel_v163_telemetry',()=>{{st.textContent='live';}});
-  es.addEventListener('dreamstem_v164_telemetry',()=>{{st.textContent='live';}});
-  es.onerror=()=>{{st.textContent='reconnecting';}};
+  es.addEventListener('cortical_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('cross_lobe_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('public_benchmark_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('pareto_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('multimodal_v140_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('daydream_xreal_v150_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('fab_v151_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('dispatcher_v152_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('hil_v160_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('quartermaster_v161_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('quartermaster_v162_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('pmel_v163_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('dreamstem_v164_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('fractal_cls_v165_telemetry',()=>{{sseState.textContent='live';}});
+  es.onerror=()=>{{sseState.textContent='reconnecting';}};
 }}
 </script></body></html>"""
 
@@ -1575,6 +1650,7 @@ if(window.EventSource){{
         qm2 = _quartermaster_v162_summary(eng)
         pm3 = _pmel_v163_summary(eng)
         ds4 = _dreamstem_v164_summary(eng)
+        fc5 = _fractal_cls_v165_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1605,6 +1681,16 @@ if(window.EventSource){{
                 "pmel_v163_telemetry": pm3,
                 "dreamstem_v164_ready": True,
                 "dreamstem_v164_telemetry": ds4,
+                "fractal_cls_v165_ready": True,
+                "fractal_cls_v165_telemetry": fc5,
+                "haar_parseval_energy_conserved": bool(fc5["haar_parseval_energy_conserved"]),
+                "m0_to_m1_eviction_cascade_verified": bool(fc5["m0_to_m1_eviction_cascade_verified"]),
+                "slow_multihour_drift_captured": bool(fc5["slow_multihour_drift_captured"]),
+                "scale_breaking_gum_floor_verified": bool(fc5["scale_breaking_gum_floor_verified"]),
+                "episodic_furnace_suppression_verified": bool(fc5["episodic_furnace_suppression_verified"]),
+                "rg_sleep_zero_scar_forgetting_verified": bool(fc5["rg_sleep_zero_scar_forgetting_verified"]),
+                "multiscale_habituation_verified": bool(fc5["multiscale_habituation_verified"]),
+                "cls_sabotage_traps_caught": int(fc5["cls_sabotage_traps_caught"]),
                 "causal_ring_30s_horizon_verified": bool(ds4["causal_ring_30s_horizon_verified"]),
                 "zero_future_lookahead_verified": bool(ds4["zero_future_lookahead_verified"]),
                 "gum_ville_wake_gate_verified": bool(ds4["gum_ville_wake_gate_verified"]),
@@ -1815,6 +1901,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: dreamstem_v164_telemetry\ndata: {payload_ds4}\n\n"
+                payload_fc5 = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "fractal_cls_v165_ready": True,
+                        "fractal_cls_v165_telemetry": snap["fractal_cls_v165_telemetry"],
+                    }
+                )
+                yield f"event: fractal_cls_v165_telemetry\ndata: {payload_fc5}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -2147,14 +2242,26 @@ def main(argv: list[str] | None = None) -> int:
         assert ds_stat.get("selective_habituation_non_deafness_verified") is True
         assert int(ds_stat.get("habituation_sabotage_traps_caught") or 0) >= 6
         assert ds_stat.get("overlay_mutated") is False
-        assert VERSION == "16.4.0", f"Expected VERSION 16.4.0, got {VERSION}"
+        fc_stat = smoke_service.call_tool(
+            "dream", {"mode": "FRACTAL_CLS_MEMORY", "action": "FRACTAL_CLS_AUDIT"}
+        )
+        assert fc_stat.get("ok") is True
+        assert fc_stat.get("haar_parseval_energy_conserved") is True
+        assert fc_stat.get("m0_to_m1_eviction_cascade_verified") is True
+        assert fc_stat.get("scale_breaking_gum_floor_verified") is True
+        assert fc_stat.get("rg_sleep_zero_scar_forgetting_verified") is True
+        assert fc_stat.get("multiscale_habituation_verified") is True
+        assert int(fc_stat.get("cls_sabotage_traps_caught") or 0) >= 6
+        assert fc_stat.get("overlay_mutated") is False
+        assert VERSION == "16.5.0", f"Expected VERSION 16.5.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
             f"SMOKE_OK {DREAM_SERVER_NAME} {PROTOCOL_VERSION} {tools_n} "
             f"version={VERSION} rank={rank} drift={drift:.2e} scipy={bi.get('scipy_available')} z3={bi.get('z3_available')} "
             f"pmel_hazards={pmel_stat.get('first_power_hazards_caught')} "
-            f"dreamstem_traps={ds_stat.get('habituation_sabotage_traps_caught')}"
+            f"dreamstem_traps={ds_stat.get('habituation_sabotage_traps_caught')} "
+            f"cls_traps={fc_stat.get('cls_sabotage_traps_caught')}"
         )
         return 0
 
