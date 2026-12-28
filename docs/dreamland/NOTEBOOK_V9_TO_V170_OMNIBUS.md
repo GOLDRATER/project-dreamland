@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v17.0.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v17.0.0`, journal span `JRN-0459..JRN-0612` (`154` Merkle-chained entries; total ledger `612`, head `c61058b2da080576`), theorem catalog `CONJ-AUTO-86..115` (`33` cataloged here; `118` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..80`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v17.0.0`, journal span `JRN-0459..JRN-0615` (`157` Merkle-chained entries; total ledger `615`, head `252473ac5b138224`), theorem catalog `CONJ-AUTO-86..115` (`33` cataloged here; `118` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..80`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v17.0.0`)
 
@@ -81,7 +81,7 @@
 | `CONJ-AUTO-118` | `nocturnal_v172:koopman_symplectic_polynomial_shear_invariant` | `((q + 1 * p * p) - 1 * p * p) ** 2 + 2 * p * p == q * q + 2 * p * p` |
 | `CONJ-AUTO-119` | `nocturnal_v172:dpp_rank1_schur_and_floored_variance_duality` | `((a * c - b * b) * (u_a * u_a + u_s * u_s)) / (u_a * u_a + u_s * u_s) == a * c - b * b` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0612`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0615`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -239,3 +239,6 @@
 | `JRN-0610` | `VOL-III_THEOREMS` | `CYCLE-V17.2.0-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS` | `2026-12-28T05:11:53Z` | Promoted CONJ-AUTO-117..119 (Order-2 Ville, Koopman Shear & DPP Schur) — CONJ-AUTO-116 Reserved | `531b6a2bfdfe` |
 | `JRN-0611` | `VOL-IV_HORIZON` | `CYCLE-V17.2.0-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS` | `2026-12-28T05:11:53Z` | PROPOSED — PLAN-82: Nocturnal Odyssey — Deep-Latent Z3 Distillation, Fermionic DPP-MCTS & 7-Guardrail Cartography | `d9606715544c` |
 | `JRN-0612` | `VOL-V_MEDITATIONS` | `CYCLE-V17.2.0-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS` | `2026-12-28T05:11:54Z` | Dreamland v17.2.0 Nocturnal Odyssey Seal — 118 Theorems / Rank 64 (CONJ-AUTO-116 Reserved) | `c61058b2da08` |
+| `JRN-0613` | `VOL-II_FAILURES` | `CYCLE-V17.2.1-SABOTEUR-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX` | `2026-12-28T07:33:15Z` | SCAR-EDGE-SABOTEUR-V1721 — Zero-IQR ADC, Year-2255 Clock Poison, Plateau Storm & Non-Idempotent Audit Scars | `b2bff53b5bc1` |
+| `JRN-0614` | `VOL-IV_HORIZON` | `CYCLE-V17.2.1-SABOTEUR-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX` | `2026-12-28T07:33:15Z` | PROPOSED — PLAN-83: Clean-Room Saboteur Edge-Wake Hardening & Idempotent Cloud Run Cortex Polish | `a7a22f28249c` |
+| `JRN-0615` | `VOL-V_MEDITATIONS` | `CYCLE-V17.2.1-SABOTEUR-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX` | `2026-12-28T07:33:15Z` | Dreamland v17.2.1 Saboteur Edge-Wake Hardening & Idempotent Cortex Seal — 118 Theorems / Rank 64 | `252473ac5b13` |

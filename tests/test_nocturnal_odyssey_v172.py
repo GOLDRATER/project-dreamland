@@ -65,7 +65,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v172_version_and_ten_sorted_dream_tools() -> None:
-    assert VERSION == "17.2.0"
+    assert VERSION == "17.2.1"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -262,7 +262,7 @@ def test_v172_http_health_console_sse_and_observatory() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "17.2.0"
+    assert hd["version"] == "17.2.1"
     assert hd["tool_count"] == 10
     assert hd["nocturnal_v172_ready"] is True
     assert hd["conj_auto_116_reserved_unminted"] is True
@@ -287,7 +287,7 @@ def test_v172_http_health_console_sse_and_observatory() -> None:
 
 
 def test_v172_capsule_roundtrip_verified() -> None:
-    res = verify_nocturnal_capsule_and_crucible_peer(REPO_ROOT)
+    res = verify_nocturnal_capsule_and_crucible_peer(REPO_ROOT, check_sibling_peer=False)
     assert res["ok"] is True
     assert res["oci_iroh_capsule_roundtrip_verified"] is True
     assert res["proof_blake3_digest"]

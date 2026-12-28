@@ -73,7 +73,7 @@ def _v151_shared_runtime():
 
 
 def test_v151_version_ten_tools_and_gemini_budget() -> None:
-    assert VERSION == "17.2.0"
+    assert VERSION == "17.2.1"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
@@ -274,7 +274,7 @@ def test_v151_mcp_fab_drc_mode_health_console_and_hermetic_tmp_cwd(
     assert r_dock["gerber_zip_drc_and_creepage_verified"] is True
 
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.0"
+    assert hd["version"] == "17.2.1"
     assert hd["fab_v151_ready"] is True
     assert hd["gerber_zip_drc_and_creepage_verified"] is True
     assert hd["stl_meshes_watertight_manifold_verified"] is True

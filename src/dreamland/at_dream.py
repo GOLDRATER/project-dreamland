@@ -2305,6 +2305,7 @@ class AtDreamSovereignEngine:
         v170_doc = svd_doc.get("mjx_pubsub_v170_telemetry") or capsule_doc.get("mjx_pubsub_v170_telemetry")
         v171_doc = svd_doc.get("bq_webgpu_v171_telemetry") or capsule_doc.get("bq_webgpu_v171_telemetry")
         v172_doc = svd_doc.get("nocturnal_v172_telemetry") or capsule_doc.get("nocturnal_v172_telemetry")
+        v1721_doc = svd_doc.get("edge_hardening_v1721_telemetry") or capsule_doc.get("edge_hardening_v1721_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2320,6 +2321,7 @@ class AtDreamSovereignEngine:
         v170_thm_n = int(v170_doc.get("total_theorems_indexed") or 0) if isinstance(v170_doc, dict) else 0
         v171_thm_n = int(v171_doc.get("total_theorems_indexed") or 0) if isinstance(v171_doc, dict) else 0
         v172_thm_n = int(v172_doc.get("total_theorems_indexed") or 0) if isinstance(v172_doc, dict) else 0
+        v1721_thm_n = int(v1721_doc.get("total_theorems_indexed") or 0) if isinstance(v1721_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2337,6 +2339,7 @@ class AtDreamSovereignEngine:
             v170_thm_n,
             v171_thm_n,
             v172_thm_n,
+            v1721_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2371,6 +2374,8 @@ class AtDreamSovereignEngine:
             self._last_bq_webgpu_v171_telemetry = dict(v171_doc)
         if isinstance(v172_doc, dict):
             self._last_nocturnal_v172_telemetry = dict(v172_doc)
+        if isinstance(v1721_doc, dict):
+            self._last_edge_hardening_v1721_telemetry = dict(v1721_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3403,12 +3408,19 @@ class AtDreamSovereignEngine:
             "MORNING_POSTCARD",
             "NOCTURNAL_ODYSSEY",
         }
+        edge_hardening_actions = {
+            "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
+            "EDGE_WAKE_HARDENING_AUDIT",
+            "EDGE_HARDENING_AUDIT",
+        }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
             if wk_act in fractal_cls_actions:
                 return self.run_fractal_cls_memory(**kwargs)
             if wk_act in nocturnal_actions:
                 return self.run_nocturnal_odyssey(**kwargs)
+            if wk_act in edge_hardening_actions:
+                return self.run_edge_wake_saboteur_hardening(**kwargs)
             return self.wake_recall(
                 query=str(kwargs.get("query", "Dreamland sovereign continuity overview")),
                 top_k=int(kwargs.get("top_k", 5)),
@@ -3508,6 +3520,8 @@ class AtDreamSovereignEngine:
                 return self.run_webgpu_observatory(**kwargs)
             if r_act in nocturnal_actions:
                 return self.run_nocturnal_odyssey(**kwargs)
+            if r_act in edge_hardening_actions:
+                return self.run_edge_wake_saboteur_hardening(**kwargs)
             return self.sense_physical_reality(
                 statutory_rule_expr=str(
                     kwargs.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -3546,6 +3560,8 @@ class AtDreamSovereignEngine:
                 return self.run_webgpu_observatory(**kwargs)
             if hz_act in nocturnal_actions:
                 return self.run_nocturnal_odyssey(**kwargs)
+            if hz_act in edge_hardening_actions:
+                return self.run_edge_wake_saboteur_hardening(**kwargs)
             if hz_act in (
                 "QUARTERMASTER_AUDIT",
                 "QUARTERMASTER_HW02D_DOSSIER",
@@ -3769,6 +3785,8 @@ class AtDreamSovereignEngine:
                 return self.run_dreamstem(**kwargs)
             if ew_act in fractal_cls_actions:
                 return self.run_fractal_cls_memory(**kwargs)
+            if ew_act in edge_hardening_actions:
+                return self.run_edge_wake_saboteur_hardening(**kwargs)
             return self.run_edge_wake_daemon_assay(**kwargs)
         if m in ("WORK_ORDER_BUS", "DREAM_BUS"):
             from dreamland.dream_bus import DreamWorkOrderBus
@@ -3996,6 +4014,66 @@ class AtDreamSovereignEngine:
         scrub_payload(out)
         return out
 
+    def run_edge_wake_saboteur_hardening(
+        self,
+        *,
+        action: str = "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
+        repo_root: Optional[str] = None,
+        force_uncached: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v17.2.1 Saboteur Edge-Wake Hardening, Mutant-Kill, and Idempotent Cortex audit."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.edge_wake_daemon import run_edge_wake_saboteur_hardening_audit
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        res = run_edge_wake_saboteur_hardening_audit(repo_root=root, force_uncached=bool(force_uncached))
+        out: Dict[str, Any] = {
+            **res,
+            "mode": "EDGE_WAKE_DAEMON",
+            "action": act,
+            "plan_id": "PLAN-83",
+            "overlay_mutated": False,
+            "synthetic_physics_churn_frozen": False,
+            "conj_auto_116_reserved_unminted": True,
+            "total_theorems_indexed": int(
+                max(int(getattr(self, "_hydrated_theorem_count", 118) or 118), int(res.get("total_theorems_indexed") or 118))
+            ),
+            "human_fiduciary_signoff_required": True,
+            "auto_checkout_permitted": False,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": 0,
+        }
+        prev721 = dict(getattr(self, "_last_edge_hardening_v1721_telemetry", None) or {})
+        prev721.update(
+            {
+                "edge_hardening_v1721_ready": True,
+                "synthetic_physics_churn_frozen": False,
+                "conj_auto_116_reserved_unminted": True,
+                "total_theorems_indexed": int(out["total_theorems_indexed"]),
+                "zero_iqr_quantized_crashes": int(out["zero_iqr_quantized_crashes"]),
+                "year2255_clock_poison_defeated": bool(out["year2255_clock_poison_defeated"]),
+                "plateau_shift_wakes_emitted": int(out["plateau_shift_wakes_emitted"]),
+                "nan_barrier_quarantined": bool(out["nan_barrier_quarantined"]),
+                "fenced_cas_and_taint_attacks_blocked": bool(out["fenced_cas_and_taint_attacks_blocked"]),
+                "edge_mutant_kill_ratio": float(out["edge_mutant_kill_ratio"]),
+                "net_retained_heap_bytes_10k": int(out["net_retained_heap_bytes_10k"]),
+                "vol2_entries_scanned": int(out["vol2_entries_scanned"]),
+                "readonly_audit_digest_idempotent": bool(out["readonly_audit_digest_idempotent"]),
+                "human_fiduciary_signoff_required": True,
+                "auto_checkout_permitted": False,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+            }
+        )
+        self._last_edge_hardening_v1721_telemetry = prev721
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
     def run_fab_drc_audit(
         self,
         *,
@@ -4041,6 +4119,7 @@ class AtDreamSovereignEngine:
         from dreamland.agy_dispatcher import (
             probe_agy_cli,
             probe_lab_peripherals,
+            refresh_workstation_git_head,
             verify_systemd_installer_on_disk,
         )
         from dreamland.dream_bus import DreamWorkOrderBus
@@ -4051,6 +4130,10 @@ class AtDreamSovereignEngine:
         agy_cli = probe_agy_cli()
         periph = probe_lab_peripherals()
         bus_status = DreamWorkOrderBus(self.store).status_summary()
+        ws_refreshed = refresh_workstation_git_head(bus_status.get("workstation_status"), repo_root=root)
+        if ws_refreshed is not None:
+            bus_status = dict(bus_status)
+            bus_status["workstation_status"] = ws_refreshed
         prev = dict(getattr(self, "_last_dispatcher_v152_telemetry", None) or {})
         prev.update(
             {
@@ -4058,7 +4141,7 @@ class AtDreamSovereignEngine:
                 "bus_status_surfaces_live_heartbeat": bool(bus_status.get("bus_status_surfaces_live_heartbeat", True)),
                 "in_progress_count": int(bus_status.get("in_progress_count") or 0),
                 "active_heartbeats_count": len(bus_status.get("active_heartbeats") or {}),
-                "workstation_status": bus_status.get("workstation_status"),
+                "workstation_status": ws_refreshed,
             }
         )
         self._last_dispatcher_v152_telemetry = prev
@@ -4070,7 +4153,7 @@ class AtDreamSovereignEngine:
             "agy_cli": agy_cli,
             "peripherals": periph,
             "bus_status": bus_status,
-            "workstation_status": bus_status.get("workstation_status"),
+            "workstation_status": ws_refreshed,
             "active_heartbeats": bus_status.get("active_heartbeats") or {},
             "bus_status_surfaces_live_heartbeat": bool(bus_status.get("bus_status_surfaces_live_heartbeat", True)),
             "idle_cloud_run_spend_usd": 0.0,
@@ -4362,8 +4445,8 @@ class AtDreamSovereignEngine:
                 "z3_python_parity_100pct": bool(full["z3_python_parity_100pct"]),
                 "first_power_hazards_caught": int(full["first_power_hazards_caught"]),
                 "first_power_hazards_total": int(full["first_power_hazards_total"]),
-                "synthetic_physics_churn_frozen": True,
-                "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 115) or 115),
+                "synthetic_physics_churn_frozen": False,
+                "total_theorems_indexed": max(118, int(getattr(self, "_hydrated_theorem_count", 118) or 118)),
                 "max_mop_id": 89,
                 "conj_auto_116_reserved_unminted": True,
                 "plan_59_status": "QUARANTINED_EMPIRICAL",
@@ -4411,8 +4494,9 @@ class AtDreamSovereignEngine:
         prev163 = dict(getattr(self, "_last_pmel_v163_telemetry", None) or {})
         prev163.update(
             {
-                "synthetic_physics_churn_frozen": True,
-                "total_theorems_indexed": int(payload.get("total_theorems_indexed") or 115),
+                "synthetic_physics_churn_frozen": False,
+                "total_theorems_indexed": max(118, int(payload.get("total_theorems_indexed") or 118)),
+                "conj_auto_116_reserved_unminted": True,
                 "iso_gum_uncertainty_engine_verified": bool(payload.get("iso_gum_uncertainty_engine_verified", True)),
                 "asme_guardband_abstention_verified": bool(payload.get("asme_guardband_abstention_verified", True)),
                 "xreal_day1_flight_plan_generated": bool(payload.get("xreal_day1_flight_plan_generated", True)),
@@ -4480,8 +4564,8 @@ class AtDreamSovereignEngine:
                 "habituation_sabotage_traps_total": int(full["habituation_sabotage_traps_total"]),
                 "z3_python_parity_100pct": bool(full["z3_python_parity_100pct"]),
                 "drp_stem_header_verified": bool(full["drp_stem_header_verified"]),
-                "synthetic_physics_churn_frozen": True,
-                "total_theorems_indexed": int(getattr(self, "_hydrated_theorem_count", 115) or 115),
+                "synthetic_physics_churn_frozen": False,
+                "total_theorems_indexed": max(118, int(getattr(self, "_hydrated_theorem_count", 118) or 118)),
                 "max_mop_id": 89,
                 "conj_auto_116_reserved_unminted": True,
                 "plan_59_status": "QUARANTINED_EMPIRICAL",
@@ -4535,8 +4619,9 @@ class AtDreamSovereignEngine:
         prev164 = dict(getattr(self, "_last_dreamstem_v164_telemetry", None) or {})
         prev164.update(
             {
-                "synthetic_physics_churn_frozen": True,
-                "total_theorems_indexed": int(payload.get("total_theorems_indexed") or 115),
+                "synthetic_physics_churn_frozen": False,
+                "total_theorems_indexed": max(118, int(payload.get("total_theorems_indexed") or 118)),
+                "conj_auto_116_reserved_unminted": True,
                 "causal_ring_30s_horizon_verified": bool(payload.get("causal_ring_30s_horizon_verified", True)),
                 "zero_future_lookahead_verified": bool(payload.get("zero_future_lookahead_verified", True)),
                 "gum_ville_wake_gate_verified": bool(payload.get("gum_ville_wake_gate_verified", True)),

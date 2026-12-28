@@ -3170,12 +3170,20 @@ def run_jrn0054_sabotage_suite(gate: Z3QuartermasterClosureGate | None = None) -
     }
 
 
+_QM_READONLY_CACHE: dict[tuple[str, str], dict[str, Any]] = {}
+
+
 def build_hw02d_5mic_closure_cart_dossier(
     *,
     write_artifacts: bool = False,
     repo_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Build, 8-gate Z3-certify, air-gap validate, and optionally persist the repaired HW-02D dossier."""
+    from dreamland.journals import _fast_json_clone
+
+    _ckey = ("hw02d", str(Path(repo_root).resolve()) if repo_root is not None else "")
+    if not write_artifacts and _ckey in _QM_READONLY_CACHE:
+        return _fast_json_clone(_QM_READONLY_CACHE[_ckey])
     ingestor = CatalogTaintIngestor()
     taint_audit = ingestor.verify_taint3_isolation()
 
@@ -3291,7 +3299,7 @@ def build_hw02d_5mic_closure_cart_dossier(
         md_path.write_text(md_text, encoding="utf-8")
         written_paths = [str(md_path), str(json_path)]
 
-    return {
+    _out = {
         "ok": True,
         "hw02d_closure_dossier_generated": True,
         "hw02d_l1_sku_crosswire_repaired": True,
@@ -3314,6 +3322,9 @@ def build_hw02d_5mic_closure_cart_dossier(
         "dossier": dossier_json,
         "markdown": md_text,
     }
+    if not write_artifacts:
+        _QM_READONLY_CACHE[_ckey] = _fast_json_clone(_out)
+    return _out
 
 
 def render_hw02d_closure_dossier_markdown(dossier: Mapping[str, Any]) -> str:
@@ -3445,6 +3456,11 @@ def build_hw03_pendulum_and_bench_supply_dossier(
     repo_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Build, 8-gate Z3-certify, air-gap validate, and optionally persist the HW-03 & 12V Bench Supply dossier."""
+    from dreamland.journals import _fast_json_clone
+
+    _ckey = ("hw03", str(Path(repo_root).resolve()) if repo_root is not None else "")
+    if not write_artifacts and _ckey in _QM_READONLY_CACHE:
+        return _fast_json_clone(_QM_READONLY_CACHE[_ckey])
     ingestor = CatalogTaintIngestor()
     taint_audit = ingestor.verify_taint3_isolation()
 
@@ -3565,7 +3581,7 @@ def build_hw03_pendulum_and_bench_supply_dossier(
         md_path.write_text(md_text, encoding="utf-8")
         written_paths = [str(md_path), str(json_path)]
 
-    return {
+    _out = {
         "ok": True,
         "hw03_pendulum_psu_dossier_generated": True,
         "owned_usbc_cables_deducted": True,
@@ -3583,6 +3599,9 @@ def build_hw03_pendulum_and_bench_supply_dossier(
         "dossier": dossier_json,
         "markdown": md_text,
     }
+    if not write_artifacts:
+        _QM_READONLY_CACHE[_ckey] = _fast_json_clone(_out)
+    return _out
 
 
 def render_hw03_closure_dossier_markdown(dossier: Mapping[str, Any]) -> str:
@@ -3692,6 +3711,11 @@ def build_master_consolidated_bench_cart(
     repo_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Merge repaired HW-02D + HW-03 into one deduplicated, 8-gate Z3-certified Master Bench Cart."""
+    from dreamland.journals import _fast_json_clone
+
+    _ckey = ("master", str(Path(repo_root).resolve()) if repo_root is not None else "")
+    if not write_artifacts and _ckey in _QM_READONLY_CACHE:
+        return _fast_json_clone(_QM_READONLY_CACHE[_ckey])
     ingestor = CatalogTaintIngestor()
     taint_audit = ingestor.verify_taint3_isolation()
     gate = Z3QuartermasterClosureGate(use_z3=True)
@@ -3833,7 +3857,7 @@ def build_master_consolidated_bench_cart(
         md_path.write_text(md_text, encoding="utf-8")
         written_paths = [str(md_path), str(json_path)]
 
-    return {
+    _out = {
         "ok": True,
         "master_consolidated_bench_cart_generated": True,
         "hw02d_l1_sku_crosswire_repaired": True,
@@ -3852,6 +3876,9 @@ def build_master_consolidated_bench_cart(
         "master_cart": master_json,
         "markdown": md_text,
     }
+    if not write_artifacts:
+        _QM_READONLY_CACHE[_ckey] = _fast_json_clone(_out)
+    return _out
 
 
 def render_master_consolidated_bench_cart_markdown(master: Mapping[str, Any]) -> str:
@@ -4052,6 +4079,11 @@ def run_quartermaster_v162_verification_suite(
     write_dossier: bool = False,
 ) -> dict[str, Any]:
     """Run the full deterministic Quartermaster v1.1 (v16.2) verification suite (Cloud Run safe)."""
+    from dreamland.journals import _fast_json_clone
+
+    _ckey = ("suite_v162", str(Path(repo_root).resolve()) if repo_root is not None else "")
+    if not write_dossier and _ckey in _QM_READONLY_CACHE:
+        return _fast_json_clone(_QM_READONLY_CACHE[_ckey])
     hw02d_out = build_hw02d_5mic_closure_cart_dossier(
         write_artifacts=write_dossier,
         repo_root=repo_root,
@@ -4092,7 +4124,7 @@ def run_quartermaster_v162_verification_suite(
         and checkout_blocked
         and unallowlisted_blocked
     )
-    return {
+    _out = {
         "ok": ok,
         "schema": QUARTERMASTER_V162_SCHEMA_VERSION,
         "synthetic_physics_churn_frozen": True,
@@ -4124,6 +4156,9 @@ def run_quartermaster_v162_verification_suite(
         "hw03_dossier": hw03_out["dossier"],
         "master_cart": master_out["master_cart"],
     }
+    if not write_dossier:
+        _QM_READONLY_CACHE[_ckey] = _fast_json_clone(_out)
+    return _out
 
 
 def run_quartermaster_v161_verification_suite(

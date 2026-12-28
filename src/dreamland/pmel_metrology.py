@@ -1940,6 +1940,24 @@ def render_pmel_safe_first_power_runbook_md(
 _PMEL_AUDIT_CACHE: dict[str, dict[str, Any]] = {}
 
 
+def _resolve_total_theorems_indexed(root: Path, *, floor: int = 118) -> int:
+    import json as _json
+
+    for cand in (
+        root / "docs" / "dreamland" / "sidecars" / "latest_capsule.json",
+        Path(__file__).resolve().parents[2] / "docs" / "dreamland" / "sidecars" / "latest_capsule.json",
+    ):
+        if cand.is_file():
+            try:
+                doc = _json.loads(cand.read_text(encoding="utf-8"))
+                n = int(doc.get("total_theorems_indexed") or 0)
+                if n >= floor:
+                    return n
+            except Exception:
+                pass
+    return int(floor)
+
+
 def run_pmel_v163_audit(
     repo_root: str | Path | None = None,
     *,
@@ -2002,8 +2020,8 @@ def run_pmel_v163_audit(
         "z3_python_parity_100pct": bool(interlock["z3_python_parity_100pct"]),
         "first_power_hazards_caught": int(interlock["first_power_hazards_caught"]),
         "first_power_hazards_total": int(interlock["first_power_hazards_total"]),
-        "synthetic_physics_churn_frozen": True,
-        "total_theorems_indexed": 115,
+        "synthetic_physics_churn_frozen": False,
+        "total_theorems_indexed": _resolve_total_theorems_indexed(root, floor=118),
         "max_mop_id": 89,
         "conj_auto_116_reserved_unminted": True,
         "plan_59_status": "QUARANTINED_EMPIRICAL",

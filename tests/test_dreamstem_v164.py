@@ -99,7 +99,7 @@ def _v164_emi_het_report():
 
 
 def test_v164_version_sorted_tools_and_gemini_line_bounds() -> None:
-    assert VERSION == "17.2.0"
+    assert VERSION == "17.2.1"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -414,7 +414,7 @@ def test_console_health_sse_tile4_badge_and_sidecar_plan78_continuity(
 ) -> None:
     _store, _svc, client = _v164_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.0"
+    assert hd["version"] == "17.2.1"
     assert hd["tool_count"] == 10
     assert hd["dreamstem_v164_ready"] is True
     assert hd["causal_ring_30s_horizon_verified"] is True
@@ -436,8 +436,9 @@ def test_console_health_sse_tile4_badge_and_sidecar_plan78_continuity(
     assert '"dreamstem_v164_ready":true' in sse_text
 
     ds_cap = readonly_repo_capsule.get("dreamstem_v164_telemetry") or {}
-    assert ds_cap.get("synthetic_physics_churn_frozen") is True
-    assert int(ds_cap.get("total_theorems_indexed", 0)) >= 115
+    assert ds_cap.get("synthetic_physics_churn_frozen") is False
+    assert int(ds_cap.get("total_theorems_indexed", 0)) >= 118
+    assert ds_cap.get("conj_auto_116_reserved_unminted", True) is True
     assert "CONJ-AUTO-116" not in (readonly_repo_capsule.get("theorem_taste_index") or {})
     assert int(readonly_repo_capsule.get("max_mop_id", 0)) == 89
     assert int(readonly_repo_capsule.get("max_plan_id", 0)) >= 78

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `170` · **Merkle Head:** `c61058b2da080576`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `171` · **Merkle Head:** `252473ac5b138224`
 
 ---
 
@@ -1909,5 +1909,16 @@ Logged v17.1.0 epistemic security & FinOps verification scar `RES-V171-UNBOUNDED
 - **Metadata:** `{"guardrail_boundaries_mapped_count":7,"meta_scar_classes_discovered":3,"neural_overfit_decoy_rejected":true,"scar_id":"RES-V172-DEEP-LATENT-OVERFIT-AND-GUARDRAIL-CARTOGRAPHY-TRAP","spurious_noise_laws_admitted":0,"unmined_tombstones":0,"wo_id":"WO-DRM-022-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS-V172"}`
 
 Logged v17.2.0 Nocturnal Odyssey epistemic scar `RES-V172-DEEP-LATENT-OVERFIT-AND-GUARDRAIL-CARTOGRAPHY-TRAP`: (1) Act I rejected `3` overfitted neural chaotic/ARMA noise decoys (`spurious_noise_laws_admitted=0`) while recovering exact Koopman shear-inverted energy invariants where raw degree-2 fits failed (`raw_deg2_rel_var=0.2134890332319288`). (2) Act II broadcast counterexample hyperplanes across `P=16` fermionic DPP branches (`pruned=5`, `saved=40`). (3) Act III mapped `7/7` constitutional guardrail cliff-edges (`0` breaches), catching the adversarial `n=521` prime mirage via Z3 and discovering `3` structural meta-scar equivalence classes across Volume II.
+
+---
+
+### `JRN-0613` — SCAR-EDGE-SABOTEUR-V1721 — Zero-IQR ADC, Year-2255 Clock Poison, Plateau Storm & Non-Idempotent Audit Scars
+
+- **Cycle:** `CYCLE-V17.2.1-SABOTEUR-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX` | **Volume:** `VOL-II_FAILURES` | **Seq:** `613`
+- **Valid Time:** `2026-12-28T07:33:15Z` | **Tx Time:** `2026-12-28T07:33:15Z`
+- **Merkle Link:** `c61058b2da08` → `b2bff53b5bc1`
+- **Metadata:** `{"edge_mutant_kill_ratio":1.0,"fenced_cas_and_taint_attacks_blocked":true,"nan_barrier_quarantined":true,"net_retained_heap_bytes_10k":0,"plateau_shift_wakes_emitted":1,"scar_id":"SCAR-EDGE-SABOTEUR-V1721","unmined_tombstones":0,"wo_id":"WO-DRM-023-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX-V1721","year2255_clock_poison_defeated":true,"zero_iqr_quantized_crashes":0}`
+
+Logged v17.2.1 edge-wake & Cloud Run resilience scar `SCAR-EDGE-SABOTEUR-V1721`: (1) Zero-IQR 12-bit quantized resting ADC streams crashed naive IQR denominators; hardened via ISO GUM Type-B quadrature floor `s_eff = sqrt((0.7413 * IQR)^2 + u_sys^2) >= u_sys > 0` (`zero_iqr_quantized_crashes=0`, `adc_false_wakes=0`). (2) Single-frame year-2255 forward clock poison evicted active 30s causal rings; defeated via default Two-Frame Temporal Corroboration (`> 4 * horizon_ns`) across all 4 DreamStem channels while allowing 2-frame corroborated multi-hour gaps. (3) Sustained 250-tick plateau storms flooded edge POSTs and heap growth; bounded via pre-allocated `64x193` `array('q')` circular log-histogram slab (`net_retained_heap_bytes_10k=0 B`), pre-quantile `NaN`/`Inf` quarantine, Huber `c_hub=3.5`, and `Order2TelescopingVilleGate` post-wake reset/cooldown (`plateau_shift_wakes_emitted=1`), verified by `6/6` single-point mutants killed (`ratio=1.0`). (4) Cloud Run `/app` Volume II ledger resolution and wall-clock digest drift closed via bundled `chronicles_ledger.jsonl` (`vol2_entries_scanned=170`) and Merkle-anchored read-only `NOCTURNAL_ODYSSEY_AUDIT` / `MORNING_POSTCARD` digests.
 
 ---

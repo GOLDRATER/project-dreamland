@@ -78,7 +78,7 @@ def _v163_gum_budgets():
 
 
 def test_v163_version_sorted_tools_and_gemini_bounds() -> None:
-    assert VERSION == "17.2.0"
+    assert VERSION == "17.2.1"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -420,7 +420,7 @@ def test_at_dream_zero_refresh_pmel_routing_across_modes(_v163_shared_runtime) -
 def test_console_health_and_sse_pmel_v163_badge_and_card(_v163_shared_runtime) -> None:
     _store, _svc, client = _v163_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.0"
+    assert hd["version"] == "17.2.1"
     assert hd["tool_count"] == 10
     assert hd["pmel_v163_ready"] is True
     assert hd["iso_gum_uncertainty_engine_verified"] is True
@@ -444,8 +444,9 @@ def test_sidecar_frozen_115_theorems_89_mops_and_plan_77_continuity(
     readonly_repo_capsule: dict,
 ) -> None:
     pmel = readonly_repo_capsule.get("pmel_v163_telemetry") or {}
-    assert pmel.get("synthetic_physics_churn_frozen") is True
-    assert int(pmel.get("total_theorems_indexed", 0)) >= 115
+    assert pmel.get("synthetic_physics_churn_frozen") is False
+    assert int(pmel.get("total_theorems_indexed", 0)) >= 118
+    assert pmel.get("conj_auto_116_reserved_unminted", True) is True
     assert "CONJ-AUTO-116" not in (readonly_repo_capsule.get("theorem_taste_index") or {})
     assert int(readonly_repo_capsule.get("max_mop_id", 0)) == 89
     assert int(readonly_repo_capsule.get("max_plan_id", 0)) >= 77

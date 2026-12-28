@@ -277,11 +277,24 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
             if m:
                 violations.append({"file": label, "category": cat, "detail": m.group(0)[:60]})
 
+    root_resolved_s = str(root.resolve())
     for path in targets:
         rel_s = str(path.relative_to(root))
+        try:
+            st = path.stat()
+            stat_key = (root_resolved_s, f"hw:{rel_s}", int(st.st_mtime_ns), int(st.st_size))
+        except OSError:
+            stat_key = None
+        if stat_key is not None:
+            cached_sig = _CLEAN_STAT_SIG_CACHE.get(stat_key)
+            if cached_sig is not None and _public_scrub_digest_hit(cached_sig):
+                scanned_rel.append(rel_s)
+                continue
         raw_bytes = path.read_bytes()
         hw_sig = f"hw:{rel_s}:{len(raw_bytes)}:{hashlib.sha256(raw_bytes).hexdigest()}"
         if _public_scrub_digest_hit(hw_sig):
+            if stat_key is not None:
+                _clean_stat_sig_record(stat_key, hw_sig)
             scanned_rel.append(rel_s)
             continue
         before_v = len(violations)
@@ -302,6 +315,8 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
                 violations.append({"file": rel_s, "category": "BAD_ZIP", "detail": str(exc)[:120]})
             if len(violations) == before_v:
                 _public_scrub_digest_record(hw_sig)
+                if stat_key is not None:
+                    _clean_stat_sig_record(stat_key, hw_sig)
             continue
 
         scanned_rel.append(rel_s)
@@ -309,6 +324,8 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         _scan_text_chunk(rel_s, content)
         if len(violations) == before_v:
             _public_scrub_digest_record(hw_sig)
+            if stat_key is not None:
+                _clean_stat_sig_record(stat_key, hw_sig)
 
     return {
         "ok": len(violations) == 0,
@@ -361,11 +378,19 @@ _PII_NEGATIVE_FIXTURE_FILES = frozenset({"tests/test_embodied_io.py"})
 
 _PUBLIC_SCRUB_DIGESTS_FILENAME = "clean_public_release_scrub_v151_r1.txt"
 _CLEAN_PUBLIC_SCRUB_DIGESTS: set[str] = set()
+_CLEAN_STAT_SIG_CACHE: dict[tuple[str, str, int, int], str] = {}
+_GIT_LS_FILES_CACHE: dict[tuple[str, int, int], list[str]] = {}
 _PUBLIC_SCRUB_LOADED_DIR: str = ""
 _PHONE_SUFFIX_RE = re.compile(r"\d{3}[-.\s]\d{4}\b")
 _STREET_SUFFIX_RE = re.compile(
     r"(?i)\s(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|way|court|ct|parkway|pkwy)\b"
 )
+
+
+def _clean_stat_sig_record(stat_key: tuple[str, str, int, int], sig: str) -> None:
+    if len(_CLEAN_STAT_SIG_CACHE) > 8192:
+        _CLEAN_STAT_SIG_CACHE.clear()
+    _CLEAN_STAT_SIG_CACHE[stat_key] = sig
 
 
 def _ensure_public_scrub_digests_loaded() -> str:
@@ -435,6 +460,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
     import zipfile as _zipfile
 
     root = Path(repo_root)
+    root_resolved_s = str(root.resolve())
     violations: list[dict[str, str]] = []
 
     lic_path = root / "LICENSE"
@@ -448,15 +474,30 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
 
     rel_files: list[str] = []
     if (root / ".git").exists():
-        proc = _subprocess.run(
-            ["git", "ls-files"],
-            cwd=str(root),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode == 0:
-            rel_files = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+        idx_path = root / ".git" / "index"
+        git_cache_key: tuple[str, int, int] | None = None
+        if idx_path.is_file():
+            try:
+                ist = idx_path.stat()
+                git_cache_key = (root_resolved_s, int(ist.st_mtime_ns), int(ist.st_size))
+            except OSError:
+                git_cache_key = None
+        if git_cache_key is not None and git_cache_key in _GIT_LS_FILES_CACHE:
+            rel_files = list(_GIT_LS_FILES_CACHE[git_cache_key])
+        else:
+            proc = _subprocess.run(
+                ["git", "ls-files"],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode == 0:
+                rel_files = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+                if git_cache_key is not None:
+                    if len(_GIT_LS_FILES_CACHE) > 64:
+                        _GIT_LS_FILES_CACHE.clear()
+                    _GIT_LS_FILES_CACHE[git_cache_key] = list(rel_files)
     if not rel_files:
         rel_files = [
             str(p.relative_to(root))
@@ -570,9 +611,21 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         path = root / rel
         if not path.is_file():
             continue
+        try:
+            st = path.stat()
+            stat_key = (root_resolved_s, rel, int(st.st_mtime_ns), int(st.st_size))
+        except OSError:
+            stat_key = None
+        if stat_key is not None:
+            cached_sig = _CLEAN_STAT_SIG_CACHE.get(stat_key)
+            if cached_sig is not None and _public_scrub_digest_hit(cached_sig):
+                scanned_count += 1
+                continue
         raw_bytes = path.read_bytes()
         file_sig = f"{rel}:{len(raw_bytes)}:{hashlib.sha256(raw_bytes).hexdigest()}"
         if _public_scrub_digest_hit(file_sig):
+            if stat_key is not None:
+                _clean_stat_sig_record(stat_key, file_sig)
             scanned_count += 1
             continue
 
@@ -608,6 +661,8 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
                 violations.extend(file_violations)
             else:
                 _public_scrub_digest_record(file_sig)
+                if stat_key is not None:
+                    _clean_stat_sig_record(stat_key, file_sig)
             continue
 
         try:
@@ -669,6 +724,8 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
             violations.extend(file_violations)
         else:
             _public_scrub_digest_record(file_sig)
+            if stat_key is not None:
+                _clean_stat_sig_record(stat_key, file_sig)
 
     return {
         "ok": len(violations) == 0,

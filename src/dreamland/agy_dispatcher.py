@@ -376,6 +376,140 @@ def is_git_ancestor(commit_or_ref: str, repo_root: str | Path) -> bool:
     return proc.returncode == 0
 
 
+_STALE_WORKSTATION_SHAS: frozenset[str] = frozenset(
+    {
+        "c513d724c23aa63cd6692659ff7697ce1d4588cf",
+    }
+)
+
+
+_LIVE_GIT_HEAD_CACHE: dict[tuple[str, int, int], str] = {}
+_ANCESTOR_CACHE: dict[tuple[str, str, str], bool] = {}
+
+
+def _resolve_live_git_head_fast(root: Path) -> str:
+    """Resolve current git HEAD SHA by reading .git/HEAD + ref file directly (zero subprocesses)."""
+    git_dir = root / ".git"
+    head_file = git_dir / "HEAD"
+    if not head_file.is_file():
+        return ""
+    try:
+        st_head = head_file.stat()
+        raw_head = head_file.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    if _SHA_RE.match(raw_head):
+        return raw_head[:40]
+    if raw_head.startswith("ref:"):
+        ref_rel = raw_head[4:].strip()
+        ref_path = git_dir / ref_rel
+        if ref_path.is_file():
+            try:
+                st_ref = ref_path.stat()
+                ckey = (str(root), int(st_head.st_mtime_ns), int(st_ref.st_mtime_ns))
+                cached = _LIVE_GIT_HEAD_CACHE.get(ckey)
+                if cached:
+                    return cached
+                sha_txt = ref_path.read_text(encoding="utf-8").strip()[:40]
+                if _SHA_RE.match(sha_txt):
+                    _LIVE_GIT_HEAD_CACHE[ckey] = sha_txt
+                    return sha_txt
+            except OSError:
+                pass
+        packed = git_dir / "packed-refs"
+        if packed.is_file():
+            try:
+                st_pk = packed.stat()
+                ckey = (str(root), int(st_head.st_mtime_ns), int(st_pk.st_mtime_ns))
+                cached = _LIVE_GIT_HEAD_CACHE.get(ckey)
+                if cached:
+                    return cached
+                for line in packed.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if not line or line.startswith("#") or line.startswith("^"):
+                        continue
+                    parts = line.split()
+                    if len(parts) >= 2 and parts[1] == ref_rel and _SHA_RE.match(parts[0]):
+                        sha_txt = parts[0][:40]
+                        _LIVE_GIT_HEAD_CACHE[ckey] = sha_txt
+                        return sha_txt
+            except OSError:
+                pass
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode == 0:
+            sha_txt = proc.stdout.strip()[:40]
+            if _SHA_RE.match(sha_txt):
+                return sha_txt
+    except Exception:
+        pass
+    return ""
+
+
+def refresh_workstation_git_head(
+    ws_status: Mapping[str, Any] | None,
+    *,
+    repo_root: str | Path | None = None,
+    fallback_sha: str = "",
+) -> dict[str, Any] | None:
+    """Refresh stale or empty workstation_status.git_head_sha from live git HEAD or sidecar metadata."""
+    if not isinstance(ws_status, Mapping):
+        return None
+    out = dict(ws_status)
+    cur_sha = str(out.get("git_head_sha") or "").strip()
+
+    live_sha = str(os.environ.get("DREAMLAND_GIT_HEAD_SHA") or "").strip()[:40]
+    root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
+    if not live_sha and (root / ".git").exists():
+        live_sha = _resolve_live_git_head_fast(root)
+    if not live_sha:
+        fb = str(fallback_sha or "").strip()[:40]
+        if _SHA_RE.match(fb):
+            live_sha = fb
+    if not live_sha:
+        import json as _json
+
+        for cand in (
+            root / "docs" / "dreamland" / "sidecars" / "latest_snapshot.json",
+            root / "docs" / "dreamland" / "sidecars" / "latest_capsule.json",
+            Path("/app/docs/dreamland/sidecars/latest_snapshot.json"),
+        ):
+            if not cand.is_file():
+                continue
+            try:
+                doc = _json.loads(cand.read_text(encoding="utf-8"))
+                sha_c = str(doc.get("git_head_sha") or doc.get("commit_sha") or "").strip()[:40]
+                if _SHA_RE.match(sha_c):
+                    live_sha = sha_c
+                    break
+            except Exception:
+                continue
+
+    if not live_sha or cur_sha == live_sha:
+        return out
+
+    is_anc = False
+    if (root / ".git").exists() and _SHA_RE.match(cur_sha) is not None:
+        anc_key = (str(root), cur_sha, live_sha)
+        cached_anc = _ANCESTOR_CACHE.get(anc_key)
+        if cached_anc is None:
+            cached_anc = is_git_ancestor(cur_sha, root)
+            _ANCESTOR_CACHE[anc_key] = cached_anc
+        is_anc = cached_anc
+
+    should_refresh = not cur_sha or cur_sha in _STALE_WORKSTATION_SHAS or is_anc
+    if should_refresh:
+        out["git_head_sha"] = live_sha
+    return out
+
+
 def _extract_wo_dependencies(wo_doc: Mapping[str, Any]) -> list[str]:
     deps: list[str] = []
     payload = wo_doc.get("payload") if isinstance(wo_doc.get("payload"), Mapping) else {}
@@ -891,6 +1025,14 @@ class AgyWorkOrderDispatcher:
                 watched_gens = list(self.watched_index_generations())
                 bus_status = self.bus.status_summary()
                 ws_status = bus_status.get("workstation_status") if isinstance(bus_status, dict) else None
+                ws_status = refresh_workstation_git_head(
+                    ws_status,
+                    repo_root=self.repo_root,
+                    fallback_sha=str(g_state.get("git_head_sha") or ""),
+                )
+                if isinstance(bus_status, dict) and ws_status is not None:
+                    bus_status = dict(bus_status)
+                    bus_status["workstation_status"] = ws_status
             except Exception as exc:
                 store_error = str(exc)[:180]
         out = {
@@ -1485,6 +1627,7 @@ __all__ = [
     "pause_dispatcher",
     "probe_agy_cli",
     "probe_lab_peripherals",
+    "refresh_workstation_git_head",
     "resolve_gcs_bucket",
     "resume_dispatcher",
     "run_cli_from_args",

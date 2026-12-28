@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `228` · **Merkle Head:** `c61058b2da080576`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `229` · **Merkle Head:** `252473ac5b138224`
 
 ---
 
@@ -2511,5 +2511,16 @@ Certified Wave II-A (`docs/dreamland/federation/EPISTEMIC_CAPSULE_SPEC.md`): `Bi
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"conj_auto_116_reserved_unminted":true,"dpp_parallel_branches_tested":16,"enr_zero_leakage_verified":true,"fermionic_dpp_scar_broadcast_verified":true,"guardrail_boundaries_mapped_count":7,"human_fiduciary_signoff_required":true,"jax_deep_latent_z3_distillation_verified":true,"meta_scar_classes_discovered":3,"morning_postcard_persisted":true,"neural_overfit_decoy_rejected":true,"order2_ville_dreamstem_upgraded":true,"plan_id":"PLAN-82_NOCTURNAL_ODYSSEY_DEEP_LATENT_DPP_AND_GUARDRAILS_V172","plan_status":"PROPOSED","status":"PROPOSED","total_theorems_indexed":118,"wo_id":"WO-DRM-022-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS-V172"}`
 
 Completed Nocturnal Odyssey (`$0.00` `cpu-free` batch): Act I lazy JAX/NumPy Koopman-Hamiltonian autoencoder -> Z3 distillation (`spurious_noise_laws_admitted=0`), Act II `P >= 16` fermionic DPP-MCTS with live scar broadcast (`logdet_gain=+8.937665`), Act III `7/7` guardrail boundary cartography (`0` breaches) + `O(1)` 2-scalar `Order2TelescopingVilleGate` & two-frame watermark corroboration on `DreamStem`, and Act IV meta-scar collider + OCI v1.1/`BLAKE3` capsule check (`peer_status=VERIFIED_READ_ONLY`) + Morning Adventure Postcard. Keeps `PLAN-59` in `QUARANTINED_EMPIRICAL`, `CONJ-AUTO-116` strictly unminted, and `MOP_01..89` frozen.
+
+---
+
+### `JRN-0614` — PROPOSED — PLAN-83: Clean-Room Saboteur Edge-Wake Hardening & Idempotent Cloud Run Cortex Polish
+
+- **Cycle:** `CYCLE-V17.2.1-SABOTEUR-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `614`
+- **Valid Time:** `2026-12-28T07:33:15Z` | **Tx Time:** `2026-12-28T07:33:15Z`
+- **Merkle Link:** `b2bff53b5bc1` → `a7a22f28249c`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"conj_auto_116_reserved_unminted":true,"edge_mutant_kill_ratio":1.0,"enr_zero_leakage_verified":true,"fenced_cas_and_taint_attacks_blocked":true,"human_fiduciary_signoff_required":true,"nan_barrier_quarantined":true,"net_retained_heap_bytes_10k":0,"plan_id":"PLAN-83_SABOTEUR_EDGE_WAKE_HARDENING_AND_IDEMPOTENT_CORTEX_V1721","plan_status":"PROPOSED","plateau_shift_wakes_emitted":1,"readonly_audit_digest_idempotent":true,"status":"PROPOSED","total_theorems_indexed":118,"vol2_entries_scanned":170,"wo_id":"WO-DRM-023-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX-V1721","year2255_clock_poison_defeated":true,"zero_iqr_quantized_crashes":0}`
+
+Hardened `PreTriggerCausalRingBuffer`, `SurpriseGatedEdgeWakeDaemon`, `HardenedEdgeQuantileVilleDetector`, `FencedEdgeWakeSink`, and Cloud Run audit seams (`v17.2.1`, `$0.00` spend, zero new synthetic theorems): `64x193` `array('q')` circular log-histogram slab (`0 B` 10k retained heap), ISO `GUM` Type-B quadrature floor, default Two-Frame Temporal Corroboration defeating year-2255 clock poison across all 4 DreamStem channels, `TaintLevel=3` + Kleppmann fencing + atomic CAS + 16-slot offline commutative-monoid merge ring, `6/6` single-point mutant kill (`1.0`), bundled `/app` `chronicles_ledger.jsonl` (`vol2_entries_scanned > 0`), Merkle-anchored idempotent read-only `NOCTURNAL_ODYSSEY_AUDIT` & `MORNING_POSTCARD` digests, aligned `synthetic_physics_churn_frozen == False`, and refreshed `workstation_status.git_head_sha`. Keeps `PLAN-59` in `QUARANTINED_EMPIRICAL`, `CONJ-AUTO-116` strictly unminted, and `MOP_01..89` frozen.
 
 ---

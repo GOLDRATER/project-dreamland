@@ -2759,6 +2759,8 @@ class EpistemicHippocampusBridge:
                 static["bq_webgpu_v171_telemetry"] = dict(self.bq_webgpu_v171_telemetry)  # type: ignore[arg-type]
             if getattr(self, "nocturnal_v172_telemetry", None) is not None:
                 static["nocturnal_v172_telemetry"] = dict(self.nocturnal_v172_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "edge_hardening_v1721_telemetry", None) is not None:
+                static["edge_hardening_v1721_telemetry"] = dict(self.edge_hardening_v1721_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:

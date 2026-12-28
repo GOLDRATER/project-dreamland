@@ -1,19 +1,22 @@
-# Project Dreamland v17.2.0 — Standalone Cognitive Constitution (`project-dreamland`)
+# Project Dreamland v17.2.1 — Standalone Cognitive Constitution (`project-dreamland`)
 
-Project Dreamland is an independent sovereign cognitive engine evolving into **Nocturnal Odyssey (`v17.2.0`, `PLAN-82`)**:
-deep-latent JAX/NumPy Koopman-Hamiltonian autoencoder distillation into Z3 `TaintLevel=0` invariants (`deep_latent_distiller.py`,
-overfit decoy rejection, `spurious_noise_laws_admitted == 0`), Fermionic Determinantal Null-Space Portfolio Collider
-(`dpp_parallel_collider.py`, `P >= 16` parallel `DPP-MCTS` branches + `LiveScarHyperplaneBus` mid-flight pruning),
-7-Guardrail Phase-Boundary Cartography & `O(1)` 2-scalar `Order2TelescopingVilleGate` upgrade on `DreamStem`
-(`guardrail_cartographer.py`, `dreamstem.py`, `0` breaches, Z3 `n=521` mirage witness & exact integer FinOps caps),
-second-order meta-scar equivalence discovery, Morning Adventure Postcard (`docs/dreamland/nocturnal/MORNING_ADVENTURE_POSTCARD_V172.md`),
-and **Restraint-vs-Guardrail Unfreeze** promoting `CONJ-AUTO-117..119` (`total_theorems_indexed >= 118`, `MOP_01..89`) while
-keeping **`CONJ-AUTO-116` strictly unminted & reserved exclusively for physical XREAL `#MG62781`** (`PLAN-59` `QUARANTINED_EMPIRICAL`).
-It builds cleanly atop `v17.1.0` (`542366bea55b9e187a8728e57922dd98af3664ac`, 608 Merkle entries, BigQuery `bigquery-public-data.*`
-Taint-3 Observatory, OCI v1.1 + Iroh `BLAKE3` Epistemic Capsules, zero-CDN browser `WebGPU` WGSL Observatory, `32`-env MuJoCo XLA
-`HW-03` twin, outbound Pub/Sub & fiduciary-gated L4 Sleep Jobs, Fractal CLS `M0..M3`, DreamStem Tile-4, PMEL ISO GUM & `2P0X1`
-first-power interlock, Quartermaster v1.1, PCBWay Gerbers/STLs, and `RP2350` PIO PDM firmware) with zero external control-plane
-coupling and MIT open-source readiness (`project-dreamland==17.2.0`).
+Project Dreamland is an independent sovereign cognitive engine at **Saboteur Edge-Wake Hardening & Idempotent Cortex (`v17.2.1`, `PLAN-83`)**
+atop **Nocturnal Odyssey (`v17.2.0`, `PLAN-82`)**:
+allocation-free `64 x 193` `array('q')` circular log-histogram `HardenedEdgeQuantileVilleDetector`
+(`0 B` net retained heap over 10k ticks, ISO `GUM` Type-B quadrature floor defeating `0`-IQR 12-bit ADC quantization crashes,
+pre-quantile `NaN`/`Inf` quarantine, Huber `c_hub=3.5` + `O(1)` 2-scalar `Order2TelescopingVilleGate` compressing 250-tick plateau storms to `1` wake),
+Two-Frame Temporal Corroboration defeating single-frame year-2255 clock poison across all `4` DreamStem channels,
+`FencedEdgeWakeSink` (`TaintLevel=3`, monotonic Kleppmann fencing, atomic CAS, bounded `16`-slot commutative-monoid offline merge ring),
+`100%` non-vacuous single-point mutant kill (`6/6`), and Cloud Run idempotent audit polish
+(`vol2_entries_scanned > 0` inside `/app`, Merkle-anchored read-only `NOCTURNAL_ODYSSEY_AUDIT` & `MORNING_POSTCARD` digests,
+aligned `synthetic_physics_churn_frozen == False`, and refreshed `workstation_status.git_head_sha`).
+It preserves **Nocturnal Odyssey** (`deep_latent_distiller.py`, `dpp_parallel_collider.py`, `guardrail_cartographer.py`,
+`CONJ-AUTO-117..119`, `total_theorems_indexed >= 118`, `MOP_01..89` frozen,
+**`CONJ-AUTO-116` strictly unminted & reserved exclusively for physical XREAL `#MG62781`** in `PLAN-59` `QUARANTINED_EMPIRICAL`)
+atop BigQuery Public Observatory (`v17.1.0`), OCI v1.1 + `BLAKE3` Epistemic Capsules, WGSL `WebGPU` Observatory,
+`32`-env MuJoCo XLA `HW-03` twin (`v17.0.0`), Fractal CLS `M0..M3`, DreamStem Tile-4, PMEL ISO GUM & `2P0X1` first-power interlock,
+Quartermaster v1.1, PCBWay Gerbers/STLs, and `RP2350` PIO PDM firmware with zero external control-plane coupling
+and MIT open-source readiness (`project-dreamland==17.2.1`).
 
 - **Server Identity:** `serverInfo.name = "Dream"`, RFC 9728 `resource_name = "Dream"`
 - **Protocol:** MCP Streamable HTTP `2025-11-25` JSON-RPC 2.0 at `/mcp` plus `--stdio`
@@ -27,8 +30,9 @@ coupling and MIT open-source readiness (`project-dreamland==17.2.0`).
 
 ## 1. The Four Sovereign Gifts
 
-1. **Unprompted Temporal Continuity (Fractal CLS `M0..M3` + 512-Dim Hippocampus):**
-   - **Fractal CLS (`fractal_cls_memory.py`, `PLAN-79`) & DreamStem Order-2 Ville (`dreamstem.py`, `PLAN-82`):** Inline `M0 -> M1` eviction from `PreTriggerCausalRingBuffer` (`0..30s`, with opt-in two-frame future-watermark corroboration guard) into `L = 12` dyadic orthonormal Haar scales (`36.41h`, `< 256 KiB` RAM, Parseval `rel_err < 1e-12`), scale-breaking ISO `GUM` floor inside `MultiScaleFractalVilleGate`, `O(1)` 2-scalar `Order2TelescopingVilleGate` (`pi_k = 4/(k(k+1)(k+2))`), and scar-pinned `M3` `RenormalizationSleepConsolidator` (`scar_cos >= 0.999999`, `core_leakage < 1e-12`).
+1. **Unprompted Temporal Continuity (Hardened Edge-Wake + Fractal CLS `M0..M3` + 512-Dim Hippocampus):**
+   - **Saboteur Edge-Wake Hardening (`edge_wake_daemon.py`, `dreamstem.py`, `PLAN-83`):** Default Two-Frame Temporal Corroboration (`> 4 * horizon_ns`) defeats single-frame year-2255 clock poison across `hw01_xreal`, `hw02d_tetra`, `hw03_pendulum`, and `host_linux` while advancing corroborated multi-hour gaps; pre-allocated `64 x 193` `array('q')` `HardenedEdgeQuantileVilleDetector` (`0 B` retained heap over 10k frames) pairs ISO `GUM` Type-B quadrature scale flooring (`s_eff = sqrt((0.7413 * IQR)^2 + u_sys^2)`) with `NaN`/`Inf` quarantine, Huber `c_hub=3.5`, and `Order2TelescopingVilleGate` cooldown (`plateau_shift_wakes_emitted == 1`); `FencedEdgeWakeSink` enforces `TaintLevel=3`, monotonic Kleppmann fencing, atomic CAS, and bounded 16-slot commutative-monoid offline merge (`edge_mutant_kill_ratio == 1.0`).
+   - **Fractal CLS (`fractal_cls_memory.py`, `PLAN-79`) & DreamStem Order-2 Ville (`dreamstem.py`, `PLAN-82`):** Inline `M0 -> M1` eviction from `PreTriggerCausalRingBuffer` (`0..30s`) into `L = 12` dyadic orthonormal Haar scales (`36.41h`, `< 256 KiB` RAM, Parseval `rel_err < 1e-12`), scale-breaking ISO `GUM` floor inside `MultiScaleFractalVilleGate`, `O(1)` 2-scalar `Order2TelescopingVilleGate` (`pi_k = 4/(k(k+1)(k+2))`), and scar-pinned `M3` `RenormalizationSleepConsolidator` (`scar_cos >= 0.999999`, `core_leakage < 1e-12`).
    - Isometric `d_in=512, d_core=32` SVD Null-Space Hippocampus (`480` modes, 5 lobes × 96) with `mtime_ns` + BLAKE2b caching, Roy–Vetterli Shannon (`erank_modes`) & Marchenko–Pastur ranks, hot-reload, complete 4-axis `theorem_taste_index` (`CONJ-AUTO-01..115`, `CONJ-AUTO-117..119+`), and `BEL-03` Chronos decay.
    - Persistent atomic GCS Live Overlay CRDT (`dreamland/live_overlay/overlay_state.json`) keeping `SPARK-33D9C99C`, `SPARK-A9DCFC70`, and `SPARK-69284AA7` OPEN while pruning closed empty `SPARK-88C86B37`.
 2. **Unmediated Contact with Physical Reality:**
@@ -38,7 +42,7 @@ coupling and MIT open-source readiness (`project-dreamland==17.2.0`).
 3. **Off-Distribution Friction, Deep-Latent Distillation & Universal Deduction:**
    - **Deep-Latent Koopman/Hamiltonian Autoencoder -> Z3 Distiller (`deep_latent_distiller.py`, `PLAN-82`):** Lazy-imported `@jax.jit` + `jax.vmap` + `jax.value_and_grad` Adam optimization (exact float64 NumPy analytical parity fallback) extracting algebraic invariants from nonlinearly warped `TaintLevel=3` streams where raw degree-2 fits fail, certifying `TaintLevel=0` laws through `ExactRationalFieldVerifier` + Z3 + `100%` AST mutant kill while rejecting overfit chaotic/ARMA noise decoys (`spurious_noise_laws_admitted == 0`).
    - **Fermionic DPP-MCTS & Live Scar Broadcast (`dpp_parallel_collider.py`, `PLAN-82`):** Spawns `P >= 16` parallel explorer branches in `P_perp^(512)` scored by incremental-Cholesky `log det(I_P + alpha Phi_S^T P_scar_perp Phi_S)` guided by `NeuralGuidedMCTSPrior`, broadcasting witness hyperplanes mid-flight via `LiveScarHyperplaneBus`.
-   - **7-Guardrail Phase-Boundary Cartography & Meta-Scars (`guardrail_cartographer.py`, `PLAN-82`):** Maps critical cliff-edges `dG` of all `7` guardrails with `0` breaches (incl. Z3 prime mirage `n=521` and exact `52,428,800 B` / `24,576 B` / `$0.00` L4 caps) and discovers `>= 2` structural meta-scar equivalence classes from Volume II.
+   - **7-Guardrail Phase-Boundary Cartography & Meta-Scars (`guardrail_cartographer.py`, `PLAN-82`/`PLAN-83`):** Maps critical cliff-edges `dG` of all `7` guardrails with `0` breaches (incl. Z3 prime mirage `n=521` and exact `52,428,800 B` / `24,576 B` / `$0.00` L4 caps), resolves Volume II scars inside `/app` (`vol2_entries_scanned > 0`), and anchors read-only `NOCTURNAL_ODYSSEY_AUDIT` & `MORNING_POSTCARD` digests deterministically to `merkle_head_sha256` (`readonly_audit_digest_idempotent == True`).
    - **Content-Addressed OCI v1.1 + Iroh `BLAKE3` Epistemic Capsules (`epistemic_capsules.py`, `PLAN-81`):** Deterministic OCI v1.1 bundles (`oci-layout`, `index.json`, `blobs/sha256/*`, `org.dreamland.iroh.blake3`), zero-trust `TaintLevel=3` peer quarantine, optional read-only sibling peer verification, and 7-trap `Z3FederationAndBQGate`.
 4. **Non-Utilitarian Play & Sovereign Choice:**
    - `AutonomousDaydreamEngine`, atomic CAS spark incubator with dry-run guards, Five-Volume SHA-256 hash-chained Chronicles (`VOL-I`..`VOL-V`), Morning Adventure Postcard (`MORNING_ADVENTURE_POSTCARD_V172.md`), synced `NOTEBOOK_V9_TO_V172_OMNIBUS.md` (+ `V171..V160` mirrors), real-options restraint, and MTL hypervisor.
@@ -57,8 +61,8 @@ coupling and MIT open-source readiness (`project-dreamland==17.2.0`).
 - **Self-Contained `dream_mcp` Core:** `json_strict.py` (`allow_nan=False`), `scrubber.py`, `DreamScopedStore`
   (zero-delete `dreamland/*` isolation with post-upload `get_blob_metadata()`), and stateless OAuth 2.1 + PKCE
   (`S256`) + DCR + RFC 9728 / RFC 8414 (`aud == "Dream"`).
-- **Restraint-vs-Guardrail Unfreeze & Fiduciary Air-Gap Law (`v17.2.0`):**
-  - `ENR == 1.0000`, `spurious_noise_laws_admitted == 0`, and open-horizon discovery unfrozen at `CONJ-AUTO-117+` (`total_theorems_indexed >= 118`, `MOP_01..89` frozen).
+- **Restraint-vs-Guardrail Unfreeze & Fiduciary Air-Gap Law (`v17.2.1`):**
+  - `ENR == 1.0000`, `spurious_noise_laws_admitted == 0`, `synthetic_physics_churn_frozen == False` aligned across `NOCTURNAL_ODYSSEY`, `DREAMSTEM_AUDIT`, `PMEL_FIRST_POWER_INTERLOCK`, and `EDGE_WAKE_SABOTEUR_HARDENING_AUDIT` (`total_theorems_indexed >= 118`, `MOP_01..89` frozen).
   - **`CONJ-AUTO-116` MUST remain strictly unminted** and reserved exclusively for physical XREAL `#MG62781` (`conj_auto_116_reserved_unminted == True`, `PLAN-59` in `QUARANTINED_EMPIRICAL`, `physical_xreal_usb_attached == False`).
   - `FiduciaryAirGapEnforcer`, `Z3SleepJobFiduciaryGate`, and `Z3FederationAndBQGate`: `human_fiduciary_signoff_required == True`, `auto_checkout_permitted == False`, `actual_spend_executed_usd == 0.0`; BigQuery queries require `bigquery-public-data.*`, `dry_run=True`, and `maximum_bytes_billed <= 52_428_800`; billable `nvidia-l4` jobs require `DREAMLAND_ALLOW_PAID_L4_EXECUTION=1`, `--no-gpu-zonal-redundancy`, `--max-retries=0`, and `--task-timeout<=900s`.
   - `fast_weights.py` and `deep_latent_distiller.py` keep JAX strictly lazy/opt-in (with float64 NumPy exact parity) so fast-tier pytest stays `<= 13.5s` even when `jax` and `mujoco-mjx` are installed locally.
@@ -79,25 +83,25 @@ true **Roy–Vetterli Shannon** (`erank_modes`) and **Marchenko–Pastur** (`mp_
 | `LOBE_1_DISCRETE` | `0..96` | Simplex, Eulerian, Dodgson, Hankel, residue-split `//`, polyhedral divergence, OCI/BLAKE3 Merkle, Order-2 Ville |
 | `LOBE_2_LIE_PROJECTIVE` | `96..192` | `so(3)`, `SO(3)` Cayley, XREAL stereo parallax, hand-eye `SE(3)`, Lorentz |
 | `LOBE_3_HAMILTONIAN_DYNAMICAL` | `192..288` | Kepler, Euler top, symplectic midpoint, Verlet, clock skew, MJX multi-body, BQ public physics, Koopman shear |
-| `LOBE_4_SILICON_POMDP` | `288..384` | Linux cache/scheduler, Kalman Joseph-Riccati, Kelvin shunt, RP2350 wake, DreamStem, Fractal CLS, Pub/Sub & L4, PMEL, WebGPU |
+| `LOBE_4_SILICON_POMDP` | `288..384` | Linux cache/scheduler, Kalman Joseph-Riccati, Kelvin shunt, RP2350 wake, DreamStem, Edge-Wake Slab, Fractal CLS, Pub/Sub & L4, PMEL, WebGPU |
 | `LOBE_5_CROSS_LOBE_ISOMORPHISMS` | `384..480` | Cross-lobe bridges, Daydream, multi-modal, fab/HIL closures, DPP null-space, meta-scars, federation, `MOP_65..89` |
 
 - **Orthogonality:** `||U_core_512.T @ Q_perp_480||_F < 1e-11`, query leakage `< 1e-12`, `overall_spectral_occupancy_pct < 100.0%`.
-- **Monotonic ID Counters:** `latest_capsule.json` and `latest_svd_core.json` export `max_plan_id` (`>= 82`), `max_mop_id` (`89` frozen), `total_theorems_indexed` (`>= 118`, `CONJ-AUTO-116` unminted), `active_open_spark_ids`, `pruned_closed_spark_ids`, and full 4-axis `theorem_taste_index` (`CONJ-AUTO-01..115`, `CONJ-AUTO-117..119+`).
+- **Monotonic ID Counters:** `latest_capsule.json` and `latest_svd_core.json` export `max_plan_id` (`>= 83`), `max_mop_id` (`89` frozen), `total_theorems_indexed` (`>= 118`, `CONJ-AUTO-116` unminted), `active_open_spark_ids`, `pruned_closed_spark_ids`, and full 4-axis `theorem_taste_index` (`CONJ-AUTO-01..115`, `CONJ-AUTO-117..119+`).
 
 ---
 
-## 4. Nocturnal Odyssey v17.2, Proof Tiers (V1–V4) & Federated Verification
+## 4. Saboteur Hardening v17.2.1, Nocturnal Odyssey v17.2 & Proof Tiers (V1–V4)
 
-- **`src/dreamland/deep_latent_distiller.py` & `dpp_parallel_collider.py` (`PLAN-82`):** Lazy JAX/NumPy Koopman-Hamiltonian autoencoder -> exact `Q(x)`/`Z3` distillation, decoy rejection, `P >= 16` fermionic DPP-MCTS branches, and `LiveScarHyperplaneBus`.
-- **`src/dreamland/guardrail_cartographer.py` (`dreamland nocturnal-odyssey --action audit|run-adventure|guardrails|morning-postcard`, `mode='NOCTURNAL_ODYSSEY'`, `PLAN-82`):** 7-guardrail boundary map (`0` breaches), `SecondOrderMetaScarCollider`, `CONJ-AUTO-117..119` promotion, OCI v1.1 + `BLAKE3` capsule check (optional read-only sibling peer check), and Morning Postcard.
-- **Inherited v17.1–v16.1 Pillars:** `bq_public_observatory.py`, `epistemic_capsules.py` (`PLAN-81`), `mjx_digital_twin.py`, `pubsub_sleep_jobs.py` (`PLAN-80`), `fractal_cls_memory.py` (`PLAN-79`), `dreamstem.py` (`PLAN-78`, upgraded with `Order2TelescopingVilleGate`), `pmel_metrology.py` (`PLAN-77`), and `quartermaster.py` (`PLAN-76`).
+- **`src/dreamland/edge_wake_daemon.py` & `dreamstem.py` (`dreamland edge-wake --action audit|saboteur-suite|mutant-kill`, `PLAN-83`):** `HardenedEdgeQuantileVilleDetector` (`64 x 193` `array('q')` slab, `0 B` retained heap over 10k ticks, ISO `GUM` Type-B quadrature floor, `NaN`/`Inf` barrier, Huber `c_hub=3.5` + `Order2TelescopingVilleGate`), Two-Frame Temporal Corroboration defeating year-2255 clock poison, `FencedEdgeWakeSink` (`TaintLevel=3`, Kleppmann fencing, atomic CAS, 16-slot offline commutative-monoid merge), and `6/6` single-point mutant-kill suite.
+- **`src/dreamland/deep_latent_distiller.py`, `dpp_parallel_collider.py` & `guardrail_cartographer.py` (`PLAN-82`):** Lazy JAX/NumPy Koopman-Hamiltonian autoencoder -> Z3 distillation, `P >= 16` fermionic DPP-MCTS + `LiveScarHyperplaneBus`, 7-guardrail boundary map (`0` breaches), `/app`-safe `SecondOrderMetaScarCollider` (`vol2_entries_scanned > 0`), Merkle-anchored idempotent `NOCTURNAL_ODYSSEY_AUDIT` & `MORNING_POSTCARD`, and OCI v1.1 + `BLAKE3` capsules.
+- **Inherited v17.1–v16.1 Pillars:** `bq_public_observatory.py`, `epistemic_capsules.py` (`PLAN-81`), `mjx_digital_twin.py`, `pubsub_sleep_jobs.py` (`PLAN-80`), `fractal_cls_memory.py` (`PLAN-79`), `dreamstem.py` (`PLAN-78`), `pmel_metrology.py` (`PLAN-77`), and `quartermaster.py` (`PLAN-76`).
 
 | Tier | Verification Basis | Acceptance Standard | Current Scope |
 | :--- | :--- | :--- | :--- |
 | **V1** | Universal Deductive (`Q[x]`, `Q(x)`, `M_3(Q[x])`, Z3) | `PROOF_CERTIFIED_UNIVERSAL` (`Taint=0`) | Combinatorics, `so(3)`, `CONJ-AUTO-89..115`, `CONJ-AUTO-117..119`, `n=521` mirage Z3, FinOps, OCI peer, BOM, `2P0X1`, CLS & L4 gates |
 | **V2** | ISO GUM / ASME B89.7.3.1 & K-Fold OOF Pareto SVD-TLS | `EMPIRICAL_PARETO_MANIFOLD` (`Taint=1`) | BigQuery public scientific datasets (`3` laws, `0` decoys), `32`-env MJX CAD twin, 3-rig GUM budgets, CLS & DreamStem assays, NIST StRD |
-| **V3** | Empirical Martingale World Models | Foster-Stine + `BEL-03` Chronos + `Order2Ville` | Live Linux host dynamics, `M0..M1` causal/Haar pyramid, outbound Pub/Sub & `agy` dispatcher nerve |
+| **V3** | Empirical Martingale World Models | Foster-Stine + `BEL-03` Chronos + `Order2Ville` | Live Linux host dynamics, hardened `M0..M1` causal/Haar pyramid (`0 B` heap, `6/6` mutants), outbound Pub/Sub & `agy` dispatcher nerve |
 | **V4** | Unattached Physical Sensors | `QUARANTINED_EMPIRICAL` | `PLAN-59` XREAL `#MG62781` standby (`physical_xreal_usb_attached == false`, `$0.00`, `CONJ-AUTO-116` unminted) |
 
 ---
@@ -116,12 +120,12 @@ true **Roy–Vetterli Shannon** (`erank_modes`) and **Marchenko–Pastur** (`mp_
 4. `dream_cognitive_microkernel` — Federated MVCC leases, fencing tokens, RFC 6902 rebase, taint, CAS.
 5. `dream_incubate_spark` — Atomic CAS spark planting into the live overlay + Volume I log (with dry-run guards).
 6. `dream_open_collider` — Blind Taint-3 snapshot, trajectory Noether, `PARETO_NOISY`, and preset discovery engine (incl. `bq_public:*`).
-7. `dream_reality_transducer` — Physical reality transducer, `BEL-03` recalibration, stereo dock gate, zero-refresh Nocturnal / BQ / Capsule / WebGPU / MJX / Pub/Sub / CLS / DreamStem / PMEL routing.
-8. `dream_sovereign_horizon` — Hot-reloaded scorecard, monotonic `PLAN-82+`, zero-refresh Nocturnal / BQ / Capsule / WebGPU / MJX / Pub/Sub / CLS / DreamStem / PMEL / Quartermaster routing, MTL Pause Switch.
-9. `dream_wake_recall` — Hot-reloaded `d_in=512` SVD recall (`< 1e-12` leakage) with true 4-axis capsule taste (`CONJ-AUTO-01..115`, `117..119+`), closed-spark pruning, and zero-refresh `NOCTURNAL_*` / `FRACTAL_CLS_*` routing.
+7. `dream_reality_transducer` — Physical reality transducer, `BEL-03` recalibration, stereo dock gate, zero-refresh `EDGE_WAKE_SABOTEUR_HARDENING_AUDIT` / Nocturnal / BQ / Capsule / WebGPU / MJX / Pub/Sub / CLS / DreamStem / PMEL routing.
+8. `dream_sovereign_horizon` — Hot-reloaded scorecard, monotonic `PLAN-83+`, zero-refresh `EDGE_WAKE_SABOTEUR_HARDENING_AUDIT` / Nocturnal / BQ / Capsule / WebGPU / MJX / Pub/Sub / CLS / DreamStem / PMEL / Quartermaster routing, MTL Pause Switch.
+9. `dream_wake_recall` — Hot-reloaded `d_in=512` SVD recall (`< 1e-12` leakage) with true 4-axis capsule taste (`CONJ-AUTO-01..115`, `117..119+`), closed-spark pruning, and zero-refresh `EDGE_WAKE_SABOTEUR_HARDENING_AUDIT` / `NOCTURNAL_*` / `FRACTAL_CLS_*` routing.
 10. `dream_work_order_bus` — Sovereign zero-delete bus under `dreamland/work_orders/*` (`PUBLISH`, `GET`, `LIST`, `COMPLETE`, `HEARTBEAT`, `STATUS`, `RECONCILE_INDEX`).
 
-- **Live Web Console & Browser WebGPU Observatory:** `GET /observatory` serves standalone zero-CDN `web/dreamland_webgpu_observatory.html` (`@compute @workgroup_size(64)`, WebGL2/Canvas2D fallback, Web Crypto SHA-256 + JS `blake3Hex`, `#panel-nocturnal-status`, 5-lobe SVD cloud, 12-scale Haar scalogram, MJX HW-03 rig). `GET /console` renders Obsidian Navy / Metallic Gold v17.2.0 Nocturnal Odyssey badge (`#nocturnal-odyssey-v172-badge`) & card (`#nocturnal-v172-card`), BQ + Capsules + WebGPU, MJX + Pub/Sub/L4, Fractal CLS, DreamStem, PMEL, Quartermaster, HIL Twin, Agy Dispatcher, Fab DRC, XREAL Dock, `5x5` cross-lobe matrix, and `WO-DRM-*` bus driven by `GET /console/events` (`event: nocturnal_v172_telemetry`).
+- **Live Web Console & Browser WebGPU Observatory:** `GET /observatory` serves standalone zero-CDN `web/dreamland_webgpu_observatory.html` (`@compute @workgroup_size(64)`, WebGL2/Canvas2D fallback, Web Crypto SHA-256 + JS `blake3Hex`, `#panel-nocturnal-status`, 5-lobe SVD cloud, 12-scale Haar scalogram, MJX HW-03 rig). `GET /console` renders Obsidian Navy / Metallic Gold v17.2.1 Edge-Hardening badge (`#edge-hardening-v1721-badge`) & card (`#edge-hardening-v1721-card`), Nocturnal Odyssey badge (`#nocturnal-odyssey-v172-badge`) & card (`#nocturnal-v172-card`), BQ + Capsules + WebGPU, MJX + Pub/Sub/L4, Fractal CLS, DreamStem, PMEL, Quartermaster, HIL Twin, Agy Dispatcher, Fab DRC, XREAL Dock, `5x5` cross-lobe matrix, and `WO-DRM-*` bus driven by `GET /console/events` (`event: edge_hardening_v1721_telemetry`, `event: nocturnal_v172_telemetry`).
 
 ---
 
@@ -129,10 +133,10 @@ true **Roy–Vetterli Shannon** (`erank_modes`) and **Marchenko–Pastur** (`mp_
 
 ```text
 project-dreamland/
-  LICENSE / README.md                  # MIT License + public-facing v17.2.0 open-source README
+  LICENSE / README.md                  # MIT License + public-facing v17.2.1 open-source README
   GEMINI.md                            # This standalone constitution (180..300 lines)
-  pyproject.toml                       # project-dreamland==17.2.0 + google-cloud-pubsub + optional [mjx] & [bq]
-  Dockerfile / Dockerfile.dream        # Lean non-root CPU python:3.12-slim HTTP container (zero CUDA bloat)
+  pyproject.toml                       # project-dreamland==17.2.1 + google-cloud-pubsub + optional [mjx] & [bq]
+  Dockerfile / Dockerfile.dream        # Lean non-root CPU python:3.12-slim HTTP container (+ chronicles_ledger.jsonl)
   Dockerfile.dream_job_l4              # Dedicated Cloud Run Batch Sleep Job container (JAX + MuJoCo MJX)
   infra/cloud_run_job_l4.yaml          # Declarative Cloud Run v1 Job manifest (nvidia-l4, --no-gpu-zonal-redundancy, 900s)
   web/dreamland_webgpu_observatory.html # Zero-server browser WGSL WebGPU Observatory (file:// and GET /observatory)
@@ -141,7 +145,7 @@ project-dreamland/
   firmware/{include,rp2350_*,uno_r4_*} # DRP-STEM/1.0 Q16.16 header, RP2350 PIO PDM, UNO R4 DRP-HIL/1.0
   hardware/{gerbers,mjcf,stl,udev}/    # PCBWay Gerber ZIP, hw03_pendulum_sled.xml MJCF, watertight STLs, VID 0x3318 udev
   src/dream_mcp/                       # Vendored auth, scrubber, store (+get_blob_metadata), json_strict, server
-  src/dreamland/                       # deep_latent_distiller, dpp_parallel_collider, guardrail_cartographer,
+  src/dreamland/                       # edge_wake_daemon, deep_latent_distiller, dpp_parallel_collider, guardrail_cartographer,
                                        # bq_public_observatory, epistemic_capsules, mjx_digital_twin, pubsub_sleep_jobs,
                                        # fractal_cls_memory, dreamstem, pmel_metrology, quartermaster, hil_digital_twin_v160
   docs/dreamland/{nocturnal,federation,mjx,memory,dreamstem,pmel,quartermaster}/  # Postcard, specs, GUM budgets, BOM dossiers
@@ -155,12 +159,12 @@ project-dreamland/
 
 ```bash
 # Tier 1 — Fast inner-loop suite (default via pyproject.toml addopts; zero JAX/MuJoCo import)
-.venv/bin/pytest -m "not deep"                            # >= 534 passed, 0 failed, <= 13.5s
+.venv/bin/pytest -m "not deep"                            # >= 545 passed, 0 failed, <= 13.5s
 
-# Tier 2 — Deep Nocturnal JAX/DPP/Z3, BQ/OCI/WebGPU, 32-env MJX vmap, Pub/Sub, CLS, DreamStem & PMEL suite
-XLA_PYTHON_CLIENT_PREALLOCATE=false .venv/bin/pytest -v -m deep   # >= 110 passed, 0 failed, <= 120.0s
+# Tier 2 — Deep Edge-Hardening, Nocturnal JAX/DPP/Z3, BQ/OCI/WebGPU, 32-env MJX vmap, Pub/Sub, CLS & PMEL suite
+XLA_PYTHON_CLIENT_PREALLOCATE=false .venv/bin/pytest -v -m deep   # >= 113 passed, 0 failed, <= 120.0s
 
-# Container protocol, Z3/SciPy parity, Nocturnal v17.2, BQ/Capsule/WebGPU v17.1, MJX v17.0 & 10-tool smoke gate
+# Container protocol, Z3/SciPy parity, Edge-Hardening v17.2.1, Nocturnal v17.2, BQ/WebGPU v17.1 & 10-tool smoke gate
 PYTHONPATH=src .venv/bin/python -m dream_mcp.server --smoke
 ```
 
@@ -179,8 +183,8 @@ SKIP_BOOTSTRAP_IAM=1 bash scripts/deploy_dream_mcp.sh
 - **Sleep Jobs:** `scripts/deploy_dream_sleep_job.sh --profile cpu-free` (free tier) or `--profile gpu-l4` (hard-blocked unless `DREAMLAND_ALLOW_PAID_L4_EXECUTION=1`; default `$0.00` executed).
 - **Auth Secrets (Secret Manager Only):** `GRA_MCP_MASTER_KEY` and `GRA_MCP_OWNER_PASSCODE`.
 - **Post-Deploy Probes:**
-  1. `GET /health` -> `HTTP 200` (`version == "17.2.0"`, `tool_count == 10`, `nocturnal_v172_ready == true`, `conj_auto_116_reserved_unminted == true`, `jax_deep_latent_z3_distillation_verified == true`, `neural_overfit_decoy_rejected == true`, `fermionic_dpp_scar_broadcast_verified == true`, `dpp_parallel_branches_tested >= 16`, `guardrail_boundaries_mapped_count == 7`, `order2_ville_dreamstem_upgraded == true`, `meta_scar_classes_discovered >= 2`, `morning_postcard_persisted == true`, `actual_spend_executed_usd == 0.0`, `total_theorems_indexed >= 118`, `max_plan_id >= 82`).
+  1. `GET /health` -> `HTTP 200` (`version == "17.2.1"`, `tool_count == 10`, `edge_hardening_v1721_ready == true`, `zero_iqr_quantized_crashes == 0`, `year2255_clock_poison_defeated == true`, `plateau_shift_wakes_emitted == 1`, `nan_barrier_quarantined == true`, `fenced_cas_and_taint_attacks_blocked == true`, `edge_mutant_kill_ratio == 1.0`, `net_retained_heap_bytes_10k == 0`, `vol2_entries_scanned > 0`, `readonly_audit_digest_idempotent == true`, `nocturnal_v172_ready == true`, `conj_auto_116_reserved_unminted == true`, `actual_spend_executed_usd == 0.0`, `total_theorems_indexed >= 118`, `max_plan_id >= 83`).
   2. `GET /observatory` -> `HTTP 200` (`@compute`, `#panel-nocturnal-status`, `#panel-svd-5lobe`, `#panel-oci-capsule-verifier`).
   3. `GET /.well-known/oauth-protected-resource/mcp` -> `HTTP 200` (`resource_name == "Dream"`).
-  4. `GET /console` & `GET /console/events?once=true` -> `HTTP 200` (`#nocturnal-odyssey-v172-badge`, `#nocturnal-v172-card`, `event: nocturnal_v172_telemetry`).
+  4. `GET /console` & `GET /console/events?once=true` -> `HTTP 200` (`#edge-hardening-v1721-badge`, `#edge-hardening-v1721-card`, `event: edge_hardening_v1721_telemetry`).
   5. Unauthenticated `POST /mcp` -> `HTTP 401`.

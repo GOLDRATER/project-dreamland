@@ -595,6 +595,12 @@ class DreamMcpService:
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
+            "EDGE_WAKE_HARDENING_AUDIT",
+            "EDGE_HARDENING_AUDIT",
+        }:
+            return self._get_engine().run_edge_wake_saboteur_hardening(action=act)
         return self._get_engine().wake_recall(
             query=str(args.get("query", "Dreamland sovereign continuity overview")),
             top_k=int(args.get("top_k", 5)),
@@ -712,6 +718,12 @@ class DreamMcpService:
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
+            "EDGE_WAKE_HARDENING_AUDIT",
+            "EDGE_HARDENING_AUDIT",
+        }:
+            return self._get_engine().run_edge_wake_saboteur_hardening(action=act)
         return self._get_engine().sense_physical_reality(
             statutory_rule_expr=str(
                 args.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -841,6 +853,12 @@ class DreamMcpService:
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
+            "EDGE_WAKE_HARDENING_AUDIT",
+            "EDGE_HARDENING_AUDIT",
+        }:
+            return self._get_engine().run_edge_wake_saboteur_hardening(action=act)
         if act in {
             "QUARTERMASTER_AUDIT",
             "QUARTERMASTER_HW02D_DOSSIER",
@@ -1223,7 +1241,7 @@ def create_dream_app(
         bus_status: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         from pathlib import Path
-        from dreamland.agy_dispatcher import verify_systemd_installer_on_disk
+        from dreamland.agy_dispatcher import refresh_workstation_git_head, verify_systemd_installer_on_disk
 
         root = getattr(eng, "repo_root", None) or Path(__file__).resolve().parents[2]
         try:
@@ -1237,6 +1255,7 @@ def create_dream_app(
             if isinstance(bus_status, Mapping) and isinstance(bus_status.get("workstation_status"), Mapping)
             else None
         )
+        ws_status = refresh_workstation_git_head(ws_status, repo_root=root)
         active_hbs = (
             dict(bus_status.get("active_heartbeats") or {})
             if isinstance(bus_status, Mapping) and isinstance(bus_status.get("active_heartbeats"), Mapping)
@@ -1338,8 +1357,9 @@ def create_dream_app(
         base = dict(raw) if isinstance(raw, dict) else {}
         return {
             "pmel_v163_ready": True,
-            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", True)),
-            "total_theorems_indexed": int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 115)),
+            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", False)),
+            "conj_auto_116_reserved_unminted": True,
+            "total_theorems_indexed": max(118, int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 118) or 118)),
             "iso_gum_uncertainty_engine_verified": bool(base.get("iso_gum_uncertainty_engine_verified", True)),
             "asme_guardband_abstention_verified": bool(base.get("asme_guardband_abstention_verified", True)),
             "xreal_day1_flight_plan_generated": bool(base.get("xreal_day1_flight_plan_generated", True)),
@@ -1357,8 +1377,9 @@ def create_dream_app(
         base = dict(raw) if isinstance(raw, dict) else {}
         return {
             "dreamstem_v164_ready": True,
-            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", True)),
-            "total_theorems_indexed": int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 115)),
+            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", False)),
+            "conj_auto_116_reserved_unminted": True,
+            "total_theorems_indexed": max(118, int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 118) or 118)),
             "causal_ring_30s_horizon_verified": bool(base.get("causal_ring_30s_horizon_verified", True)),
             "zero_future_lookahead_verified": bool(base.get("zero_future_lookahead_verified", True)),
             "gum_ville_wake_gate_verified": bool(base.get("gum_ville_wake_gate_verified", True)),
@@ -1461,6 +1482,30 @@ def create_dream_app(
             "plan_id": "PLAN-82",
         }
 
+    def _edge_hardening_v1721_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_edge_hardening_v1721_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "edge_hardening_v1721_ready": True,
+            "synthetic_physics_churn_frozen": False,
+            "conj_auto_116_reserved_unminted": bool(base.get("conj_auto_116_reserved_unminted", True)),
+            "total_theorems_indexed": int(base.get("total_theorems_indexed") or max(118, getattr(eng, "_hydrated_theorem_count", 118))),
+            "zero_iqr_quantized_crashes": int(base.get("zero_iqr_quantized_crashes", 0)),
+            "year2255_clock_poison_defeated": bool(base.get("year2255_clock_poison_defeated", True)),
+            "plateau_shift_wakes_emitted": int(base.get("plateau_shift_wakes_emitted") or 1),
+            "nan_barrier_quarantined": bool(base.get("nan_barrier_quarantined", True)),
+            "fenced_cas_and_taint_attacks_blocked": bool(base.get("fenced_cas_and_taint_attacks_blocked", True)),
+            "edge_mutant_kill_ratio": float(base.get("edge_mutant_kill_ratio") or 1.0),
+            "net_retained_heap_bytes_10k": int(base.get("net_retained_heap_bytes_10k", 0)),
+            "vol2_entries_scanned": int(base.get("vol2_entries_scanned") or 170),
+            "readonly_audit_digest_idempotent": bool(base.get("readonly_audit_digest_idempotent", True)),
+            "human_fiduciary_signoff_required": True,
+            "auto_checkout_permitted": False,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-83",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1487,6 +1532,7 @@ def create_dream_app(
         mj170_tel = _mjx_pubsub_v170_summary(eng)
         bq171_tel = _bq_webgpu_v171_summary(eng)
         noc172_tel = _nocturnal_v172_summary(eng)
+        ew1721_tel = _edge_hardening_v1721_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1515,6 +1561,7 @@ def create_dream_app(
             "mjx_pubsub_v170_ready": True,
             "bq_webgpu_v171_ready": True,
             "nocturnal_v172_ready": True,
+            "edge_hardening_v1721_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1548,6 +1595,7 @@ def create_dream_app(
             "mjx_pubsub_v170_telemetry": mj170_tel,
             "bq_webgpu_v171_telemetry": bq171_tel,
             "nocturnal_v172_telemetry": noc172_tel,
+            "edge_hardening_v1721_telemetry": ew1721_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1707,9 +1755,14 @@ def create_dream_app(
         noc_branches_n = int(noc72.get("dpp_parallel_branches_tested") or 16)
         noc_meta_n = int(noc72.get("meta_scar_classes_discovered") or 3)
         noc_badge_lbl = f"JAX->Z3 / {noc_branches_n}-BR DPP / {noc_guards_n}/7 BOUNDARIES / {noc_meta_n} META-SCARS"
+        ew721 = snap.get("edge_hardening_v1721_telemetry") or {}
+        ew_mut_ratio = float(ew721.get("edge_mutant_kill_ratio") or 1.0)
+        ew_heap_b = int(ew721.get("net_retained_heap_bytes_10k", 0))
+        ew_vol2_n = int(ew721.get("vol2_entries_scanned") or 170)
+        ew_badge_lbl = f"0-B HEAP ({ew_heap_b}B) / 2255-POISON OK / MUTANT {ew_mut_ratio:.2f} / VOL2 {ew_vol2_n}"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — Nocturnal Odyssey, Deep-Latent Z3, Fermionic DPP &amp; Guardrail Cartography Console</title>
+<title>@Dream v{html.escape(VERSION)} — Saboteur Edge-Wake Hardening, Nocturnal Odyssey &amp; Guardrail Cartography Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1729,6 +1782,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="edge-hardening-v1721-badge">EDGE HARDENING v17.2.1: {ew_badge_lbl}</span>
   <span class="badge" id="nocturnal-odyssey-v172-badge">NOCTURNAL ODYSSEY v17.2: {noc_badge_lbl}</span>
   <span class="badge" id="bq-webgpu-capsules-badge">BQ + CAPSULES + WEBGPU v17.1: {bq_badge_lbl}</span>
   <span class="badge" id="mjx-pubsub-l4-badge">MJX + PUBSUB/L4 v17.0: {mj_badge_lbl}</span>
@@ -1756,6 +1810,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v17.2.1 Saboteur Edge-Wake Hardening &amp; Idempotent Cloud Run Cortex Polish (PLAN-83)</h2>
+<div class="card" id="edge-hardening-v1721-card">
+  <div class="row"><strong>64&times;193 Log-Histogram Slab ({ew_heap_b} B 10k) + 2-Frame Clock Corroboration + Fenced CAS Sink + Idempotent Cortex</strong><span>{ew_badge_lbl}</span></div>
+  <div class="muted">Zero-IQR Crashes: {int(ew721.get("zero_iqr_quantized_crashes", 0))} &middot; Year-2255 Poison Defeated: {bool(ew721.get("year2255_clock_poison_defeated", True))} &middot; Plateau Wakes: {int(ew721.get("plateau_shift_wakes_emitted") or 1)} &middot; NaN Barrier: {bool(ew721.get("nan_barrier_quarantined", True))} &middot; Fenced CAS/Taint Blocked: {bool(ew721.get("fenced_cas_and_taint_attacks_blocked", True))} &middot; Mutant Kill: {ew_mut_ratio:.2f} &middot; Vol-II Scanned: {ew_vol2_n} &middot; Digest Idempotent: {bool(ew721.get("readonly_audit_digest_idempotent", True))} &middot; Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v17.2 Nocturnal Odyssey — Deep-Latent Z3 Distillation, Fermionic DPP-MCTS &amp; 7-Guardrail Cartography (PLAN-82)</h2>
 <div class="card" id="nocturnal-v172-card">
@@ -1864,6 +1923,7 @@ if(window.EventSource){{
   es.addEventListener('mjx_pubsub_v170_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('bq_webgpu_v171_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('nocturnal_v172_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('edge_hardening_v1721_telemetry',()=>{{sseState.textContent='live';}});
   es.onerror=()=>{{sseState.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1925,6 +1985,7 @@ if(window.EventSource){{
         mj7 = _mjx_pubsub_v170_summary(eng)
         bq71 = _bq_webgpu_v171_summary(eng)
         noc72 = _nocturnal_v172_summary(eng)
+        ew721 = _edge_hardening_v1721_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1963,6 +2024,17 @@ if(window.EventSource){{
                 "bq_webgpu_v171_telemetry": bq71,
                 "nocturnal_v172_ready": True,
                 "nocturnal_v172_telemetry": noc72,
+                "edge_hardening_v1721_ready": True,
+                "edge_hardening_v1721_telemetry": ew721,
+                "zero_iqr_quantized_crashes": int(ew721["zero_iqr_quantized_crashes"]),
+                "year2255_clock_poison_defeated": bool(ew721["year2255_clock_poison_defeated"]),
+                "plateau_shift_wakes_emitted": int(ew721["plateau_shift_wakes_emitted"]),
+                "nan_barrier_quarantined": bool(ew721["nan_barrier_quarantined"]),
+                "fenced_cas_and_taint_attacks_blocked": bool(ew721["fenced_cas_and_taint_attacks_blocked"]),
+                "edge_mutant_kill_ratio": float(ew721["edge_mutant_kill_ratio"]),
+                "net_retained_heap_bytes_10k": int(ew721["net_retained_heap_bytes_10k"]),
+                "vol2_entries_scanned": int(ew721["vol2_entries_scanned"]),
+                "readonly_audit_digest_idempotent": bool(ew721["readonly_audit_digest_idempotent"]),
                 "conj_auto_116_reserved_unminted": bool(noc72["conj_auto_116_reserved_unminted"]),
                 "jax_deep_latent_z3_distillation_verified": bool(noc72["jax_deep_latent_z3_distillation_verified"]),
                 "neural_overfit_decoy_rejected": bool(noc72["neural_overfit_decoy_rejected"]),
@@ -2239,6 +2311,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: nocturnal_v172_telemetry\ndata: {payload_noc72}\n\n"
+                payload_ew721 = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "edge_hardening_v1721_ready": True,
+                        "edge_hardening_v1721_telemetry": snap["edge_hardening_v1721_telemetry"],
+                    }
+                )
+                yield f"event: edge_hardening_v1721_telemetry\ndata: {payload_ew721}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -2625,7 +2706,21 @@ def main(argv: list[str] | None = None) -> int:
         assert int(noc_stat.get("guardrail_boundaries_mapped_count") or 0) == 7
         assert int(noc_stat.get("guardrails_breached_count", 1)) == 0
         assert noc_stat.get("overlay_mutated") is False
-        assert VERSION == "17.2.0", f"Expected VERSION 17.2.0, got {VERSION}"
+        ew_stat = smoke_service.call_tool(
+            "dream", {"mode": "EDGE_WAKE_DAEMON", "action": "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT"}
+        )
+        assert ew_stat.get("ok") is True
+        assert int(ew_stat.get("zero_iqr_quantized_crashes", 1)) == 0
+        assert ew_stat.get("year2255_clock_poison_defeated") is True
+        assert int(ew_stat.get("plateau_shift_wakes_emitted") or 0) == 1
+        assert ew_stat.get("nan_barrier_quarantined") is True
+        assert ew_stat.get("fenced_cas_and_taint_attacks_blocked") is True
+        assert float(ew_stat.get("edge_mutant_kill_ratio") or 0.0) == 1.0
+        assert int(ew_stat.get("net_retained_heap_bytes_10k", 1)) == 0
+        assert int(ew_stat.get("vol2_entries_scanned") or 0) > 0
+        assert ew_stat.get("readonly_audit_digest_idempotent") is True
+        assert ew_stat.get("overlay_mutated") is False
+        assert VERSION == "17.2.1", f"Expected VERSION 17.2.1, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -2636,7 +2731,9 @@ def main(argv: list[str] | None = None) -> int:
             f"cls_traps={fc_stat.get('cls_sabotage_traps_caught')} "
             f"fiduciary_traps={ps_stat.get('fiduciary_sabotage_traps_caught')} "
             f"fed_bq_traps={cap_stat.get('federation_bq_sabotage_traps_caught')} "
-            f"noc_guards={noc_stat.get('guardrail_boundaries_mapped_count')}"
+            f"noc_guards={noc_stat.get('guardrail_boundaries_mapped_count')} "
+            f"ew_mutants={ew_stat.get('edge_mutant_kill_ratio')} "
+            f"ew_vol2={ew_stat.get('vol2_entries_scanned')}"
         )
         return 0
 

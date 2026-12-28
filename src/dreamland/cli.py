@@ -41,6 +41,7 @@ _V2_SUBCOMMANDS = frozenset(
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
+        "edge-wake",
     }
 )
 
@@ -2133,6 +2134,20 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_noc.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_noc.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_noc.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_ew = subs.add_parser(
+        "edge-wake",
+        help="Run Project Dreamland v17.2.1 Saboteur Edge-Wake Hardening & Mutant-Kill Audit",
+    )
+    p_ew.add_argument(
+        "--action",
+        choices=["audit", "saboteur-suite", "mutant-kill"],
+        default="audit",
+        help="Edge-wake hardening action to execute",
+    )
+    p_ew.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_ew.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_ew.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3609,7 +3624,10 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
         pmel_act = str(args.action or "audit").strip().lower()
         if pmel_act == "gum":
-            gum_res = certify_three_rig_gum_budgets()
+            if not args.write_docs:
+                gum_res = run_pmel_v163_audit(repo_root=root, write_docs=False)["gum_budgets"]
+            else:
+                gum_res = certify_three_rig_gum_budgets()
             res_pmel: dict[str, Any] = {
                 "ok": bool(
                     gum_res["iso_gum_uncertainty_engine_verified"]
@@ -3619,7 +3637,10 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 **gum_res,
             }
         elif pmel_act == "first-power":
-            fp_res = Z3FirstPowerInterlockGate().run_first_power_hazard_suite()
+            if not args.write_docs:
+                fp_res = run_pmel_v163_audit(repo_root=root, write_docs=False)["first_power_interlock"]
+            else:
+                fp_res = Z3FirstPowerInterlockGate().run_first_power_hazard_suite()
             res_pmel = {
                 "ok": bool(fp_res["z3_first_power_interlock_verified"]),
                 "action": "first-power",
@@ -3675,19 +3696,27 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
         ds_act = str(args.action or "audit").strip().lower()
         if ds_act == "simulate-lifecycle":
-            lc_res = simulate_dreamstem_four_epoch_lifecycle()
+            if not args.write_docs:
+                lc_res = run_dreamstem_v164_audit(repo_root=root, write_docs=False)["lifecycle_audit"]
+            else:
+                lc_res = simulate_dreamstem_four_epoch_lifecycle()
             res_ds: dict[str, Any] = {
                 "ok": bool(lc_res["ok"]),
                 "action": "simulate-lifecycle",
                 **lc_res,
             }
         elif ds_act == "compile-downlink":
-            gate = Z3HabituationSafetyGate()
-            dl = CorticalHabituationDownlink(safety_gate=gate).compile_downlink(
-                build_canonical_conj106_habituation_spec(epoch_generation=1),
-                last_epoch_generation=0,
-            )
-            sab = gate.run_habituation_sabotage_suite()
+            if not args.write_docs:
+                full_ds = run_dreamstem_v164_audit(repo_root=root, write_docs=False)
+                dl = full_ds["canonical_downlink"]
+                sab = full_ds["habituation_sabotage_audit"]
+            else:
+                gate = Z3HabituationSafetyGate()
+                dl = CorticalHabituationDownlink(safety_gate=gate).compile_downlink(
+                    build_canonical_conj106_habituation_spec(epoch_generation=1),
+                    last_epoch_generation=0,
+                )
+                sab = gate.run_habituation_sabotage_suite()
             res_ds = {
                 "ok": bool(dl["ok"] and sab["ok"]),
                 "action": "compile-downlink",
@@ -3717,19 +3746,14 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         return 0 if res_ds.get("ok") else 1
 
     if args.command == "fractal-memory":
-        from dreamland.fractal_cls_memory import (
-            Z3FractalMemorySafetyGate,
-            run_fractal_cls_v165_audit,
-            run_rg_sleep_and_multiscale_habituation_assay,
-            run_scale_breaking_gum_and_slow_drift_assays,
-            verify_m0_to_m1_eviction_and_parseval,
-        )
+        from dreamland.fractal_cls_memory import run_fractal_cls_v165_audit
 
         root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
         fm_act = str(args.action or "audit").strip().lower()
+        full_fm = run_fractal_cls_v165_audit(repo_root=root, write_docs=bool(args.write_docs))
         if fm_act == "simulate-cls":
-            m0m1 = verify_m0_to_m1_eviction_and_parseval()
-            gum_d = run_scale_breaking_gum_and_slow_drift_assays()
+            m0m1 = full_fm["m0_to_m1_audit"]
+            gum_d = full_fm["scale_breaking_gum_and_drift_audit"]
             res_fm: dict[str, Any] = {
                 "ok": bool(
                     m0m1["haar_parseval_energy_conserved"]
@@ -3749,8 +3773,8 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 "scale_breaking_gum_and_drift_audit": gum_d,
             }
         elif fm_act == "renormalize-sleep":
-            rg_hab = run_rg_sleep_and_multiscale_habituation_assay()
-            sab = Z3FractalMemorySafetyGate().run_cls_sabotage_suite()
+            rg_hab = full_fm["rg_sleep_and_habituation_audit"]
+            sab = full_fm["cls_sabotage_audit"]
             res_fm = {
                 "ok": bool(rg_hab["ok"] and sab["ok"]),
                 "action": "renormalize-sleep",
@@ -3764,7 +3788,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 "cls_sabotage_audit": sab,
             }
         else:
-            res_fm = run_fractal_cls_v165_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_fm = full_fm
             res_fm["action"] = "audit"
         rendered = json.dumps(res_fm, indent=2, sort_keys=True, allow_nan=False) + "\n"
         if args.out:
@@ -4079,6 +4103,41 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_noc.get("ok") else 1
+
+    if args.command == "edge-wake":
+        from dreamland.edge_wake_daemon import (
+            _evaluate_saboteur_vector_suite,
+            run_edge_mutant_kill_audit,
+            run_edge_wake_saboteur_hardening_audit,
+        )
+
+        root = Path(args.repo_root).resolve() if args.repo_root else Path(__file__).resolve().parents[2]
+        ew_act = str(args.action)
+        if ew_act == "saboteur-suite":
+            res_ew = _evaluate_saboteur_vector_suite()
+            res_ew["action"] = "saboteur-suite"
+        elif ew_act == "mutant-kill":
+            res_ew = run_edge_mutant_kill_audit()
+            res_ew["ok"] = bool(res_ew.get("edge_mutant_kill_ratio") == 1.0)
+            res_ew["action"] = "mutant-kill"
+        else:
+            res_ew = run_edge_wake_saboteur_hardening_audit(repo_root=root, force_uncached=True)
+            res_ew["action"] = "audit"
+        rendered = json.dumps(res_ew, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND EDGE-WAKE HARDENING v17.2.1 | action={ew_act} | ok={res_ew.get('ok')} "
+                f"| mutant_kill={res_ew.get('edge_mutant_kill_ratio', 1.0)} "
+                f"| heap_10k_b={res_ew.get('net_retained_heap_bytes_10k', 0)}"
+            )
+            print("=" * 96)
+        return 0 if res_ew.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 
