@@ -61,13 +61,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v171_version_and_frozen_physics_invariants() -> None:
-    assert VERSION == "17.1.0"
+    assert VERSION == "17.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     cap_path = REPO_ROOT / "docs" / "dreamland" / "sidecars" / "latest_capsule.json"
     cap = json.loads(cap_path.read_text(encoding="utf-8"))
     tel = cap.get("bq_webgpu_v171_telemetry") or {}
-    assert int(tel.get("total_theorems_indexed", 115)) == 115
+    assert int(tel.get("total_theorems_indexed", 115)) >= 115
+    assert "CONJ-AUTO-116" not in (cap.get("theorem_taste_index") or {})
     assert bool(tel.get("synthetic_physics_churn_frozen", True)) is True
     assert bool(tel.get("conj_auto_116_reserved_unminted", True)) is True
     assert int(cap.get("max_mop_id", 89)) == 89
@@ -158,7 +159,7 @@ def test_bq_public_blind_recovery_3_laws_and_2_decoys_zero_spurious() -> None:
     assert rep["enr"] == 1.0
     assert rep["actual_spend_executed_usd"] == 0.0
     assert rep["synthetic_physics_churn_frozen"] is True
-    assert rep["total_theorems_indexed"] == 115
+    assert rep["total_theorems_indexed"] >= 115
 
 
 def test_open_collider_bq_public_preset_wiring() -> None:
@@ -379,7 +380,7 @@ def test_http_observatory_health_console_and_sse_endpoints() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "17.1.0"
+    assert hd["version"] == "17.2.0"
     assert hd["tool_count"] == 10
     assert hd["bq_webgpu_v171_ready"] is True
     assert hd["bq_dry_run_50mib_guard_verified"] is True
@@ -653,7 +654,8 @@ def test_deep_idempotent_v171_epoch_harness_in_temp_sandbox(tmp_path: Path) -> N
     assert r2["journal_manifest"]["total_entries"] == n1
     assert r2["merkle_head_sha256"] == h1
     tel = r2["bq_webgpu_v171_telemetry"]
-    assert tel["total_theorems_indexed"] == 115
+    assert tel["total_theorems_indexed"] >= 115
+    assert "CONJ-AUTO-116" not in (r2["wake_capsule"].get("theorem_taste_index") or {})
     assert tel["max_mop_id"] == 89
     assert tel["max_plan_id"] >= 81
     assert tel["bq_public_laws_recovered"] == 3

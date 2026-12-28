@@ -250,6 +250,7 @@ class PreTriggerCausalRingBuffer:
         max_memory_bytes: int = MAX_RING_MEMORY_BYTES,
         cooldown_ns: int = DEFAULT_COOLDOWN_NS,
         on_evict_callback: Callable[[CausalChannelFrame], None] | None = None,
+        future_jump_corroboration_ns: int | None = None,
     ) -> None:
         self.channels: tuple[str, ...] = tuple(str(c) for c in channels)
         if not self.channels:
@@ -259,6 +260,11 @@ class PreTriggerCausalRingBuffer:
         self.max_memory_bytes = max(65_536, int(max_memory_bytes))
         self.cooldown_ns = max(0, int(cooldown_ns))
         self.on_evict_callback: Callable[[CausalChannelFrame], None] | None = on_evict_callback
+        self.future_jump_corroboration_ns: int | None = (
+            max(1, int(future_jump_corroboration_ns))
+            if future_jump_corroboration_ns is not None
+            else None
+        )
 
         self._rings: dict[str, deque[CausalChannelFrame]] = {
             ch: deque(maxlen=self.max_frames_per_channel) for ch in self.channels
@@ -274,6 +280,9 @@ class PreTriggerCausalRingBuffer:
         self.quarantine_log: deque[dict[str, Any]] = deque(maxlen=128)
         self.packets_frozen_count: int = 0
         self.cooldown_suppressed_count: int = 0
+        self.pending_watermark_staged_count: int = 0
+        self.corroborated_epoch_jumps: int = 0
+        self._pending_watermark: tuple[str, int, int, tuple[tuple[str, float], ...]] | None = None
         self._cooldown_until_ns: int | None = None
 
     def attach_eviction_listener(self, callback: Callable[[CausalChannelFrame], None] | None) -> None:
@@ -373,6 +382,72 @@ class PreTriggerCausalRingBuffer:
             if not math.isfinite(fv):
                 return self._quarantine(ch, f"NON_FINITE_VALUE:{raw_k}", ts_ns, eff_seq_int)
             clean_pairs.append((sys.intern(str(raw_k)), fv))
+
+        # Opt-in two-frame future-watermark corroboration guard:
+        # Hold isolated single-frame clock spikes without evicting the 30.0s causal window.
+        if self.future_jump_corroboration_ns is not None and self.latest_timestamp_ns >= 0:
+            jump_ns = ts_ns - self.latest_timestamp_ns
+            if jump_ns > self.future_jump_corroboration_ns:
+                pending = self._pending_watermark
+                if pending is None:
+                    self._pending_watermark = (ch, ts_ns, eff_seq_int, tuple(clean_pairs))
+                    self.pending_watermark_staged_count += 1
+                    return {
+                        "ok": False,
+                        "quarantined": False,
+                        "pending_corroboration": True,
+                        "reason": "FUTURE_WATERMARK_AWAITING_CORROBORATION",
+                        "channel": ch,
+                        "timestamp_ns": ts_ns,
+                        "pending_watermark_staged_count": self.pending_watermark_staged_count,
+                    }
+                p_ch, p_ts, p_seq, p_pairs = pending
+                if ts_ns >= p_ts and (ts_ns - p_ts) <= self.future_jump_corroboration_ns:
+                    # Corroborated multi-epoch jump: commit pending frame first, then current frame
+                    self._pending_watermark = None
+                    self.corroborated_epoch_jumps += 1
+                    p_dq = self._rings[p_ch]
+                    if len(p_dq) >= self.max_frames_per_channel:
+                        self._emit_evicted(p_dq.popleft())
+                    p_frame = CausalChannelFrame(
+                        channel=p_ch,
+                        taint_namespace=f"sensory.raw.dreamstem.{p_ch}",
+                        taint_level=int(TaintLevel.UNTRUSTED_WEB),
+                        seq=p_seq,
+                        timestamp_ns=p_ts,
+                        values=p_pairs,
+                    )
+                    p_dq.append(p_frame)
+                    self._last_ts_ns[p_ch] = max(self._last_ts_ns[p_ch], p_ts)
+                    self._last_seq[p_ch] = max(self._last_seq[p_ch], p_seq)
+                    if p_ts > self.latest_timestamp_ns:
+                        self.latest_timestamp_ns = p_ts
+                    self.frames_ingested += 1
+                else:
+                    # Conflicting isolated spike replaces previous uncorroborated pending slot
+                    self._pending_watermark = (ch, ts_ns, eff_seq_int, tuple(clean_pairs))
+                    self.pending_watermark_staged_count += 1
+                    return {
+                        "ok": False,
+                        "quarantined": True,
+                        "pending_corroboration": True,
+                        "reason": "UNCORROBORATED_FUTURE_SPIKE_REPLACED",
+                        "channel": ch,
+                        "timestamp_ns": ts_ns,
+                        "pending_watermark_staged_count": self.pending_watermark_staged_count,
+                    }
+            elif self._pending_watermark is not None:
+                # Normal causal frame arrived: discard uncorroborated single-frame clock glitch
+                self._pending_watermark = None
+                self.quarantined_frames_count += 1
+                self.quarantine_log.append(
+                    {
+                        "channel": ch,
+                        "reason": "UNCORROBORATED_FUTURE_GLITCH_DISCARDED",
+                        "timestamp_ns": ts_ns,
+                        "seq": eff_seq_int,
+                    }
+                )
 
         dq = self._rings[ch]
         if len(dq) >= self.max_frames_per_channel:
@@ -991,6 +1066,277 @@ class GUMNormalizedVilleWakeGate:
             "dominance_v_tilde_lt_v_full": dom_all,
             "active_anchors": len(heap),
         }
+
+
+class Order2TelescopingVilleGate:
+    """O(1) 2-scalar Order-2 telescoping sleeping-changepoint Ville wake gate (v17.2.0).
+
+    Prior mass: pi_k = 4 / (k (k + 1) (k + 2)) for k >= 1.
+    Exact tail reserve: R_t = 2 / ((t + 1) (t + 2)), R_0 = 1.0 (pi_t + R_t == R_{t-1}).
+    Waking hazard fraction: gamma_t = pi_t / R_{t-1} = 2 / (t + 2).
+    ISO GUM quadrature floor: u_eff = sqrt(u_a^2 + u_sys^2) >= u_sys > 0.
+    """
+
+    def __init__(
+        self,
+        *,
+        c_hub: float = 3.5,
+        rho_mix: float = 1.5,
+        wake_threshold_bits: float = 20.0,
+        u_sys_floor: float = 1e-6,
+    ) -> None:
+        self.c_hub = max(0.5, float(c_hub))
+        self.rho_mix = max(0.25, float(rho_mix))
+        self.wake_threshold_bits = max(4.0, float(wake_threshold_bits))
+        self.u_sys_floor = max(1e-12, float(u_sys_floor))
+        self._ln2 = math.log(2.0)
+        self._c0 = -0.5 * math.log(1.0 + self.rho_mix * self.rho_mix)
+        self._c1 = (self.rho_mix * self.rho_mix) / (2.0 * (1.0 + self.rho_mix * self.rho_mix))
+        self.reset()
+
+    def reset(self) -> None:
+        """Reset to exact 2-scalar O(1) state (V_0 = R_0 = 1.0, S_0 = 0.0)."""
+        self.step_count: int = 0
+        self.log_s_active: float = -math.inf
+        self.log_v_full: float = 0.0
+        self.log2_v_tilde: float = -100.0
+        self._cum_log_e: float = 0.0
+        self._max_b: float = -math.inf
+        self.map_onset_step: int = 0
+        self.map_onset_timestamp_ns: int = 0
+        self.dominance_always_held: bool = True
+        self.wake_count: int = 0
+
+    @staticmethod
+    def prior_mass(k: int) -> float:
+        kk = max(1, int(k))
+        return 4.0 / (float(kk) * float(kk + 1) * float(kk + 2))
+
+    @staticmethod
+    def tail_reserve(t: int) -> float:
+        tt = max(0, int(t))
+        return 2.0 / (float(tt + 1) * float(tt + 2))
+
+    @staticmethod
+    def waking_fraction(t: int) -> float:
+        tt = max(1, int(t))
+        return 2.0 / float(tt + 2)
+
+    def _effective_sigma(self, u_c: float) -> float:
+        ua = max(0.0, float(u_c))
+        return math.sqrt(ua * ua + self.u_sys_floor * self.u_sys_floor)
+
+    def _step_log_e(self, residual: float, u_c: float) -> tuple[float, float, float]:
+        eff_u = self._effective_sigma(u_c)
+        z_raw = float(residual) / eff_u
+        z_tilde = max(-self.c_hub, min(self.c_hub, z_raw))
+        ln_e = self._c0 + self._c1 * (z_tilde * z_tilde)
+        return z_raw, z_tilde, ln_e
+
+    def step(
+        self,
+        *,
+        residual: float,
+        u_c: float,
+        timestamp_ns: int,
+    ) -> dict[str, Any]:
+        """Advance exact O(1) 2-scalar Order-2 telescoping supermartingale."""
+        z_raw, z_tilde, ln_e = self._step_log_e(residual, u_c)
+        self.step_count += 1
+        t = self.step_count
+        log_pi_t = math.log(4.0) - math.log(float(t) * float(t + 1) * float(t + 2))
+        log_r_t = math.log(2.0) - math.log(float(t + 1) * float(t + 2))
+
+        b_new = log_pi_t - self._cum_log_e
+        self._cum_log_e += ln_e
+        if b_new > self._max_b:
+            self._max_b = b_new
+            self.map_onset_step = t
+            self.map_onset_timestamp_ns = int(timestamp_ns)
+
+        self.log_s_active = ln_e + _logaddexp(self.log_s_active, log_pi_t)
+        self.log_v_full = _logaddexp(self.log_s_active, log_r_t)
+        self.log2_v_tilde = self.log_s_active / self._ln2
+
+        dom_ok = bool(self.log_s_active < self.log_v_full)
+        if not dom_ok:
+            self.dominance_always_held = False
+
+        wake_triggered = bool(self.log2_v_tilde >= self.wake_threshold_bits)
+        if wake_triggered:
+            self.wake_count += 1
+
+        return {
+            "step": t,
+            "timestamp_ns": int(timestamp_ns),
+            "z_raw": round(z_raw, 6),
+            "z_tilde": round(z_tilde, 6),
+            "ln_e": round(ln_e, 6),
+            "log2_v_tilde": round(self.log2_v_tilde, 6),
+            "log2_v_full": round(self.log_v_full / self._ln2, 6),
+            "dominance_v_tilde_lt_v_full": dom_ok,
+            "active_anchors": 2,  # Exact O(1) 2-scalar state (S_t, t)
+            "tail_reserve": round(math.exp(log_r_t), 12),
+            "waking_fraction": round(self.waking_fraction(t), 12),
+            "map_onset_step": self.map_onset_step,
+            "map_onset_timestamp_ns": self.map_onset_timestamp_ns,
+            "wake_triggered": wake_triggered,
+        }
+
+    def run_batch(
+        self,
+        timestamps_ns: Sequence[int] | np.ndarray,
+        residuals: Sequence[float] | np.ndarray,
+        u_c_values: Sequence[float] | np.ndarray,
+        *,
+        stop_on_wake: bool = True,
+    ) -> dict[str, Any]:
+        """Fast O(N) time, O(1) space batch execution for long-horizon sleep verification."""
+        ts_arr = np.asarray(timestamps_ns, dtype=np.int64)
+        res_arr = np.asarray(residuals, dtype=np.float64)
+        uc_arr = np.asarray(u_c_values, dtype=np.float64)
+        n = int(res_arr.shape[0])
+        if ts_arr.shape[0] != n or uc_arr.shape[0] != n:
+            raise ValueError("timestamps_ns, residuals, and u_c_values must have identical length")
+        eff_u = np.sqrt(np.maximum(0.0, uc_arr) ** 2 + self.u_sys_floor * self.u_sys_floor)
+        z_tilde_arr = np.clip(res_arr / eff_u, -self.c_hub, self.c_hub)
+        ln_e_list = (self._c0 + self._c1 * (z_tilde_arr * z_tilde_arr)).tolist()
+        ts_list = ts_arr.tolist()
+
+        ln2 = self._ln2
+        ln4 = math.log(4.0)
+        thresh_nats = self.wake_threshold_bits * ln2
+        log_s = self.log_s_active
+        log_v = self.log_v_full
+        cum_e = self._cum_log_e
+        max_b = self._max_b
+        map_k = self.map_onset_step
+        map_ts = self.map_onset_timestamp_ns
+        t = self.step_count
+        dom_all = self.dominance_always_held
+        max_l2 = -100.0
+        wake_step: int | None = None
+        wake_ts: int | None = None
+        steps_done = 0
+
+        for i in range(n):
+            steps_done += 1
+            t += 1
+            le = ln_e_list[i]
+            tsi = ts_list[i]
+            lpi = ln4 - math.log(float(t) * float(t + 1) * float(t + 2))
+            lr = ln2 - math.log(float(t + 1) * float(t + 2))
+            b_new = lpi - cum_e
+            cum_e += le
+            if b_new > max_b:
+                max_b = b_new
+                map_k = t
+                map_ts = tsi
+            log_s = le + _logaddexp(log_s, lpi)
+            log_v = _logaddexp(log_s, lr)
+            if not (log_s < log_v):
+                dom_all = False
+            l2 = log_s / ln2
+            if l2 > max_l2:
+                max_l2 = l2
+            if log_s >= thresh_nats:
+                self.wake_count += 1
+                wake_step = t
+                wake_ts = tsi
+                if stop_on_wake:
+                    break
+
+        self.step_count = t
+        self.log_s_active = log_s
+        self.log_v_full = log_v
+        self._cum_log_e = cum_e
+        self._max_b = max_b
+        self.map_onset_step = map_k
+        self.map_onset_timestamp_ns = map_ts
+        self.dominance_always_held = dom_all
+        self.log2_v_tilde = log_s / ln2
+        return {
+            "steps_processed": steps_done,
+            "total_step_count": self.step_count,
+            "wake_triggered": wake_step is not None,
+            "wake_step": wake_step,
+            "wake_timestamp_ns": wake_ts,
+            "map_onset_step": map_k,
+            "map_onset_timestamp_ns": map_ts,
+            "max_log2_v_tilde": round(max_l2, 6),
+            "final_log2_v_tilde": round(self.log2_v_tilde, 6),
+            "final_log2_v_full": round(self.log_v_full / ln2, 6),
+            "dominance_v_tilde_lt_v_full": dom_all,
+            "o1_state_scalars": 2,
+        }
+
+
+def verify_order2_ville_and_watermark_corroboration() -> dict[str, Any]:
+    """Verify Order-2 telescoping conservation, O(1) wake behavior, and 2-frame jump guard."""
+    max_tel_err = 0.0
+    for k in range(1, 200):
+        lhs = Order2TelescopingVilleGate.prior_mass(k) + Order2TelescopingVilleGate.tail_reserve(k)
+        rhs = Order2TelescopingVilleGate.tail_reserve(k - 1)
+        max_tel_err = max(max_tel_err, abs(lhs - rhs))
+    prior_sum_1k = sum(Order2TelescopingVilleGate.prior_mass(k) for k in range(1, 1001))
+    expected_sum_1k = 1.0 - Order2TelescopingVilleGate.tail_reserve(1000)
+
+    # Wake check after quiet period
+    rng = np.random.default_rng(20261723)
+    quiet_n = 2000
+    sig_n = 120
+    ts = np.arange(quiet_n + sig_n, dtype=np.int64) * 100_000_000
+    res = np.concatenate([rng.normal(0.0, 1.0, quiet_n), rng.normal(3.2, 1.0, sig_n)])
+    ucs = np.ones_like(res)
+    gate = Order2TelescopingVilleGate(u_sys_floor=1e-6)
+    batch = gate.run_batch(ts, res, ucs, stop_on_wake=True)
+    # Also verify single 12-sigma EMI glitch does not wake
+    g_emi = Order2TelescopingVilleGate(u_sys_floor=1e-6)
+    g_emi.step(residual=12.0, u_c=1.0, timestamp_ns=100_000_000)
+    emi_safe = g_emi.log2_v_tilde < g_emi.wake_threshold_bits
+
+    # Two-frame future-watermark corroboration guard
+    ring = PreTriggerCausalRingBuffer(future_jump_corroboration_ns=5_000_000_000)
+    ch = DREAMSTEM_CHANNELS[0]
+    ring.append_frame(ch, timestamp_ns=1_000_000_000, values={"x": 1.0})
+    ring.append_frame(ch, timestamp_ns=2_000_000_000, values={"x": 1.1})
+    # Isolated 1-hour future clock glitch must NOT evict the 30s window
+    glitch = ring.append_frame(ch, timestamp_ns=3_602_000_000_000, values={"x": 9.9})
+    after_glitch_latest = ring.latest_timestamp_ns
+    # Normal causal frame arrives -> discards uncorroborated glitch cleanly
+    normal = ring.append_frame(ch, timestamp_ns=3_000_000_000, values={"x": 1.2})
+    # Real corroborated 2-frame jump -> advances epoch cleanly
+    j1 = ring.append_frame(ch, timestamp_ns=7_200_000_000_000, values={"x": 2.0})
+    j2 = ring.append_frame(ch, timestamp_ns=7_201_000_000_000, values={"x": 2.1})
+    wm_ok = bool(
+        glitch.get("pending_corroboration") is True
+        and after_glitch_latest == 2_000_000_000
+        and normal["ok"] is True
+        and j1.get("pending_corroboration") is True
+        and j2["ok"] is True
+        and ring.corroborated_epoch_jumps == 1
+        and ring.latest_timestamp_ns == 7_201_000_000_000
+    )
+
+    ok = bool(
+        max_tel_err < 1e-14
+        and abs(prior_sum_1k - expected_sum_1k) < 1e-12
+        and batch["dominance_v_tilde_lt_v_full"] is True
+        and batch["wake_triggered"] is True
+        and emi_safe
+        and wm_ok
+    )
+    return {
+        "ok": ok,
+        "order2_ville_dreamstem_upgraded": ok,
+        "max_telescoping_identity_err": float(f"{max_tel_err:.3e}"),
+        "prior_mass_1k_sum_err": float(f"{abs(prior_sum_1k - expected_sum_1k):.3e}"),
+        "emi_12sigma_safe": emi_safe,
+        "wake_after_2k_quiet": bool(batch["wake_triggered"]),
+        "wake_step": batch["wake_step"],
+        "o1_state_scalars": 2,
+        "watermark_corroboration_verified": wm_ok,
+    }
 
 
 # ==============================================================================
@@ -2329,6 +2675,7 @@ def run_dreamstem_v164_audit(
         last_epoch_generation=0,
     )
     lifecycle = simulate_dreamstem_four_epoch_lifecycle()
+    order2_audit = verify_order2_ville_and_watermark_corroboration()
 
     header_present = header_path.is_file()
     if header_present:
@@ -2339,6 +2686,7 @@ def run_dreamstem_v164_audit(
         and emi_het["emi_glitch_immunity_verified"]
         and emi_het["heteroscedastic_gum_immunity_verified"]
         and deep_sleep["ok"]
+        and order2_audit["ok"]
     )
 
     prelim: dict[str, Any] = {
@@ -2356,6 +2704,7 @@ def run_dreamstem_v164_audit(
         "causal_ring_30s_horizon_verified": bool(ring_audit["causal_ring_30s_horizon_verified"]),
         "zero_future_lookahead_verified": bool(ring_audit["zero_future_lookahead_verified"]),
         "gum_ville_wake_gate_verified": gum_ville_ok,
+        "order2_ville_dreamstem_upgraded": bool(order2_audit["order2_ville_dreamstem_upgraded"]),
         "emi_glitch_immunity_verified": bool(emi_het["emi_glitch_immunity_verified"]),
         "heteroscedastic_gum_immunity_verified": bool(emi_het["heteroscedastic_gum_immunity_verified"]),
         "top_down_habituation_downlink_verified": bool(lifecycle["top_down_habituation_downlink_verified"]),
@@ -2378,6 +2727,7 @@ def run_dreamstem_v164_audit(
         "gum_covariance_parity": gum_parity,
         "emi_and_heteroscedastic_audit": emi_het,
         "deep_sleep_audit": deep_sleep,
+        "order2_ville_audit": order2_audit,
         "habituation_sabotage_audit": sabotage,
         "canonical_downlink": canonical_dl,
         "lifecycle_audit": lifecycle,
@@ -2439,6 +2789,7 @@ __all__ = [
     "GUMNormalizedVilleWakeGate",
     "HabituationLawSpec",
     "MAX_RING_MEMORY_BYTES",
+    "Order2TelescopingVilleGate",
     "PreTriggerCausalRingBuffer",
     "Z3HabituationSafetyGate",
     "build_canonical_conj106_habituation_spec",
@@ -2454,4 +2805,5 @@ __all__ = [
     "simulate_dreamstem_four_epoch_lifecycle",
     "verify_causal_ring_30s_invariants",
     "verify_gum_covariance_parity_with_pmel",
+    "verify_order2_ville_and_watermark_corroboration",
 ]

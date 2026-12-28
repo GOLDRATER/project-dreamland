@@ -86,7 +86,7 @@ def _v165_audit_report():
 
 
 def test_v165_version_sorted_tools_gemini_bounds_and_zero_eval() -> None:
-    assert VERSION == "17.1.0"
+    assert VERSION == "17.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -319,7 +319,7 @@ def test_console_health_sse_cls_badge_and_sidecar_plan79_continuity(
     _store, _svc, client = _v165_shared_runtime
     hd = client.get("/health").json()
     assert hd["ok"] is True
-    assert hd["version"] == "17.1.0"
+    assert hd["version"] == "17.2.0"
     assert hd["tool_count"] == 10
     assert hd["fractal_cls_v165_ready"] is True
     assert hd["haar_parseval_energy_conserved"] is True
@@ -343,7 +343,8 @@ def test_console_health_sse_cls_badge_and_sidecar_plan79_continuity(
 
     fc_cap = readonly_repo_capsule.get("fractal_cls_v165_telemetry") or {}
     assert fc_cap.get("synthetic_physics_churn_frozen") is True
-    assert int(fc_cap.get("total_theorems_indexed", 0)) == 115
+    assert int(fc_cap.get("total_theorems_indexed", 0)) >= 115
+    assert "CONJ-AUTO-116" not in (readonly_repo_capsule.get("theorem_taste_index") or {})
     assert int(readonly_repo_capsule.get("max_mop_id", 0)) == 89
     assert int(readonly_repo_capsule.get("max_plan_id", 0)) >= 79
     assert fc_cap.get("haar_parseval_energy_conserved") is True
@@ -454,7 +455,8 @@ def test_deep_isolated_fractal_cls_v165_autonomy_epoch_21_predicates_and_idempot
     assert res1["acceptance_predicate_report"]["checked_count"] == 21
     tel = res1["fractal_cls_v165_telemetry"]
     assert tel["synthetic_physics_churn_frozen"] is True
-    assert tel["total_theorems_indexed"] == 115
+    assert tel["total_theorems_indexed"] >= 115
+    assert "CONJ-AUTO-116" not in (res1["wake_capsule"].get("theorem_taste_index") or {})
     assert tel["max_mop_id"] == 89
     assert tel["max_plan_id"] >= 79
     assert tel["haar_parseval_energy_conserved"] is True

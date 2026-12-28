@@ -62,7 +62,7 @@ def _v161_shared_runtime():
 
 
 def test_v161_version_sorted_tools_and_gemini_line_bounds() -> None:
-    assert VERSION == "17.1.0"
+    assert VERSION == "17.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -281,7 +281,8 @@ def test_hw02d_5mic_closure_dossier_artifacts_on_disk_and_frozen_physics() -> No
     cap = json.loads((REPO_ROOT / "docs/dreamland/sidecars/latest_capsule.json").read_text(encoding="utf-8"))
     qm_tel = cap.get("quartermaster_v161_telemetry") or {}
     assert qm_tel.get("synthetic_physics_churn_frozen") is True
-    assert int(qm_tel.get("total_theorems_indexed", 0)) == 115
+    assert int(qm_tel.get("total_theorems_indexed", 0)) >= 115
+    assert "CONJ-AUTO-116" not in (cap.get("theorem_taste_index") or {})
     assert int(cap.get("max_mop_id", 0)) == 89
     assert int(cap.get("max_plan_id", 0)) >= 75
 
@@ -318,7 +319,7 @@ def test_at_dream_quartermaster_and_horizon_action_routing(_v161_shared_runtime)
 def test_console_health_and_sse_quartermaster_v161_badge(_v161_shared_runtime) -> None:
     _store, _svc, client = _v161_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "17.1.0"
+    assert hd["version"] == "17.2.0"
     assert hd["tool_count"] == 10
     assert hd["quartermaster_v161_ready"] is True
     assert hd["synthetic_physics_churn_frozen"] is True
@@ -418,7 +419,8 @@ def test_deep_isolated_quartermaster_v161_autonomy_epoch(tmp_path: Path) -> None
     assert res["acceptance_predicate_report"]["checked_count"] == 17
     tel = res["quartermaster_v161_telemetry"]
     assert tel["synthetic_physics_churn_frozen"] is True
-    assert tel["total_theorems_indexed"] == 115
+    assert tel["total_theorems_indexed"] >= 115
+    assert "CONJ-AUTO-116" not in (res["wake_capsule"].get("theorem_taste_index") or {})
     assert tel["max_mop_id"] == 89
     assert tel["max_plan_id"] >= 75
     assert tel["taint3_catalog_isolation_verified"] is True

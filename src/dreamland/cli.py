@@ -40,6 +40,7 @@ _V2_SUBCOMMANDS = frozenset(
         "sleep-job",
         "bq-observatory",
         "capsule",
+        "nocturnal-odyssey",
     }
 )
 
@@ -2115,6 +2116,23 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_cap.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_cap.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_cap.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_noc = subs.add_parser(
+        "nocturnal-odyssey",
+        help="Run Project Dreamland v17.2 Nocturnal Odyssey (Acts I-IV, 7-Guardrail Cartography, Morning Postcard)",
+    )
+    p_noc.add_argument(
+        "--action",
+        choices=["audit", "run-adventure", "guardrails", "morning-postcard"],
+        default="audit",
+        help="Nocturnal Odyssey action to execute",
+    )
+    p_noc.add_argument("--branches", type=int, default=16, help="Parallel Fermionic DPP-MCTS branches (>= 16)")
+    p_noc.add_argument("--use-jax", action="store_true", help="Use lazy JAX JIT/vmap backend for Act I")
+    p_noc.add_argument("--write-docs", action="store_true", help="Write docs/dreamland/nocturnal/MORNING_ADVENTURE_POSTCARD_V172.md")
+    p_noc.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_noc.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_noc.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -4012,6 +4030,55 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             print(f"DREAMLAND EPISTEMIC CAPSULE v17.1 | action={c_act} | ok={res_cap.get('ok')}")
             print("=" * 96)
         return 0 if res_cap.get("ok") else 1
+
+    if args.command == "nocturnal-odyssey":
+        from dreamland.guardrail_cartographer import (
+            GuardrailBoundaryCartographer,
+            build_morning_adventure_postcard_v172,
+            run_nocturnal_odyssey_v172_audit,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        n_act = str(args.action or "audit").strip().lower()
+        if n_act == "guardrails":
+            res_noc: dict[str, Any] = GuardrailBoundaryCartographer().map_all_seven_guardrails()
+            res_noc["action"] = "guardrails"
+        elif n_act == "morning-postcard":
+            base_noc = run_nocturnal_odyssey_v172_audit(
+                repo_root=root,
+                num_branches=max(16, int(args.branches)),
+                use_jax=bool(args.use_jax),
+                write_docs=bool(args.write_docs),
+            )
+            res_noc = build_morning_adventure_postcard_v172(
+                base_noc,
+                repo_root=root,
+                write_markdown=bool(args.write_docs),
+            )
+            res_noc["ok"] = bool(base_noc.get("ok"))
+            res_noc["action"] = "morning-postcard"
+        else:
+            res_noc = run_nocturnal_odyssey_v172_audit(
+                repo_root=root,
+                num_branches=max(16, int(args.branches)),
+                use_jax=bool(args.use_jax),
+                write_docs=bool(args.write_docs),
+            )
+            res_noc["action"] = n_act
+        rendered = json.dumps(res_noc, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND NOCTURNAL ODYSSEY v17.2 | action={n_act} | ok={res_noc.get('ok')} "
+                f"| spend_usd={res_noc.get('actual_spend_executed_usd', 0.0)}"
+            )
+            print("=" * 96)
+        return 0 if res_noc.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

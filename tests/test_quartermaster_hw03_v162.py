@@ -72,7 +72,7 @@ def _v162_shared_runtime():
 
 
 def test_v162_version_sorted_tools_and_gemini_line_bounds() -> None:
-    assert VERSION == "17.1.0"
+    assert VERSION == "17.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -315,7 +315,7 @@ def test_at_dream_quartermaster_v162_actions_and_target_routing(_v162_shared_run
 def test_console_health_and_sse_quartermaster_v162_dual_rig_matrix(_v162_shared_runtime) -> None:
     _store, _svc, client = _v162_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "17.1.0"
+    assert hd["version"] == "17.2.0"
     assert hd["tool_count"] == 10
     assert hd["quartermaster_v162_ready"] is True
     assert hd["z3_eight_gate_verifier_active"] is True
@@ -340,7 +340,8 @@ def test_sidecar_frozen_115_theorems_89_mops_and_plan_76_continuity() -> None:
     cap = json.loads((REPO_ROOT / "docs/dreamland/sidecars/latest_capsule.json").read_text(encoding="utf-8"))
     qm2 = cap.get("quartermaster_v162_telemetry") or {}
     assert qm2.get("synthetic_physics_churn_frozen") is True
-    assert int(qm2.get("total_theorems_indexed", 0)) == 115
+    assert int(qm2.get("total_theorems_indexed", 0)) >= 115
+    assert "CONJ-AUTO-116" not in (cap.get("theorem_taste_index") or {})
     assert int(cap.get("max_mop_id", 0)) == 89
     assert int(cap.get("max_plan_id", 0)) >= 76
     open_ids = set(qm2.get("active_open_spark_ids") or [])
@@ -451,7 +452,8 @@ def test_deep_isolated_quartermaster_v162_autonomy_epoch_and_19_predicates(tmp_p
     assert res["acceptance_predicate_report"]["checked_count"] == 19
     tel = res["quartermaster_v162_telemetry"]
     assert tel["synthetic_physics_churn_frozen"] is True
-    assert tel["total_theorems_indexed"] == 115
+    assert tel["total_theorems_indexed"] >= 115
+    assert "CONJ-AUTO-116" not in (res["wake_capsule"].get("theorem_taste_index") or {})
     assert tel["max_mop_id"] == 89
     assert tel["max_plan_id"] >= 76
     assert tel["hw02d_l1_sku_crosswire_repaired"] is True

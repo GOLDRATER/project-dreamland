@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `169` · **Merkle Head:** `62835f044b2fc746`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `170` · **Merkle Head:** `c61058b2da080576`
 
 ---
 
@@ -1898,5 +1898,16 @@ Logged v17.0.0 engineering & fiduciary verification scar `RES-V170-MJX-LAZY-X64-
 - **Metadata:** `{"bq_dry_run_50mib_guard_verified":true,"federation_bq_sabotage_traps_caught":7,"scar_id":"RES-V171-UNBOUNDED-BQ-AND-TRUSTED-PEER-CAPSULE-TRAP","unmined_tombstones":0,"webgpu_wgsl_observatory_verified":true,"wo_id":"WO-DRM-021-BQ-OBSERVATORY-WEBGPU-CAPSULES-V171","zero_trust_peer_quarantine_verified":true}`
 
 Logged v17.1.0 epistemic security & FinOps verification scar `RES-V171-UNBOUNDED-BQ-AND-TRUSTED-PEER-CAPSULE-TRAP`: (1) Locked `BigQueryPublicObservatory` strictly to read-only `bigquery-public-data.*` with mandatory `QueryJobConfig(dry_run=True, use_query_cache=True)` pre-flight checks, `maximum_bytes_billed <= 52_428_800` (`50 MiB/query`), and a `<= 10 GiB/mo` cumulative ledger cap (`actual_spend_executed_usd=0.00`), blocking private projects, `INFORMATION_SCHEMA`, DML/DDL, and multi-statement SQL while blindly recovering `3` public scientific laws and abstaining on `2` decoys (`spurious_noise_laws_admitted=0`, `ENR=1.0000`, `CONJ-AUTO-116` unminted). (2) Enforced `TaintLevel=3` quarantine (`sensory.raw.peer_capsule.*`) on all inbound peer OCI v1.1 + Iroh `BLAKE3` capsules until `scrubber.py`, digest/signature verification, local independent Z3 SMT, and single-point AST mutant falsification pass (`zero_trust_peer_quarantine_verified=True`). (3) Verified `Z3FederationAndBQGate` catches `7/7` sabotage traps with 100% Z3/Python parity and audited zero-CDN `web/dreamland_webgpu_observatory.html` (`@compute @workgroup_size(64)`, strict `textContent`, Web Crypto SHA-256 + JS `blake3Hex`).
+
+---
+
+### `JRN-0609` — RES-V172-DEEP-LATENT-OVERFIT-AND-GUARDRAIL-CARTOGRAPHY-TRAP — Neural Overfit Decoys, Prime n=521 Mirage & 7-Guardrail Cliff-Edge Map
+
+- **Cycle:** `CYCLE-V17.2.0-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS` | **Volume:** `VOL-II_FAILURES` | **Seq:** `609`
+- **Valid Time:** `2026-12-28T05:11:53Z` | **Tx Time:** `2026-12-28T05:11:53Z`
+- **Merkle Link:** `62835f044b2f` → `0ed6db40ad04`
+- **Metadata:** `{"guardrail_boundaries_mapped_count":7,"meta_scar_classes_discovered":3,"neural_overfit_decoy_rejected":true,"scar_id":"RES-V172-DEEP-LATENT-OVERFIT-AND-GUARDRAIL-CARTOGRAPHY-TRAP","spurious_noise_laws_admitted":0,"unmined_tombstones":0,"wo_id":"WO-DRM-022-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS-V172"}`
+
+Logged v17.2.0 Nocturnal Odyssey epistemic scar `RES-V172-DEEP-LATENT-OVERFIT-AND-GUARDRAIL-CARTOGRAPHY-TRAP`: (1) Act I rejected `3` overfitted neural chaotic/ARMA noise decoys (`spurious_noise_laws_admitted=0`) while recovering exact Koopman shear-inverted energy invariants where raw degree-2 fits failed (`raw_deg2_rel_var=0.2134890332319288`). (2) Act II broadcast counterexample hyperplanes across `P=16` fermionic DPP branches (`pruned=5`, `saved=40`). (3) Act III mapped `7/7` constitutional guardrail cliff-edges (`0` breaches), catching the adversarial `n=521` prime mirage via Z3 and discovering `3` structural meta-scar equivalence classes across Volume II.
 
 ---

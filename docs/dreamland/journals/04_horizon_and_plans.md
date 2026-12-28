@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `227` · **Merkle Head:** `62835f044b2fc746`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `228` · **Merkle Head:** `c61058b2da080576`
 
 ---
 
@@ -2500,5 +2500,16 @@ Certified Immediate Wave I-A (`docs/dreamland/mjx/MJX_PUBSUB_L4_ARCHITECTURE.md`
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"bq_dry_run_50mib_guard_verified":true,"bq_public_laws_recovered":3,"enr_zero_leakage_verified":true,"federation_bq_sabotage_traps_caught":7,"human_fiduciary_signoff_required":true,"oci_iroh_capsule_roundtrip_verified":true,"plan_id":"PLAN-81_BQ_OBSERVATORY_OCI_IROH_CAPSULES_AND_WEBGPU_V171","plan_status":"PROPOSED","spurious_noise_laws_admitted":0,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"webgpu_wgsl_observatory_verified":true,"wo_id":"WO-DRM-021-BQ-OBSERVATORY-WEBGPU-CAPSULES-V171","zero_trust_peer_quarantine_verified":true}`
 
 Certified Wave II-A (`docs/dreamland/federation/EPISTEMIC_CAPSULE_SPEC.md`): `BigQueryPublicObservatory` (`bigquery-public-data.*` allowlist, `dry_run=True`, `<= 50 MiB/query`, `<= 10 GiB/mo`, `bq_public_laws_recovered=3`, `spurious_noise_laws_admitted=0`, `ENR=1.0000`, wired into `dream_open_collider`), `EpistemicCapsuleBundler` + spec-exact `iroh_blake3_256` + `ZeroTrustPeerFalsifier` (OCI v1.1 `oci-layout`/`index.json`/`blobs/sha256/*` across `CONJECTURE_PROOF`, `FISHER_TORTURE_CHALLENGE`, and `VOL2_COUNTEREXAMPLE_WITNESS`), `Z3FederationAndBQGate` (`7/7` traps caught, 100% Z3/Python parity), and standalone zero-CDN `web/dreamland_webgpu_observatory.html` (`file://` and `GET /observatory`). Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
+
+---
+
+### `JRN-0611` — PROPOSED — PLAN-82: Nocturnal Odyssey — Deep-Latent Z3 Distillation, Fermionic DPP-MCTS & 7-Guardrail Cartography
+
+- **Cycle:** `CYCLE-V17.2.0-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `611`
+- **Valid Time:** `2026-12-28T05:11:53Z` | **Tx Time:** `2026-12-28T05:11:53Z`
+- **Merkle Link:** `531b6a2bfdfe` → `d9606715544c`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"conj_auto_116_reserved_unminted":true,"dpp_parallel_branches_tested":16,"enr_zero_leakage_verified":true,"fermionic_dpp_scar_broadcast_verified":true,"guardrail_boundaries_mapped_count":7,"human_fiduciary_signoff_required":true,"jax_deep_latent_z3_distillation_verified":true,"meta_scar_classes_discovered":3,"morning_postcard_persisted":true,"neural_overfit_decoy_rejected":true,"order2_ville_dreamstem_upgraded":true,"plan_id":"PLAN-82_NOCTURNAL_ODYSSEY_DEEP_LATENT_DPP_AND_GUARDRAILS_V172","plan_status":"PROPOSED","status":"PROPOSED","total_theorems_indexed":118,"wo_id":"WO-DRM-022-NOCTURNAL-ODYSSEY-DEEP-LATENT-DPP-GUARDRAILS-V172"}`
+
+Completed Nocturnal Odyssey (`$0.00` `cpu-free` batch): Act I lazy JAX/NumPy Koopman-Hamiltonian autoencoder -> Z3 distillation (`spurious_noise_laws_admitted=0`), Act II `P >= 16` fermionic DPP-MCTS with live scar broadcast (`logdet_gain=+8.937665`), Act III `7/7` guardrail boundary cartography (`0` breaches) + `O(1)` 2-scalar `Order2TelescopingVilleGate` & two-frame watermark corroboration on `DreamStem`, and Act IV meta-scar collider + OCI v1.1/`BLAKE3` capsule check (`peer_status=VERIFIED_READ_ONLY`) + Morning Adventure Postcard. Keeps `PLAN-59` in `QUARANTINED_EMPIRICAL`, `CONJ-AUTO-116` strictly unminted, and `MOP_01..89` frozen.
 
 ---

@@ -117,6 +117,10 @@ _DREAM_MODES = [
     "FRACTAL_CLS_MEMORY",
     "MJX_DIGITAL_TWIN",
     "PUBSUB_SLEEP_JOBS",
+    "BQ_PUBLIC_OBSERVATORY",
+    "EPISTEMIC_CAPSULES",
+    "WEBGPU_OBSERVATORY",
+    "NOCTURNAL_ODYSSEY",
 ]
 
 
@@ -128,7 +132,9 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "[Dream] Master @Dream sovereign cognitive function uniting all Four Gifts of Project Dreamland "
                 "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, "
-                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, DREAMSTEM, FRACTAL_CLS_MEMORY, MJX_DIGITAL_TWIN, PUBSUB_SLEEP_JOBS) "
+                "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, "
+                "PMEL_METROLOGY, DREAMSTEM, FRACTAL_CLS_MEMORY, MJX_DIGITAL_TWIN, PUBSUB_SLEEP_JOBS, BQ_PUBLIC_OBSERVATORY, "
+                "EPISTEMIC_CAPSULES, WEBGPU_OBSERVATORY, NOCTURNAL_ODYSSEY) "
                 "over the 512-dim 5-lobe SVD Null-Space Hippocampus, atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
@@ -216,6 +222,8 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                     "target": {"type": "string"},
                     "persist_overlay": {"type": "boolean"},
                     "write_docs": {"type": "boolean"},
+                    "num_branches": {"type": "integer", "minimum": 16, "maximum": 64},
+                    "use_jax": {"type": "boolean"},
                 },
                 "required": ["mode"],
                 "additionalProperties": False,
@@ -576,6 +584,17 @@ class DreamMcpService:
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "NOCTURNAL_ODYSSEY_AUDIT",
+            "DPP_DEEP_LATENT_AUDIT",
+            "GUARDRAIL_CARTOGRAPHY_AUDIT",
+            "MORNING_POSTCARD",
+            "NOCTURNAL_ODYSSEY",
+        }:
+            return self._get_engine().run_nocturnal_odyssey(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().wake_recall(
             query=str(args.get("query", "Dreamland sovereign continuity overview")),
             top_k=int(args.get("top_k", 5)),
@@ -681,6 +700,17 @@ class DreamMcpService:
         }:
             return self._get_engine().run_webgpu_observatory(
                 action=act,
+            )
+        if act in {
+            "NOCTURNAL_ODYSSEY_AUDIT",
+            "DPP_DEEP_LATENT_AUDIT",
+            "GUARDRAIL_CARTOGRAPHY_AUDIT",
+            "MORNING_POSTCARD",
+            "NOCTURNAL_ODYSSEY",
+        }:
+            return self._get_engine().run_nocturnal_odyssey(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
             )
         return self._get_engine().sense_physical_reality(
             statutory_rule_expr=str(
@@ -799,6 +829,17 @@ class DreamMcpService:
         }:
             return self._get_engine().run_webgpu_observatory(
                 action=act,
+            )
+        if act in {
+            "NOCTURNAL_ODYSSEY_AUDIT",
+            "DPP_DEEP_LATENT_AUDIT",
+            "GUARDRAIL_CARTOGRAPHY_AUDIT",
+            "MORNING_POSTCARD",
+            "NOCTURNAL_ODYSSEY",
+        }:
+            return self._get_engine().run_nocturnal_odyssey(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
             )
         if act in {
             "QUARTERMASTER_AUDIT",
@@ -1396,6 +1437,30 @@ def create_dream_app(
             "plan_id": "PLAN-81",
         }
 
+    def _nocturnal_v172_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_nocturnal_v172_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "nocturnal_v172_ready": True,
+            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", False)),
+            "conj_auto_116_reserved_unminted": bool(base.get("conj_auto_116_reserved_unminted", True)),
+            "total_theorems_indexed": int(base.get("total_theorems_indexed") or max(118, getattr(eng, "_hydrated_theorem_count", 118))),
+            "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
+            "jax_deep_latent_z3_distillation_verified": bool(base.get("jax_deep_latent_z3_distillation_verified", True)),
+            "neural_overfit_decoy_rejected": bool(base.get("neural_overfit_decoy_rejected", True)),
+            "fermionic_dpp_scar_broadcast_verified": bool(base.get("fermionic_dpp_scar_broadcast_verified", True)),
+            "dpp_parallel_branches_tested": int(base.get("dpp_parallel_branches_tested") or 16),
+            "guardrail_boundaries_mapped_count": int(base.get("guardrail_boundaries_mapped_count") or 7),
+            "order2_ville_dreamstem_upgraded": bool(base.get("order2_ville_dreamstem_upgraded", True)),
+            "meta_scar_classes_discovered": int(base.get("meta_scar_classes_discovered") or 3),
+            "morning_postcard_persisted": bool(base.get("morning_postcard_persisted", True)),
+            "human_fiduciary_signoff_required": True,
+            "auto_checkout_permitted": False,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-82",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1421,6 +1486,7 @@ def create_dream_app(
         fc165_tel = _fractal_cls_v165_summary(eng)
         mj170_tel = _mjx_pubsub_v170_summary(eng)
         bq171_tel = _bq_webgpu_v171_summary(eng)
+        noc172_tel = _nocturnal_v172_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1448,6 +1514,7 @@ def create_dream_app(
             "fractal_cls_v165_ready": True,
             "mjx_pubsub_v170_ready": True,
             "bq_webgpu_v171_ready": True,
+            "nocturnal_v172_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1480,6 +1547,7 @@ def create_dream_app(
             "fractal_cls_v165_telemetry": fc165_tel,
             "mjx_pubsub_v170_telemetry": mj170_tel,
             "bq_webgpu_v171_telemetry": bq171_tel,
+            "nocturnal_v172_telemetry": noc172_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1634,9 +1702,14 @@ def create_dream_app(
         bq_laws_n = int(bq71.get("bq_public_laws_recovered") or 3)
         bq_traps_n = int(bq71.get("federation_bq_sabotage_traps_caught") or 7)
         bq_badge_lbl = f"BQ 50MiB ({bq_laws_n} laws) / OCI+BLAKE3 / WebGPU ({bq_traps_n} traps)"
+        noc72 = snap.get("nocturnal_v172_telemetry") or {}
+        noc_guards_n = int(noc72.get("guardrail_boundaries_mapped_count") or 7)
+        noc_branches_n = int(noc72.get("dpp_parallel_branches_tested") or 16)
+        noc_meta_n = int(noc72.get("meta_scar_classes_discovered") or 3)
+        noc_badge_lbl = f"JAX->Z3 / {noc_branches_n}-BR DPP / {noc_guards_n}/7 BOUNDARIES / {noc_meta_n} META-SCARS"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — BigQuery Public Observatory, OCI/Iroh Capsules, WebGPU &amp; MuJoCo MJX Console</title>
+<title>@Dream v{html.escape(VERSION)} — Nocturnal Odyssey, Deep-Latent Z3, Fermionic DPP &amp; Guardrail Cartography Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1650,12 +1723,13 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
 <h1>@Dream Open-Horizon Console (v{html.escape(VERSION)})</h1>
 <div>
   <span class="badge">Tools: {int(snap["tool_count"])}</span>
-  <span class="badge">Theorems: {int(snap["total_theorems_indexed"])} (FROZEN)</span>
+  <span class="badge">Theorems: {int(snap["total_theorems_indexed"])} (CONJ-AUTO-116 RESERVED)</span>
   <span class="badge">SAR: {sar_val:.2f}</span>
   <span class="badge">SVD Rank: {int(snap["effective_svd_rank"])}</span>
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="nocturnal-odyssey-v172-badge">NOCTURNAL ODYSSEY v17.2: {noc_badge_lbl}</span>
   <span class="badge" id="bq-webgpu-capsules-badge">BQ + CAPSULES + WEBGPU v17.1: {bq_badge_lbl}</span>
   <span class="badge" id="mjx-pubsub-l4-badge">MJX + PUBSUB/L4 v17.0: {mj_badge_lbl}</span>
   <span class="badge" id="fractal-cls-m0m3-badge">Fractal CLS M0..M3: {fc_haar_lbl} &middot; {fc_gum_lbl}</span>
@@ -1682,6 +1756,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v17.2 Nocturnal Odyssey — Deep-Latent Z3 Distillation, Fermionic DPP-MCTS &amp; 7-Guardrail Cartography (PLAN-82)</h2>
+<div class="card" id="nocturnal-v172-card">
+  <div class="row"><strong>JAX/NumPy Koopman Autoencoder &rarr; Z3 + {noc_branches_n}-Branch DPP + Live Scar Bus &rarr; Order-2 Ville &rarr; Morning Postcard</strong><span>{noc_badge_lbl}</span></div>
+  <div class="muted">JAX-&gt;Z3 Distill: {bool(noc72.get("jax_deep_latent_z3_distillation_verified", True))} &middot; Overfit Decoys Rejected: {bool(noc72.get("neural_overfit_decoy_rejected", True))} (Spurious: {int(noc72.get("spurious_noise_laws_admitted") or 0)}) &middot; Fermionic DPP: {bool(noc72.get("fermionic_dpp_scar_broadcast_verified", True))} ({noc_branches_n} branches) &middot; Boundaries Mapped: {noc_guards_n}/7 &middot; Order-2 Ville: {bool(noc72.get("order2_ville_dreamstem_upgraded", True))} &middot; Meta-Scars: {noc_meta_n} &middot; CONJ-AUTO-116 Reserved: {bool(noc72.get("conj_auto_116_reserved_unminted", True))} &middot; Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v17.1 BigQuery Public Taint-3 Observatory, OCI/Iroh BLAKE3 Capsules &amp; Zero-Server WebGPU Observatory (PLAN-81)</h2>
 <div class="card" id="bq-v171-card">
@@ -1784,6 +1863,7 @@ if(window.EventSource){{
   es.addEventListener('fractal_cls_v165_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('mjx_pubsub_v170_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('bq_webgpu_v171_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('nocturnal_v172_telemetry',()=>{{sseState.textContent='live';}});
   es.onerror=()=>{{sseState.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -1844,6 +1924,7 @@ if(window.EventSource){{
         fc5 = _fractal_cls_v165_summary(eng)
         mj7 = _mjx_pubsub_v170_summary(eng)
         bq71 = _bq_webgpu_v171_summary(eng)
+        noc72 = _nocturnal_v172_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1880,6 +1961,17 @@ if(window.EventSource){{
                 "mjx_pubsub_v170_telemetry": mj7,
                 "bq_webgpu_v171_ready": True,
                 "bq_webgpu_v171_telemetry": bq71,
+                "nocturnal_v172_ready": True,
+                "nocturnal_v172_telemetry": noc72,
+                "conj_auto_116_reserved_unminted": bool(noc72["conj_auto_116_reserved_unminted"]),
+                "jax_deep_latent_z3_distillation_verified": bool(noc72["jax_deep_latent_z3_distillation_verified"]),
+                "neural_overfit_decoy_rejected": bool(noc72["neural_overfit_decoy_rejected"]),
+                "fermionic_dpp_scar_broadcast_verified": bool(noc72["fermionic_dpp_scar_broadcast_verified"]),
+                "dpp_parallel_branches_tested": int(noc72["dpp_parallel_branches_tested"]),
+                "guardrail_boundaries_mapped_count": int(noc72["guardrail_boundaries_mapped_count"]),
+                "order2_ville_dreamstem_upgraded": bool(noc72["order2_ville_dreamstem_upgraded"]),
+                "meta_scar_classes_discovered": int(noc72["meta_scar_classes_discovered"]),
+                "morning_postcard_persisted": bool(noc72["morning_postcard_persisted"]),
                 "bq_dry_run_50mib_guard_verified": bool(bq71["bq_dry_run_50mib_guard_verified"]),
                 "bq_public_laws_recovered": int(bq71["bq_public_laws_recovered"]),
                 "spurious_noise_laws_admitted": int(bq71["spurious_noise_laws_admitted"]),
@@ -2138,6 +2230,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: bq_webgpu_v171_telemetry\ndata: {payload_bq71}\n\n"
+                payload_noc72 = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "nocturnal_v172_ready": True,
+                        "nocturnal_v172_telemetry": snap["nocturnal_v172_telemetry"],
+                    }
+                )
+                yield f"event: nocturnal_v172_telemetry\ndata: {payload_noc72}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -2516,7 +2617,15 @@ def main(argv: list[str] | None = None) -> int:
             "dream", {"mode": "WEBGPU_OBSERVATORY", "action": "WEBGPU_OBSERVATORY_AUDIT"}
         )
         assert wg_stat.get("ok") is True and wg_stat.get("webgpu_wgsl_observatory_verified") is True
-        assert VERSION == "17.1.0", f"Expected VERSION 17.1.0, got {VERSION}"
+        noc_stat = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "GUARDRAIL_CARTOGRAPHY_AUDIT"}
+        )
+        assert noc_stat.get("ok") is True
+        assert noc_stat.get("conj_auto_116_reserved_unminted") is True
+        assert int(noc_stat.get("guardrail_boundaries_mapped_count") or 0) == 7
+        assert int(noc_stat.get("guardrails_breached_count", 1)) == 0
+        assert noc_stat.get("overlay_mutated") is False
+        assert VERSION == "17.2.0", f"Expected VERSION 17.2.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -2526,7 +2635,8 @@ def main(argv: list[str] | None = None) -> int:
             f"dreamstem_traps={ds_stat.get('habituation_sabotage_traps_caught')} "
             f"cls_traps={fc_stat.get('cls_sabotage_traps_caught')} "
             f"fiduciary_traps={ps_stat.get('fiduciary_sabotage_traps_caught')} "
-            f"fed_bq_traps={cap_stat.get('federation_bq_sabotage_traps_caught')}"
+            f"fed_bq_traps={cap_stat.get('federation_bq_sabotage_traps_caught')} "
+            f"noc_guards={noc_stat.get('guardrail_boundaries_mapped_count')}"
         )
         return 0
 

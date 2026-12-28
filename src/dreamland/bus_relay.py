@@ -2657,6 +2657,35 @@ def build_repo_api_manifest(
                         break
                 if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
                     break
+        if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
+            multi_n = sum(1 for v in modules.values() if len(v["c"]) > 1 or len(v["f"]) > 1)
+            if multi_n < 8:
+                def _added_cost(mk: str) -> int:
+                    base = orig_snapshot[mk]
+                    cur = modules[mk]
+                    extra = base["c"][len(cur["c"]):2] + base["f"][len(cur["f"]):2]
+                    return sum(len(s) + 3 for s in extra)
+
+                cands = [
+                    mk
+                    for mk in sorted(modules.keys(), key=lambda k: (_added_cost(k), k))
+                    if len(modules[mk]["c"]) <= 1
+                    and len(modules[mk]["f"]) <= 1
+                    and (len(orig_snapshot[mk]["c"]) > 1 or len(orig_snapshot[mk]["f"]) > 1)
+                ]
+                for mk in cands:
+                    if multi_n >= 8:
+                        break
+                    base = orig_snapshot[mk]
+                    prev_c, prev_f = list(modules[mk]["c"]), list(modules[mk]["f"])
+                    modules[mk]["c"] = base["c"][:2]
+                    modules[mk]["f"] = base["f"][:2]
+                    if _encoded_max_len(manifest) <= MAX_REPO_API_MANIFEST_BYTES:
+                        multi_n += 1
+                    else:
+                        modules[mk]["c"] = prev_c
+                        modules[mk]["f"] = prev_f
+                encoded_len = _encoded_max_len(manifest)
     if encoded_len > MAX_REPO_API_MANIFEST_BYTES:
         raise PayloadTooLargeError("repo_api_manifest", encoded_len, MAX_REPO_API_MANIFEST_BYTES)
     assert_no_nan_or_inf(manifest)

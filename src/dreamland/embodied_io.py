@@ -206,6 +206,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "scripts/unbox_xreal_dock.sh",
     ):
@@ -220,6 +221,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/memory",
         "docs/dreamland/mjx",
         "docs/dreamland/federation",
+        "docs/dreamland/nocturnal",
         "web",
         "firmware/include",
         "firmware/uno_r4_dreamland_node",
@@ -472,6 +474,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
         "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md",
         "docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md",
@@ -480,6 +483,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/memory/FRACTAL_CLS_MEMORY_ARCHITECTURE.md",
         "docs/dreamland/mjx/MJX_PUBSUB_L4_ARCHITECTURE.md",
         "docs/dreamland/federation/EPISTEMIC_CAPSULE_SPEC.md",
+        "docs/dreamland/nocturnal/MORNING_ADVENTURE_POSTCARD_V172.md",
         "web/dreamland_webgpu_observatory.html",
         "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "Dockerfile.dream_job_l4",
@@ -524,6 +528,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",
@@ -531,6 +536,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/memory/",
         "docs/dreamland/mjx/",
         "docs/dreamland/federation/",
+        "docs/dreamland/nocturnal/",
     )
     forbidden_pkg = "gra_" + "ops_mcp"
     scanned_count = 0
