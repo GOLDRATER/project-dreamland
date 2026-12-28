@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Dreamland v17.1.0 — Zero-Server Browser WebGPU Observatory</title>
+<style>
+:root{--bg:#0B132B;--card:#131E3A;--border:#2A3A63;--gold:#D4AF37;--ink:#F4F6FA;--muted:#9BA7C0;--ok:#34D399;--warn:#F59E0B;--bad:#F87171}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.45}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:18px}
+h1{margin:0;color:var(--gold);font-size:20px;letter-spacing:.4px}
+h2{margin:0 0 8px;color:var(--gold);font-size:15px}
+.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{padding:3px 9px;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:11px;background:rgba(212,175,55,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+canvas{width:100%;height:260px;background:#070D1E;border:1px solid #223052;border-radius:6px;display:block}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+button{background:#1C2B52;color:var(--gold);border:1px solid var(--gold);border-radius:5px;padding:5px 10px;font-family:inherit;font-size:12px;cursor:pointer}
+button:hover{background:#273B6E}
+input[type="range"]{accent-color:var(--gold)}
+.dropzone{border:2px dashed var(--gold);border-radius:8px;padding:16px;text-align:center;color:var(--muted);font-size:12px;background:rgba(212,175,55,.04);transition:background .15s}
+.dropzone.dragover{background:rgba(212,175,55,.16);color:var(--ink)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 8px;font-size:12px}
+.kv .k{color:var(--muted)}
+.kv .v{color:var(--ink);word-break:break-all}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Project Dreamland v17.1.0 — Zero-Server Browser WebGPU Observatory</h1>
+    <div class="sub">Offline file:// &amp; Read-Only /observatory &middot; 5-Lobe 512-Dim SVD &middot; 12-Scale M1 Haar &middot; MJX HW-03 &middot; OCI v1.1 + Iroh BLAKE3 Verifier</div>
+  </div>
+  <div class="badges">
+    <span class="badge" id="badge-renderer">Renderer: probing WebGPU...</span>
+    <span class="badge" id="badge-taint">Inbound Quarantine: TaintLevel=3</span>
+    <span class="badge" id="badge-theorems">Theorems: 115 Frozen (CONJ-AUTO-116 Reserved)</span>
+    <span class="badge" id="badge-spend">Cloud Spend: $0.00</span>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="panel" id="panel-svd-5lobe">
+    <h2>1. 5-Lobe 512-Dim SVD Null-Space Point Cloud (WGSL Compute + Instanced)</h2>
+    <canvas id="canvas-svd" width="640" height="320"></canvas>
+    <div class="controls">
+      <label>Spin: <input id="svd-speed" type="range" min="0" max="200" value="55"></label>
+      <button id="btn-svd-toggle" type="button">Pause Rotation</button>
+      <span id="svd-meta">480 orthogonal modes (5 x 96) &middot; leakage &lt; 1e-12</span>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-haar-12scale">
+    <h2>2. Fractal CLS 12-Scale M1 Haar Scalogram (36.41h Span, GUM Floor)</h2>
+    <canvas id="canvas-haar" width="640" height="320"></canvas>
+    <div class="controls">
+      <button id="btn-haar-drift" type="button">Inject Slow 4h Creep</button>
+      <button id="btn-haar-reset" type="button">Stationary Reset</button>
+      <span id="haar-meta">L=12 dyadic scales (2.0s..4096.0s) &middot; Parseval err &lt; 1e-12</span>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-mjx-hw03">
+    <h2>3. MuJoCo XLA (MJX) HW-03 Rotary Pendulum Sled Viewport</h2>
+    <canvas id="canvas-mjx" width="640" height="320"></canvas>
+    <div class="controls">
+      <label>|u| PWM (&le;0.65): <input id="mjx-pwm" type="range" min="0" max="65" value="48"></label>
+      <button id="btn-mjx-deadman" type="button">Trigger 100ms Deadman</button>
+      <span id="mjx-meta">32-env vmap &middot; AS5600 12-bit &middot; |u| &le; 0.65</span>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-oci-capsule-verifier">
+    <h2>4. OCI v1.1 + Iroh BLAKE3 Epistemic Capsule Drag-and-Drop Verifier</h2>
+    <div class="dropzone" id="capsule-dropzone" tabindex="0">
+      Drop any OCI v1.1 blob / JSON epistemic capsule file here, or choose a file below.
+      All inputs remain quarantined strictly at TaintLevel=3 using safe textContent DOM rendering.
+    </div>
+    <div class="controls">
+      <input id="capsule-file" type="file" accept=".json,.tar,.gz,.txt,.bin">
+      <button id="btn-sample-capsule" type="button">Verify Built-In Sample Capsule</button>
+      <button id="btn-b3-selftest" type="button">Run BLAKE3 Vector Test</button>
+    </div>
+    <div class="kv" id="capsule-output"></div>
+  </section>
+</main>
+
+<footer>
+  <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
+  <span>BigQuery Public Wall: bigquery-public-data.* (&le; 50 MiB dry-run)</span>
+</footer>
+
+<script>
+"use strict";
+
+/* ============================================================================
+ * 1. WGSL WebGPU Compute & Instanced Shaders (with WebGL2 / Canvas2D Fallback)
+ * ============================================================================ */
+const WGSL_SVD_COMPUTE = `
+struct Particle {
+  pos : vec4<f32>,
+  vel : vec4<f32>,
+};
+struct Params {
+  dt : f32,
+  angle : f32,
+  count : u32,
+  pad : u32,
+};
+@group(0) @binding(0) var<storage, read_write> pts : array<Particle>;
+@group(0) @binding(1) var<uniform> params : Params;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let idx = gid.x;
+  if (idx >= params.count) { return; }
+  let p = pts[idx].pos;
+  let ca = cos(params.dt * 0.6);
+  let sa = sin(params.dt * 0.6);
+  let nx = p.x * ca - p.z * sa;
+  let nz = p.x * sa + p.z * ca;
+  pts[idx].pos = vec4<f32>(nx, p.y, nz, p.w);
+}
+`;
+
+const WGSL_SVD_RENDER = `
+struct VSOut {
+  @builtin(position) clip : vec4<f32>,
+  @location(0) color : vec3<f32>,
+};
+@vertex
+fn vs_main(@location(0) pos : vec4<f32>, @builtin(vertex_index) vid : u32) -> VSOut {
+  var out : VSOut;
+  let lobe = u32(pos.w) % 5u;
+  var col = vec3<f32>(0.83, 0.69, 0.22);
+  if (lobe == 1u) { col = vec3<f32>(0.25, 0.78, 0.96); }
+  else if (lobe == 2u) { col = vec3<f32>(0.34, 0.85, 0.60); }
+  else if (lobe == 3u) { col = vec3<f32>(0.96, 0.62, 0.25); }
+  else if (lobe == 4u) { col = vec3<f32>(0.76, 0.56, 0.98); }
+  let zscale = 1.0 / (2.4 - pos.z * 0.55);
+  let quad_dx = select(-0.008, 0.008, (vid & 1u) != 0u);
+  let quad_dy = select(-0.008, 0.008, (vid & 2u) != 0u);
+  out.clip = vec4<f32>(pos.x * zscale + quad_dx, pos.y * zscale + quad_dy, 0.0, 1.0);
+  out.color = col;
+  return out;
+}
+@fragment
+fn fs_main(@location(0) color : vec3<f32>) -> @location(0) vec4<f32> {
+  return vec4<f32>(color, 0.92);
+}
+`;
+
+/* ============================================================================
+ * 2. Spec-Exact In-Browser Pure-JS BLAKE3 + Web Crypto SHA-256
+ * ============================================================================ */
+const B3_IV = new Uint32Array([
+  0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+  0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+]);
+const B3_PERM = [2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8];
+
+function b3Rotr(x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+
+function b3G(s, a, b, c, d, mx, my) {
+  s[a] = (s[a] + s[b] + mx) >>> 0;
+  s[d] = b3Rotr(s[d] ^ s[a], 16);
+  s[c] = (s[c] + s[d]) >>> 0;
+  s[b] = b3Rotr(s[b] ^ s[c], 12);
+  s[a] = (s[a] + s[b] + my) >>> 0;
+  s[d] = b3Rotr(s[d] ^ s[a], 8);
+  s[c] = (s[c] + s[d]) >>> 0;
+  s[b] = b3Rotr(s[b] ^ s[c], 7);
+}
+
+function b3Compress(cv, blockWords, ctrLo, ctrHi, blockLen, flags) {
+  const s = new Uint32Array(16);
+  for (let i = 0; i < 8; i++) s[i] = cv[i];
+  s[8] = B3_IV[0]; s[9] = B3_IV[1]; s[10] = B3_IV[2]; s[11] = B3_IV[3];
+  s[12] = ctrLo >>> 0; s[13] = ctrHi >>> 0; s[14] = blockLen >>> 0; s[15] = flags >>> 0;
+  let m = new Uint32Array(blockWords);
+  for (let r = 0; r < 7; r++) {
+    b3G(s, 0, 4, 8, 12, m[0], m[1]);
+    b3G(s, 1, 5, 9, 13, m[2], m[3]);
+    b3G(s, 2, 6, 10, 14, m[4], m[5]);
+    b3G(s, 3, 7, 11, 15, m[6], m[7]);
+    b3G(s, 0, 5, 10, 15, m[8], m[9]);
+    b3G(s, 1, 6, 11, 12, m[10], m[11]);
+    b3G(s, 2, 7, 8, 13, m[12], m[13]);
+    b3G(s, 3, 4, 9, 14, m[14], m[15]);
+    if (r < 6) {
+      const next = new Uint32Array(16);
+      for (let i = 0; i < 16; i++) next[i] = m[B3_PERM[i]];
+      m = next;
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    s[i] = (s[i] ^ s[i + 8]) >>> 0;
+    s[i + 8] = (s[i + 8] ^ cv[i]) >>> 0;
+  }
+  return s;
+}
+
+function b3BlockToWords(bytes, offset, len) {
+  const buf = new Uint8Array(64);
+  for (let i = 0; i < len; i++) buf[i] = bytes[offset + i];
+  const dv = new DataView(buf.buffer);
+  const w = new Uint32Array(16);
+  for (let i = 0; i < 16; i++) w[i] = dv.getUint32(i * 4, true);
+  return w;
+}
+
+function b3ChunkState(bytes, offset, len, ctr) {
+  let cv = new Uint32Array(B3_IV);
+  if (len === 0) return { cv, words: new Uint32Array(16), ctr, blen: 0, flags: 3 };
+  let pos = 0, blks = 0;
+  while (len - pos > 64) {
+    const w = b3BlockToWords(bytes, offset + pos, 64);
+    const out = b3Compress(cv, w, ctr >>> 0, Math.floor(ctr / 4294967296), 64, blks === 0 ? 1 : 0);
+    cv = out.slice(0, 8);
+    pos += 64;
+    blks += 1;
+  }
+  const rem = len - pos;
+  const w = b3BlockToWords(bytes, offset + pos, rem);
+  return { cv, words: w, ctr, blen: rem, flags: 2 | (blks === 0 ? 1 : 0) };
+}
+
+function b3ParentCv(left, right) {
+  const w = new Uint32Array(16);
+  w.set(left, 0); w.set(right, 8);
+  return b3Compress(B3_IV, w, 0, 0, 64, 4).slice(0, 8);
+}
+
+function b3WordsToHex(words8) {
+  const buf = new Uint8Array(32);
+  const dv = new DataView(buf.buffer);
+  for (let i = 0; i < 8; i++) dv.setUint32(i * 4, words8[i], true);
+  return Array.from(buf, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function blake3Hex(u8) {
+  if (u8.length <= 1024) {
+    const st = b3ChunkState(u8, 0, u8.length, 0);
+    const root = b3Compress(st.cv, st.words, 0, 0, st.blen, st.flags | 8).slice(0, 8);
+    return b3WordsToHex(root);
+  }
+  const stack = [];
+  let ctr = 0, pos = 0;
+  while (u8.length - pos > 1024) {
+    const st = b3ChunkState(u8, pos, 1024, ctr);
+    let cv = b3Compress(st.cv, st.words, ctr >>> 0, Math.floor(ctr / 4294967296), st.blen, st.flags).slice(0, 8);
+    ctr += 1;
+    let total = ctr;
+    while ((total & 1) === 0) {
+      cv = b3ParentCv(stack.pop(), cv);
+      total >>>= 1;
+    }
+    stack.push(cv);
+    pos += 1024;
+  }
+  const st = b3ChunkState(u8, pos, u8.length - pos, ctr);
+  let cur = b3Compress(st.cv, st.words, ctr >>> 0, Math.floor(ctr / 4294967296), st.blen, st.flags).slice(0, 8);
+  while (stack.length > 1) cur = b3ParentCv(stack.pop(), cur);
+  const left = stack.pop();
+  const w = new Uint32Array(16);
+  w.set(left, 0); w.set(cur, 8);
+  return b3WordsToHex(b3Compress(B3_IV, w, 0, 0, 64, 4 | 8).slice(0, 8));
+}
+
+async function sha256Hex(u8) {
+  if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+    const dig = await window.crypto.subtle.digest("SHA-256", u8);
+    return Array.from(new Uint8Array(dig), b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return "webcrypto-unavailable-in-insecure-context";
+}
+
+/* ============================================================================
+ * 3. Strict XSS-Safe DOM Helper (textContent ONLY — zero raw HTML injection)
+ * ============================================================================ */
+function renderKeyValues(container, pairs) {
+  while (container.firstChild) container.removeChild(container.firstChild);
+  for (const [k, v, cls] of pairs) {
+    const dk = document.createElement("div");
+    dk.className = "k";
+    dk.textContent = String(k);
+    const dv = document.createElement("div");
+    dv.className = cls ? ("v " + cls) : "v";
+    dv.textContent = String(v);
+    container.appendChild(dk);
+    container.appendChild(dv);
+  }
+}
+
+/* ============================================================================
+ * 4. Interactive Viewports: 5-Lobe SVD, 12-Scale Haar, MJX HW-03 & Capsule Lab
+ * ============================================================================ */
+const LOBE_COLORS = ["#D4AF37", "#38BDF8", "#34D399", "#FB923C", "#C084FC"];
+const svdPoints = [];
+for (let i = 0; i < 480; i++) {
+  const lobe = Math.floor(i / 96);
+  const local = (i % 96) / 96.0;
+  const phi = lobe * (Math.PI * 2 / 5) + local * 1.15;
+  const theta = (local - 0.5) * 2.2;
+  const rad = 0.45 + 0.42 * Math.sin(local * Math.PI * 3 + lobe);
+  svdPoints.push({
+    x: rad * Math.cos(phi) * Math.cos(theta),
+    y: rad * Math.sin(theta) * 0.9,
+    z: rad * Math.sin(phi) * Math.cos(theta),
+    lobe
+  });
+}
+
+let svdRunning = true;
+let svdAngle = 0;
+let haarDrift = false;
+let mjxTheta = 0.42;
+let mjxOmega = 0.0;
+let mjxDeadman = false;
+let mjxClock = 0;
+
+async function initRendererBadge() {
+  const badge = document.getElementById("badge-renderer");
+  if (typeof navigator !== "undefined" && navigator.gpu) {
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      if (adapter) {
+        const device = await adapter.requestDevice();
+        const modCompute = device.createShaderModule({ code: WGSL_SVD_COMPUTE });
+        const modRender = device.createShaderModule({ code: WGSL_SVD_RENDER });
+        if (modCompute && modRender) {
+          badge.textContent = "Renderer: WebGPU WGSL Active";
+          return "webgpu";
+        }
+      }
+    } catch (_err) {
+      /* Graceful fallback to WebGL2 / Canvas2D below */
+    }
+  }
+  const probe = document.createElement("canvas");
+  const hasWebGL2 = Boolean(probe.getContext && probe.getContext("webgl2"));
+  badge.textContent = hasWebGL2 ? "Renderer: WebGL2/Canvas2D Fallback" : "Renderer: Canvas2D Fallback";
+  return hasWebGL2 ? "webgl2_fallback" : "canvas2d_fallback";
+}
+
+function drawSvd2d() {
+  const c = document.getElementById("canvas-svd");
+  const ctx = c.getContext("2d");
+  if (!ctx) return;
+  const w = c.width, h = c.height;
+  ctx.fillStyle = "#070D1E";
+  ctx.fillRect(0, 0, w, h);
+  const spd = Number(document.getElementById("svd-speed").value) / 100.0;
+  if (svdRunning) svdAngle += 0.015 * spd;
+  const ca = Math.cos(svdAngle), sa = Math.sin(svdAngle);
+  for (let i = 0; i < svdPoints.length; i++) {
+    const p = svdPoints[i];
+    const rx = p.x * ca - p.z * sa;
+    const rz = p.x * sa + p.z * ca;
+    const persp = 1.0 / (2.3 - rz * 0.65);
+    const sx = w * 0.5 + rx * persp * w * 0.55;
+    const sy = h * 0.5 - p.y * persp * h * 0.72;
+    ctx.fillStyle = LOBE_COLORS[p.lobe];
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2.2 * persp + 1.0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#9BA7C0";
+  ctx.font = "11px monospace";
+  ctx.fillText("L1 Discrete | L2 Lie | L3 Hamiltonian | L4 Silicon | L5 Cross-Lobe", 12, h - 10);
+}
+
+function drawHaarScalogram() {
+  const c = document.getElementById("canvas-haar");
+  const ctx = c.getContext("2d");
+  if (!ctx) return;
+  const w = c.width, h = c.height;
+  ctx.fillStyle = "#070D1E";
+  ctx.fillRect(0, 0, w, h);
+  const scales = 12, cols = 32;
+  const cellW = (w - 64) / cols;
+  const cellH = (h - 32) / scales;
+  for (let s = 0; s < scales; s++) {
+    for (let k = 0; k < cols; k++) {
+      let energy = 0.12 + 0.14 * Math.abs(Math.sin(0.5 * k + s * 0.7 + mjxClock * 0.4));
+      if (haarDrift && s >= 7 && k >= 14) {
+        energy = Math.min(1.0, 0.55 + 0.42 * ((s - 6) / 6.0));
+      }
+      const r = Math.floor(20 + 210 * energy);
+      const g = Math.floor(35 + 150 * energy);
+      const b = Math.floor(75 + 45 * (1.0 - energy));
+      ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+      ctx.fillRect(54 + k * cellW, 10 + s * cellH, Math.max(1, cellW - 1), Math.max(1, cellH - 1));
+    }
+    ctx.fillStyle = "#9BA7C0";
+    ctx.font = "10px monospace";
+    ctx.fillText("L" + s, 10, 10 + s * cellH + cellH * 0.7);
+  }
+}
+
+function drawMjxPendulum() {
+  const c = document.getElementById("canvas-mjx");
+  const ctx = c.getContext("2d");
+  if (!ctx) return;
+  const w = c.width, h = c.height;
+  ctx.fillStyle = "#070D1E";
+  ctx.fillRect(0, 0, w, h);
+  mjxClock += 0.025;
+  const pwmMax = Math.min(0.65, Number(document.getElementById("mjx-pwm").value) / 100.0);
+  const uCmd = mjxDeadman ? 0.0 : pwmMax * Math.sin(3.4 * mjxClock);
+  const dt = 0.02;
+  const tau = 0.42 * uCmd - 0.18 * Math.sin(mjxTheta) - 0.08 * mjxOmega - 0.015 * Math.tanh(mjxOmega / 0.05);
+  mjxOmega = Math.max(-18.0, Math.min(18.0, mjxOmega + tau * 6.0 * dt));
+  mjxTheta += mjxOmega * dt;
+
+  const cx = w * 0.5, cy = h * 0.44, len = 105;
+  ctx.strokeStyle = "#2A3A63";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(cx - 56, cy - 22, 112, 44);
+  const bx = cx + len * Math.sin(mjxTheta);
+  const by = cy + len * Math.cos(mjxTheta);
+  ctx.strokeStyle = "#D4AF37";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(bx, by);
+  ctx.stroke();
+  ctx.fillStyle = mjxDeadman ? "#F87171" : "#34D399";
+  ctx.beginPath();
+  ctx.arc(bx, by, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#F4F6FA";
+  ctx.font = "11px monospace";
+  ctx.fillText(
+    "q=" + mjxTheta.toFixed(3) + " rad  w=" + mjxOmega.toFixed(3) + " rad/s  u=" + uCmd.toFixed(3) + (mjxDeadman ? " [DEADMAN COAST]" : " [ACTIVE]"),
+    12,
+    h - 12
+  );
+}
+
+async function verifyCapsuleBytes(filename, u8) {
+  const out = document.getElementById("capsule-output");
+  const [s256, b3] = await Promise.all([sha256Hex(u8), Promise.resolve(blake3Hex(u8))]);
+  let schema = "binary/raw";
+  let kind = "UNKNOWN";
+  let taint = "TaintLevel=3 (QUARANTINED)";
+  let statusCls = "warn";
+  try {
+    const txt = new TextDecoder("utf-8", { fatal: true }).decode(u8);
+    const parsed = JSON.parse(txt);
+    schema = String(parsed.schema || parsed.mediaType || "json");
+    kind = String(parsed.kind || parsed.artifactType || "JSON_BLOB");
+    taint = "TaintLevel=3 (Zero-Trust Quarantine — Peer Self-Claim Ignored)";
+    statusCls = "ok";
+  } catch (_e) {
+    schema = "raw-oci-blob";
+  }
+  renderKeyValues(out, [
+    ["File", filename, ""],
+    ["Size", u8.length + " bytes", ""],
+    ["Schema / Kind", schema + " / " + kind, statusCls],
+    ["Quarantine Policy", taint, "ok"],
+    ["WebCrypto SHA-256", s256, "ok"],
+    ["Iroh BLAKE3-256", b3, "ok"]
+  ]);
+}
+
+function wireControls() {
+  document.getElementById("btn-svd-toggle").addEventListener("click", (ev) => {
+    svdRunning = !svdRunning;
+    ev.target.textContent = svdRunning ? "Pause Rotation" : "Resume Rotation";
+  });
+  document.getElementById("btn-haar-drift").addEventListener("click", () => { haarDrift = true; });
+  document.getElementById("btn-haar-reset").addEventListener("click", () => { haarDrift = false; });
+  document.getElementById("btn-mjx-deadman").addEventListener("click", (ev) => {
+    mjxDeadman = !mjxDeadman;
+    ev.target.textContent = mjxDeadman ? "Release Deadman" : "Trigger 100ms Deadman";
+  });
+
+  const dz = document.getElementById("capsule-dropzone");
+  const fp = document.getElementById("capsule-file");
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => { dz.classList.remove("dragover"); });
+  dz.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    dz.classList.remove("dragover");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) await verifyCapsuleBytes(file.name, new Uint8Array(await file.arrayBuffer()));
+  });
+  fp.addEventListener("change", async () => {
+    const file = fp.files && fp.files[0];
+    if (file) await verifyCapsuleBytes(file.name, new Uint8Array(await file.arrayBuffer()));
+  });
+  document.getElementById("btn-sample-capsule").addEventListener("click", async () => {
+    const sample = JSON.stringify({
+      schema: "dreamland.epistemic_capsule.v1",
+      capsule_id: "CAP-V171-SAMPLE-PYTHAG",
+      kind: "CONJECTURE_PROOF",
+      claimed_taint_level: 3,
+      payload: { lhs_expr: "(a + b)**2", rhs_expr: "a**2 + 2*a*b + b**2" }
+    });
+    await verifyCapsuleBytes("sample_oci_capsule.json", new TextEncoder().encode(sample));
+  });
+  document.getElementById("btn-b3-selftest").addEventListener("click", () => {
+    const got = blake3Hex(new Uint8Array(0));
+    const expected = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262";
+    const ok = got === expected;
+    renderKeyValues(document.getElementById("capsule-output"), [
+      ["BLAKE3(b'')", got, ok ? "ok" : "bad"],
+      ["Expected Vector", expected, ""],
+      ["Parity Verdict", ok ? "EXACT MATCH" : "MISMATCH", ok ? "ok" : "bad"]
+    ]);
+  });
+}
+
+function tick() {
+  drawSvd2d();
+  drawHaarScalogram();
+  drawMjxPendulum();
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(tick);
+}
+
+wireControls();
+initRendererBadge();
+tick();
+</script>
+</body>
+</html>

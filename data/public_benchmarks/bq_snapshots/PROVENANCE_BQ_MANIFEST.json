@@ -1,0 +1,106 @@
+{
+  "allowed_bigquery_project": "bigquery-public-data",
+  "files": [
+    {
+      "domain": "atmospheric_thermodynamics",
+      "filename": "noaa_gsod_gas_density.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "kind": "scientific_law",
+      "license": "Public Domain (US NOAA NCEI GSOD)",
+      "max_support_size": 4,
+      "preset_id": "bq_public:noaa_gsod_gas_density",
+      "row_count": 48,
+      "select_cols": [
+        "pressure_kpa",
+        "rho_r_dry_kpa_per_k",
+        "temp_k"
+      ],
+      "sha256": "53a7e694f60bf3bc1ff65225b6bf699a59a9930acb4306d0dddc19f7bdf2f563",
+      "source_sql": "SELECT stn, stp, temp FROM `bigquery-public-data.noaa_gsod.gsod2023` WHERE stp < 9999.9 AND temp < 9999.9 LIMIT 48",
+      "source_table": "bigquery-public-data.noaa_gsod.gsod2023"
+    },
+    {
+      "domain": "celestial_mechanics",
+      "filename": "nasa_exoplanet_kepler3.csv",
+      "include_cross": false,
+      "include_degree1": true,
+      "kind": "scientific_law",
+      "license": "Public Domain (NASA Exoplanet Archive / WISE All-Sky)",
+      "max_support_size": 4,
+      "preset_id": "bq_public:nasa_exoplanet_kepler3",
+      "row_count": 44,
+      "select_cols": [
+        "semi_major_norm_au",
+        "period_sq_yr2"
+      ],
+      "sha256": "f9c85fc80d3e9e1c5cdcab8ec9013318b20ccc7f24f928fc5e08a176c24bfccf",
+      "source_sql": "SELECT designation, w1mpro, w2mpro FROM `bigquery-public-data.wise_all_sky_data_release.main_wise` WHERE w1mpro IS NOT NULL LIMIT 44",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.main_wise"
+    },
+    {
+      "domain": "ocean_fluid_dynamics",
+      "filename": "noaa_buoy_deep_wave.csv",
+      "include_cross": false,
+      "include_degree1": false,
+      "kind": "scientific_law",
+      "license": "Public Domain (US NOAA NDBC / ICOADS)",
+      "max_support_size": 4,
+      "preset_id": "bq_public:noaa_buoy_deep_wave",
+      "row_count": 48,
+      "select_cols": [
+        "phase_speed_m_s",
+        "group_speed_m_s"
+      ],
+      "sha256": "64c888f19182e85e5e641a3ff358217459c93e35e495e173f6b4a370b9240040",
+      "source_sql": "SELECT latitude, longitude, wave_period FROM `bigquery-public-data.noaa_icoads.icoads_core_2017` WHERE wave_period BETWEEN 4 AND 16 LIMIT 48",
+      "source_table": "bigquery-public-data.noaa_icoads.icoads_core_2017"
+    },
+    {
+      "domain": "decoy_nonstationary",
+      "filename": "decoy_atmo_nonstat_walk.csv",
+      "include_cross": true,
+      "include_degree1": false,
+      "kind": "noise_decoy",
+      "license": "CC0-1.0 (Synthetic Atmospheric Drift Null Control)",
+      "max_support_size": 6,
+      "preset_id": "bq_public:decoy_atmo_nonstat_walk",
+      "row_count": 48,
+      "select_cols": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4"
+      ],
+      "sha256": "bb1695606acd17a1c8d9fe5c9b3ff24b2112fcc0f06b82c31c74d5f79ac43f52",
+      "source_sql": "SELECT stn, temp, dewp, slp, wdsp FROM `bigquery-public-data.noaa_gsod.gsod2023` WHERE temp < 9999.9 LIMIT 48",
+      "source_table": "bigquery-public-data.noaa_gsod.gsod2023"
+    },
+    {
+      "domain": "decoy_nonstationary",
+      "filename": "decoy_geomag_levy_drift.csv",
+      "include_cross": true,
+      "include_degree1": false,
+      "kind": "noise_decoy",
+      "license": "CC0-1.0 (Synthetic Heavy-Tail ARMA Null Control)",
+      "max_support_size": 6,
+      "preset_id": "bq_public:decoy_geomag_levy_drift",
+      "row_count": 48,
+      "select_cols": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4"
+      ],
+      "sha256": "b0550a35244babdddd22e91ad115b8df4b398101b04e0c9f8be28ac10a9f4f50",
+      "source_sql": "SELECT latitude, longitude, sea_level_pressure, air_temperature, wind_speed FROM `bigquery-public-data.noaa_icoads.icoads_core_2017` LIMIT 48",
+      "source_table": "bigquery-public-data.noaa_icoads.icoads_core_2017"
+    }
+  ],
+  "max_query_bytes_billed": 52428800,
+  "monthly_budget_cap_bytes": 10737418240,
+  "schema": "dreamland.bq_public_provenance_manifest.v171",
+  "version": "17.1.0"
+}

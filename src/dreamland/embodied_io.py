@@ -205,6 +205,8 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_V9_TO_V164_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
+        "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "scripts/unbox_xreal_dock.sh",
     ):
         p = root / rel
@@ -217,6 +219,8 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/dreamstem",
         "docs/dreamland/memory",
         "docs/dreamland/mjx",
+        "docs/dreamland/federation",
+        "web",
         "firmware/include",
         "firmware/uno_r4_dreamland_node",
         "firmware/rp2350_tetra_pdm_bridge",
@@ -251,6 +255,8 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
                         ".rules",
                         ".sh",
                         ".zip",
+                        ".html",
+                        ".csv",
                     }
                     or child.name == "CMakeLists.txt"
                 ):
@@ -465,6 +471,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V164_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
         "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
         "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md",
         "docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md",
@@ -472,6 +479,9 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/dreamstem/DRP_STEM_V1_MCU_DOWNLINK_SPEC.md",
         "docs/dreamland/memory/FRACTAL_CLS_MEMORY_ARCHITECTURE.md",
         "docs/dreamland/mjx/MJX_PUBSUB_L4_ARCHITECTURE.md",
+        "docs/dreamland/federation/EPISTEMIC_CAPSULE_SPEC.md",
+        "web/dreamland_webgpu_observatory.html",
+        "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "Dockerfile.dream_job_l4",
         "infra/cloud_run_job_l4.yaml",
         "hardware/gerbers/dreamland_drp_hil_carrier_revA_gerbers.zip",
@@ -495,6 +505,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "GEMINI.md",
         "Dockerfile.dream_job_l4",
         "infra/",
+        "web/",
         "src/dreamland/",
         "src/dream_mcp/",
         "firmware/",
@@ -512,12 +523,14 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V164_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V165_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",
         "docs/dreamland/dreamstem/",
         "docs/dreamland/memory/",
         "docs/dreamland/mjx/",
+        "docs/dreamland/federation/",
     )
     forbidden_pkg = "gra_" + "ops_mcp"
     scanned_count = 0

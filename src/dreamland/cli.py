@@ -38,6 +38,8 @@ _V2_SUBCOMMANDS = frozenset(
         "fractal-memory",
         "mjx-twin",
         "sleep-job",
+        "bq-observatory",
+        "capsule",
     }
 )
 
@@ -2062,6 +2064,57 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_sj.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_sj.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_sj.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_bq = subs.add_parser(
+        "bq-observatory",
+        help="Run BigQuery Public Scientific Datasets (1 TiB/mo Free Tier) Taint-3 Observatory v17.1 CLI",
+    )
+    p_bq.add_argument(
+        "--action",
+        choices=["audit", "dry-run", "discover"],
+        default="audit",
+        help="BigQuery public observatory action to execute",
+    )
+    p_bq.add_argument(
+        "--preset",
+        type=str,
+        default="bq_public:noaa_gsod_gas_density",
+        help="Target bq_public:* preset for discover action",
+    )
+    p_bq.add_argument(
+        "--sql",
+        type=str,
+        default="SELECT stn, stp, temp FROM `bigquery-public-data.noaa_gsod.gsod2023` WHERE stp < 9999.9 LIMIT 48",
+        help="Read-only bigquery-public-data.* SQL for dry-run pre-flight check",
+    )
+    p_bq.add_argument("--simulated-bytes", type=int, default=2_097_152, help="Simulated dry-run bytes estimate")
+    p_bq.add_argument("--write-docs", action="store_true", help="Write optional docs if supported")
+    p_bq.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_bq.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_bq.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_cap = subs.add_parser(
+        "capsule",
+        help="Run Content-Addressed OCI v1.1 + Iroh BLAKE3 Epistemic Capsule Federation & WebGPU v17.1 CLI",
+    )
+    p_cap.add_argument(
+        "--action",
+        choices=["audit", "pack", "verify", "challenge", "ingest-peer"],
+        default="audit",
+        help="Epistemic capsule action to execute",
+    )
+    p_cap.add_argument(
+        "--kind",
+        choices=["CONJECTURE_PROOF", "FISHER_TORTURE_CHALLENGE", "VOL2_COUNTEREXAMPLE_WITNESS"],
+        default="CONJECTURE_PROOF",
+        help="Epistemic capsule media kind for pack/challenge",
+    )
+    p_cap.add_argument("--capsule-id", type=str, default="CAP-V171-CLI", help="Capsule identifier")
+    p_cap.add_argument("--capsule-dir", type=str, default=None, help="Target/source OCI v1.1 capsule directory")
+    p_cap.add_argument("--write-docs", action="store_true", help="Write docs/dreamland/federation/EPISTEMIC_CAPSULE_SPEC.md")
+    p_cap.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_cap.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_cap.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -3843,6 +3896,122 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_sj.get("ok") else 1
+
+    if args.command == "bq-observatory":
+        from dreamland.bq_public_observatory import BigQueryPublicObservatory, run_bq_public_v171_audit
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        bq_act = str(args.action or "audit").strip().lower()
+        obs = BigQueryPublicObservatory(repo_root=root)
+        if bq_act == "dry-run":
+            res_bq: dict[str, Any] = obs.dry_run_preflight(
+                str(args.sql),
+                simulated_bytes=int(args.simulated_bytes),
+            )
+            res_bq["action"] = "dry-run"
+        elif bq_act == "discover":
+            res_bq = obs.discover_snapshot(str(args.preset))
+            res_bq["action"] = "discover"
+        else:
+            res_bq = run_bq_public_v171_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_bq["action"] = "audit"
+        rendered = json.dumps(res_bq, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND BQ PUBLIC OBSERVATORY v17.1 | action={bq_act} | ok={res_bq.get('ok')} "
+                f"| spend_usd={res_bq.get('actual_spend_executed_usd', 0.0)}"
+            )
+            print("=" * 96)
+        return 0 if res_bq.get("ok") else 1
+
+    if args.command == "capsule":
+        import tempfile
+
+        from dreamland.bq_public_observatory import load_bq_public_snapshot_anonymized
+        from dreamland.epistemic_capsules import (
+            EpistemicCapsuleBundler,
+            ZeroTrustPeerFalsifier,
+            run_capsule_webgpu_v171_audit,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        c_act = str(args.action or "audit").strip().lower()
+        bundler = EpistemicCapsuleBundler()
+        falsifier = ZeroTrustPeerFalsifier()
+        if c_act == "pack":
+            c_dir = Path(args.capsule_dir) if args.capsule_dir else Path(tempfile.mkdtemp(prefix="dreamland_cap_pack_"))
+            kind_norm = str(args.kind or "CONJECTURE_PROOF").strip().upper()
+            if kind_norm == "FISHER_TORTURE_CHALLENGE":
+                snap_m = load_bq_public_snapshot_anonymized("bq_public:noaa_gsod_gas_density", repo_root=root)
+                pay: dict[str, Any] = {
+                    "columns": snap_m["columns"],
+                    "include_degree1": True,
+                    "include_cross": True,
+                    "max_support_size": 4,
+                }
+            elif kind_norm == "VOL2_COUNTEREXAMPLE_WITNESS":
+                pay = {"lhs_expr": "(a + b)**2", "rhs_expr": "a**2 + b**2", "witness_point": {"a": 2, "b": 3}}
+            else:
+                pay = {"lhs_expr": "(a + b)**2", "rhs_expr": "a**2 + 2*a*b + b**2"}
+            res_cap: dict[str, Any] = bundler.pack_capsule_dir(
+                kind=kind_norm,
+                capsule_id=str(args.capsule_id),
+                payload=pay,
+                out_dir=c_dir,
+            )
+            res_cap["action"] = "pack"
+        elif c_act == "challenge":
+            c_dir = Path(args.capsule_dir) if args.capsule_dir else Path(tempfile.mkdtemp(prefix="dreamland_cap_chal_"))
+            snap_m = load_bq_public_snapshot_anonymized("bq_public:noaa_gsod_gas_density", repo_root=root)
+            packed = bundler.pack_capsule_dir(
+                kind="FISHER_TORTURE_CHALLENGE",
+                capsule_id=str(args.capsule_id or "CAP-V171-CHALLENGE"),
+                payload={
+                    "columns": snap_m["columns"],
+                    "include_degree1": True,
+                    "include_cross": True,
+                    "max_support_size": 4,
+                },
+                out_dir=c_dir,
+            )
+            verified = falsifier.verify_and_ingest_capsule(c_dir)
+            res_cap = {"ok": bool(packed["ok"] and verified["ok"]), "action": "challenge", "packed": packed, "verified": verified}
+        elif c_act in ("verify", "ingest-peer"):
+            if args.capsule_dir:
+                res_cap = falsifier.verify_and_ingest_capsule(Path(args.capsule_dir))
+                res_cap["action"] = c_act
+            else:
+                with tempfile.TemporaryDirectory(prefix="dreamland_cap_ver_") as td:
+                    c_dir = Path(td) / "sample"
+                    bundler.pack_capsule_dir(
+                        kind="CONJECTURE_PROOF",
+                        capsule_id=str(args.capsule_id),
+                        payload={"lhs_expr": "(a + b)**2", "rhs_expr": "a**2 + 2*a*b + b**2"},
+                        out_dir=c_dir,
+                        claimed_taint_level=0,
+                    )
+                    res_cap = falsifier.verify_and_ingest_capsule(c_dir)
+                    res_cap["action"] = c_act
+        else:
+            res_cap = run_capsule_webgpu_v171_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_cap["action"] = "audit"
+        rendered = json.dumps(res_cap, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(f"DREAMLAND EPISTEMIC CAPSULE v17.1 | action={c_act} | ok={res_cap.get('ok')}")
+            print("=" * 96)
+        return 0 if res_cap.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

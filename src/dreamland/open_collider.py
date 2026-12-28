@@ -1129,9 +1129,29 @@ class CompositionalMCTSDiscoverer:
         if mode not in {"AUTO", "SNAPSHOT", "TRAJECTORY_INVARIANT", "PARETO_NOISY"}:
             raise ValueError(f"Unsupported discovery_mode: {discovery_mode!r}")
 
+        bq_preset_meta: dict[str, Any] | None = None
+        if columns is None and rows is None and str(dataset_id or "").strip().lower().startswith("bq_public:"):
+            from dreamland.bq_public_observatory import load_bq_public_snapshot_anonymized
+
+            bq_preset_meta = load_bq_public_snapshot_anonymized(str(dataset_id))
+            columns = bq_preset_meta["columns"]
+            dataset_id = str(bq_preset_meta["slug"])
+            mode = "PARETO_NOISY"
+
         if mode == "PARETO_NOISY":
             from dreamland.pareto_sensor_collider import ParetoNoisySensorCollider
 
+            if bq_preset_meta is not None:
+                return ParetoNoisySensorCollider(
+                    max_support_size=int(bq_preset_meta["max_support_size"]),
+                    seed=20261710,
+                ).discover_from_noisy_table(
+                    dataset_id=dataset_id,
+                    columns=columns,
+                    rows=rows,
+                    include_degree1=bool(bq_preset_meta["include_degree1"]),
+                    include_cross=bool(bq_preset_meta["include_cross"]),
+                )
             return ParetoNoisySensorCollider(max_support_size=self.max_support_size).discover_from_noisy_table(
                 dataset_id=dataset_id,
                 columns=columns,

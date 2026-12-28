@@ -309,7 +309,7 @@ def test_v140_dream_edge_wake_daemon_mcp_mode() -> None:
 
 
 def test_v140_health_console_and_sse_expose_multimodal_and_rp2350() -> None:
-    assert VERSION == "17.0.0"
+    assert VERSION == "17.1.0"
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     store = DreamScopedStore(InMemoryGcsStore())
     app = create_dream_app(
@@ -318,7 +318,7 @@ def test_v140_health_console_and_sse_expose_multimodal_and_rp2350() -> None:
     )
     client = TestClient(app)
     hd = client.get("/health").json()
-    assert hd["version"] == "17.0.0"
+    assert hd["version"] == "17.1.0"
     assert hd["multimodal_v140_ready"] is True
     assert hd["rp2350_pio_pdm_firmware_verified"] is True
     assert hd["small_sample_24row_pareto_verified"] is True

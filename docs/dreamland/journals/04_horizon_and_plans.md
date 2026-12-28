@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `226` · **Merkle Head:** `123ed06194a6a9b3`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `227` · **Merkle Head:** `62835f044b2fc746`
 
 ---
 
@@ -2489,5 +2489,16 @@ Certified four-tier Fractal Complementary Learning System (`docs/dreamland/memor
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"enr_zero_leakage_verified":true,"fiduciary_sabotage_traps_caught":7,"human_fiduciary_signoff_required":true,"jax_mjx_vmap_batch_verified":true,"l4_cloud_run_job_manifest_verified":true,"mjcf_stl_inertia_closure_verified":true,"mjx_parallel_envs_tested":32,"plan_id":"PLAN-80_MJX_JAX_CAD_TWIN_PUBSUB_AND_FIDUCIARY_L4_JOBS_V170","plan_status":"PROPOSED","pubsub_streaming_pull_fallback_verified":true,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"wo_id":"WO-DRM-020-MJX-PUBSUB-L4-JOBS-V170"}`
 
 Certified Immediate Wave I-A (`docs/dreamland/mjx/MJX_PUBSUB_L4_ARCHITECTURE.md`): canonical `hardware/mjcf/hw03_pendulum_sled.xml` closed to STL inertia (`32`-env `@jax.jit` + `jax.vmap` verified, `mj_vs_mjx_max_q_err_rad=0.0`, `DreamStem M0 -> Haar M1` Parseval rel_err `8.89e-16`, Pareto `col_0 == col_1 + col_2`, `ENR=1.0000`), outbound TLS-443 `PubSubWorkOrderStreamer` (`0` inbound ports, `15s` GCS HEAD fallback), lean CPU HTTP MCP container separated from `Dockerfile.dream_job_l4` + `infra/cloud_run_job_l4.yaml` + `scripts/deploy_dream_sleep_job.sh`, and `Z3SleepJobFiduciaryGate` (`7/7` traps caught). Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
+
+---
+
+### `JRN-0607` — PROPOSED — PLAN-81: BigQuery Public Taint-3 Observatory, OCI v1.1 + Iroh BLAKE3 Capsules & Browser WebGPU (0.00 USD Executed)
+
+- **Cycle:** `CYCLE-V17.1.0-BQ-OBSERVATORY-WEBGPU-CAPSULES` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `607`
+- **Valid Time:** `2026-12-28T02:42:12Z` | **Tx Time:** `2026-12-28T02:42:12Z`
+- **Merkle Link:** `874e6bd056fc` → `d0752cba6e68`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"bq_dry_run_50mib_guard_verified":true,"bq_public_laws_recovered":3,"enr_zero_leakage_verified":true,"federation_bq_sabotage_traps_caught":7,"human_fiduciary_signoff_required":true,"oci_iroh_capsule_roundtrip_verified":true,"plan_id":"PLAN-81_BQ_OBSERVATORY_OCI_IROH_CAPSULES_AND_WEBGPU_V171","plan_status":"PROPOSED","spurious_noise_laws_admitted":0,"status":"PROPOSED","synthetic_physics_churn_frozen":true,"tier_v4_stereo_quarantine_preserved":true,"webgpu_wgsl_observatory_verified":true,"wo_id":"WO-DRM-021-BQ-OBSERVATORY-WEBGPU-CAPSULES-V171","zero_trust_peer_quarantine_verified":true}`
+
+Certified Wave II-A (`docs/dreamland/federation/EPISTEMIC_CAPSULE_SPEC.md`): `BigQueryPublicObservatory` (`bigquery-public-data.*` allowlist, `dry_run=True`, `<= 50 MiB/query`, `<= 10 GiB/mo`, `bq_public_laws_recovered=3`, `spurious_noise_laws_admitted=0`, `ENR=1.0000`, wired into `dream_open_collider`), `EpistemicCapsuleBundler` + spec-exact `iroh_blake3_256` + `ZeroTrustPeerFalsifier` (OCI v1.1 `oci-layout`/`index.json`/`blobs/sha256/*` across `CONJECTURE_PROOF`, `FISHER_TORTURE_CHALLENGE`, and `VOL2_COUNTEREXAMPLE_WITNESS`), `Z3FederationAndBQGate` (`7/7` traps caught, 100% Z3/Python parity), and standalone zero-CDN `web/dreamland_webgpu_observatory.html` (`file://` and `GET /observatory`). Keeps `PLAN-59` in Tier V4 `QUARANTINED_EMPIRICAL` (`physical_xreal_usb_attached=False`), `CONJ-AUTO-116` strictly unminted, synthetic physics frozen at `115` theorems (`MOP_01..89`), and `actual_spend_executed_usd=0.00`.
 
 ---

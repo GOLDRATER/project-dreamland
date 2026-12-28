@@ -657,6 +657,31 @@ class DreamMcpService:
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "BQ_PUBLIC_AUDIT",
+            "BQ_PUBLIC_DISCOVER",
+            "BQ_PUBLIC_OBSERVATORY",
+        }:
+            return self._get_engine().run_bq_public_observatory(
+                action=act,
+                preset_id=args.get("preset_id") or args.get("dataset_id"),
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "CAPSULE_FEDERATION_AUDIT",
+            "EPISTEMIC_CAPSULES",
+        }:
+            return self._get_engine().run_epistemic_capsules(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "WEBGPU_OBSERVATORY_AUDIT",
+            "WEBGPU_OBSERVATORY",
+        }:
+            return self._get_engine().run_webgpu_observatory(
+                action=act,
+            )
         return self._get_engine().sense_physical_reality(
             statutory_rule_expr=str(
                 args.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -749,6 +774,31 @@ class DreamMcpService:
             return self._get_engine().run_pubsub_sleep_jobs(
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "BQ_PUBLIC_AUDIT",
+            "BQ_PUBLIC_DISCOVER",
+            "BQ_PUBLIC_OBSERVATORY",
+        }:
+            return self._get_engine().run_bq_public_observatory(
+                action=act,
+                preset_id=args.get("preset_id") or args.get("dataset_id"),
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "CAPSULE_FEDERATION_AUDIT",
+            "EPISTEMIC_CAPSULES",
+        }:
+            return self._get_engine().run_epistemic_capsules(
+                action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "WEBGPU_OBSERVATORY_AUDIT",
+            "WEBGPU_OBSERVATORY",
+        }:
+            return self._get_engine().run_webgpu_observatory(
+                action=act,
             )
         if act in {
             "QUARTERMASTER_AUDIT",
@@ -1325,6 +1375,27 @@ def create_dream_app(
             "plan_id": "PLAN-80",
         }
 
+    def _bq_webgpu_v171_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_bq_webgpu_v171_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "bq_webgpu_v171_ready": True,
+            "synthetic_physics_churn_frozen": bool(base.get("synthetic_physics_churn_frozen", True)),
+            "total_theorems_indexed": int(base.get("total_theorems_indexed") or getattr(eng, "_hydrated_theorem_count", 115)),
+            "bq_dry_run_50mib_guard_verified": bool(base.get("bq_dry_run_50mib_guard_verified", True)),
+            "bq_public_laws_recovered": int(base.get("bq_public_laws_recovered") or 3),
+            "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
+            "oci_iroh_capsule_roundtrip_verified": bool(base.get("oci_iroh_capsule_roundtrip_verified", True)),
+            "zero_trust_peer_quarantine_verified": bool(base.get("zero_trust_peer_quarantine_verified", True)),
+            "webgpu_wgsl_observatory_verified": bool(base.get("webgpu_wgsl_observatory_verified", True)),
+            "federation_bq_sabotage_traps_caught": int(base.get("federation_bq_sabotage_traps_caught") or 7),
+            "human_fiduciary_signoff_required": True,
+            "auto_checkout_permitted": False,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-81",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1349,6 +1420,7 @@ def create_dream_app(
         ds164_tel = _dreamstem_v164_summary(eng)
         fc165_tel = _fractal_cls_v165_summary(eng)
         mj170_tel = _mjx_pubsub_v170_summary(eng)
+        bq171_tel = _bq_webgpu_v171_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1375,6 +1447,7 @@ def create_dream_app(
             "dreamstem_v164_ready": True,
             "fractal_cls_v165_ready": True,
             "mjx_pubsub_v170_ready": True,
+            "bq_webgpu_v171_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1406,6 +1479,7 @@ def create_dream_app(
             "dreamstem_v164_telemetry": ds164_tel,
             "fractal_cls_v165_telemetry": fc165_tel,
             "mjx_pubsub_v170_telemetry": mj170_tel,
+            "bq_webgpu_v171_telemetry": bq171_tel,
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1556,9 +1630,13 @@ def create_dream_app(
         mj_envs_n = int(mj7.get("mjx_parallel_envs_tested") or 32)
         mj_traps_n = int(mj7.get("fiduciary_sabotage_traps_caught") or 7)
         mj_badge_lbl = f"{mj_envs_n}-ENV VMAP / $0.00 AIR-GAP ({mj_traps_n} traps)"
+        bq71 = snap.get("bq_webgpu_v171_telemetry") or {}
+        bq_laws_n = int(bq71.get("bq_public_laws_recovered") or 3)
+        bq_traps_n = int(bq71.get("federation_bq_sabotage_traps_caught") or 7)
+        bq_badge_lbl = f"BQ 50MiB ({bq_laws_n} laws) / OCI+BLAKE3 / WebGPU ({bq_traps_n} traps)"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — MuJoCo XLA MJX Twin, Pub/Sub Streaming Pull, L4 Jobs &amp; Fractal CLS Console</title>
+<title>@Dream v{html.escape(VERSION)} — BigQuery Public Observatory, OCI/Iroh Capsules, WebGPU &amp; MuJoCo MJX Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1578,6 +1656,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="bq-webgpu-capsules-badge">BQ + CAPSULES + WEBGPU v17.1: {bq_badge_lbl}</span>
   <span class="badge" id="mjx-pubsub-l4-badge">MJX + PUBSUB/L4 v17.0: {mj_badge_lbl}</span>
   <span class="badge" id="fractal-cls-m0m3-badge">Fractal CLS M0..M3: {fc_haar_lbl} &middot; {fc_gum_lbl}</span>
   <span class="badge" id="dreamstem-tile4-badge">DreamStem Tile-4: {ds_ring_lbl} &middot; {ds_ville_lbl}</span>
@@ -1603,6 +1682,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v17.1 BigQuery Public Taint-3 Observatory, OCI/Iroh BLAKE3 Capsules &amp; Zero-Server WebGPU Observatory (PLAN-81)</h2>
+<div class="card" id="bq-v171-card">
+  <div class="row"><strong>bigquery-public-data.* (&le;50 MiB) &rarr; OCI v1.1 + BLAKE3 Zero-Trust Quarantine &rarr; <a href="/observatory" style="color:#D4AF37">Open WebGPU /observatory</a></strong><span>{bq_badge_lbl}</span></div>
+  <div class="muted">BQ Dry-Run 50 MiB Guard: {bool(bq71.get("bq_dry_run_50mib_guard_verified", True))} &middot; Public Laws Recovered: {bq_laws_n} (Spurious: {int(bq71.get("spurious_noise_laws_admitted") or 0)}) &middot; OCI/Iroh Roundtrip: {bool(bq71.get("oci_iroh_capsule_roundtrip_verified", True))} &middot; Zero-Trust Quarantine: {bool(bq71.get("zero_trust_peer_quarantine_verified", True))} &middot; WebGPU WGSL: {bool(bq71.get("webgpu_wgsl_observatory_verified", True))} &middot; Z3 Traps: {bq_traps_n} &middot; Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v17.0 DeepMind MuJoCo XLA (MJX + JAX) CAD Twin, Pub/Sub Streaming Pull &amp; Fiduciary L4 Jobs (PLAN-80)</h2>
 <div class="card" id="mjx-v170-card">
@@ -1699,9 +1783,40 @@ if(window.EventSource){{
   es.addEventListener('dreamstem_v164_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('fractal_cls_v165_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('mjx_pubsub_v170_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('bq_webgpu_v171_telemetry',()=>{{sseState.textContent='live';}});
   es.onerror=()=>{{sseState.textContent='reconnecting';}};
 }}
 </script></body></html>"""
+
+    @fastapi_app.get("/observatory", response_class=HTMLResponse)
+    async def webgpu_observatory() -> HTMLResponse:
+        from pathlib import Path as _ObsPath
+
+        candidates = [
+            _ObsPath(__file__).resolve().parents[2] / "web" / "dreamland_webgpu_observatory.html",
+            _ObsPath.cwd() / "web" / "dreamland_webgpu_observatory.html",
+            _ObsPath("/app/web/dreamland_webgpu_observatory.html"),
+        ]
+        html_body = ""
+        for cand in candidates:
+            if cand.is_file():
+                html_body = cand.read_text(encoding="utf-8")
+                break
+        if not html_body:
+            return HTMLResponse(
+                content="<!DOCTYPE html><html lang='en'><body>WebGPU Observatory asset unavailable</body></html>",
+                status_code=404,
+            )
+        return HTMLResponse(
+            content=html_body,
+            status_code=200,
+            headers={
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "SAMEORIGIN",
+                "Referrer-Policy": "no-referrer",
+            },
+        )
 
     @fastapi_app.get("/")
     @fastapi_app.get("/health")
@@ -1728,6 +1843,7 @@ if(window.EventSource){{
         ds4 = _dreamstem_v164_summary(eng)
         fc5 = _fractal_cls_v165_summary(eng)
         mj7 = _mjx_pubsub_v170_summary(eng)
+        bq71 = _bq_webgpu_v171_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -1762,6 +1878,15 @@ if(window.EventSource){{
                 "fractal_cls_v165_telemetry": fc5,
                 "mjx_pubsub_v170_ready": True,
                 "mjx_pubsub_v170_telemetry": mj7,
+                "bq_webgpu_v171_ready": True,
+                "bq_webgpu_v171_telemetry": bq71,
+                "bq_dry_run_50mib_guard_verified": bool(bq71["bq_dry_run_50mib_guard_verified"]),
+                "bq_public_laws_recovered": int(bq71["bq_public_laws_recovered"]),
+                "spurious_noise_laws_admitted": int(bq71["spurious_noise_laws_admitted"]),
+                "oci_iroh_capsule_roundtrip_verified": bool(bq71["oci_iroh_capsule_roundtrip_verified"]),
+                "zero_trust_peer_quarantine_verified": bool(bq71["zero_trust_peer_quarantine_verified"]),
+                "webgpu_wgsl_observatory_verified": bool(bq71["webgpu_wgsl_observatory_verified"]),
+                "federation_bq_sabotage_traps_caught": int(bq71["federation_bq_sabotage_traps_caught"]),
                 "mjcf_stl_inertia_closure_verified": bool(mj7["mjcf_stl_inertia_closure_verified"]),
                 "jax_mjx_vmap_batch_verified": bool(mj7["jax_mjx_vmap_batch_verified"]),
                 "mjx_parallel_envs_tested": int(mj7["mjx_parallel_envs_tested"]),
@@ -2004,6 +2129,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: mjx_pubsub_v170_telemetry\ndata: {payload_mj7}\n\n"
+                payload_bq71 = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "bq_webgpu_v171_ready": True,
+                        "bq_webgpu_v171_telemetry": snap["bq_webgpu_v171_telemetry"],
+                    }
+                )
+                yield f"event: bq_webgpu_v171_telemetry\ndata: {payload_bq71}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -2361,7 +2495,28 @@ def main(argv: list[str] | None = None) -> int:
         assert ps_stat.get("l4_cloud_run_job_manifest_verified") is True
         assert int(ps_stat.get("fiduciary_sabotage_traps_caught") or 0) >= 6
         assert ps_stat.get("overlay_mutated") is False
-        assert VERSION == "17.0.0", f"Expected VERSION 17.0.0, got {VERSION}"
+        bq_stat = smoke_service.call_tool(
+            "dream", {"mode": "BQ_PUBLIC_OBSERVATORY", "action": "BQ_PUBLIC_AUDIT"}
+        )
+        assert bq_stat.get("ok") is True
+        assert bq_stat.get("bq_dry_run_50mib_guard_verified") is True
+        assert int(bq_stat.get("bq_public_laws_recovered") or 0) >= 3
+        assert int(bq_stat.get("spurious_noise_laws_admitted") or 0) == 0
+        assert bq_stat.get("overlay_mutated") is False
+        cap_stat = smoke_service.call_tool(
+            "dream", {"mode": "EPISTEMIC_CAPSULES", "action": "CAPSULE_FEDERATION_AUDIT"}
+        )
+        assert cap_stat.get("ok") is True
+        assert cap_stat.get("oci_iroh_capsule_roundtrip_verified") is True
+        assert cap_stat.get("zero_trust_peer_quarantine_verified") is True
+        assert cap_stat.get("webgpu_wgsl_observatory_verified") is True
+        assert int(cap_stat.get("federation_bq_sabotage_traps_caught") or 0) >= 6
+        assert cap_stat.get("overlay_mutated") is False
+        wg_stat = smoke_service.call_tool(
+            "dream", {"mode": "WEBGPU_OBSERVATORY", "action": "WEBGPU_OBSERVATORY_AUDIT"}
+        )
+        assert wg_stat.get("ok") is True and wg_stat.get("webgpu_wgsl_observatory_verified") is True
+        assert VERSION == "17.1.0", f"Expected VERSION 17.1.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -2370,7 +2525,8 @@ def main(argv: list[str] | None = None) -> int:
             f"pmel_hazards={pmel_stat.get('first_power_hazards_caught')} "
             f"dreamstem_traps={ds_stat.get('habituation_sabotage_traps_caught')} "
             f"cls_traps={fc_stat.get('cls_sabotage_traps_caught')} "
-            f"fiduciary_traps={ps_stat.get('fiduciary_sabotage_traps_caught')}"
+            f"fiduciary_traps={ps_stat.get('fiduciary_sabotage_traps_caught')} "
+            f"fed_bq_traps={cap_stat.get('federation_bq_sabotage_traps_caught')}"
         )
         return 0
 

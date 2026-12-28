@@ -1,13 +1,13 @@
-# Project Dreamland v17.0.0 Autonomy Scorecard (`CYCLE-V17.0.0-MJX-PUBSUB-L4-JOBS`)
+# Project Dreamland v17.1.0 Autonomy Scorecard (`CYCLE-V17.1.0-BQ-OBSERVATORY-WEBGPU-CAPSULES`)
 
-- **Merkle Head:** `123ed06194a6a9b3962c8f33540da62991c495cae8d412abb23883bbf7d0b452` (`605` entries, verified=`True`)
-- **Score:** `A_dreamland=0.9852`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8100`, `WADR=0.9900`, `PSC=35.42 bits`
-- **MuJoCo XLA & Pub/Sub/L4 (`PLAN-80`):** `mjcf_stl_closure=True`, `jax_vmap=True` (`32` envs), `pubsub_fallback=True`, `l4_manifests=True`, `fiduciary_traps=7/7`
-- **Fiduciary Air-Gap & Frozen Physics:** `human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`, `synthetic_physics_churn_frozen=True`, `total_theorems_indexed=115`, `max_mop_id=89`, `max_plan_id=80`, `conj_auto_116_reserved=True`
-- **Cloud Run & Public Scrub:** `revision=local`, `tracked_files_scanned=194` (`0` violations), `inline_completion_bytes=2776 <= 24576`
-- **Two-Tier Pytest:** fast `504` passed (`12.41s <= 13.5s`), deep `98` passed (`35.37s <= 120.0s`)
+- **Merkle Head:** `62835f044b2fc7466703a872c557fccc21805ba6edd973c2d8bd3d0a17b93afa` (`608` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9864`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8100`, `WADR=0.9900`, `PSC=35.84 bits`
+- **BigQuery Public Observatory, OCI/Iroh Capsules & WebGPU (`PLAN-81`):** `bq_50mib_guard=True`, `bq_laws=3`, `spurious=0`, `oci_iroh_roundtrip=True`, `peer_quarantine=True`, `webgpu_wgsl=True`, `federation_bq_traps=7/7`
+- **Fiduciary Air-Gap & Frozen Physics:** `human_fiduciary_signoff_required=True`, `auto_checkout_permitted=False`, `actual_spend_executed_usd=0.00`, `synthetic_physics_churn_frozen=True`, `total_theorems_indexed=115`, `max_mop_id=89`, `max_plan_id=81`, `conj_auto_116_reserved=True`
+- **Cloud Run & Public Scrub:** `revision=local`, `tracked_files_scanned=201` (`0` violations), `inline_completion_bytes=2669 <= 24576`
+- **Two-Tier Pytest:** fast `519` passed (`12.38s <= 13.5s`), deep `104` passed (`36.56s <= 120.0s`)
 
-<!-- DREAMLAND_V170_HEADER_END -->
+<!-- DREAMLAND_V171_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -326,5 +326,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
+
 
 

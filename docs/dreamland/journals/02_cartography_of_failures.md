@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `168` · **Merkle Head:** `123ed06194a6a9b3`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `169` · **Merkle Head:** `62835f044b2fc746`
 
 ---
 
@@ -1887,5 +1887,16 @@ Logged Fractal CLS Memory Pyramid verification scar `RES-V165-UNFLOORED-HAAR-QUA
 - **Metadata:** `{"fiduciary_sabotage_traps_caught":7,"mjcf_stl_inertia_closure_verified":true,"pubsub_streaming_pull_fallback_verified":true,"scar_id":"RES-V170-MJX-LAZY-X64-FIDUCIARY-7TRAP-AND-PUBSUB-STALE-AUDIT","unmined_tombstones":0,"wo_id":"WO-DRM-020-MJX-PUBSUB-L4-JOBS-V170"}`
 
 Logged v17.0.0 engineering & fiduciary verification scar `RES-V170-MJX-LAZY-X64-FIDUCIARY-7TRAP-AND-PUBSUB-STALE-AUDIT`: (1) Gated eager `jax` import in `fast_weights.py` behind `DREAMLAND_FAST_WEIGHTS_USE_JAX=1` (with `x64` enabled on opt-in) so installing `jax`/`mujoco-mjx` locally preserves exact float64 `< 1e-11` null-space orthogonality and sub-13.5s fast-tier pytest. (2) Closed `hardware/mjcf/hw03_pendulum_sled.xml` against watertight `hardware/stl/hw03_pendulum_sled.stl` (`1,000` faces, `mass_rel_err=1.00e-09`, `inertia_rel_err=3.85e-07`, `deadman <= 100 ms`), verified `0` spurious laws on `colored_ar1` noise decoys (`ENR=1.0000`), and kept `CONJ-AUTO-116` unminted. (3) Verified `PubSubWorkOrderStreamer` drops SHA-256 duplicates & stale out-of-order generations while falling back cleanly to `15.0s` GCS HEAD polling, and `Z3SleepJobFiduciaryGate` catches `7/7` cloud/MJX sabotage traps with 100% Z3/Python parity (`actual_spend_executed_usd=0.00`).
+
+---
+
+### `JRN-0606` — RES-V171-UNBOUNDED-BQ-AND-TRUSTED-PEER-CAPSULE-TRAP — Unbounded BigQuery Scan Guard, Peer Taint-0 Spoofing Quarantine & 7-Trap Federation/BigQuery Z3 Defenses
+
+- **Cycle:** `CYCLE-V17.1.0-BQ-OBSERVATORY-WEBGPU-CAPSULES` | **Volume:** `VOL-II_FAILURES` | **Seq:** `606`
+- **Valid Time:** `2026-12-28T02:42:12Z` | **Tx Time:** `2026-12-28T02:42:12Z`
+- **Merkle Link:** `123ed06194a6` → `874e6bd056fc`
+- **Metadata:** `{"bq_dry_run_50mib_guard_verified":true,"federation_bq_sabotage_traps_caught":7,"scar_id":"RES-V171-UNBOUNDED-BQ-AND-TRUSTED-PEER-CAPSULE-TRAP","unmined_tombstones":0,"webgpu_wgsl_observatory_verified":true,"wo_id":"WO-DRM-021-BQ-OBSERVATORY-WEBGPU-CAPSULES-V171","zero_trust_peer_quarantine_verified":true}`
+
+Logged v17.1.0 epistemic security & FinOps verification scar `RES-V171-UNBOUNDED-BQ-AND-TRUSTED-PEER-CAPSULE-TRAP`: (1) Locked `BigQueryPublicObservatory` strictly to read-only `bigquery-public-data.*` with mandatory `QueryJobConfig(dry_run=True, use_query_cache=True)` pre-flight checks, `maximum_bytes_billed <= 52_428_800` (`50 MiB/query`), and a `<= 10 GiB/mo` cumulative ledger cap (`actual_spend_executed_usd=0.00`), blocking private projects, `INFORMATION_SCHEMA`, DML/DDL, and multi-statement SQL while blindly recovering `3` public scientific laws and abstaining on `2` decoys (`spurious_noise_laws_admitted=0`, `ENR=1.0000`, `CONJ-AUTO-116` unminted). (2) Enforced `TaintLevel=3` quarantine (`sensory.raw.peer_capsule.*`) on all inbound peer OCI v1.1 + Iroh `BLAKE3` capsules until `scrubber.py`, digest/signature verification, local independent Z3 SMT, and single-point AST mutant falsification pass (`zero_trust_peer_quarantine_verified=True`). (3) Verified `Z3FederationAndBQGate` catches `7/7` sabotage traps with 100% Z3/Python parity and audited zero-CDN `web/dreamland_webgpu_observatory.html` (`@compute @workgroup_size(64)`, strict `textContent`, Web Crypto SHA-256 + JS `blake3Hex`).
 
 ---
