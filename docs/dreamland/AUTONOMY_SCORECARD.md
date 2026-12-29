@@ -4,7 +4,7 @@
 - **Score:** `A_dreamland=0.9912`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8500`, `WADR=0.9900`, `PSC=38.76 bits`
 - **XREAL Dropzone Photon Ingest (`PLAN-84`):** `exif_scrub=True`, `synth_blocked=True`, `mirage_refuted=True` (`184.77 mm` vs `0.648 mm`), `blind_oof=True`, `traps=7/7`, `mutant_kill=1.00`, `cls_aligned=True`, `usb_attached=False`
 - **Epistemic Invariants:** `total_theorems_indexed=118`, `CONJ-AUTO-116` reserved unminted=`True`, `max_mop_id=89`, `max_plan_id=84`, `actual_spend_executed_usd=0.00`, `human_fiduciary_signoff_required=True`
-- **Cloud Run & Public Scrub:** `revision=local`, `tracked_files_scanned=219` (`0` violations), `inline_completion_bytes=2948 <= 24576`
+- **Cloud Run & Public Scrub:** `revision=dream-mcp-cortex-00028-q7c`, `tracked_files_scanned=221` (`0` violations), `inline_completion_bytes=2974 <= 24576`
 - **Two-Tier Pytest:** fast `565` passed (`12.54s <= 12.8s`), deep `120` passed (`63.62s <= 120.0s`)
 
 <!-- DREAMLAND_V173_HEADER_END -->
@@ -326,6 +326,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

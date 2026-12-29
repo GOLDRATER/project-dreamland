@@ -2,7 +2,7 @@
 
 - **Query:** `XREAL Beam Pro Wi-Fi Dropzone PLAN-84 EXIF MP4 GPS scrub dual-CMOS Poisson-Gaussian PTC shot noise Z3DropzoneGraduationGate 9x6 Foerstner saddle ZNCC Gauss-Newton blind OOF vergence`
 - **Journal Merkle Head:** `9974d3108faad4ea`
-- **Capsule SHA-256:** `81bde7f9b7493406` (prev `1edc2f53b6c6`)
+- **Capsule SHA-256:** `447ecad0bce48dbd` (prev `81bde7f9b749`)
 - **Elapsed Silence Since Calibration:** `0.10` hr
 - **SVD Null-Space Core:** `d_in=512`, `769` writes → rank `64` (`-92.5%`, energy `100.0000%`, `core_drift=1.47e-14`, `leak=4.98e-16`)
 
