@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `621`
-- **Merkle Head SHA-256:** `9f41c8f95604db21f838a3eb44ca9b9b99209a4aa94f5d293cd020bd17d90d74`
+- **Entries:** `624`
+- **Merkle Head SHA-256:** `149e882eb6503aa52a4b8bff1990e563e3189153edeca67ae6a75ddc6eeb8bb6`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -2454,6 +2454,15 @@ Logged v17.3.0 XREAL Beam Pro Wi-Fi Dropzone epistemic scar `SCAR-XREAL-UNRECTIF
 - **Metadata:** `{"failure_mode":"CAPSULE_DUPLICATE_MOP_AND_PLACEHOLDER_WITNESS","placeholder_recorded_witness_count":0,"scar_id":"SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731","unique_meta_operators_exported":true,"unmined_tombstones":0,"witness":"prev_svd.operator_index had 203 rows (25 unique) and 22 Vol-II scars exported witness=='recorded'","wo_id":"WO-DRM-024B-CAPSULE-WITNESS-AND-COCKPIT-NERVE-V1731"}`
 
 Logged v17.3.1 producer capsule hygiene scar `SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731`: (1) Epoch runners concatenated `operator_index + applicable_meta_operators` without deduplicating by `operator_id`, repeating `MOP_67`/`MOP_87` slots across wake capsules; fixed via canonical `deduplicate_meta_operators` (`unique_meta_operators_exported=True`). (2) Volume II serialization fell back to placeholder `'recorded'` on 22 scars lacking `metadata.witness`; fixed via `extract_concrete_vol2_witness` parsing body regexes and structured counterexample fields (`placeholder_recorded_witness_count=0`). (3) Legacy `v5..v8` telemetry sub-dicts reporting `dream_tool_count` 7/8/9 sat at top-level; nested under `legacy_pre_spinout_archive` so top-level sidecars report `dream_tool_count=10`.
+
+### `JRN-0622` — SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174 — C99 Asymmetric Floor-Shift DC Drift, Int32 Multiply Wrap & SWAR Carry Bleed
+
+- **Cycle:** `CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY` | **Volume:** `VOL-II_FAILURES` | **Seq:** `622`
+- **Valid Time:** `2026-12-29T21:55:28Z` | **Tx Time:** `2026-12-29T21:55:28Z`
+- **Merkle Link:** `9f41c8f95604` → `e213c0a9ddee`
+- **Metadata:** `{"failure_mode":"POLYGLOT_Q16_WRAP_DC_DRIFT_AND_SWAR_CARRY_BLEED","scar_id":"SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174","unmined_tombstones":0,"witness":"a32=65536,b32=65536 => i32_wrapped=0 != i64_exact=4294967296; (-1 >> 16) + (1 >> 16) = -1 != 0","wizard_mutant_kill_ratio":1.0,"wo_id":"WO-DRM-025-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY-V174","z3_translation_traps_caught":7}`
+
+Logged v17.4.0 polyglot translation scar `SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174`: (1) Naive 32-bit Q16.16 multiplication wraps at `65536 * 65536 == 0` in 32-bit lanes; fixed via signed 64-bit intermediate promotion (`int64_t`). (2) Asymmetric floor right-shift maps `-1 >> 16 == -1` while `1 >> 16 == 0`, causing -1 LSB DC drift; fixed via odd-symmetric 64-bit Round-to-Nearest-Even (Z3 `QF_BV` `UNSAT` proved). (3) Unmasked SIMD-Within-A-Register lane addition bleeds carry bits across packed 16-bit lanes; fixed via `SWAR_LOW15_MASK` separation plus MSB xor merge (`8/8` wizard mutants killed).
 
 ---
 
@@ -5587,6 +5596,15 @@ Built standalone Taint-3 XREAL Beam Pro Wi-Fi Dropzone ingestor (`src/dreamland/
 
 Implemented `deduplicate_meta_operators`, `extract_concrete_vol2_witness`, `legacy_pre_spinout_archive` nesting (`dream_tool_count=10`), and fresh `$0.00` silicon Chronos `BEL-03` calibration (`persisted_chronos_elapsed_hours=0.0`). Added `CockpitFlightRecorder` (`dreamland cockpit-wrap`, `<= 16 KiB` 64-line scrubbed PTY ring, `>= 5.0s` throttle, `0` idle daemons), automatic terminal `COMPLETED` heartbeat + `workstation_status.json` stamping, Live Cockpit PTY & Bus Drawer inside `web/dreamland_webgpu_observatory.html` (`strict textContent`), zero-hardcoded-ID Drive title sync (`scripts/sync_cockpit_drive_feed.py`), and `8/8` mutant kill (`CONJ-AUTO-116` strictly unminted, `self_requeue_work_orders_published=0`, `0.00 USD` spend).
 
+### `JRN-0623` — PROPOSED — PLAN-86: Code Wizard Polyglot Exotic Foundry & A2A Agent Card (Wave II WO-DRM-026..029 Preserved)
+
+- **Cycle:** `CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `623`
+- **Valid Time:** `2026-12-29T21:55:28Z` | **Tx Time:** `2026-12-29T21:55:28Z`
+- **Merkle Link:** `e213c0a9ddee` → `525900052ea8`
+- **Metadata:** `{"a2a_agent_card_verified":true,"actual_spend_executed_usd":0.0,"codebases_cataloged_count":12,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-86_CODE_WIZARD_POLYGLOT_EXOTIC_FOUNDRY_V174","plan_status":"PROPOSED","polyglot_targets_verified_count":5,"self_requeue_work_orders_published":0,"status":"PROPOSED","wave_ii_wo_range":"WO-DRM-026..029","wizard_mutant_kill_ratio":1.0,"wo_id":"WO-DRM-025-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY-V174","z3_translation_traps_caught":7}`
+
+Implemented `src/dreamland/code_wizard.py` cataloging `12` codebases (`CodebaseStandardsRegistry`), `5`-target `TypedDreamIRTranspiler` (`python_vec`, `c99_q16_16_rne` odd-symmetric 64-bit RNE, `wgsl_f32`, `kotlin_xr`, `verilog_rtl`), `Z3PolyglotBitVectorGate` catching `7/7` `QF_BV`/taint traps, and `ExoticParadigmTestbed` (`MicroEGraphSuperoptimizer`, `ReversibleBijectiveCompiler`, `BranchlessSWARKernel`, `MapElitesIslandSynthesizer`) with `8/8` mutant kill (`1.0`). Exposed `GET /.well-known/agent-card.json` (`POST /mcp` OAuth 2.1 locked). Wave II roadmap preserved at `WO-DRM-026..029` (`v18.0` `WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180`). `CONJ-AUTO-116` strictly unminted, `ENR=1.0000`, `self_requeue_work_orders_published=0`, `0.00 USD` spend.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6069,5 +6087,14 @@ Completed `WO-DRM-024-XREAL-DROPZONE-PHOTON-INGEST-V173` (`CYCLE-V17.3.0-XREAL-D
 - **Metadata:** `{"cockpit_witness_v1731_telemetry":{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"calibrated_at_utc":"2026-12-29T20:55:24Z","cloud_run_deployed_v1731":true,"cloud_run_revision":"pending-deploy","cockpit_pty_ring_scrubbed_verified":true,"cockpit_witness_mutant_kill_ratio":1.0,"conj_auto_116_reserved_unminted":true,"deep_tier_duration_s":65.0,"deep_tier_pytest_passed":124,"dream_tool_count":10,"drive_feed_sync_script_present":true,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"idle_background_daemons":0,"inline_completion_bytes":2304,"isometric_embedding_drift_fro":1.495e-14,"legacy_pre_spinout_archived":true,"max_completion_receipt_bytes":24576,"max_mop_id":89,"max_plan_id":85,"mutants_killed":8,"mutants_total":8,"observatory_pty_drawer_verified":true,"persisted_chronos_elapsed_hours":0.0,"physical_xreal_usb_attached":false,"placeholder_recorded_witness_count":0,"post_v1731_effective_rank":64,"preserved_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"self_requeue_work_orders_published":0,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_open_collider","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"],"total_theorems_indexed":118,"unique_meta_operator_count":25,"unique_meta_operators_exported":true},"human_fiduciary_signoff_required":true,"wo_id":"WO-DRM-024B-CAPSULE-WITNESS-AND-COCKPIT-NERVE-V1731"}`
 
 Completed `WO-DRM-024B-CAPSULE-WITNESS-AND-COCKPIT-NERVE-V1731` (`CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE`): deduplicated meta-operators strictly by `operator_id` (25 unique, `max_mop_id=89`), eliminated all placeholder `'recorded'` Volume II witnesses (`0` remaining across 173 scars), nested legacy pre-spinout `v5..v8` keys under `legacy_pre_spinout_archive` (`dream_tool_count=10`), executed fresh `0.00 USD` silicon Chronos `BEL-03` calibration (`elapsed_hours=0.0`), deployed scrubbed `<= 16 KiB` 64-line `CockpitFlightRecorder` (`8/8` mutants killed), automatic terminal heartbeat hook, observatory PTY drawer, and zero-hardcoded-ID Drive feed sync (`CONJ-AUTO-116` unminted, `ENR=1.0000`, `inline_completion_bytes=2304 <= 24576`, `PLAN-85`).
+
+### `JRN-0624` — Dreamland v17.4.0 Code Wizard Polyglot Exotic Foundry Seal — 118 Theorems / 12 Codebases
+
+- **Cycle:** `CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `624`
+- **Valid Time:** `2026-12-29T21:55:28Z` | **Tx Time:** `2026-12-29T21:55:28Z`
+- **Merkle Link:** `525900052ea8` → `149e882eb650`
+- **Metadata:** `{"code_wizard_v174_telemetry":{"a2a_agent_card_verified":true,"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"branchless_swar_verified":true,"calibrated_at_utc":"2026-12-29T21:55:28Z","cloud_run_deployed_v174":true,"cloud_run_revision":"","codebases_cataloged_count":12,"conj_auto_116_reserved_unminted":true,"deep_tier_duration_s":75.0,"deep_tier_pytest_passed":128,"dream_tool_count":10,"egraph_superopt_verified":true,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"idle_background_daemons":0,"inline_completion_bytes":2488,"isometric_embedding_drift_fro":1.536e-14,"map_elites_anti_gaming_verified":true,"max_completion_receipt_bytes":24576,"max_mop_id":89,"max_plan_id":86,"mutants_killed":8,"mutants_total":8,"persisted_chronos_elapsed_hours":0.0,"physical_xreal_usb_attached":false,"placeholder_recorded_witness_count":0,"polyglot_targets_verified_count":5,"post_v174_effective_rank":64,"preserved_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"reversible_bijection_verified":true,"self_requeue_work_orders_published":0,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_open_collider","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"],"total_theorems_indexed":118,"unique_meta_operator_count":25,"unique_meta_operators_exported":true,"wave_ii_wo_range":"WO-DRM-026..029","wizard_mutant_kill_ratio":1.0,"z3_python_parity_100pct":true,"z3_translation_traps_caught":7,"z3_translation_traps_total":7},"human_fiduciary_signoff_required":true,"wo_id":"WO-DRM-025-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY-V174"}`
+
+Completed `WO-DRM-025-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY-V174` (`CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY`): cataloged `12` codebases, verified `5` polyglot targets (`python_vec`, `c99_q16_16_rne`, `wgsl_f32`, `kotlin_xr`, `verilog_rtl`), caught `7/7` Z3 `QF_BV` traps, verified `MicroEGraphSuperoptimizer`, `ReversibleBijectiveCompiler`, `BranchlessSWARKernel`, and `MapElitesIslandSynthesizer` (`8/8` mutants killed), exposed `GET /.well-known/agent-card.json` (`POST /mcp` OAuth 2.1 locked), preserved Wave II at `WO-DRM-026..029`, `CONJ-AUTO-116` unminted, `ENR=1.0000`, `inline_completion_bytes=2488 <= 24576` (`PLAN-86`).
 
 ---

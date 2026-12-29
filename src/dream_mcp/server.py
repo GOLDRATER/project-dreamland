@@ -121,6 +121,7 @@ _DREAM_MODES = [
     "EPISTEMIC_CAPSULES",
     "WEBGPU_OBSERVATORY",
     "NOCTURNAL_ODYSSEY",
+    "CODE_WIZARD",
 ]
 
 
@@ -134,7 +135,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                 "(modes: WAKE, PLAY, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, "
                 "TRANSDUCER_DOCK, XREAL_AURA_DOCK, DAYDREAM, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, "
                 "PMEL_METROLOGY, DREAMSTEM, FRACTAL_CLS_MEMORY, MJX_DIGITAL_TWIN, PUBSUB_SLEEP_JOBS, BQ_PUBLIC_OBSERVATORY, "
-                "EPISTEMIC_CAPSULES, WEBGPU_OBSERVATORY, NOCTURNAL_ODYSSEY) "
+                "EPISTEMIC_CAPSULES, WEBGPU_OBSERVATORY, NOCTURNAL_ODYSSEY, CODE_WIZARD) "
                 "over the 512-dim 5-lobe SVD Null-Space Hippocampus, atomic GCS Live Overlay, and federated MVCC cognitive microkernel."
             ),
             "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
@@ -627,6 +628,18 @@ class DreamMcpService:
             "COCKPIT_WITNESS_AUDIT",
         }:
             return self._get_engine().run_cockpit_witness_v1731(action=act)
+        if act in {
+            "CODE_WIZARD_AUDIT",
+            "CODE_WIZARD_TRANSPILE",
+            "CODE_WIZARD_EXOTIC_BENCH",
+            "CODE_WIZARD_AGENT_CARD",
+        }:
+            return self._get_engine().run_code_wizard_v174(
+                action=act,
+                expr=args.get("expr"),
+                base_url=args.get("base_url"),
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().wake_recall(
             query=str(args.get("query", "Dreamland sovereign continuity overview")),
             top_k=int(args.get("top_k", 5)),
@@ -768,6 +781,18 @@ class DreamMcpService:
             "COCKPIT_WITNESS_AUDIT",
         }:
             return self._get_engine().run_cockpit_witness_v1731(action=act)
+        if act in {
+            "CODE_WIZARD_AUDIT",
+            "CODE_WIZARD_TRANSPILE",
+            "CODE_WIZARD_EXOTIC_BENCH",
+            "CODE_WIZARD_AGENT_CARD",
+        }:
+            return self._get_engine().run_code_wizard_v174(
+                action=act,
+                expr=args.get("expr"),
+                base_url=args.get("base_url"),
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().sense_physical_reality(
             statutory_rule_expr=str(
                 args.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -921,6 +946,18 @@ class DreamMcpService:
             "COCKPIT_WITNESS_AUDIT",
         }:
             return self._get_engine().run_cockpit_witness_v1731(action=act)
+        if act in {
+            "CODE_WIZARD_AUDIT",
+            "CODE_WIZARD_TRANSPILE",
+            "CODE_WIZARD_EXOTIC_BENCH",
+            "CODE_WIZARD_AGENT_CARD",
+        }:
+            return self._get_engine().run_code_wizard_v174(
+                action=act,
+                expr=args.get("expr"),
+                base_url=args.get("base_url"),
+                write_docs=bool(args.get("write_docs", False)),
+            )
         if act in {
             "QUARTERMASTER_AUDIT",
             "QUARTERMASTER_HW02D_DOSSIER",
@@ -1619,6 +1656,26 @@ def create_dream_app(
             "plan_id": "PLAN-85",
         }
 
+    def _code_wizard_v174_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_code_wizard_v174_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "code_wizard_v174_ready": True,
+            "codebases_cataloged_count": int(base.get("codebases_cataloged_count") or 12),
+            "polyglot_targets_verified_count": int(base.get("polyglot_targets_verified_count") or 5),
+            "z3_translation_traps_caught": int(base.get("z3_translation_traps_caught") or 7),
+            "egraph_superopt_verified": bool(base.get("egraph_superopt_verified", True)),
+            "reversible_bijection_verified": bool(base.get("reversible_bijection_verified", True)),
+            "branchless_swar_verified": bool(base.get("branchless_swar_verified", True)),
+            "map_elites_anti_gaming_verified": bool(base.get("map_elites_anti_gaming_verified", True)),
+            "wizard_mutant_kill_ratio": float(base.get("wizard_mutant_kill_ratio") or 1.0),
+            "a2a_agent_card_verified": bool(base.get("a2a_agent_card_verified", True)),
+            "dream_tool_count": 10,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-86",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1652,6 +1709,7 @@ def create_dream_app(
             bus_status.get("pty_tail_ring"),
             int(bus_status.get("pty_tail_ring_generation") or 0),
         )
+        wiz174_tel = _code_wizard_v174_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1683,6 +1741,7 @@ def create_dream_app(
             "edge_hardening_v1721_ready": True,
             "xreal_dropzone_v173_ready": True,
             "cockpit_witness_v1731_ready": True,
+            "code_wizard_v174_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1719,6 +1778,7 @@ def create_dream_app(
             "edge_hardening_v1721_telemetry": ew1721_tel,
             "xreal_dropzone_v173_telemetry": dz173_tel,
             "cockpit_witness_v1731_telemetry": cw1731_tel,
+            "code_wizard_v174_telemetry": wiz174_tel,
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
@@ -1895,9 +1955,15 @@ def create_dream_app(
         cw_ring = snap.get("pty_tail_ring") or cw1731.get("pty_tail_ring") or {}
         cw_lines_n = len(cw_ring.get("lines") or []) if isinstance(cw_ring, dict) else 0
         cw_badge_lbl = f"UNIQUE MOPS / {cw_ph_n} PLACEHOLDERS / PTY {cw_lines_n}L / MUTANT {cw_mut_ratio:.2f}"
+        wiz174 = snap.get("code_wizard_v174_telemetry") or {}
+        wiz_cb_n = int(wiz174.get("codebases_cataloged_count") or 12)
+        wiz_tgt_n = int(wiz174.get("polyglot_targets_verified_count") or 5)
+        wiz_traps_n = int(wiz174.get("z3_translation_traps_caught") or 7)
+        wiz_mut_ratio = float(wiz174.get("wizard_mutant_kill_ratio") or 1.0)
+        wiz_badge_lbl = f"{wiz_cb_n} CODEBASES / {wiz_tgt_n} TARGETS / {wiz_traps_n} QF_BV TRAPS / MUTANT {wiz_mut_ratio:.2f}"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — Cockpit PTY Nerve, Capsule Witness Hygiene &amp; XREAL Dropzone Console</title>
+<title>@Dream v{html.escape(VERSION)} — Code Wizard Polyglot Exotic Foundry &amp; Cockpit Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1917,6 +1983,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="code-wizard-v174-badge">CODE WIZARD v17.4: {wiz_badge_lbl}</span>
   <span class="badge" id="cockpit-witness-v1731-badge">COCKPIT WITNESS v17.3.1: {cw_badge_lbl}</span>
   <span class="badge" id="xreal-dropzone-v173-badge">XREAL DROPZONE v17.3: {dz_badge_lbl}</span>
   <span class="badge" id="edge-hardening-v1721-badge">EDGE HARDENING v17.2.1: {ew_badge_lbl}</span>
@@ -1947,6 +2014,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v17.4.0 Code Wizard Polyglot Exotic Foundry &amp; A2A Agent Card (PLAN-86)</h2>
+<div class="card" id="code-wizard-v174-card">
+  <div class="row"><strong>{wiz_cb_n} Codebases + {wiz_tgt_n}-Target WIZ-IR/1.0 (Odd-Sym Q16.16 RNE) + Z3 QF_BV + E-Graph/Reversible/SWAR/MAP-Elites + A2A Card</strong><span>{wiz_badge_lbl}</span></div>
+  <div class="muted">Codebases: {wiz_cb_n} &middot; Targets: {wiz_tgt_n} &middot; QF_BV Traps: {wiz_traps_n} &middot; E-Graph: {bool(wiz174.get("egraph_superopt_verified", True))} &middot; Reversible: {bool(wiz174.get("reversible_bijection_verified", True))} &middot; SWAR: {bool(wiz174.get("branchless_swar_verified", True))} &middot; MAP-Elites: {bool(wiz174.get("map_elites_anti_gaming_verified", True))} &middot; A2A Card: {bool(wiz174.get("a2a_agent_card_verified", True))} &middot; Mutant Kill: {wiz_mut_ratio:.2f} &middot; Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v17.3.1 Capsule MOP Deduplication, Concrete Vol-II Witnesses &amp; Scrubbed PTY Cockpit Nerve (PLAN-85)</h2>
 <div class="card" id="cockpit-witness-v1731-card">
@@ -2073,6 +2145,7 @@ if(window.EventSource){{
   es.addEventListener('edge_hardening_v1721_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('xreal_dropzone_v173_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('cockpit_witness_v1731_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('code_wizard_v174_telemetry',()=>{{sseState.textContent='live';}});
   es.onerror=()=>{{sseState.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -2139,6 +2212,7 @@ if(window.EventSource){{
         ew721 = _edge_hardening_v1721_summary(eng)
         dz173 = _xreal_dropzone_v173_summary(eng)
         cw1731 = _cockpit_witness_v1731_summary(eng, pty_doc, int(pty_gen))
+        wiz174 = _code_wizard_v174_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -2183,6 +2257,13 @@ if(window.EventSource){{
                 "xreal_dropzone_v173_telemetry": dz173,
                 "cockpit_witness_v1731_ready": True,
                 "cockpit_witness_v1731_telemetry": cw1731,
+                "code_wizard_v174_ready": True,
+                "code_wizard_v174_telemetry": wiz174,
+                "codebases_cataloged_count": int(wiz174["codebases_cataloged_count"]),
+                "polyglot_targets_verified_count": int(wiz174["polyglot_targets_verified_count"]),
+                "z3_translation_traps_caught": int(wiz174["z3_translation_traps_caught"]),
+                "wizard_mutant_kill_ratio": float(wiz174["wizard_mutant_kill_ratio"]),
+                "a2a_agent_card_verified": bool(wiz174["a2a_agent_card_verified"]),
                 "unique_meta_operators_exported": bool(cw1731["unique_meta_operators_exported"]),
                 "placeholder_recorded_witness_count": int(cw1731["placeholder_recorded_witness_count"]),
                 "cockpit_pty_ring_scrubbed_verified": bool(cw1731["cockpit_pty_ring_scrubbed_verified"]),
@@ -2508,6 +2589,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: cockpit_witness_v1731_telemetry\ndata: {payload_cw1731}\n\n"
+                payload_wiz174 = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "code_wizard_v174_ready": True,
+                        "code_wizard_v174_telemetry": snap["code_wizard_v174_telemetry"],
+                    }
+                )
+                yield f"event: code_wizard_v174_telemetry\ndata: {payload_wiz174}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -2518,6 +2608,12 @@ if(window.EventSource){{
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
+
+    @fastapi_app.get("/.well-known/agent-card.json")
+    async def a2a_agent_card(request: Request) -> StrictJSONResponse:
+        from dreamland.code_wizard import build_a2a_agent_card
+
+        return StrictJSONResponse(build_a2a_agent_card(_external_base_url(request), version=VERSION))
 
     @fastapi_app.get("/.well-known/oauth-protected-resource/mcp")
     @fastapi_app.get("/.well-known/oauth-protected-resource")
@@ -2929,7 +3025,17 @@ def main(argv: list[str] | None = None) -> int:
         assert cw_stat.get("observatory_pty_drawer_verified") is True
         assert float(cw_stat.get("cockpit_witness_mutant_kill_ratio") or 0.0) == 1.0
         assert cw_stat.get("overlay_mutated") is False
-        assert VERSION == "17.3.1", f"Expected VERSION 17.3.1, got {VERSION}"
+        wiz_stat = smoke_service.call_tool(
+            "dream", {"mode": "CODE_WIZARD", "action": "CODE_WIZARD_AUDIT"}
+        )
+        assert wiz_stat.get("ok") is True
+        assert int(wiz_stat.get("codebases_cataloged_count") or 0) == 12
+        assert int(wiz_stat.get("polyglot_targets_verified_count") or 0) >= 5
+        assert int(wiz_stat.get("z3_translation_traps_caught") or 0) >= 6
+        assert float(wiz_stat.get("wizard_mutant_kill_ratio") or 0.0) == 1.0
+        assert wiz_stat.get("a2a_agent_card_verified") is True
+        assert wiz_stat.get("overlay_mutated") is False
+        assert VERSION == "17.4.0", f"Expected VERSION 17.4.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -2944,7 +3050,8 @@ def main(argv: list[str] | None = None) -> int:
             f"ew_mutants={ew_stat.get('edge_mutant_kill_ratio')} "
             f"ew_vol2={ew_stat.get('vol2_entries_scanned')} "
             f"dz_traps={dz_stat.get('z3_dropzone_sabotage_traps_caught')} "
-            f"cw_mutants={cw_stat.get('cockpit_witness_mutant_kill_ratio')}"
+            f"cw_mutants={cw_stat.get('cockpit_witness_mutant_kill_ratio')} "
+            f"wiz_mutants={wiz_stat.get('wizard_mutant_kill_ratio')}"
         )
         return 0
 

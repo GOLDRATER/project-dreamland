@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `231` · **Merkle Head:** `9f41c8f95604db21`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `232` · **Merkle Head:** `149e882eb6503aa5`
 
 ---
 
@@ -2544,5 +2544,16 @@ Built standalone Taint-3 XREAL Beam Pro Wi-Fi Dropzone ingestor (`src/dreamland/
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"cockpit_pty_ring_scrubbed_verified":true,"cockpit_witness_mutant_kill_ratio":1.0,"dream_tool_count":10,"enr_zero_leakage_verified":true,"placeholder_recorded_witness_count":0,"plan_id":"PLAN-85_CAPSULE_WITNESS_AND_COCKPIT_PTY_NERVE_V1731","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","unique_meta_operators_exported":true,"wo_id":"WO-DRM-024B-CAPSULE-WITNESS-AND-COCKPIT-NERVE-V1731"}`
 
 Implemented `deduplicate_meta_operators`, `extract_concrete_vol2_witness`, `legacy_pre_spinout_archive` nesting (`dream_tool_count=10`), and fresh `$0.00` silicon Chronos `BEL-03` calibration (`persisted_chronos_elapsed_hours=0.0`). Added `CockpitFlightRecorder` (`dreamland cockpit-wrap`, `<= 16 KiB` 64-line scrubbed PTY ring, `>= 5.0s` throttle, `0` idle daemons), automatic terminal `COMPLETED` heartbeat + `workstation_status.json` stamping, Live Cockpit PTY & Bus Drawer inside `web/dreamland_webgpu_observatory.html` (`strict textContent`), zero-hardcoded-ID Drive title sync (`scripts/sync_cockpit_drive_feed.py`), and `8/8` mutant kill (`CONJ-AUTO-116` strictly unminted, `self_requeue_work_orders_published=0`, `0.00 USD` spend).
+
+---
+
+### `JRN-0623` — PROPOSED — PLAN-86: Code Wizard Polyglot Exotic Foundry & A2A Agent Card (Wave II WO-DRM-026..029 Preserved)
+
+- **Cycle:** `CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `623`
+- **Valid Time:** `2026-12-29T21:55:28Z` | **Tx Time:** `2026-12-29T21:55:28Z`
+- **Merkle Link:** `e213c0a9ddee` → `525900052ea8`
+- **Metadata:** `{"a2a_agent_card_verified":true,"actual_spend_executed_usd":0.0,"codebases_cataloged_count":12,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-86_CODE_WIZARD_POLYGLOT_EXOTIC_FOUNDRY_V174","plan_status":"PROPOSED","polyglot_targets_verified_count":5,"self_requeue_work_orders_published":0,"status":"PROPOSED","wave_ii_wo_range":"WO-DRM-026..029","wizard_mutant_kill_ratio":1.0,"wo_id":"WO-DRM-025-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY-V174","z3_translation_traps_caught":7}`
+
+Implemented `src/dreamland/code_wizard.py` cataloging `12` codebases (`CodebaseStandardsRegistry`), `5`-target `TypedDreamIRTranspiler` (`python_vec`, `c99_q16_16_rne` odd-symmetric 64-bit RNE, `wgsl_f32`, `kotlin_xr`, `verilog_rtl`), `Z3PolyglotBitVectorGate` catching `7/7` `QF_BV`/taint traps, and `ExoticParadigmTestbed` (`MicroEGraphSuperoptimizer`, `ReversibleBijectiveCompiler`, `BranchlessSWARKernel`, `MapElitesIslandSynthesizer`) with `8/8` mutant kill (`1.0`). Exposed `GET /.well-known/agent-card.json` (`POST /mcp` OAuth 2.1 locked). Wave II roadmap preserved at `WO-DRM-026..029` (`v18.0` `WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180`). `CONJ-AUTO-116` strictly unminted, `ENR=1.0000`, `self_requeue_work_orders_published=0`, `0.00 USD` spend.
 
 ---

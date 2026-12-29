@@ -62,6 +62,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
     from dream_mcp.json_strict import strict_json_dumps, strict_json_loads
     import dreamland.bq_public_observatory as bq_mod
     import dreamland.cockpit_flight_recorder as cw_mod
+    import dreamland.code_wizard as wiz_mod
     import dreamland.dreamstem as ds_mod
     import dreamland.edge_wake_daemon as ew_mod
     import dreamland.epistemic_capsules as ec_mod
@@ -135,7 +136,11 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
         ),
         (
             "nocturnal_v172",
-            ("src/dreamland/guardrail_cartographer.py", "docs/dreamland/journals/chronicles_ledger.jsonl"),
+            (
+                "src/dreamland/guardrail_cartographer.py",
+                "docs/dreamland/journals/chronicles_ledger.jsonl",
+                "docs/dreamland/sidecars/latest_capsule.json",
+            ),
             lambda: gc_mod._NOCTURNAL_AUDIT_CACHE,
             lambda: gc_mod.run_nocturnal_odyssey_v172_audit(REPO_ROOT, write_docs=False),
         ),
@@ -176,6 +181,12 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: cw_mod._COCKPIT_AUDIT_CACHE,
             lambda: cw_mod.run_cockpit_witness_v1731_audit(REPO_ROOT, force_uncached=False),
+        ),
+        (
+            "code_wizard_v174",
+            ("src/dreamland/code_wizard.py",),
+            lambda: wiz_mod._CODE_WIZARD_AUDIT_CACHE,
+            lambda: wiz_mod.run_code_wizard_v174_audit(REPO_ROOT, write_docs=False, force_uncached=False),
         ),
     )
 
@@ -721,16 +732,36 @@ def v60_at_dream_bundle(
 
     import numpy as np
 
+    from dream_mcp.json_strict import strict_json_dumps, strict_json_loads
     from dreamland.at_dream import AtDreamSovereignEngine
     from dream_mcp.store import InMemoryGcsStore
 
     tmp_jdir = tmp_path_factory.mktemp("v60_at_dream_journals")
-    shutil.copytree(JOURNALS_DIR, tmp_jdir, dirs_exist_ok=True)
-    journal = CognitiveJournalEngine(tmp_jdir)
-    daemon = IncubationDaemon.boot_from_journals(tmp_jdir, seed=42)
     u_core = repo_hippocampus_bridge._u_core
     rng = np.random.default_rng(6003)
     x_core = u_core @ rng.normal(0.0, 1.0, size=(u_core.shape[1], 16))
+    slot = _fixture_cache_slot(
+        dreamland_session_acceleration,
+        "v60",
+        repo_hippocampus_bridge.journal_merkle_head_sha256,
+    )
+    if (slot / "done.marker").is_file():
+        try:
+            shutil.copy2(slot / "chronicles_ledger.jsonl", tmp_jdir / "chronicles_ledger.jsonl")
+            cycle_out = strict_json_loads((slot / "cycle_out.json").read_text(encoding="utf-8"))
+            journal = CognitiveJournalEngine(tmp_jdir)
+            return {
+                "bundle": cycle_out,
+                "u_core": u_core,
+                "x_core": x_core,
+                "tmp_jdir": tmp_jdir,
+                "journal": journal,
+            }
+        except Exception:
+            pass
+    shutil.copy2(JOURNALS_DIR / "chronicles_ledger.jsonl", tmp_jdir / "chronicles_ledger.jsonl")
+    journal = CognitiveJournalEngine(tmp_jdir)
+    daemon = IncubationDaemon.boot_from_journals(tmp_jdir, seed=42)
     engine = AtDreamSovereignEngine(
         store=InMemoryGcsStore(),
         journals_dir=tmp_jdir,
@@ -743,6 +774,19 @@ def v60_at_dream_bundle(
         x_core=x_core,
         seed=42,
     )
+    try:
+        tmp_slot = slot.parent / f"{slot.name}.{os.getpid()}.tmp"
+        if tmp_slot.exists():
+            shutil.rmtree(tmp_slot, ignore_errors=True)
+        tmp_slot.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(tmp_jdir / "chronicles_ledger.jsonl", tmp_slot / "chronicles_ledger.jsonl")
+        (tmp_slot / "cycle_out.json").write_text(strict_json_dumps(cycle_out), encoding="utf-8")
+        (tmp_slot / "done.marker").write_text("ok", encoding="utf-8")
+        if slot.exists():
+            shutil.rmtree(slot, ignore_errors=True)
+        tmp_slot.rename(slot)
+    except Exception:
+        pass
     return {
         "bundle": cycle_out,
         "u_core": u_core,
@@ -808,8 +852,13 @@ def readonly_repo_snapshot(dreamland_session_acceleration: pathlib.Path) -> dict
     return doc
 
 
+_BUNDLE_FP_CACHE: list[str] = []
+
+
 def _bundle_code_fingerprint() -> str:
     """Hash source files governing hermetic v6.1/v7.0/v7.1/v8.0 bundle outputs."""
+    if _BUNDLE_FP_CACHE:
+        return _BUNDLE_FP_CACHE[0]
     import hashlib
 
     h = hashlib.sha256()
@@ -834,7 +883,9 @@ def _bundle_code_fingerprint() -> str:
         if p.exists():
             h.update(p.read_bytes())
         h.update(b"\x00")
-    return h.hexdigest()[:24]
+    digest = h.hexdigest()[:24]
+    _BUNDLE_FP_CACHE[:] = [digest]
+    return digest
 
 
 def _dump_inmemory_store(store: object, path: pathlib.Path) -> None:
@@ -1342,6 +1393,16 @@ def readonly_cockpit_witness_v1731_audit(dreamland_session_acceleration: pathlib
 
     _ = dreamland_session_acceleration
     return _fast_json_clone(run_cockpit_witness_v1731_audit(REPO_ROOT))
+
+
+@pytest.fixture(scope="session")
+def readonly_code_wizard_v174_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v17.4.0 Code Wizard registry, transpiler, Z3 QF_BV, exotic & mutant audit."""
+    from dreamland.code_wizard import run_code_wizard_v174_audit
+    from dreamland.journals import _fast_json_clone
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_code_wizard_v174_audit(REPO_ROOT, write_docs=False))
 
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:

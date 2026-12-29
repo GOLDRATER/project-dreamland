@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v17.3.1 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v17.3.1`, journal span `JRN-0459..JRN-0621` (`163` Merkle-chained entries; total ledger `621`, head `9f41c8f95604db21`), theorem catalog `CONJ-AUTO-86..115` (`33` cataloged here; `118` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..85`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v17.3.1`, journal span `JRN-0459..JRN-0624` (`166` Merkle-chained entries; total ledger `624`, head `149e882eb6503aa5`), theorem catalog `CONJ-AUTO-86..115` (`33` cataloged here; `118` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..85`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v17.3.1`)
 
@@ -85,7 +85,7 @@
 | `CONJ-AUTO-118` | `nocturnal_v172:koopman_symplectic_polynomial_shear_invariant` | `((q + 1 * p * p) - 1 * p * p) ** 2 + 2 * p * p == q * q + 2 * p * p` |
 | `CONJ-AUTO-119` | `nocturnal_v172:dpp_rank1_schur_and_floored_variance_duality` | `((a * c - b * b) * (u_a * u_a + u_s * u_s)) / (u_a * u_a + u_s * u_s) == a * c - b * b` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0621`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0624`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -252,3 +252,6 @@
 | `JRN-0619` | `VOL-II_FAILURES` | `CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE` | `2026-12-29T20:55:24Z` | SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731 — Repeated MOP Concatenation, 'recorded' Placeholder Witness & Stale Chronos | `ffb9b6ba486c` |
 | `JRN-0620` | `VOL-IV_HORIZON` | `CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE` | `2026-12-29T20:55:24Z` | PROPOSED — PLAN-85: Producer Capsule Witness Hygiene, Scrubbed 64-Line PTY Cockpit Flight Recorder & Title-Resolved Drive Feed | `62abe0087ac5` |
 | `JRN-0621` | `VOL-V_MEDITATIONS` | `CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE` | `2026-12-29T20:55:24Z` | Dreamland v17.3.1 Capsule Witness Hygiene & Scrubbed PTY Cockpit Nerve Seal — 118 Theorems / 25 Unique MOPs | `9f41c8f95604` |
+| `JRN-0622` | `VOL-II_FAILURES` | `CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY` | `2026-12-29T21:55:28Z` | SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174 — C99 Asymmetric Floor-Shift DC Drift, Int32 Multiply Wrap & SWAR Carry Bleed | `e213c0a9ddee` |
+| `JRN-0623` | `VOL-IV_HORIZON` | `CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY` | `2026-12-29T21:55:28Z` | PROPOSED — PLAN-86: Code Wizard Polyglot Exotic Foundry & A2A Agent Card (Wave II WO-DRM-026..029 Preserved) | `525900052ea8` |
+| `JRN-0624` | `VOL-V_MEDITATIONS` | `CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY` | `2026-12-29T21:55:28Z` | Dreamland v17.4.0 Code Wizard Polyglot Exotic Foundry Seal — 118 Theorems / 12 Codebases | `149e882eb650` |

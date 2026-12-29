@@ -210,6 +210,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
         "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "scripts/unbox_xreal_dock.sh",
         "scripts/ingest_xreal_dropzone.sh",
@@ -227,6 +228,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/mjx",
         "docs/dreamland/federation",
         "docs/dreamland/nocturnal",
+        "docs/dreamland/code_wizard",
         "web",
         "firmware/include",
         "firmware/uno_r4_dreamland_node",
@@ -543,6 +545,8 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
+        "docs/dreamland/code_wizard/CODEBASE_STANDARDS_AND_TRANSLATION_MATRIX.md",
         "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
         "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md",
         "docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md",
@@ -625,6 +629,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",
@@ -633,6 +638,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/mjx/",
         "docs/dreamland/federation/",
         "docs/dreamland/nocturnal/",
+        "docs/dreamland/code_wizard/",
     )
     forbidden_pkg = "gra_" + "ops_mcp"
     scanned_count = 0

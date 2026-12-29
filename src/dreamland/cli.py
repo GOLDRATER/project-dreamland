@@ -43,6 +43,7 @@ _V2_SUBCOMMANDS = frozenset(
         "nocturnal-odyssey",
         "edge-wake",
         "cockpit-wrap",
+        "code-wizard",
     }
 )
 
@@ -2169,6 +2170,24 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_cw.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_cw.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     p_cw.add_argument("cmd", nargs=argparse.REMAINDER, help="Command to execute after '--'")
+
+    p_wiz = subs.add_parser(
+        "code-wizard",
+        help="Run Code Wizard v17.4.0 polyglot transpiler, Z3 QF_BV gate, exotic engines, and A2A agent card (PLAN-86)",
+    )
+    p_wiz.add_argument(
+        "--action",
+        type=str,
+        default="audit",
+        choices=["audit", "transpile", "exotic-bench", "agent-card"],
+        help="Code Wizard action to execute",
+    )
+    p_wiz.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_wiz.add_argument("--base-url", type=str, default="https://dream-mcp-cortex.local", help="Base URL for agent card")
+    p_wiz.add_argument("--expr", type=str, default=None, help="Optional WIZ-IR/1.0 arithmetic expression")
+    p_wiz.add_argument("--write-docs", action="store_true", help="Write CODEBASE_STANDARDS_AND_TRANSLATION_MATRIX.md")
+    p_wiz.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_wiz.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -4237,6 +4256,46 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_cw.get("ok") else 1
+
+    if args.command == "code-wizard":
+        from dreamland.code_wizard import (
+            ExoticParadigmTestbed,
+            TypedDreamIRTranspiler,
+            WizIRKernel,
+            build_a2a_agent_card,
+            run_code_wizard_v174_audit,
+            verify_a2a_agent_card,
+        )
+        from dream_mcp import VERSION
+
+        root = Path(args.repo_root).resolve() if args.repo_root else Path(__file__).resolve().parents[2]
+        act_w = str(args.action or "audit")
+        if act_w == "audit":
+            res_w: dict[str, Any] = run_code_wizard_v174_audit(
+                repo_root=root, write_docs=bool(args.write_docs), force_uncached=bool(args.write_docs)
+            )
+        elif act_w == "transpile":
+            expr_s = str(args.expr or "clamp((a * b) / (abs(c) + 0.25), -2.0, 2.0)")
+            kern = WizIRKernel(kernel_id="cli_kernel", expr=expr_s, inputs=("a", "b", "c"))
+            res_w = TypedDreamIRTranspiler().transpile_all(kern)
+        elif act_w == "exotic-bench":
+            res_w = ExoticParadigmTestbed().run_all()
+        else:
+            card = build_a2a_agent_card(str(args.base_url), version=VERSION)
+            res_w = {"card": card, "verification": verify_a2a_agent_card(card)}
+            res_w["ok"] = bool(res_w["verification"]["ok"])
+        res_w["action"] = act_w
+        rendered_w = json.dumps(res_w, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_w, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_w)
+        else:
+            print("=" * 96)
+            print(f"DREAMLAND CODE-WIZARD v{VERSION} | action={act_w} | ok={res_w.get('ok')}")
+            print("=" * 96)
+        return 0 if res_w.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

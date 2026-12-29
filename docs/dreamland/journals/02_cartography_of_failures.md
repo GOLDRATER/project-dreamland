@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `173` · **Merkle Head:** `9f41c8f95604db21`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `174` · **Merkle Head:** `149e882eb6503aa5`
 
 ---
 
@@ -1942,5 +1942,16 @@ Logged v17.3.0 XREAL Beam Pro Wi-Fi Dropzone epistemic scar `SCAR-XREAL-UNRECTIF
 - **Metadata:** `{"failure_mode":"CAPSULE_DUPLICATE_MOP_AND_PLACEHOLDER_WITNESS","placeholder_recorded_witness_count":0,"scar_id":"SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731","unique_meta_operators_exported":true,"unmined_tombstones":0,"witness":"prev_svd.operator_index had 203 rows (25 unique) and 22 Vol-II scars exported witness=='recorded'","wo_id":"WO-DRM-024B-CAPSULE-WITNESS-AND-COCKPIT-NERVE-V1731"}`
 
 Logged v17.3.1 producer capsule hygiene scar `SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731`: (1) Epoch runners concatenated `operator_index + applicable_meta_operators` without deduplicating by `operator_id`, repeating `MOP_67`/`MOP_87` slots across wake capsules; fixed via canonical `deduplicate_meta_operators` (`unique_meta_operators_exported=True`). (2) Volume II serialization fell back to placeholder `'recorded'` on 22 scars lacking `metadata.witness`; fixed via `extract_concrete_vol2_witness` parsing body regexes and structured counterexample fields (`placeholder_recorded_witness_count=0`). (3) Legacy `v5..v8` telemetry sub-dicts reporting `dream_tool_count` 7/8/9 sat at top-level; nested under `legacy_pre_spinout_archive` so top-level sidecars report `dream_tool_count=10`.
+
+---
+
+### `JRN-0622` — SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174 — C99 Asymmetric Floor-Shift DC Drift, Int32 Multiply Wrap & SWAR Carry Bleed
+
+- **Cycle:** `CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY` | **Volume:** `VOL-II_FAILURES` | **Seq:** `622`
+- **Valid Time:** `2026-12-29T21:55:28Z` | **Tx Time:** `2026-12-29T21:55:28Z`
+- **Merkle Link:** `9f41c8f95604` → `e213c0a9ddee`
+- **Metadata:** `{"failure_mode":"POLYGLOT_Q16_WRAP_DC_DRIFT_AND_SWAR_CARRY_BLEED","scar_id":"SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174","unmined_tombstones":0,"witness":"a32=65536,b32=65536 => i32_wrapped=0 != i64_exact=4294967296; (-1 >> 16) + (1 >> 16) = -1 != 0","wizard_mutant_kill_ratio":1.0,"wo_id":"WO-DRM-025-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY-V174","z3_translation_traps_caught":7}`
+
+Logged v17.4.0 polyglot translation scar `SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174`: (1) Naive 32-bit Q16.16 multiplication wraps at `65536 * 65536 == 0` in 32-bit lanes; fixed via signed 64-bit intermediate promotion (`int64_t`). (2) Asymmetric floor right-shift maps `-1 >> 16 == -1` while `1 >> 16 == 0`, causing -1 LSB DC drift; fixed via odd-symmetric 64-bit Round-to-Nearest-Even (Z3 `QF_BV` `UNSAT` proved). (3) Unmasked SIMD-Within-A-Register lane addition bleeds carry bits across packed 16-bit lanes; fixed via `SWAR_LOW15_MASK` separation plus MSB xor merge (`8/8` wizard mutants killed).
 
 ---
