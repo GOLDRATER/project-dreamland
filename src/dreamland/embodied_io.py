@@ -160,6 +160,8 @@ def encode_drp_hil_frame(payload: Mapping[str, Any]) -> str:
 def decode_drp_hil_frame(line: str) -> dict[str, Any]:
     """Decode and strictly verify a ``DRP-HIL/1.0|<CRC4>|<JSON>`` frame line."""
     text = str(line or "").strip()
+    if len(text) > 65536:
+        raise DrpHilFrameError("DRP-HIL/1.0 frame exceeds 64 KiB cap")
     parts = text.split("|", 2)
     if len(parts) != 3:
         raise DrpHilFrameError("Malformed DRP-HIL/1.0 frame (expected 3 pipe-delimited segments)")
@@ -177,11 +179,16 @@ def decode_drp_hil_frame(line: str) -> dict[str, Any]:
         raise DrpHilFrameError(
             f"CRC-16-CCITT mismatch: frame={expected_crc:04X} computed={actual_crc:04X}"
         )
-    parsed = strict_json_loads(raw_json)
-    if not isinstance(parsed, dict):
-        raise DrpHilFrameError("DRP-HIL/1.0 payload must be a JSON object")
-    assert_no_nan_or_inf(parsed)
-    scrub_payload(parsed)
+    try:
+        parsed = strict_json_loads(raw_json)
+        if not isinstance(parsed, dict):
+            raise DrpHilFrameError("DRP-HIL/1.0 payload must be a JSON object")
+        assert_no_nan_or_inf(parsed)
+        scrub_payload(parsed)
+    except DrpHilFrameError:
+        raise
+    except (ValueError, RecursionError, TypeError) as exc:
+        raise DrpHilFrameError(f"DRP-HIL/1.0 payload rejected: {exc}") from exc
     return parsed
 
 
@@ -211,10 +218,15 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V1741_OMNIBUS.md",
+        ".github/workflows/dreamland_ci.yml",
         "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "scripts/unbox_xreal_dock.sh",
         "scripts/ingest_xreal_dropzone.sh",
         "scripts/sync_cockpit_drive_feed.py",
+        "scripts/fuzz_smoke_atheris.py",
+        "scripts/provision_phase3_free_gcp_hooks.sh",
+        "scripts/kaggle_batch_offload_template.py",
     ):
         p = root / rel
         if p.is_file():
@@ -546,6 +558,8 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V1741_OMNIBUS.md",
+        ".github/workflows/dreamland_ci.yml",
         "docs/dreamland/code_wizard/CODEBASE_STANDARDS_AND_TRANSLATION_MATRIX.md",
         "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
         "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md",
@@ -568,6 +582,9 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "scripts/unbox_xreal_dock.sh",
         "scripts/ingest_xreal_dropzone.sh",
         "scripts/sync_cockpit_drive_feed.py",
+        "scripts/fuzz_smoke_atheris.py",
+        "scripts/provision_phase3_free_gcp_hooks.sh",
+        "scripts/kaggle_batch_offload_template.py",
         "scripts/agy_bus_dispatcher.py",
         "scripts/install_agy_dispatcher_systemd.sh",
         "scripts/setup_pubsub_bus_notifications.sh",
@@ -606,6 +623,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "Dockerfile.dream_job_l4",
         "infra/",
         "web/",
+        ".github/",
         "src/dreamland/",
         "src/dream_mcp/",
         "firmware/",
@@ -617,6 +635,9 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "scripts/deploy_dream_sleep_job.sh",
         "scripts/ingest_xreal_dropzone.sh",
         "scripts/sync_cockpit_drive_feed.py",
+        "scripts/fuzz_smoke_atheris.py",
+        "scripts/provision_phase3_free_gcp_hooks.sh",
+        "scripts/kaggle_batch_offload_template.py",
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
@@ -630,6 +651,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V1741_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",

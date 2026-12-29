@@ -1,7 +1,8 @@
-# Project Dreamland v17.4.0 — Standalone Cognitive Constitution (`project-dreamland`)
+# Project Dreamland v17.4.1 — Standalone Cognitive Constitution (`project-dreamland`)
 
-Project Dreamland is an independent sovereign cognitive engine at **Code Wizard Polyglot Exotic Foundry & A2A Discovery Card (`v17.4.0`, `PLAN-86`)**
-atop **Producer Capsule Witness Hygiene & Scrubbed PTY Cockpit Nerve (`v17.3.1`, `PLAN-85`)**, **XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest (`v17.3.0`, `PLAN-84`)**, and **Saboteur Edge-Wake Hardening (`v17.2.1`, `PLAN-83`)**:
+Project Dreamland is an independent sovereign cognitive engine at **Phase III Ecosystem Hardening (`v17.4.1`, `PLAN-87`)**
+atop **Code Wizard Polyglot Exotic Foundry & A2A Discovery Card (`v17.4.0`, `PLAN-86`)**, **Producer Capsule Witness Hygiene & Scrubbed PTY Cockpit Nerve (`v17.3.1`, `PLAN-85`)**, **XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest (`v17.3.0`, `PLAN-84`)**, and **Saboteur Edge-Wake Hardening (`v17.2.1`, `PLAN-83`)**:
+`.github/workflows/dreamland_ci.yml` (fast `pytest`, `test_zero_gra_coupling`, `--smoke`, fuzz smoke, Google `osv-scanner`), `scripts/fuzz_smoke_atheris.py` (`>= 256` adversarial byte-mutation inputs across `DRP-HIL/1.0`, JPEG/ISOBMFF dropzone headers, and `WIZ-IR/1.0`), `A2APeerHandshakeVerifier` (`Crucible v0.2.0` agent card & OCI v1.1/`BLAKE3` zero-trust quarantine), `scripts/kaggle_batch_offload_template.py` (`TaintLevel=3`, `enable_internet=false`, `0.00 USD`), and `--dry-run`-default `scripts/provision_phase3_free_gcp_hooks.sh` (`cpu-free`, `gpu-l4` hard-blocked; `8/8` Phase III mutants killed),
 `src/dreamland/code_wizard.py` cataloging `12` codebases (`CodebaseStandardsRegistry`), `5`-target `TypedDreamIRTranspiler` (`python_vec`, odd-symmetric 64-bit RNE `c99_q16_16_rne`, `wgsl_f32`, `kotlin_xr`, `verilog_rtl`), `Z3PolyglotBitVectorGate` (`7/7` `QF_BV`/taint traps), `ExoticParadigmTestbed` (`MicroEGraphSuperoptimizer`, `ReversibleBijectiveCompiler`, `BranchlessSWARKernel`, `MapElitesIslandSynthesizer`, `8/8` mutant kill), public metadata-only `GET /.well-known/agent-card.json` (`POST /mcp` OAuth 2.1 `aud="Dream"` locked), and CLI `dreamland code-wizard` (Wave II preserved at `WO-DRM-026..029`),
 producer-side `operator_id` MOP deduplication (`deduplicate_meta_operators`, `unique_meta_operators_exported == True`), concrete Volume II counterexample witness extraction (`placeholder_recorded_witness_count == 0`), `legacy_pre_spinout_archive` nesting (`dream_tool_count == 10`), fresh `$0.00` silicon Chronos `BEL-03` calibration (`persisted_chronos_elapsed_hours < 1.0`),
 scrubbed `<= 16 KiB` 64-line rolling PTY `CockpitFlightRecorder` (`dreamland cockpit-wrap`, `dreamland/lab_nerve/pty_tail_ring.json`, `0` idle daemons), terminal `COMPLETED` heartbeat + `workstation_status.json` refresh hook, Live Cockpit PTY Drawer inside `web/dreamland_webgpu_observatory.html` (`strict textContent`), zero-hardcoded-ID Drive title sync (`scripts/sync_cockpit_drive_feed.py`), `8/8` mutant kill (`cockpit_witness_mutant_kill_ratio == 1.0`),
@@ -18,7 +19,7 @@ It preserves **Nocturnal Odyssey** (`deep_latent_distiller.py`, `dpp_parallel_co
 atop BigQuery Public Observatory (`v17.1.0`), OCI v1.1 + `BLAKE3` Epistemic Capsules, WGSL `WebGPU` Observatory,
 `32`-env MuJoCo XLA `HW-03` twin (`v17.0.0`), Fractal CLS `M0..M3`, DreamStem Tile-4, PMEL ISO GUM & `2P0X1` first-power interlock,
 Quartermaster v1.1, PCBWay Gerbers/STLs, and `RP2350` PIO PDM firmware with zero external control-plane coupling
-and MIT open-source readiness (`project-dreamland==17.4.0`).
+and MIT open-source readiness (`project-dreamland==17.4.1`).
 
 - **Server Identity:** `serverInfo.name = "Dream"`, RFC 9728 `resource_name = "Dream"`
 - **Protocol:** MCP Streamable HTTP `2025-11-25` JSON-RPC 2.0 at `/mcp` plus `--stdio`
@@ -162,12 +163,12 @@ project-dreamland/
 
 ```bash
 # Tier 1 — Fast inner-loop suite (default via pyproject.toml addopts; zero JAX/MuJoCo import)
-.venv/bin/pytest -m "not deep"                            # >= 570 passed, 0 failed, <= 12.8s
+.venv/bin/pytest -m "not deep"                            # >= 592 passed, 0 failed, <= 12.8s
 
-# Tier 2 — Deep Code Wizard, Cockpit/Witness, XREAL Dropzone, Edge-Hardening, Nocturnal JAX/DPP/Z3, BQ/OCI/WebGPU, 32-env MJX vmap, Pub/Sub, CLS & PMEL suite
-XLA_PYTHON_CLIENT_PREALLOCATE=false .venv/bin/pytest -v -m deep   # >= 124 passed, 0 failed, <= 120.0s
+# Tier 2 — Deep Phase III, Code Wizard, Cockpit/Witness, XREAL Dropzone, Edge-Hardening, Nocturnal JAX/DPP/Z3, BQ/OCI/WebGPU, 32-env MJX vmap, Pub/Sub, CLS & PMEL suite
+XLA_PYTHON_CLIENT_PREALLOCATE=false .venv/bin/pytest -v -m deep   # >= 126 passed, 0 failed, <= 120.0s
 
-# Container protocol, Z3/SciPy parity, Code Wizard v17.4.0, Cockpit Witness v17.3.1 & 10-tool smoke gate
+# Container protocol, Z3/SciPy parity, Phase III v17.4.1, Code Wizard v17.4.0, Cockpit Witness v17.3.1 & 10-tool smoke gate
 PYTHONPATH=src .venv/bin/python -m dream_mcp.server --smoke
 ```
 
@@ -186,9 +187,9 @@ SKIP_BOOTSTRAP_IAM=1 bash scripts/deploy_dream_mcp.sh
 - **Sleep Jobs:** `scripts/deploy_dream_sleep_job.sh --profile cpu-free` (free tier) or `--profile gpu-l4` (hard-blocked unless `DREAMLAND_ALLOW_PAID_L4_EXECUTION=1`; default `$0.00` executed).
 - **Auth Secrets (Secret Manager Only):** `GRA_MCP_MASTER_KEY` and `GRA_MCP_OWNER_PASSCODE`.
 - **Post-Deploy Probes:**
-  1. `GET /health` -> `HTTP 200` (`version == "17.4.0"`, `tool_count == 10`, `code_wizard_v174_ready == true`, `codebases_cataloged_count == 12`, `polyglot_targets_verified_count >= 5`, `z3_translation_traps_caught >= 6`, `wizard_mutant_kill_ratio == 1.0`, `a2a_agent_card_verified == true`, `cockpit_witness_v1731_ready == true`, `conj_auto_116_reserved_unminted == true`, `physical_xreal_usb_attached == false`, `actual_spend_executed_usd == 0.0`, `total_theorems_indexed >= 118`, `max_plan_id >= 86`).
+  1. `GET /health` -> `HTTP 200` (`version == "17.4.1"`, `tool_count == 10`, `phase3_v1741_ready == true`, `github_actions_ci_workflow_verified == true`, `atheris_hypothesis_fuzz_verified == true`, `free_gcp_hooks_script_verified == true`, `a2a_peer_capsule_handshake_verified == true`, `kaggle_taint3_template_verified == true`, `phase3_mutant_kill_ratio == 1.0`, `code_wizard_v174_ready == true`, `conj_auto_116_reserved_unminted == true`, `physical_xreal_usb_attached == false`, `actual_spend_executed_usd == 0.0`, `total_theorems_indexed >= 118`, `max_plan_id >= 87`).
   2. `GET /.well-known/agent-card.json` -> `HTTP 200` (public A2A discovery card; `POST /mcp` remains OAuth 2.1 `aud="Dream"` `401`).
   3. `GET /observatory` -> `HTTP 200` (`@compute`, `#panel-nocturnal-status`, `#panel-svd-5lobe`, `#panel-oci-capsule-verifier`, `#panel-cockpit-pty-drawer`).
   4. `GET /.well-known/oauth-protected-resource/mcp` -> `HTTP 200` (`resource_name == "Dream"`).
-  5. `GET /console` & `GET /console/events?once=true` -> `HTTP 200` (`#code-wizard-v174-badge`, `#code-wizard-v174-card`, `event: code_wizard_v174_telemetry`).
+  5. `GET /console` & `GET /console/events?once=true` -> `HTTP 200` (`#phase3-v1741-badge`, `#phase3-v1741-card`, `event: phase3_v1741_telemetry`).
   6. Unauthenticated `POST /mcp` -> `HTTP 401`.

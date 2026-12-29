@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `174` · **Merkle Head:** `149e882eb6503aa5`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `175` · **Merkle Head:** `d2a1a449e6c06f9d`
 
 ---
 
@@ -1953,5 +1953,16 @@ Logged v17.3.1 producer capsule hygiene scar `SCAR-CAPSULE-DUPLICATE-MOP-AND-PLA
 - **Metadata:** `{"failure_mode":"POLYGLOT_Q16_WRAP_DC_DRIFT_AND_SWAR_CARRY_BLEED","scar_id":"SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174","unmined_tombstones":0,"witness":"a32=65536,b32=65536 => i32_wrapped=0 != i64_exact=4294967296; (-1 >> 16) + (1 >> 16) = -1 != 0","wizard_mutant_kill_ratio":1.0,"wo_id":"WO-DRM-025-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY-V174","z3_translation_traps_caught":7}`
 
 Logged v17.4.0 polyglot translation scar `SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR-CARRY-BLEED-V174`: (1) Naive 32-bit Q16.16 multiplication wraps at `65536 * 65536 == 0` in 32-bit lanes; fixed via signed 64-bit intermediate promotion (`int64_t`). (2) Asymmetric floor right-shift maps `-1 >> 16 == -1` while `1 >> 16 == 0`, causing -1 LSB DC drift; fixed via odd-symmetric 64-bit Round-to-Nearest-Even (Z3 `QF_BV` `UNSAT` proved). (3) Unmasked SIMD-Within-A-Register lane addition bleeds carry bits across packed 16-bit lanes; fixed via `SWAR_LOW15_MASK` separation plus MSB xor merge (`8/8` wizard mutants killed).
+
+---
+
+### `JRN-0625` — SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741 — Zero-Length JPEG Segment Spin, Deep ISOBMFF Recursion & A2A Taint-0 Spoof
+
+- **Cycle:** `CYCLE-V17.4.1-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE` | **Volume:** `VOL-II_FAILURES` | **Seq:** `625`
+- **Valid Time:** `2026-12-29T22:17:23Z` | **Tx Time:** `2026-12-29T22:17:23Z`
+- **Merkle Link:** `149e882eb650` → `bf628c71af9a`
+- **Metadata:** `{"failure_mode":"ZERO_LEN_JPEG_LOOP_ISOBMFF_DEPTH_AND_A2A_TAINT0_SPOOF","phase3_mutant_kill_ratio":1.0,"scar_id":"SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741","unmined_tombstones":0,"witness":"jpeg=FFD8FFE10000FFD9 => ValueError(seg_len<2); a2a_claimed_taint=0,expr='eval(a)' => verified_taint=3","wo_id":"WO-DRM-025B-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE-V1741"}`
+
+Logged v17.4.1 fuzz & A2A hardening scar `SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741`: (1) Zero-length JPEG markers (`seg_len < 2`) could stall header loops; fixed via strict `seg_len < 2 or pos + seg_len > n` bounds in `xreal_dropzone_ingestor.py`. (2) Deeply nested ISO-BMFF boxes and oversized dimensions/sample tables risked recursion or OOM; capped at `_depth <= 16`, `width/height <= 16384`, `sample_count <= 65536`. (3) Peer A2A capsules claiming `claimed_taint_level=0` without valid BLAKE3 digest or Z3 proof must remain quarantined at `TaintLevel=3` (`ZERO_TRUST_A2A_TAINT0_SPOOF_BLOCKED`, `8/8` Phase III mutants killed).
 
 ---

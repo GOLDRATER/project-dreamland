@@ -1,11 +1,11 @@
-# Project Dreamland v17.4.0 Autonomy Scorecard (`CYCLE-V17.4.0-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY`)
+# Project Dreamland v17.4.1 Autonomy Scorecard (`CYCLE-V17.4.1-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE`)
 
-- **Merkle Head:** `149e882eb6503aa52a4b8bff1990e563e3189153edeca67ae6a75ddc6eeb8bb6` (`624` entries, verified=`True`)
-- **Score:** `A_dreamland=0.9924`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8500`, `WADR=0.9900`, `PSC=38.94 bits`
-- **Code Wizard (`PLAN-86`):** `codebases=12`, `targets=5`, `z3_traps=7/7`, `mutants=8/8`, `a2a_card=True`, `dream_tool_count=10`
-- **Two-Tier Pytest:** fast `591` passed (`12.47s <= 12.8s`), deep `128` passed (`68.04s <= 120.0s`)
+- **Merkle Head:** `d2a1a449e6c06f9d4b749850d6396976e4a49b955f9b7570bb39141654ee8c91` (`627` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9931`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8500`, `WADR=0.9900`, `PSC=39.18 bits`
+- **Phase III (`PLAN-87`):** `ci=True`, `fuzz=True`, `gcp_hooks=True`, `a2a=True`, `kaggle=True`, `mutants=8/8`, `dream_tool_count=10`
+- **Two-Tier Pytest:** fast `604` passed (`12.67s <= 12.8s`), deep `132` passed (`71.97s <= 120.0s`)
 
-<!-- DREAMLAND_V174_HEADER_END -->
+<!-- DREAMLAND_V1741_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -324,6 +324,8 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
+
 
 
 

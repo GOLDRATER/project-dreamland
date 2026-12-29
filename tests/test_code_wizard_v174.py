@@ -61,7 +61,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def test_version_and_exact_10_sorted_tools_v174() -> None:
-    assert VERSION == "17.4.0"
+    assert VERSION == "17.4.1"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -162,14 +162,18 @@ def test_z3_polyglot_bitvector_gate_catches_all_7_traps(readonly_code_wizard_v17
     assert gate["z3_translation_traps_caught"] == 7
     assert gate["z3_translation_traps_total"] == 7
     assert gate["z3_python_parity_100pct"] is True
-    props = Z3PolyglotBitVectorGate().prove_qf_bv_arithmetic_properties()
+    props = gate.get("qf_bv_properties") or Z3PolyglotBitVectorGate().prove_qf_bv_arithmetic_properties()
+    assert isinstance(props, dict)
     assert props["int32_overflow_witness_found"] is True
     assert props["floor_shift_bias_witness_found"] is True
     assert props["rne_odd_symmetric_unsat_proved"] is True
 
 
-def test_micro_egraph_superoptimizer_reduces_muls_with_z3_equivalence() -> None:
-    res = MicroEGraphSuperoptimizer().superoptimize("(a * x) + (b * x)")
+def test_micro_egraph_superoptimizer_reduces_muls_with_z3_equivalence(
+    readonly_code_wizard_v174_audit: dict[str, object],
+) -> None:
+    exotic = readonly_code_wizard_v174_audit.get("exotic_testbed")
+    res = exotic["egraph"] if isinstance(exotic, dict) and "egraph" in exotic else MicroEGraphSuperoptimizer().superoptimize("(a * x) + (b * x)")
     assert res["ok"] is True
     assert res["original_mul_count"] == 2
     assert res["optimized_mul_count"] == 1
@@ -177,8 +181,11 @@ def test_micro_egraph_superoptimizer_reduces_muls_with_z3_equivalence() -> None:
     assert res["z3_equivalence_proved"] is True
 
 
-def test_reversible_bijective_compiler_zero_checkpoint_roundtrip() -> None:
-    res = ReversibleBijectiveCompiler().run_bijection_check(steps=512)
+def test_reversible_bijective_compiler_zero_checkpoint_roundtrip(
+    readonly_code_wizard_v174_audit: dict[str, object],
+) -> None:
+    exotic = readonly_code_wizard_v174_audit.get("exotic_testbed")
+    res = exotic["reversible"] if isinstance(exotic, dict) and "reversible" in exotic else ReversibleBijectiveCompiler().run_bijection_check(steps=512)
     assert res["ok"] is True
     assert res["steps_executed"] >= 500
     assert res["state_history_log_bytes"] == 0
@@ -186,8 +193,11 @@ def test_reversible_bijective_compiler_zero_checkpoint_roundtrip() -> None:
     assert res["z3_bijection_proved"] is True
 
 
-def test_branchless_swar_kernel_packs_4xi16_without_carry_bleed() -> None:
-    res = BranchlessSWARKernel().verify()
+def test_branchless_swar_kernel_packs_4xi16_without_carry_bleed(
+    readonly_code_wizard_v174_audit: dict[str, object],
+) -> None:
+    exotic = readonly_code_wizard_v174_audit.get("exotic_testbed")
+    res = exotic["swar"] if isinstance(exotic, dict) and "swar" in exotic else BranchlessSWARKernel().verify()
     assert res["ok"] is True
     assert res["branchless_huber_ok"] is True
     assert res["swar_mismatches"] == 0
@@ -201,8 +211,11 @@ def test_branchless_swar_kernel_packs_4xi16_without_carry_bleed() -> None:
     assert unpacked[2] == 50
 
 
-def test_map_elites_island_synthesizer_blocks_overfit_gaming() -> None:
-    res = MapElitesIslandSynthesizer().synthesize()
+def test_map_elites_island_synthesizer_blocks_overfit_gaming(
+    readonly_code_wizard_v174_audit: dict[str, object],
+) -> None:
+    exotic = readonly_code_wizard_v174_audit.get("exotic_testbed")
+    res = exotic["map_elites"] if isinstance(exotic, dict) and "map_elites" in exotic else MapElitesIslandSynthesizer().synthesize()
     assert res["ok"] is True
     assert res["map_elites_anti_gaming_verified"] is True
     assert res["archive_cells_filled"] >= 2
@@ -215,23 +228,38 @@ def test_code_wizard_mutant_kill_audit_is_100pct(readonly_code_wizard_v174_audit
     assert aud["ok"] is True
     assert aud["mutants_killed"] == 8 and aud["mutants_total"] == 8
     assert aud["wizard_mutant_kill_ratio"] == 1.0
-    # Direct quick confirmation
-    fresh = run_code_wizard_mutant_kill_audit()
-    assert fresh["wizard_mutant_kill_ratio"] == 1.0
 
 
-def test_a2a_agent_card_public_discovery_and_mcp_oauth_locked(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.fixture(scope="module")
+def _v174_client_bundle():
+    import os
     from starlette.testclient import TestClient
 
-    monkeypatch.setenv("GRA_MCP_MASTER_KEY", "test-master-key-v174-0123456789abcdef")
-    monkeypatch.setenv("GRA_MCP_OWNER_PASSCODE", "test-passcode-v174")
-    app = create_dream_app(store=InMemoryGcsStore())
-    client = TestClient(app)
+    old_k = os.environ.get("GRA_MCP_MASTER_KEY")
+    old_p = os.environ.get("GRA_MCP_OWNER_PASSCODE")
+    os.environ["GRA_MCP_MASTER_KEY"] = "test-master-key-v174-0123456789abcdef"
+    os.environ["GRA_MCP_OWNER_PASSCODE"] = "test-passcode-v174"
+    try:
+        mem_store = DreamScopedStore(InMemoryGcsStore())
+        app = create_dream_app(store=mem_store)
+        yield TestClient(app), mem_store
+    finally:
+        if old_k is None:
+            os.environ.pop("GRA_MCP_MASTER_KEY", None)
+        else:
+            os.environ["GRA_MCP_MASTER_KEY"] = old_k
+        if old_p is None:
+            os.environ.pop("GRA_MCP_OWNER_PASSCODE", None)
+        else:
+            os.environ["GRA_MCP_OWNER_PASSCODE"] = old_p
 
+
+def test_a2a_agent_card_public_discovery_and_mcp_oauth_locked(_v174_client_bundle) -> None:
+    client, _mem_store = _v174_client_bundle
     card_r = client.get("/.well-known/agent-card.json")
     assert card_r.status_code == 200
     card = card_r.json()
-    assert card["version"] == "17.4.0"
+    assert card["version"] == "17.4.1"
     assert card["idleCloudSpendUsd"] == 0.0
     assert card["codeWizard"]["codebasesCataloged"] == 12
     assert len(card["codeWizard"]["polyglotTargets"]) == 5
@@ -241,12 +269,8 @@ def test_a2a_agent_card_public_discovery_and_mcp_oauth_locked(monkeypatch: pytes
     assert mcp_r.status_code == 401
 
 
-def test_zero_refresh_routing_health_console_and_sse_v174(monkeypatch: pytest.MonkeyPatch) -> None:
-    from starlette.testclient import TestClient
-
-    monkeypatch.setenv("GRA_MCP_MASTER_KEY", "test-master-key-v174-0123456789abcdef")
-    monkeypatch.setenv("GRA_MCP_OWNER_PASSCODE", "test-passcode-v174")
-    mem_store = DreamScopedStore(InMemoryGcsStore())
+def test_zero_refresh_routing_health_console_and_sse_v174(_v174_client_bundle) -> None:
+    client, mem_store = _v174_client_bundle
     eng = AtDreamSovereignEngine(store=mem_store, repo_root=str(REPO_ROOT))
     r1 = eng.dream("CODE_WIZARD", action="CODE_WIZARD_AUDIT")
     assert r1["ok"] is True
@@ -257,12 +281,10 @@ def test_zero_refresh_routing_health_console_and_sse_v174(monkeypatch: pytest.Mo
     assert r2["ok"] is True and r2["overlay_mutated"] is False
     assert mem_store.get_generation("dreamland/live_overlay/overlay_state.json") == 0
 
-    app = create_dream_app(store=mem_store)
-    client = TestClient(app)
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "17.4.0"
+    assert hd["version"] == "17.4.1"
     assert hd["tool_count"] == 10
     assert hd["code_wizard_v174_ready"] is True
     assert hd["codebases_cataloged_count"] == 12

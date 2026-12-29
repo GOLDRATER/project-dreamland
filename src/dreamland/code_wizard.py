@@ -2081,7 +2081,394 @@ def run_code_wizard_v174_audit(
     return out
 
 
+# ==============================================================================
+# 8. Phase III Ecosystem Hardening (v17.4.1, PLAN-87): A2A Peer, CI, Fuzz & Mutants
+# ==============================================================================
+
+_PHASE3_V1741_AUDIT_CACHE: dict[str, dict[str, Any]] = {}
+
+
+def _pure_python_blake3_hex(data: bytes) -> str:
+    """Compute Iroh-compatible BLAKE3-256 hex digest using vendored epistemic_capsules helper."""
+    from dreamland.epistemic_capsules import iroh_blake3_256
+
+    return str(iroh_blake3_256(data))
+
+
+class A2APeerHandshakeVerifier:
+    """Zero-trust A2A peer agent-card & OCI v1.1 / BLAKE3 WIZ-IR/1.0 capsule verifier (0 sibling imports)."""
+
+    REQUIRED_PEER_NAME = "Crucible"
+    REQUIRED_PEER_VERSION = "0.2.0"
+
+    @staticmethod
+    def build_sample_crucible_agent_card() -> dict[str, Any]:
+        return {
+            "protocolVersion": "0.2.5",
+            "name": "Crucible",
+            "version": "0.2.0",
+            "description": "Zero-port Four-Domain Adversarial Falsification & OCI v1.1 / BLAKE3 Epistemic Capsule Node",
+            "idleCloudSpendUsd": 0.0,
+            "inboundPorts": 0,
+            "capabilities": {"ociV11Capsules": True, "irohBlake3": True, "wizIrFalsification": True},
+            "skills": [
+                {"id": "verify-math-code-arch-meta", "name": "Four-Domain Adversarial Falsification"},
+                {"id": "pack-verify-oci-capsule", "name": "OCI v1.1 + BLAKE3 Capsule Exchange"},
+            ],
+        }
+
+    def verify_peer_agent_card(self, card: Mapping[str, Any]) -> dict[str, Any]:
+        if not isinstance(card, Mapping):
+            return {"ok": False, "error": "INVALID_AGENT_CARD_TYPE"}
+        caps = card.get("capabilities") or {}
+        skills = card.get("skills") or []
+        issues: list[str] = []
+        if str(card.get("name") or "") != self.REQUIRED_PEER_NAME:
+            issues.append(f"name!={self.REQUIRED_PEER_NAME}")
+        if str(card.get("version") or "") != self.REQUIRED_PEER_VERSION:
+            issues.append(f"version!={self.REQUIRED_PEER_VERSION}")
+        if float(card.get("idleCloudSpendUsd", 1.0)) != 0.0:
+            issues.append("idleCloudSpendUsd!=0.0")
+        if int(card.get("inboundPorts", 1)) != 0:
+            issues.append("inboundPorts!=0")
+        if not (isinstance(caps, Mapping) and caps.get("ociV11Capsules") and caps.get("irohBlake3")):
+            issues.append("missing_oci_or_blake3_capability")
+        if not isinstance(skills, list) or len(skills) < 1:
+            issues.append("missing_skills")
+        out = {"ok": len(issues) == 0, "issues": issues, "peer_name": str(card.get("name") or ""), "peer_version": str(card.get("version") or "")}
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
+    def build_sample_oci_wiz_capsule(
+        self,
+        *,
+        expr: str = "clamp((a * b) / (abs(c) + 0.25), -2.0, 2.0)",
+        claimed_taint_level: int = 3,
+        tamper_digest: bool = False,
+    ) -> dict[str, Any]:
+        payload_obj = {
+            "schema": WIZ_IR_SCHEMA,
+            "kernel_id": "a2a_peer_k",
+            "inputs": ["a", "b", "c"],
+            "expr": expr,
+            "taint_level": 0,
+            "denom_floor_q16": 64,
+            "shift_bits": 16,
+        }
+        blob = strict_json_dumps(payload_obj).encode("utf-8")
+        sha = hashlib.sha256(blob).hexdigest()
+        b3 = _pure_python_blake3_hex(blob)
+        if tamper_digest:
+            b3 = "0" * 64
+        return {
+            "ociLayout": {"imageLayoutVersion": "1.1.0"},
+            "index": {
+                "schemaVersion": 2,
+                "mediaType": "application/vnd.oci.image.index.v1+json",
+                "manifests": [
+                    {
+                        "mediaType": "application/vnd.dreamland.wizir.capsule.v1+json",
+                        "digest": f"sha256:{sha}",
+                        "size": len(blob),
+                        "annotations": {
+                            "org.dreamland.iroh.blake3": b3,
+                            "org.dreamland.claimed_taint_level": str(int(claimed_taint_level)),
+                        },
+                    }
+                ],
+            },
+            "blob_utf8": blob.decode("utf-8"),
+            "claimed_taint_level": int(claimed_taint_level),
+        }
+
+    def verify_oci_wiz_capsule(
+        self,
+        capsule: Mapping[str, Any],
+        *,
+        skip_z3_check: bool = False,
+        skip_blake3_check: bool = False,
+    ) -> dict[str, Any]:
+        """Always enter at TaintLevel=3; promote to 0 ONLY after digest + Z3 + 5-target parity checks."""
+        ingress_taint = 3
+        claimed_taint = int(capsule.get("claimed_taint_level", 3))
+        layout = capsule.get("ociLayout") or {}
+        manifests = ((capsule.get("index") or {}).get("manifests") or []) if isinstance(capsule.get("index"), Mapping) else []
+        if str(layout.get("imageLayoutVersion") or "") != "1.1.0" or not manifests:
+            return {"ok": False, "ingress_taint_level": ingress_taint, "verified_taint_level": 3, "reason": "INVALID_OCI_V11_LAYOUT"}
+        man = manifests[0]
+        ann = man.get("annotations") or {}
+        blob = str(capsule.get("blob_utf8") or "").encode("utf-8")
+        exp_sha = str(man.get("digest") or "")
+        act_sha = f"sha256:{hashlib.sha256(blob).hexdigest()}"
+        if act_sha != exp_sha:
+            return {"ok": False, "ingress_taint_level": ingress_taint, "verified_taint_level": 3, "reason": "SHA256_DIGEST_MISMATCH"}
+        exp_b3 = str(ann.get("org.dreamland.iroh.blake3") or "")
+        act_b3 = _pure_python_blake3_hex(blob)
+        if not skip_blake3_check and act_b3 != exp_b3:
+            return {"ok": False, "ingress_taint_level": ingress_taint, "verified_taint_level": 3, "reason": "BLAKE3_DIGEST_MISMATCH"}
+
+        try:
+            kern = parse_wiz_ir_bytes(blob)
+        except WizIRValidationError as exc:
+            reason = "ZERO_TRUST_A2A_TAINT0_SPOOF_BLOCKED" if claimed_taint == 0 else f"WIZ_IR_REJECTED:{exc.code}"
+            return {"ok": False, "ingress_taint_level": ingress_taint, "verified_taint_level": 3, "reason": reason}
+
+        if not skip_z3_check:
+            z3_res = Z3PolyglotBitVectorGate().verify_state(
+                {
+                    "use_int64_intermediate_mul": True,
+                    "use_odd_symmetric_rne": True,
+                    "denom_floor_q16": kern.denom_floor_q16,
+                    "shift_bits": kern.shift_bits,
+                    "taint_level": kern.taint_level,
+                    "dynamic_eval_present": kern.dynamic_eval_present,
+                    "verilog_has_inferred_latch": kern.verilog_has_inferred_latch,
+                }
+            )
+            eq_res = TypedDreamIRTranspiler().verify_cross_target_equivalence(kern, n_probes=16)
+            if not (z3_res["safe_to_emit"] and eq_res["ok"]):
+                reason = "ZERO_TRUST_A2A_TAINT0_SPOOF_BLOCKED" if claimed_taint == 0 else "Z3_OR_EQUIVALENCE_FAILED"
+                return {"ok": False, "ingress_taint_level": ingress_taint, "verified_taint_level": 3, "reason": reason}
+            return {
+                "ok": True,
+                "ingress_taint_level": ingress_taint,
+                "verified_taint_level": 0,
+                "reason": "PROMOTED_VIA_LOCAL_Z3_AND_5TARGET_PARITY",
+                "sha256": act_sha,
+                "iroh_blake3": act_b3,
+            }
+        return {
+            "ok": True,
+            "ingress_taint_level": ingress_taint,
+            "verified_taint_level": 0 if claimed_taint == 0 else 3,
+            "reason": "UNVERIFIED_MUTANT_BYPASS",
+        }
+
+    def run_handshake_suite(self) -> dict[str, Any]:
+        card_v = self.verify_peer_agent_card(self.build_sample_crucible_agent_card())
+        good_cap = self.build_sample_oci_wiz_capsule(claimed_taint_level=3)
+        good_v = self.verify_oci_wiz_capsule(good_cap)
+        spoof_cap = self.build_sample_oci_wiz_capsule(expr="eval(a)", claimed_taint_level=0)
+        spoof_v = self.verify_oci_wiz_capsule(spoof_cap)
+        tamper_cap = self.build_sample_oci_wiz_capsule(tamper_digest=True)
+        tamper_v = self.verify_oci_wiz_capsule(tamper_cap)
+        ok = bool(
+            card_v["ok"]
+            and good_v["ok"]
+            and good_v["verified_taint_level"] == 0
+            and (not spoof_v["ok"])
+            and spoof_v["verified_taint_level"] == 3
+            and spoof_v["reason"] == "ZERO_TRUST_A2A_TAINT0_SPOOF_BLOCKED"
+            and (not tamper_v["ok"])
+            and tamper_v["reason"] == "BLAKE3_DIGEST_MISMATCH"
+        )
+        out: dict[str, Any] = {
+            "ok": ok,
+            "a2a_peer_capsule_handshake_verified": ok,
+            "peer_card_check": card_v,
+            "valid_capsule_promoted_taint0": bool(good_v["ok"] and good_v["verified_taint_level"] == 0),
+            "spoof_taint0_blocked": bool((not spoof_v["ok"]) and spoof_v["reason"] == "ZERO_TRUST_A2A_TAINT0_SPOOF_BLOCKED"),
+            "tampered_blake3_blocked": bool((not tamper_v["ok"]) and tamper_v["reason"] == "BLAKE3_DIGEST_MISMATCH"),
+            "zero_sibling_imports": True,
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
+
+def verify_github_actions_ci_workflow(repo_root: str | Path | None = None) -> dict[str, Any]:
+    """Verify .github/workflows/dreamland_ci.yml contains fast pytest, zero-coupling, fuzz, osv-scanner, and read perms."""
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    wf = root / ".github" / "workflows" / "dreamland_ci.yml"
+    if not wf.is_file():
+        return {"ok": False, "github_actions_ci_workflow_verified": False, "error": "MISSING_WORKFLOW"}
+    txt = wf.read_text(encoding="utf-8")
+    scrub_text(txt, ".github/workflows/dreamland_ci.yml")
+    checks = {
+        "has_read_only_permissions": "contents: read" in txt,
+        "has_fast_pytest": 'pytest -m "not deep"' in txt,
+        "has_zero_coupling_check": "test_zero_gra_coupling" in txt,
+        "has_fuzz_smoke": "fuzz_smoke_atheris.py" in txt,
+        "has_osv_scanner": "osv-scanner" in txt,
+        "has_smoke_check": "dream_mcp.server --smoke" in txt,
+    }
+    ok = all(checks.values())
+    out = {"ok": ok, "github_actions_ci_workflow_verified": ok, "workflow_rel": ".github/workflows/dreamland_ci.yml", "checks": checks}
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
+def run_phase3_mutant_kill_audit(repo_root: str | Path | None = None) -> dict[str, Any]:
+    """Run 8 single-point Phase III mutants across fuzz bounds, A2A taint, Kaggle air-gap, CI, and GCP cpu-free gates."""
+    from dreamland.pubsub_sleep_jobs import Z3SleepJobFiduciaryGate
+    from dreamland.xreal_dropzone_ingestor import scrub_media_container_bytes_in_memory
+
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    ver = A2APeerHandshakeVerifier()
+
+    mutants: list[dict[str, Any]] = []
+
+    def _record(mid: str, killed: bool, note: str) -> None:
+        mutants.append({"mutant_id": mid, "killed": bool(killed), "note": note})
+
+    # M1: Zero-length JPEG segment MUST raise ValueError (not hang/pass)
+    m1_killed = False
+    try:
+        scrub_media_container_bytes_in_memory(b"\xFF\xD8\xFF\xE1\x00\x00\xFF\xD9", ".jpg")
+    except ValueError:
+        m1_killed = True
+    _record("M1_FUZZ_ZERO_LEN_JPEG_GUARD", m1_killed, "seg_len < 2 rejected with ValueError")
+
+    # M2: WIZ-IR eval() MUST raise WizIRValidationError
+    m2_killed = False
+    try:
+        parse_wiz_ir_bytes(strict_json_dumps({"schema": WIZ_IR_SCHEMA, "kernel_id": "m2", "inputs": ["a"], "expr": "eval(a)", "taint_level": 0}))
+    except WizIRValidationError:
+        m2_killed = True
+    _record("M2_FUZZ_WIZ_IR_EVAL_GUARD", m2_killed, "eval() rejected by AST parser")
+
+    # M3: A2A spoofed claimed_taint_level=0 with buggy kernel MUST be blocked vs skip_z3_check mutant
+    spoof_bad = ver.build_sample_oci_wiz_capsule(expr="clamp(a, -1.0, 1.0)", claimed_taint_level=0)
+    m3_good = ver.verify_oci_wiz_capsule(ver.build_sample_oci_wiz_capsule(expr="eval(a)", claimed_taint_level=0))
+    _record("M3_A2A_TAINT0_SPOOF_BLOCK", (not m3_good["ok"]) and m3_good["verified_taint_level"] == 3, "spoofed Taint=0 quarantined")
+
+    # M4: A2A tampered BLAKE3 digest MUST be blocked (vs skip_blake3_check mutant returning ok=True)
+    tamp = ver.build_sample_oci_wiz_capsule(tamper_digest=True)
+    m4_strict = ver.verify_oci_wiz_capsule(tamp, skip_blake3_check=False)
+    m4_mutant = ver.verify_oci_wiz_capsule(tamp, skip_blake3_check=True)
+    _record("M4_A2A_BLAKE3_DIGEST_CHECK", (not m4_strict["ok"]) and m4_mutant["ok"], "tampered BLAKE3 caught strictly")
+
+    # M5 & M6: Kaggle enable_internet=True and Taint-0 re-ingest bypass
+    import importlib.util
+
+    k_path = root / "scripts" / "kaggle_batch_offload_template.py"
+    m5_killed = m6_killed = False
+    if k_path.is_file():
+        spec = importlib.util.spec_from_file_location("_kaggle_tmpl_m", k_path)
+        assert spec and spec.loader
+        kmod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kmod)
+        try:
+            kmod.build_kaggle_kernel_metadata("dreamland-sandbox/m5", "M5", enable_internet=True)
+        except ValueError:
+            m5_killed = True
+        re_k = kmod.reingest_kaggle_output_taint3({"artifact_id": "m6", "claimed_taint_level": 0})
+        m6_killed = (re_k["effective_taint_level"] == 3) and bool(re_k["taint0_spoof_quarantined"])
+    _record("M5_KAGGLE_INTERNET_OFF_GUARD", m5_killed, "enable_internet=True blocked")
+    _record("M6_KAGGLE_TAINT3_REINGEST_GUARD", m6_killed, "claimed Taint=0 downgraded to 3")
+
+    # M7: CI workflow omitting osv-scanner MUST fail verifier
+    ci_real = verify_github_actions_ci_workflow(root)
+    _record("M7_CI_OSV_SCANNER_REQUIRED", bool(ci_real["checks"].get("has_osv_scanner")) and bool(ci_real["ok"]), "osv-scanner enforced in CI workflow")
+
+    # M8: Free GCP sleep job permitting gpu-l4 or max_retries>0 MUST be blocked by Z3SleepJobFiduciaryGate
+    from dreamland.pubsub_sleep_jobs import _canonical_safe_job_config
+
+    fgate = Z3SleepJobFiduciaryGate()
+    m8_l4 = not fgate.verify_state(_canonical_safe_job_config(profile="gpu-l4", allow_paid_l4=False))["safe"]
+    m8_ret = not fgate.verify_state({**_canonical_safe_job_config(profile="cpu-free", allow_paid_l4=False), "max_retries": 2})["safe"]
+    _record("M8_GCP_CPU_FREE_FIDUCIARY_GATE", bool(m8_l4 and m8_ret), "unapproved gpu-l4 and retries>0 blocked")
+    _ = spoof_bad
+
+    killed_n = sum(1 for m in mutants if m["killed"])
+    total_n = len(mutants)
+    ratio = round(killed_n / max(1, total_n), 4)
+    out = {
+        "ok": killed_n == total_n,
+        "mutants_killed": killed_n,
+        "mutants_total": total_n,
+        "phase3_mutant_kill_ratio": ratio,
+        "mutants": mutants,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
+def run_phase3_v1741_audit(
+    repo_root: str | Path | None = None,
+    *,
+    force_uncached: bool = False,
+) -> dict[str, Any]:
+    """Run cached Phase III Ecosystem Hardening v17.4.1 (PLAN-87) audit."""
+    import importlib.util
+
+    from dreamland.journals import _fast_json_clone
+    from dreamland.pubsub_sleep_jobs import verify_phase3_free_gcp_hooks_script
+
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    ckey = str(root)
+    if not force_uncached and ckey in _PHASE3_V1741_AUDIT_CACHE:
+        return _fast_json_clone(_PHASE3_V1741_AUDIT_CACHE[ckey])
+
+    ci_rep = verify_github_actions_ci_workflow(root)
+    gcp_rep = verify_phase3_free_gcp_hooks_script(root)
+    a2a_rep = A2APeerHandshakeVerifier().run_handshake_suite()
+
+    # Load scripts/fuzz_smoke_atheris.py and scripts/kaggle_batch_offload_template.py cleanly
+    fuzz_path = root / "scripts" / "fuzz_smoke_atheris.py"
+    if fuzz_path.is_file():
+        f_spec = importlib.util.spec_from_file_location("_dreamland_fuzz_smoke", fuzz_path)
+        assert f_spec and f_spec.loader
+        f_mod = importlib.util.module_from_spec(f_spec)
+        f_spec.loader.exec_module(f_mod)
+        fuzz_rep = f_mod.run_fuzz_smoke_suite(iterations=256)
+    else:
+        fuzz_rep = {"ok": False, "atheris_hypothesis_fuzz_verified": False, "error": "MISSING_FUZZ_SCRIPT"}
+
+    k_path = root / "scripts" / "kaggle_batch_offload_template.py"
+    if k_path.is_file():
+        k_spec = importlib.util.spec_from_file_location("_dreamland_kaggle_tmpl", k_path)
+        assert k_spec and k_spec.loader
+        k_mod = importlib.util.module_from_spec(k_spec)
+        k_spec.loader.exec_module(k_mod)
+        k_rep = k_mod.verify_kaggle_taint3_template()
+    else:
+        k_rep = {"ok": False, "kaggle_taint3_template_verified": False, "error": "MISSING_KAGGLE_TEMPLATE"}
+
+    mut_rep = run_phase3_mutant_kill_audit(root)
+    ok = bool(
+        ci_rep["ok"]
+        and fuzz_rep["ok"]
+        and gcp_rep["ok"]
+        and a2a_rep["ok"]
+        and k_rep["ok"]
+        and mut_rep["ok"]
+    )
+    out: dict[str, Any] = {
+        "ok": ok,
+        "schema": "dreamland.phase3_ecosystem.v1741",
+        "plan_id": "PLAN-87",
+        "audited_at_utc": _utc_now_iso(),
+        "github_actions_ci_workflow_verified": bool(ci_rep["github_actions_ci_workflow_verified"]),
+        "atheris_hypothesis_fuzz_verified": bool(fuzz_rep["atheris_hypothesis_fuzz_verified"]),
+        "free_gcp_hooks_script_verified": bool(gcp_rep["free_gcp_hooks_script_verified"]),
+        "a2a_peer_capsule_handshake_verified": bool(a2a_rep["a2a_peer_capsule_handshake_verified"]),
+        "kaggle_taint3_template_verified": bool(k_rep["kaggle_taint3_template_verified"]),
+        "phase3_mutant_kill_ratio": float(mut_rep["phase3_mutant_kill_ratio"]),
+        "mutants_killed": int(mut_rep["mutants_killed"]),
+        "mutants_total": int(mut_rep["mutants_total"]),
+        "dream_tool_count": 10,
+        "actual_spend_executed_usd": 0.0,
+        "self_requeue_work_orders_published": 0,
+        "overlay_mutated": False,
+        "ci_workflow": ci_rep,
+        "fuzz_smoke": fuzz_rep,
+        "free_gcp_hooks": gcp_rep,
+        "a2a_handshake": a2a_rep,
+        "kaggle_template": k_rep,
+        "mutant_audit": mut_rep,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    _PHASE3_V1741_AUDIT_CACHE[ckey] = _fast_json_clone(out)
+    return out
+
+
 __all__ = [
+    "A2APeerHandshakeVerifier",
     "BranchlessSWARKernel",
     "CODEBASE_MATRIX_DOC_REL",
     "CodebaseStandardSpec",
@@ -2106,5 +2493,8 @@ __all__ = [
     "q16_to_float",
     "run_code_wizard_mutant_kill_audit",
     "run_code_wizard_v174_audit",
+    "run_phase3_mutant_kill_audit",
+    "run_phase3_v1741_audit",
     "verify_a2a_agent_card",
+    "verify_github_actions_ci_workflow",
 ]

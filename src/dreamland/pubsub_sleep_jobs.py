@@ -805,10 +805,69 @@ def run_pubsub_l4_v170_audit(
     return out
 
 
+def verify_phase3_free_gcp_hooks_script(repo_root: str | Path | None = None) -> dict[str, Any]:
+    """Verify scripts/provision_phase3_free_gcp_hooks.sh syntax, safe --dry-run defaults, and Z3 cpu-free gate."""
+    import subprocess
+
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    script = root / "scripts" / "provision_phase3_free_gcp_hooks.sh"
+    if not script.is_file():
+        return {
+            "ok": False,
+            "free_gcp_hooks_script_verified": False,
+            "error": "MISSING_SCRIPT",
+            "script_rel": "scripts/provision_phase3_free_gcp_hooks.sh",
+        }
+    txt = script.read_text(encoding="utf-8")
+    bash_n = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True, check=False)
+    dry_run = subprocess.run(
+        ["bash", str(script), "--dry-run"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=15,
+    )
+    out_txt = dry_run.stdout or ""
+    req_tokens = (
+        "drive.googleapis.com",
+        "pubsub.googleapis.com",
+        "run.googleapis.com",
+        "OBJECT_FINALIZE",
+        "dreamland/work_orders/",
+        "--profile cpu-free",
+        "--max-retries=0",
+        "--task-timeout=900s",
+    )
+    tokens_ok = all(tok in out_txt for tok in req_tokens)
+    has_noninteractive = "CLOUDSDK_CORE_DISABLE_PROMPTS=1" in txt and 'MODE="dry-run"' in txt
+    gate = Z3SleepJobFiduciaryGate()
+    cpu_free_chk = gate.verify_state(_canonical_safe_job_config(profile="cpu-free", allow_paid_l4=False))
+    l4_blocked = not gate.verify_state(_canonical_safe_job_config(profile="gpu-l4", allow_paid_l4=False))["safe"]
+    ok = bool(bash_n.returncode == 0 and dry_run.returncode == 0 and tokens_ok and has_noninteractive and cpu_free_chk["safe"] and l4_blocked)
+    res: dict[str, Any] = {
+        "ok": ok,
+        "free_gcp_hooks_script_verified": ok,
+        "script_rel": "scripts/provision_phase3_free_gcp_hooks.sh",
+        "bash_n_ok": bash_n.returncode == 0,
+        "dry_run_ok": dry_run.returncode == 0,
+        "defaults_to_dry_run": 'MODE="dry-run"' in txt,
+        "noninteractive_flag_present": "CLOUDSDK_CORE_DISABLE_PROMPTS=1" in txt,
+        "required_tokens_present": tokens_ok,
+        "z3_cpu_free_admitted": bool(cpu_free_chk["safe"]),
+        "z3_paid_l4_hard_blocked": bool(l4_blocked),
+        "actual_spend_executed_usd": 0.0,
+    }
+    assert_no_nan_or_inf(res)
+    scrub_payload(res)
+    return res
+
+
 __all__ = [
     "L4_JOB_YAML_REL",
     "PubSubWorkOrderStreamer",
     "Z3SleepJobFiduciaryGate",
     "run_pubsub_l4_v170_audit",
     "verify_l4_cloud_run_job_manifests",
+    "verify_phase3_free_gcp_hooks_script",
 ]

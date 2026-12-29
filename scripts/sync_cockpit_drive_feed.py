@@ -57,7 +57,7 @@ def build_cockpit_feed_markdown(
     repo_root: Path,
     *,
     pty_ring_path: str | Path | None = None,
-    version: str = "17.4.0",
+    version: str = "17.4.1",
 ) -> str:
     """Assemble sanitized Markdown cockpit telemetry summary from local sidecars and git HEAD."""
     sidecars = repo_root / "docs" / "dreamland" / "sidecars"

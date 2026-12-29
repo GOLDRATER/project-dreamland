@@ -3437,6 +3437,13 @@ class AtDreamSovereignEngine:
             "CODE_WIZARD_AGENT_CARD",
             "CODE_WIZARD",
         }
+        phase3_actions = {
+            "PHASE3_ECOSYSTEM_AUDIT",
+            "A2A_PEER_HANDSHAKE_AUDIT",
+            "FUZZ_SMOKE_AUDIT",
+            "FREE_GCP_HOOKS_AUDIT",
+            "KAGGLE_TEMPLATE_AUDIT",
+        }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
             if wk_act in fractal_cls_actions:
@@ -3450,6 +3457,9 @@ class AtDreamSovereignEngine:
             if wk_act in cockpit_witness_actions:
                 wk_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_cockpit_witness_v1731(action=wk_act, **wk_kw)
+            if wk_act in phase3_actions:
+                wk_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_phase3_v1741(action=wk_act, **wk_p3_kw)
             if wk_act in code_wizard_actions:
                 wk_cw_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_code_wizard_v174(action=wk_act, **wk_cw_kw)
@@ -3556,6 +3566,9 @@ class AtDreamSovereignEngine:
                 return self.run_edge_wake_saboteur_hardening(**kwargs)
             if r_act in xreal_dropzone_actions:
                 return self.run_xreal_aura_dock(**kwargs)
+            if r_act in phase3_actions:
+                r_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_phase3_v1741(action=r_act, **r_p3_kw)
             if r_act in code_wizard_actions:
                 r_wiz_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_code_wizard_v174(action=r_act, **r_wiz_kw)
@@ -3601,6 +3614,9 @@ class AtDreamSovereignEngine:
                 return self.run_edge_wake_saboteur_hardening(**kwargs)
             if hz_act in xreal_dropzone_actions:
                 return self.run_xreal_aura_dock(**kwargs)
+            if hz_act in phase3_actions:
+                hz_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_phase3_v1741(action=hz_act, **hz_p3_kw)
             if hz_act in code_wizard_actions:
                 hz_wiz_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_code_wizard_v174(action=hz_act, **hz_wiz_kw)
@@ -3848,6 +3864,8 @@ class AtDreamSovereignEngine:
         if m in ("CODE_WIZARD", "WIZARD", "POLYGLOT_FOUNDRY"):
             wiz_act = str(kwargs.get("action") or "CODE_WIZARD_AUDIT")
             wiz_kw = {k: v for k, v in kwargs.items() if k != "action"}
+            if wiz_act.strip().upper() in phase3_actions:
+                return self.run_phase3_v1741(action=wiz_act, **wiz_kw)
             return self.run_code_wizard_v174(action=wiz_act, **wiz_kw)
         raise ValueError(
             f"Unknown @Dream mode '{mode}'. Valid modes: WAKE, PLAY, DAYDREAM, CRUCIBLE, REALITY, BYZANTINE, CHRONICLE, HORIZON, SWITCH, MICROKERNEL, CAUSAL_REPLAY, TRANSDUCER_DOCK, XREAL_AURA_DOCK, FAB_DRC, AGY_DISPATCHER, HIL_DIGITAL_TWIN, QUARTERMASTER, PMEL_METROLOGY, DREAMSTEM, FRACTAL_CLS_MEMORY, MJX_DIGITAL_TWIN, PUBSUB_SLEEP_JOBS, CODE_WIZARD, PROOF_KERNEL, BLIND_ASSAY, OPEN_COLLIDER, CROSS_LOBE_SYNTHESIS, PUBLIC_BENCHMARKS, MULTIMODAL_DISCREPANCY, EDGE_WAKE_DAEMON, WORK_ORDER_BUS."
@@ -4268,6 +4286,105 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(out_w)
         scrub_payload(out_w)
         return out_w
+
+    def run_phase3_v1741(
+        self,
+        *,
+        action: str = "PHASE3_ECOSYSTEM_AUDIT",
+        repo_root: Optional[str] = None,
+        force_uncached: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh Phase III Ecosystem Hardening v17.4.1 (PLAN-87) audit across CI, fuzz, GCP hooks, A2A, and Kaggle."""
+        import importlib.util
+
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.code_wizard import A2APeerHandshakeVerifier, run_phase3_v1741_audit
+        from dreamland.pubsub_sleep_jobs import verify_phase3_free_gcp_hooks_script
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "PHASE3_ECOSYSTEM_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "A2A_PEER_HANDSHAKE_AUDIT":
+            res_a = A2APeerHandshakeVerifier().run_handshake_suite()
+            out_a: Dict[str, Any] = {
+                **res_a,
+                "mode": "CODE_WIZARD",
+                "action": act,
+                "overlay_mutated": False,
+                "actual_spend_executed_usd": 0.0,
+            }
+            assert_no_nan_or_inf(out_a)
+            scrub_payload(out_a)
+            return out_a
+        if act == "FREE_GCP_HOOKS_AUDIT":
+            res_g = verify_phase3_free_gcp_hooks_script(root)
+            out_g: Dict[str, Any] = {
+                **res_g,
+                "mode": "CODE_WIZARD",
+                "action": act,
+                "overlay_mutated": False,
+                "actual_spend_executed_usd": 0.0,
+            }
+            assert_no_nan_or_inf(out_g)
+            scrub_payload(out_g)
+            return out_g
+        if act == "FUZZ_SMOKE_AUDIT":
+            fuzz_path = root / "scripts" / "fuzz_smoke_atheris.py"
+            if fuzz_path.is_file():
+                f_spec = importlib.util.spec_from_file_location("_dreamland_fuzz_smoke_at", fuzz_path)
+                assert f_spec and f_spec.loader
+                f_mod = importlib.util.module_from_spec(f_spec)
+                f_spec.loader.exec_module(f_mod)
+                res_f = f_mod.run_fuzz_smoke_suite(iterations=256)
+            else:
+                res_f = {"ok": False, "atheris_hypothesis_fuzz_verified": False, "error": "MISSING_FUZZ_SCRIPT"}
+            out_f: Dict[str, Any] = {
+                **res_f,
+                "mode": "CODE_WIZARD",
+                "action": act,
+                "overlay_mutated": False,
+                "actual_spend_executed_usd": 0.0,
+            }
+            assert_no_nan_or_inf(out_f)
+            scrub_payload(out_f)
+            return out_f
+        if act == "KAGGLE_TEMPLATE_AUDIT":
+            k_path = root / "scripts" / "kaggle_batch_offload_template.py"
+            if k_path.is_file():
+                k_spec = importlib.util.spec_from_file_location("_dreamland_kaggle_tmpl_at", k_path)
+                assert k_spec and k_spec.loader
+                k_mod = importlib.util.module_from_spec(k_spec)
+                k_spec.loader.exec_module(k_mod)
+                res_k = k_mod.verify_kaggle_taint3_template()
+            else:
+                res_k = {"ok": False, "kaggle_taint3_template_verified": False, "error": "MISSING_KAGGLE_TEMPLATE"}
+            out_k: Dict[str, Any] = {
+                **res_k,
+                "mode": "CODE_WIZARD",
+                "action": act,
+                "overlay_mutated": False,
+                "actual_spend_executed_usd": 0.0,
+            }
+            assert_no_nan_or_inf(out_k)
+            scrub_payload(out_k)
+            return out_k
+
+        res = run_phase3_v1741_audit(repo_root=root, force_uncached=bool(force_uncached))
+        out_p3: Dict[str, Any] = {
+            **res,
+            "mode": "CODE_WIZARD",
+            "action": act,
+            "dream_tool_count": 10,
+            "overlay_mutated": False,
+            "conj_auto_116_reserved_unminted": True,
+            "total_theorems_indexed": int(max(118, getattr(self, "_hydrated_theorem_count", 118) or 118)),
+        }
+        self._last_phase3_v1741_telemetry = dict(out_p3)
+        assert_no_nan_or_inf(out_p3)
+        scrub_payload(out_p3)
+        return out_p3
 
     def run_fab_drc_audit(
         self,

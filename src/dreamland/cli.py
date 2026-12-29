@@ -2179,8 +2179,8 @@ def _build_v2_parser() -> argparse.ArgumentParser:
         "--action",
         type=str,
         default="audit",
-        choices=["audit", "transpile", "exotic-bench", "agent-card"],
-        help="Code Wizard action to execute",
+        choices=["audit", "transpile", "exotic-bench", "agent-card", "a2a-handshake", "phase3-audit"],
+        help="Code Wizard / Phase III action to execute",
     )
     p_wiz.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_wiz.add_argument("--base-url", type=str, default="https://dream-mcp-cortex.local", help="Base URL for agent card")
@@ -4280,6 +4280,14 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_w = TypedDreamIRTranspiler().transpile_all(kern)
         elif act_w == "exotic-bench":
             res_w = ExoticParadigmTestbed().run_all()
+        elif act_w == "a2a-handshake":
+            from dreamland.code_wizard import A2APeerHandshakeVerifier
+
+            res_w = A2APeerHandshakeVerifier().run_handshake_suite()
+        elif act_w == "phase3-audit":
+            from dreamland.code_wizard import run_phase3_v1741_audit
+
+            res_w = run_phase3_v1741_audit(repo_root=root, force_uncached=True)
         else:
             card = build_a2a_agent_card(str(args.base_url), version=VERSION)
             res_w = {"card": card, "verification": verify_a2a_agent_card(card)}

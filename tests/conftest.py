@@ -188,6 +188,19 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: wiz_mod._CODE_WIZARD_AUDIT_CACHE,
             lambda: wiz_mod.run_code_wizard_v174_audit(REPO_ROOT, write_docs=False, force_uncached=False),
         ),
+        (
+            "phase3_v1741",
+            (
+                "src/dreamland/code_wizard.py",
+                "src/dreamland/pubsub_sleep_jobs.py",
+                ".github/workflows/dreamland_ci.yml",
+                "scripts/fuzz_smoke_atheris.py",
+                "scripts/provision_phase3_free_gcp_hooks.sh",
+                "scripts/kaggle_batch_offload_template.py",
+            ),
+            lambda: wiz_mod._PHASE3_V1741_AUDIT_CACHE,
+            lambda: wiz_mod.run_phase3_v1741_audit(REPO_ROOT, force_uncached=False),
+        ),
     )
 
     for tag, dep_rel_paths, get_cache, runner in specs:
@@ -1403,6 +1416,16 @@ def readonly_code_wizard_v174_audit(dreamland_session_acceleration: pathlib.Path
 
     _ = dreamland_session_acceleration
     return _fast_json_clone(run_code_wizard_v174_audit(REPO_ROOT, write_docs=False))
+
+
+@pytest.fixture(scope="session")
+def readonly_phase3_v1741_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v17.4.1 Phase III CI, fuzz, GCP hooks, A2A peer, Kaggle & mutant audit."""
+    from dreamland.code_wizard import run_phase3_v1741_audit
+    from dreamland.journals import _fast_json_clone
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_phase3_v1741_audit(REPO_ROOT))
 
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:

@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `232` · **Merkle Head:** `149e882eb6503aa5`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `233` · **Merkle Head:** `d2a1a449e6c06f9d`
 
 ---
 
@@ -2555,5 +2555,16 @@ Implemented `deduplicate_meta_operators`, `extract_concrete_vol2_witness`, `lega
 - **Metadata:** `{"a2a_agent_card_verified":true,"actual_spend_executed_usd":0.0,"codebases_cataloged_count":12,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-86_CODE_WIZARD_POLYGLOT_EXOTIC_FOUNDRY_V174","plan_status":"PROPOSED","polyglot_targets_verified_count":5,"self_requeue_work_orders_published":0,"status":"PROPOSED","wave_ii_wo_range":"WO-DRM-026..029","wizard_mutant_kill_ratio":1.0,"wo_id":"WO-DRM-025-CODE-WIZARD-POLYGLOT-EXOTIC-FOUNDRY-V174","z3_translation_traps_caught":7}`
 
 Implemented `src/dreamland/code_wizard.py` cataloging `12` codebases (`CodebaseStandardsRegistry`), `5`-target `TypedDreamIRTranspiler` (`python_vec`, `c99_q16_16_rne` odd-symmetric 64-bit RNE, `wgsl_f32`, `kotlin_xr`, `verilog_rtl`), `Z3PolyglotBitVectorGate` catching `7/7` `QF_BV`/taint traps, and `ExoticParadigmTestbed` (`MicroEGraphSuperoptimizer`, `ReversibleBijectiveCompiler`, `BranchlessSWARKernel`, `MapElitesIslandSynthesizer`) with `8/8` mutant kill (`1.0`). Exposed `GET /.well-known/agent-card.json` (`POST /mcp` OAuth 2.1 locked). Wave II roadmap preserved at `WO-DRM-026..029` (`v18.0` `WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180`). `CONJ-AUTO-116` strictly unminted, `ENR=1.0000`, `self_requeue_work_orders_published=0`, `0.00 USD` spend.
+
+---
+
+### `JRN-0626` — PROPOSED — PLAN-87: Phase III Ecosystem Hardening (CI, Fuzz, A2A Handshake, Kaggle Taint-3 & Free GCP Hooks)
+
+- **Cycle:** `CYCLE-V17.4.1-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `626`
+- **Valid Time:** `2026-12-29T22:17:23Z` | **Tx Time:** `2026-12-29T22:17:23Z`
+- **Merkle Link:** `bf628c71af9a` → `795d2fde0e14`
+- **Metadata:** `{"a2a_peer_capsule_handshake_verified":true,"actual_spend_executed_usd":0.0,"atheris_hypothesis_fuzz_verified":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"free_gcp_hooks_script_verified":true,"github_actions_ci_workflow_verified":true,"kaggle_taint3_template_verified":true,"phase3_mutant_kill_ratio":1.0,"plan_id":"PLAN-87_PHASE3_CI_FUZZ_A2A_AND_GCP_SLEEP_NERVE_V1741","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wave_ii_wo_range":"WO-DRM-026..029","wo_id":"WO-DRM-025B-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE-V1741"}`
+
+Added `.github/workflows/dreamland_ci.yml` (fast `pytest`, `test_zero_gra_coupling`, `--smoke`, fuzz smoke, Google `osv-scanner`), `scripts/fuzz_smoke_atheris.py` (`>= 256` adversarial byte-mutation inputs across `DRP-HIL/1.0`, EXIF/MP4 dropzone headers, and `WIZ-IR/1.0`), `A2APeerHandshakeVerifier` (`Crucible v0.2.0` agent card & OCI v1.1/`BLAKE3` `WIZ-IR/1.0` quarantine), `scripts/kaggle_batch_offload_template.py` (`TaintLevel=3`, `enable_internet=false`, `0.00 USD`), and `--dry-run`-default `scripts/provision_phase3_free_gcp_hooks.sh` (`cpu-free` verified, `gpu-l4` hard-blocked without explicit opt-in). Wave II preserved at `WO-DRM-026..029`, `CONJ-AUTO-116` unminted, `ENR=1.0000`, `self_requeue_work_orders_published=0`, `0.00 USD` spend.
 
 ---

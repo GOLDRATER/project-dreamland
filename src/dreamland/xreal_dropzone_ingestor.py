@@ -653,6 +653,8 @@ def _pure_python_decode_jpeg_gray(raw: bytes) -> np.ndarray:
         if pos + 2 > n:
             break
         seg_len = struct.unpack(">H", raw[pos : pos + 2])[0]
+        if seg_len < 2 or pos + seg_len > n:
+            raise ValueError(f"Truncated or zero-length JPEG segment (len={seg_len})")
         seg = raw[pos + 2 : pos + seg_len]
         pos += seg_len
         if marker == 0xDB:  # DQT
@@ -662,21 +664,29 @@ def _pure_python_decode_jpeg_gray(raw: bytes) -> np.ndarray:
                 sp += 1
                 pq, tq = pq_tq >> 4, pq_tq & 0x0F
                 if pq == 0:
+                    if sp + 64 > len(seg):
+                        raise ValueError("Truncated JPEG DQT 8-bit table")
                     vals = np.frombuffer(seg, dtype=np.uint8, count=64, offset=sp).astype(np.float64)
                     sp += 64
                 else:
+                    if sp + 128 > len(seg):
+                        raise ValueError("Truncated JPEG DQT 16-bit table")
                     vals = np.frombuffer(seg, dtype=">u2", count=64, offset=sp).astype(np.float64)
                     sp += 128
                 qtables[tq] = vals[_ZZ_INV_MAP]
         elif marker == 0xC4:  # DHT
             sp = 0
             while sp < len(seg):
+                if sp + 17 > len(seg):
+                    raise ValueError("Truncated JPEG DHT header")
                 tc_th = seg[sp]
                 sp += 1
                 tc, th = tc_th >> 4, tc_th & 0x0F
                 bits = seg[sp : sp + 16]
                 sp += 16
                 cnt = sum(bits)
+                if sp + cnt > len(seg):
+                    raise ValueError("Truncated JPEG DHT values")
                 vals = seg[sp : sp + cnt]
                 sp += cnt
                 tbl = _build_huffman_decode_table(bits, vals)
@@ -685,15 +695,23 @@ def _pure_python_decode_jpeg_gray(raw: bytes) -> np.ndarray:
                 else:
                     huff_ac[th] = tbl
         elif marker == 0xC0:  # SOF0
+            if len(seg) < 6:
+                raise ValueError("Truncated JPEG SOF0 segment")
             prec, height, width, ncomp = struct.unpack(">BHHB", seg[:6])
             if prec != 8:
                 raise ValueError(f"Unsupported JPEG precision {prec}")
+            if len(seg) < 6 + 3 * ncomp or width <= 0 or height <= 0 or width > 16384 or height > 16384:
+                raise ValueError("Invalid JPEG SOF0 dimensions or component table")
             comps = []
             for i in range(ncomp):
                 cid, hv, qt_id = struct.unpack(">BBB", seg[6 + 3 * i : 9 + 3 * i])
                 comps.append((cid, hv >> 4, hv & 0x0F, qt_id))
         elif marker == 0xDA:  # SOS
+            if not seg:
+                raise ValueError("Truncated JPEG SOS segment")
             ns = seg[0]
+            if len(seg) < 1 + 2 * ns:
+                raise ValueError("Truncated JPEG SOS component descriptors")
             comp_huff: dict[int, tuple[int, int]] = {}
             for i in range(ns):
                 cs, td_ta = seg[1 + 2 * i], seg[2 + 2 * i]
@@ -923,7 +941,11 @@ def _iter_iso_boxes(data: bytes, start: int = 0, end: int | None = None) -> list
     return boxes
 
 
-def _scrub_iso_bmff_in_place(buf: bytearray, start: int, end: int, stripped: list[str]) -> None:
+def _scrub_iso_bmff_in_place(
+    buf: bytearray, start: int, end: int, stripped: list[str], *, _depth: int = 0
+) -> None:
+    if _depth > 16:
+        raise ValueError("MP4 box nesting depth exceeds 16")
     for btype, bstart, hdr, bend in _iter_iso_boxes(bytes(buf), start, end):
         if btype in _MP4_META_BOX_TYPES:
             has_nonzero = any(buf[bstart + hdr : bend])
@@ -937,11 +959,20 @@ def _scrub_iso_bmff_in_place(buf: bytearray, start: int, end: int, stripped: lis
                 buf[bstart : bstart + 8] = struct.pack(">I4s", box_size, b"free")
                 buf[bstart + 8 : bend] = b"\x00" * (box_size - 8)
         elif btype in _MP4_CONTAINER_BOX_TYPES:
-            _scrub_iso_bmff_in_place(buf, bstart + hdr, bend, stripped)
+            _scrub_iso_bmff_in_place(buf, bstart + hdr, bend, stripped, _depth=_depth + 1)
 
 
 def _decode_mp4_isobmff_python(raw: bytes) -> list[np.ndarray]:
     """Pure-Python ISO-BMFF sample extractor for raw/png/jpeg video tracks."""
+    try:
+        return _decode_mp4_isobmff_python_inner(raw)
+    except ValueError:
+        raise
+    except (struct.error, IndexError, OverflowError, zlib.error) as exc:
+        raise ValueError(f"Malformed MP4 ISO-BMFF stream: {exc}") from exc
+
+
+def _decode_mp4_isobmff_python_inner(raw: bytes) -> list[np.ndarray]:
     moov_box = next((b for b in _iter_iso_boxes(raw) if b[0] == b"moov"), None)
     if moov_box is None:
         raise ValueError("MP4 missing moov box")
@@ -967,31 +998,49 @@ def _decode_mp4_isobmff_python(raw: bytes) -> list[np.ndarray]:
             continue
         _, codec_4cc = struct.unpack(">I4s", raw[entry_off : entry_off + 8])
         width, height = struct.unpack(">HH", raw[entry_off + 32 : entry_off + 36])
-        if width <= 0 or height <= 0:
+        if width <= 0 or height <= 0 or width > 16384 or height > 16384:
             continue
         stsz_b = sub[b"stsz"]
         so = stsz_b[1] + stsz_b[2] + 4
+        if so + 8 > stsz_b[3]:
+            raise ValueError("Truncated MP4 stsz box")
         sample_size, sample_count = struct.unpack(">II", raw[so : so + 8])
+        if sample_count > 65536:
+            raise ValueError(f"MP4 sample_count exceeds cap: {sample_count}")
         if sample_size > 0:
             sizes = [sample_size] * sample_count
         else:
+            if so + 8 + 4 * sample_count > stsz_b[3]:
+                raise ValueError("Truncated MP4 stsz table")
             sizes = list(struct.unpack(f">{sample_count}I", raw[so + 8 : so + 8 + 4 * sample_count]))
         if b"stco" in sub:
             sb = sub[b"stco"]
             co_off = sb[1] + sb[2] + 4
+            if co_off + 4 > sb[3]:
+                raise ValueError("Truncated MP4 stco box")
             chunk_cnt = struct.unpack(">I", raw[co_off : co_off + 4])[0]
+            if chunk_cnt > 65536 or co_off + 4 + 4 * chunk_cnt > sb[3]:
+                raise ValueError(f"Invalid MP4 stco chunk_cnt: {chunk_cnt}")
             chunk_offsets = list(struct.unpack(f">{chunk_cnt}I", raw[co_off + 4 : co_off + 4 + 4 * chunk_cnt]))
         else:
             sb = sub[b"co64"]
             co_off = sb[1] + sb[2] + 4
+            if co_off + 4 > sb[3]:
+                raise ValueError("Truncated MP4 co64 box")
             chunk_cnt = struct.unpack(">I", raw[co_off : co_off + 4])[0]
+            if chunk_cnt > 65536 or co_off + 4 + 8 * chunk_cnt > sb[3]:
+                raise ValueError(f"Invalid MP4 co64 chunk_cnt: {chunk_cnt}")
             chunk_offsets = list(struct.unpack(f">{chunk_cnt}Q", raw[co_off + 4 : co_off + 4 + 8 * chunk_cnt]))
         # Map samples to chunks via stsc (default 1 sample/chunk)
         stsc_entries: list[tuple[int, int]] = [(1, 1)]
         if b"stsc" in sub:
             scb = sub[b"stsc"]
             sc_off = scb[1] + scb[2] + 4
+            if sc_off + 4 > scb[3]:
+                raise ValueError("Truncated MP4 stsc box")
             sc_cnt = struct.unpack(">I", raw[sc_off : sc_off + 4])[0]
+            if sc_cnt > 65536 or sc_off + 4 + 12 * sc_cnt > scb[3]:
+                raise ValueError(f"Invalid MP4 stsc count: {sc_cnt}")
             stsc_entries = [
                 struct.unpack(">II", raw[sc_off + 4 + 12 * i : sc_off + 12 + 12 * i])
                 for i in range(sc_cnt)
@@ -1120,6 +1169,8 @@ def scrub_media_container_bytes_in_memory(raw_bytes: bytes, ext: str) -> dict[st
                 break
             seg_len = struct.unpack(">H", raw[pos : pos + 2])[0]
             seg_end = pos + seg_len
+            if seg_len < 2 or seg_end > n:
+                raise ValueError(f"Invalid JPEG segment length: {seg_len}")
             if marker == 0xDA:
                 out_parts.append(raw[mstart:])
                 break
@@ -1144,6 +1195,8 @@ def scrub_media_container_bytes_in_memory(raw_bytes: bytes, ext: str) -> dict[st
         pos = 8
         while pos + 12 <= len(raw):
             clen, ctype = struct.unpack(">I4s", raw[pos : pos + 8])
+            if clen > len(raw) or pos + 12 + clen > len(raw):
+                raise ValueError(f"Invalid PNG chunk length: {clen}")
             cend = pos + 12 + clen
             if ctype in _PNG_STRIP_CHUNKS:
                 stripped_segments.append(f"png:{ctype.decode('latin-1', 'ignore')}")
@@ -1218,67 +1271,72 @@ def decode_sbs_stereo_media(scrubbed_bytes: bytes, ext: str) -> dict[str, Any]:
 
     backend = "unknown"
     raw_frames: list[np.ndarray] = []
-    if ext_l in (".ppm", ".pgm"):
-        raw_frames = [decode_pnm_gray(scrubbed_bytes)]
-        backend = "python_pnm"
-    elif ext_l == ".png":
-        raw_frames = [decode_png_gray(scrubbed_bytes)]
-        backend = "python_png"
-    elif ext_l in (".jpg", ".jpeg"):
-        raw_frames = [decode_jpeg_gray(scrubbed_bytes)]
-        backend = "jpeg_decoder"
-    elif ext_l == ".mp4":
-        ffmpeg_bin = shutil.which("ffmpeg")
-        if ffmpeg_bin is not None:
-            try:
-                with tempfile.NamedTemporaryFile(suffix=".mp4") as tf:
-                    tf.write(scrubbed_bytes)
-                    tf.flush()
-                    ffprobe = shutil.which("ffprobe")
-                    dims: tuple[int, int] | None = None
-                    if ffprobe is not None:
-                        pr = subprocess.run(
-                            [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", tf.name],
-                            capture_output=True, text=True, timeout=10, check=False,
-                        )
-                        if pr.returncode == 0 and "x" in pr.stdout:
-                            ws, hs = pr.stdout.strip().split("x", 1)
-                            dims = (int(ws), int(hs))
-                    if dims is not None:
-                        w_tot, h_tot = dims
-                        proc = subprocess.run(
-                            [ffmpeg_bin, "-v", "error", "-i", tf.name, "-f", "rawvideo", "-pix_fmt", "gray", "-"],
-                            capture_output=True, timeout=20, check=False,
-                        )
-                        if proc.returncode == 0 and proc.stdout:
-                            fsz = w_tot * h_tot
-                            nf = len(proc.stdout) // fsz
-                            raw_frames = [
-                                np.frombuffer(proc.stdout, dtype=np.uint8, count=fsz, offset=i * fsz)
-                                .reshape(h_tot, w_tot)
-                                .astype(np.float64)
-                                for i in range(nf)
-                            ]
-                            backend = "ffmpeg_subprocess"
-            except Exception:
-                raw_frames = []
-        if not raw_frames:
-            try:
-                import imageio.v3 as iio  # type: ignore[import-not-found]
+    try:
+        if ext_l in (".ppm", ".pgm"):
+            raw_frames = [decode_pnm_gray(scrubbed_bytes)]
+            backend = "python_pnm"
+        elif ext_l == ".png":
+            raw_frames = [decode_png_gray(scrubbed_bytes)]
+            backend = "python_png"
+        elif ext_l in (".jpg", ".jpeg"):
+            raw_frames = [decode_jpeg_gray(scrubbed_bytes)]
+            backend = "jpeg_decoder"
+        elif ext_l == ".mp4":
+            ffmpeg_bin = shutil.which("ffmpeg")
+            if ffmpeg_bin is not None:
+                try:
+                    with tempfile.NamedTemporaryFile(suffix=".mp4") as tf:
+                        tf.write(scrubbed_bytes)
+                        tf.flush()
+                        ffprobe = shutil.which("ffprobe")
+                        dims: tuple[int, int] | None = None
+                        if ffprobe is not None:
+                            pr = subprocess.run(
+                                [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", tf.name],
+                                capture_output=True, text=True, timeout=10, check=False,
+                            )
+                            if pr.returncode == 0 and "x" in pr.stdout:
+                                ws, hs = pr.stdout.strip().split("x", 1)
+                                dims = (int(ws), int(hs))
+                        if dims is not None:
+                            w_tot, h_tot = dims
+                            proc = subprocess.run(
+                                [ffmpeg_bin, "-v", "error", "-i", tf.name, "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                                capture_output=True, timeout=20, check=False,
+                            )
+                            if proc.returncode == 0 and proc.stdout:
+                                fsz = w_tot * h_tot
+                                nf = len(proc.stdout) // fsz
+                                raw_frames = [
+                                    np.frombuffer(proc.stdout, dtype=np.uint8, count=fsz, offset=i * fsz)
+                                    .reshape(h_tot, w_tot)
+                                    .astype(np.float64)
+                                    for i in range(nf)
+                                ]
+                                backend = "ffmpeg_subprocess"
+                except Exception:
+                    raw_frames = []
+            if not raw_frames:
+                try:
+                    import imageio.v3 as iio  # type: ignore[import-not-found]
 
-                arr = np.asarray(iio.imread(io.BytesIO(scrubbed_bytes), extension=".mp4"), dtype=np.float64)
-                if arr.ndim == 4:
-                    raw_frames = [0.299 * f[:, :, 0] + 0.587 * f[:, :, 1] + 0.114 * f[:, :, 2] for f in arr]
-                elif arr.ndim == 3:
-                    raw_frames = [f for f in arr]
-                backend = "imageio"
-            except Exception:
-                raw_frames = []
-        if not raw_frames:
-            raw_frames = _decode_mp4_isobmff_python(scrubbed_bytes)
-            backend = "python_isobmff"
-    else:
-        raise ValueError(f"Unsupported stereo media extension: {ext_l!r}")
+                    arr = np.asarray(iio.imread(io.BytesIO(scrubbed_bytes), extension=".mp4"), dtype=np.float64)
+                    if arr.ndim == 4:
+                        raw_frames = [0.299 * f[:, :, 0] + 0.587 * f[:, :, 1] + 0.114 * f[:, :, 2] for f in arr]
+                    elif arr.ndim == 3:
+                        raw_frames = [f for f in arr]
+                    backend = "imageio"
+                except Exception:
+                    raw_frames = []
+            if not raw_frames:
+                raw_frames = _decode_mp4_isobmff_python(scrubbed_bytes)
+                backend = "python_isobmff"
+        else:
+            raise ValueError(f"Unsupported stereo media extension: {ext_l!r}")
+    except ValueError:
+        raise
+    except (struct.error, IndexError, OverflowError, zlib.error) as exc:
+        raise ValueError(f"Malformed stereo media stream ({ext_l}): {exc}") from exc
 
     if not raw_frames:
         raise ValueError("Decoded zero frames from stereo media")
