@@ -19,7 +19,6 @@ from dreamland.at_dream import (
     AtDreamSovereignEngine,
     AtomicOverlayStore,
 )
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.bus_watch import PrerequisiteDAGGate
 from dreamland.cognitive_microkernel import TaintLevel
 from dreamland.cortical_512 import Cortical5LobeAtlas, project_items_into_lobe5_orthogonal
@@ -50,7 +49,7 @@ OWNER_PASSCODE = "dreamland-test-passcode-v13"
 
 
 def test_version_130_and_ten_sorted_tools() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -212,7 +211,7 @@ def test_health_console_and_sse_expose_5x5_sar_and_public_benchmarks() -> None:
     )
     client = TestClient(app)
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.1"
+    assert hd["version"] == "17.3.0"
     assert hd["metaphysical_v130_ready"] is True
     assert hd["public_benchmark_preset_count"] >= 10
     assert "self_agenda_ratio" in hd
@@ -357,6 +356,8 @@ def test_deep_metaphysical_v130_epoch_isolated(tmp_path: Path) -> None:
     dst_docs = tmp_path / "dreamland"
     shutil.copytree(REPO_ROOT / "docs/dreamland", dst_docs)
     _write_journal_prefix(dst_docs / "journals", 520)
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     mem_store = DreamScopedStore(InMemoryGcsStore())
     res = FreeRunningAutonomyHarness.run_metaphysical_v130_epoch(
         journals_dir=dst_docs / "journals",

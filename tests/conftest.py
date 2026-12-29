@@ -51,7 +51,102 @@ def dreamland_session_acceleration(
     if ledger_path.exists():
         IncubationDaemon.boot_from_journals(JOURNALS_DIR, seed=42)
         _prewarm_prefix_prototypes(JOURNALS_DIR, seed=42)
+    _prewarm_immutable_audit_caches(cache_dir)
     return cache_dir
+
+
+def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
+    """Hydrate or populate SHA-256-fingerprinted cross-process caches for read-only repo audits."""
+    import hashlib
+
+    from dream_mcp.json_strict import strict_json_dumps, strict_json_loads
+    import dreamland.bq_public_observatory as bq_mod
+    import dreamland.dreamstem as ds_mod
+    import dreamland.edge_wake_daemon as ew_mod
+    import dreamland.fractal_cls_memory as fc_mod
+    import dreamland.pmel_metrology as pmel_mod
+    import dreamland.xreal_dropzone_ingestor as dz_mod
+
+    specs = (
+        (
+            "pmel_v163",
+            ("src/dreamland/pmel_metrology.py", "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md"),
+            lambda: pmel_mod._PMEL_AUDIT_CACHE,
+            lambda: pmel_mod.run_pmel_v163_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
+            "dreamstem_v164",
+            ("src/dreamland/dreamstem.py",),
+            lambda: ds_mod._DREAMSTEM_AUDIT_CACHE,
+            lambda: ds_mod.run_dreamstem_v164_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
+            "fractal_cls_v165",
+            ("src/dreamland/fractal_cls_memory.py", "docs/dreamland/sidecars/latest_capsule.json"),
+            lambda: fc_mod._FRACTAL_CLS_AUDIT_CACHE,
+            lambda: fc_mod.run_fractal_cls_v165_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
+            "bq_public_v171",
+            ("src/dreamland/bq_public_observatory.py",),
+            lambda: bq_mod._BQ_AUDIT_CACHE,
+            lambda: bq_mod.run_bq_public_v171_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
+            "edge_hardening_v1721",
+            (
+                "src/dreamland/edge_wake_daemon.py",
+                "src/dreamland/dreamstem.py",
+                "docs/dreamland/journals/chronicles_ledger.jsonl",
+            ),
+            lambda: ew_mod._EDGE_HARDENING_AUDIT_CACHE,
+            lambda: ew_mod.run_edge_wake_saboteur_hardening_audit(REPO_ROOT, force_uncached=False),
+        ),
+        (
+            "xreal_dropzone_v173",
+            (
+                "src/dreamland/xreal_dropzone_ingestor.py",
+                "src/dreamland/epistemic_capsules.py",
+                "src/dreamland/fractal_cls_memory.py",
+            ),
+            lambda: dz_mod._DROPZONE_AUDIT_CACHE,
+            lambda: dz_mod.run_xreal_dropzone_v173_audit(REPO_ROOT, force_uncached=False),
+        ),
+    )
+
+    for tag, dep_rel_paths, get_cache, runner in specs:
+        h = hashlib.sha256()
+        for rel in dep_rel_paths:
+            h.update(rel.encode("utf-8"))
+            h.update(b"\x00")
+            p = REPO_ROOT / rel
+            if p.is_file():
+                h.update(p.read_bytes())
+            h.update(b"\x00")
+        slot = cache_dir / f"audit_cache_{tag}_{h.hexdigest()[:20]}.json"
+        cache_dict = get_cache()
+        if slot.is_file():
+            try:
+                items = strict_json_loads(slot.read_text(encoding="utf-8"))
+                if isinstance(items, list):
+                    for entry in items:
+                        k_raw, is_tup, val = entry
+                        key = tuple(k_raw) if is_tup else k_raw
+                        cache_dict[key] = val
+                    continue
+            except Exception:
+                pass
+        runner()
+        try:
+            payload = [
+                [list(k), True, v] if isinstance(k, tuple) else [k, False, v]
+                for k, v in cache_dict.items()
+            ]
+            tmp_slot = slot.with_suffix(f".{os.getpid()}.tmp")
+            tmp_slot.write_text(strict_json_dumps(payload), encoding="utf-8")
+            tmp_slot.replace(slot)
+        except Exception:
+            pass
 
 
 def _prewarm_prefix_prototypes(
@@ -727,7 +822,6 @@ def v71_causal_replay_bundle(
     """Session-scoped shared v7.1 causal replay, two-brain sync & Cave-Wall dock DRP/5.0 epoch."""
     import shutil
 
-    from dreamland.autonomy import FreeRunningAutonomyHarness
     from dream_mcp.json_strict import strict_json_loads
     from dream_mcp.store import InMemoryGcsStore
 
@@ -744,6 +838,8 @@ def v71_causal_replay_bundle(
             "tmp_jdir": tmp_jdir,
             "tmp_root": tmp_root,
         }
+
+    from dreamland.autonomy import FreeRunningAutonomyHarness
 
     store = InMemoryGcsStore(bucket_name="goldrater-aurora-artifacts")
     store.write_json(
@@ -826,7 +922,6 @@ def v80_universal_proof_bundle(
     import hashlib
     import shutil
 
-    from dreamland.autonomy import FreeRunningAutonomyHarness
     from dream_mcp.json_strict import strict_json_loads
     from dream_mcp.store import InMemoryGcsStore
 
@@ -843,6 +938,8 @@ def v80_universal_proof_bundle(
             "tmp_jdir": tmp_jdir,
             "tmp_root": tmp_root,
         }
+
+    from dreamland.autonomy import FreeRunningAutonomyHarness
 
     store = InMemoryGcsStore(bucket_name="goldrater-aurora-artifacts")
     s1 = hashlib.sha256(b"JRN-0431-CONJ-LIVE-NICOMACHUS-QUARTIC-COLLAPSE-TEST").hexdigest()
@@ -966,7 +1063,6 @@ def v61_v70_microkernel_chain_bundle(
     """Session-scoped shared v6.1 -> v7.0 DRP/5.0 microkernel chain bundle."""
     import shutil
 
-    from dreamland.autonomy import FreeRunningAutonomyHarness
     from dream_mcp.json_strict import strict_json_loads
     from dream_mcp.store import InMemoryGcsStore
 
@@ -979,6 +1075,8 @@ def v61_v70_microkernel_chain_bundle(
         payload = strict_json_loads((slot / "payload.json").read_text(encoding="utf-8"))
         store = _load_inmemory_store(slot / "store.json")
         return {"v61": payload["v61"], "v70": payload["v70"], "sdir": sdir, "jdir": jdir, "store": store}
+
+    from dreamland.autonomy import FreeRunningAutonomyHarness
 
     store = InMemoryGcsStore()
     v61 = FreeRunningAutonomyHarness().run_sovereign_play_v61_epoch(
@@ -1015,7 +1113,6 @@ def v81_blind_assay_bundle(
     """Session-scoped shared v8.1 frozen-kernel blind assay bundle (447-entry base, disk-cached)."""
     import shutil
 
-    from dreamland.autonomy import FreeRunningAutonomyHarness
     from dream_mcp.json_strict import strict_json_loads
     from dream_mcp.store import InMemoryGcsStore
 
@@ -1032,6 +1129,8 @@ def v81_blind_assay_bundle(
             "tmp_jdir": tmp_jdir,
             "tmp_root": tmp_root,
         }
+
+    from dreamland.autonomy import FreeRunningAutonomyHarness
 
     store = InMemoryGcsStore()
     store.write_json(
@@ -1098,7 +1197,6 @@ def v90_standalone_bundle(
     """Session-scoped shared v9.0 standalone spin-out bundle (458-entry base, disk-cached)."""
     import shutil
 
-    from dreamland.autonomy import FreeRunningAutonomyHarness
     from dream_mcp.json_strict import strict_json_loads
     from dream_mcp.store import InMemoryGcsStore
 
@@ -1115,6 +1213,8 @@ def v90_standalone_bundle(
             "tmp_jdir": tmp_jdir,
             "tmp_root": tmp_root,
         }
+
+    from dreamland.autonomy import FreeRunningAutonomyHarness
 
     store = InMemoryGcsStore()
     out = FreeRunningAutonomyHarness().run_standalone_v90_epoch(
@@ -1139,6 +1239,16 @@ def v90_standalone_bundle(
         "tmp_jdir": tmp_jdir,
         "tmp_root": tmp_root,
     }
+
+
+@pytest.fixture(scope="session")
+def readonly_xreal_dropzone_v173_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v17.3 XREAL Dropzone readiness, shot-noise, blind OOF & mutant audit."""
+    from dreamland.journals import _fast_json_clone
+    from dreamland.xreal_dropzone_ingestor import run_xreal_dropzone_v173_audit
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_xreal_dropzone_v173_audit(REPO_ROOT))
 
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:

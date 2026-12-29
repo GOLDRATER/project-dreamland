@@ -26,6 +26,7 @@ Provides:
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import math
 import os
@@ -207,8 +208,10 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "scripts/unbox_xreal_dock.sh",
+        "scripts/ingest_xreal_dropzone.sh",
     ):
         p = root / rel
         if p.is_file():
@@ -277,7 +280,20 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
             if m:
                 violations.append({"file": label, "category": cat, "detail": m.group(0)[:60]})
 
+    hw_fp_items: list[tuple[str, int, int]] = []
     root_resolved_s = str(root.resolve())
+    for path in targets:
+        rel_s = str(path.relative_to(root))
+        try:
+            st = path.stat()
+            hw_fp_items.append((rel_s, int(st.st_mtime_ns), int(st.st_size)))
+        except OSError:
+            hw_fp_items.append((rel_s, -1, -1))
+    hw_report_key = (root_resolved_s, tuple(hw_fp_items))
+    cached_hw_rep = _HW_AUDIT_RESULT_CACHE.get(hw_report_key)
+    if cached_hw_rep is not None:
+        return copy.deepcopy(cached_hw_rep)
+
     for path in targets:
         rel_s = str(path.relative_to(root))
         try:
@@ -327,13 +343,18 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
             if stat_key is not None:
                 _clean_stat_sig_record(stat_key, hw_sig)
 
-    return {
+    hw_out = {
         "ok": len(violations) == 0,
         "hw_log_pii_scrub_verified": len(violations) == 0 and len(scanned_rel) >= 1,
         "files_scanned": scanned_rel,
         "file_count": len(scanned_rel),
         "violations": violations,
     }
+    if hw_out["ok"]:
+        if len(_HW_AUDIT_RESULT_CACHE) > 32:
+            _HW_AUDIT_RESULT_CACHE.clear()
+        _HW_AUDIT_RESULT_CACHE[hw_report_key] = copy.deepcopy(hw_out)
+    return hw_out
 
 
 _PUBLIC_STRICT_CORP_RE = re.compile(
@@ -379,6 +400,8 @@ _PII_NEGATIVE_FIXTURE_FILES = frozenset({"tests/test_embodied_io.py"})
 _PUBLIC_SCRUB_DIGESTS_FILENAME = "clean_public_release_scrub_v151_r1.txt"
 _CLEAN_PUBLIC_SCRUB_DIGESTS: set[str] = set()
 _CLEAN_STAT_SIG_CACHE: dict[tuple[str, str, int, int], str] = {}
+_HW_AUDIT_RESULT_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+_PUB_AUDIT_RESULT_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 _GIT_LS_FILES_CACHE: dict[tuple[str, int, int], list[str]] = {}
 _PUBLIC_SCRUB_LOADED_DIR: str = ""
 _PHONE_SUFFIX_RE = re.compile(r"\d{3}[-.\s]\d{4}\b")
@@ -516,6 +539,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
         "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md",
         "docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md",
@@ -535,6 +559,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "hardware/stl/hw02d_tetra_4plus1_mic_spider.stl",
         "hardware/udev/51-xreal-dreamland.rules",
         "scripts/unbox_xreal_dock.sh",
+        "scripts/ingest_xreal_dropzone.sh",
         "scripts/agy_bus_dispatcher.py",
         "scripts/install_agy_dispatcher_systemd.sh",
         "scripts/setup_pubsub_bus_notifications.sh",
@@ -543,6 +568,28 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         if (root / extra).is_file() and extra not in rel_files:
             rel_files.append(extra)
     rel_files = sorted(set(rel_files))
+    pub_fp_items: list[tuple[str, int, int]] = []
+    for rel_fp in rel_files:
+        p_fp = root / rel_fp
+        try:
+            st_fp = p_fp.stat()
+            pub_fp_items.append((rel_fp, int(st_fp.st_mtime_ns), int(st_fp.st_size)))
+        except OSError:
+            pub_fp_items.append((rel_fp, -1, -1))
+    try:
+        lic_st = lic_path.stat()
+        lic_fp = (int(lic_st.st_mtime_ns), int(lic_st.st_size))
+    except OSError:
+        lic_fp = (-1, -1)
+    try:
+        rm_st = readme_path.stat()
+        rm_fp = (int(rm_st.st_mtime_ns), int(rm_st.st_size))
+    except OSError:
+        rm_fp = (-1, -1)
+    pub_report_key = (root_resolved_s, lic_fp, rm_fp, tuple(pub_fp_items))
+    cached_pub_rep = _PUB_AUDIT_RESULT_CACHE.get(pub_report_key)
+    if cached_pub_rep is not None:
+        return copy.deepcopy(cached_pub_rep)
 
     strict_corp_prefixes = (
         "LICENSE",
@@ -560,6 +607,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "scripts/install_agy_dispatcher_systemd.sh",
         "scripts/setup_pubsub_bus_notifications.sh",
         "scripts/deploy_dream_sleep_job.sh",
+        "scripts/ingest_xreal_dropzone.sh",
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
@@ -570,6 +618,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V170_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",
@@ -727,7 +776,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
             if stat_key is not None:
                 _clean_stat_sig_record(stat_key, file_sig)
 
-    return {
+    pub_out = {
         "ok": len(violations) == 0,
         "public_github_pii_and_gra_scrub_verified": len(violations) == 0 and license_ok and readme_ok and scanned_count >= 50,
         "mit_license_present": bool(license_ok),
@@ -735,6 +784,11 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "tracked_files_scanned": scanned_count,
         "violations": violations,
     }
+    if pub_out["ok"]:
+        if len(_PUB_AUDIT_RESULT_CACHE) > 32:
+            _PUB_AUDIT_RESULT_CACHE.clear()
+        _PUB_AUDIT_RESULT_CACHE[pub_report_key] = copy.deepcopy(pub_out)
+    return pub_out
 
 
 # ==============================================================================

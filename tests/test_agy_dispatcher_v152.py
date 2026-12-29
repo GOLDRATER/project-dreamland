@@ -41,7 +41,6 @@ from dreamland.agy_dispatcher import (
     select_next_eligible_work_order,
     verify_systemd_installer_on_disk,
 )
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.cli import main as cli_main
 from dreamland.dream_bus import DREAM_WORK_ORDERS_PREFIX, DreamWorkOrderBus
 
@@ -63,7 +62,7 @@ def _v152_shared_runtime():
 
 
 def test_v152_version_ten_tools_bucket_default_and_gemini_budget(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
@@ -414,7 +413,7 @@ def test_v152_bus_get_list_status_and_console_sse_surface_live_heartbeat(_v152_s
 
     # /health, /console, /console/events?once=true, and dream(mode="AGY_DISPATCHER")
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.1"
+    assert hd["version"] == "17.3.0"
     assert hd["dispatcher_v152_ready"] is True
     assert hd["systemd_installer_syntax_verified"] is True
     assert hd["bus_status_surfaces_live_heartbeat"] is True
@@ -574,6 +573,8 @@ def test_deep_v152_isolated_consolidation_epoch_and_13_predicates(tmp_path: Path
     sdir = tmp_path / "sidecars"
     shutil.copytree(REPO_ROOT / "docs/dreamland/journals", jdir)
     shutil.copytree(REPO_ROOT / "docs/dreamland/sidecars", sdir)
+
+    from dreamland.autonomy import FreeRunningAutonomyHarness
 
     out = FreeRunningAutonomyHarness.run_dispatcher_v152_epoch(
         journals_dir=jdir,

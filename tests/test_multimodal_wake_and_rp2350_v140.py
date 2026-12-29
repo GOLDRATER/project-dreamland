@@ -21,7 +21,6 @@ from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
 from dreamland.acoustic_3d_simplex import verify_rp2350_pio_pdm_firmware
 from dreamland.ast_mdl import ConceptLibrary
 from dreamland.at_dream import AtDreamSovereignEngine, HippocampusMemoryItem, QRSVDHippocampusOverlay
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.bus_relay import build_repo_api_manifest
 from dreamland.cognitive_microkernel import FederatedCognitiveMicrokernel, TaintLevel
 from dreamland.daemon import IncubationDaemon
@@ -309,7 +308,7 @@ def test_v140_dream_edge_wake_daemon_mcp_mode() -> None:
 
 
 def test_v140_health_console_and_sse_expose_multimodal_and_rp2350() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     store = DreamScopedStore(InMemoryGcsStore())
     app = create_dream_app(
@@ -318,7 +317,7 @@ def test_v140_health_console_and_sse_expose_multimodal_and_rp2350() -> None:
     )
     client = TestClient(app)
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.1"
+    assert hd["version"] == "17.3.0"
     assert hd["multimodal_v140_ready"] is True
     assert hd["rp2350_pio_pdm_firmware_verified"] is True
     assert hd["small_sample_24row_pareto_verified"] is True
@@ -357,6 +356,8 @@ def _v140_epoch_bundle(tmp_path_factory: pytest.TempPathFactory) -> tuple[dict[s
     dst_docs = tmp_path_factory.mktemp("v140_epoch") / "dreamland"
     shutil.copytree(REPO_ROOT / "docs/dreamland", dst_docs)
     _write_journal_prefix(dst_docs / "journals", 531)
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     mem_store = DreamScopedStore(InMemoryGcsStore())
     res = FreeRunningAutonomyHarness.run_multimodal_v140_epoch(
         journals_dir=dst_docs / "journals",

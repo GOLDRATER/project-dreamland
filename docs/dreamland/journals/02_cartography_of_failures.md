@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `171` · **Merkle Head:** `252473ac5b138224`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `172` · **Merkle Head:** `9974d3108faad4ea`
 
 ---
 
@@ -1920,5 +1920,16 @@ Logged v17.2.0 Nocturnal Odyssey epistemic scar `RES-V172-DEEP-LATENT-OVERFIT-AN
 - **Metadata:** `{"edge_mutant_kill_ratio":1.0,"fenced_cas_and_taint_attacks_blocked":true,"nan_barrier_quarantined":true,"net_retained_heap_bytes_10k":0,"plateau_shift_wakes_emitted":1,"scar_id":"SCAR-EDGE-SABOTEUR-V1721","unmined_tombstones":0,"wo_id":"WO-DRM-023-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX-V1721","year2255_clock_poison_defeated":true,"zero_iqr_quantized_crashes":0}`
 
 Logged v17.2.1 edge-wake & Cloud Run resilience scar `SCAR-EDGE-SABOTEUR-V1721`: (1) Zero-IQR 12-bit quantized resting ADC streams crashed naive IQR denominators; hardened via ISO GUM Type-B quadrature floor `s_eff = sqrt((0.7413 * IQR)^2 + u_sys^2) >= u_sys > 0` (`zero_iqr_quantized_crashes=0`, `adc_false_wakes=0`). (2) Single-frame year-2255 forward clock poison evicted active 30s causal rings; defeated via default Two-Frame Temporal Corroboration (`> 4 * horizon_ns`) across all 4 DreamStem channels while allowing 2-frame corroborated multi-hour gaps. (3) Sustained 250-tick plateau storms flooded edge POSTs and heap growth; bounded via pre-allocated `64x193` `array('q')` circular log-histogram slab (`net_retained_heap_bytes_10k=0 B`), pre-quantile `NaN`/`Inf` quarantine, Huber `c_hub=3.5`, and `Order2TelescopingVilleGate` post-wake reset/cooldown (`plateau_shift_wakes_emitted=1`), verified by `6/6` single-point mutants killed (`ratio=1.0`). (4) Cloud Run `/app` Volume II ledger resolution and wall-clock digest drift closed via bundled `chronicles_ledger.jsonl` (`vol2_entries_scanned=170`) and Merkle-anchored read-only `NOCTURNAL_ODYSSEY_AUDIT` / `MORNING_POSTCARD` digests.
+
+---
+
+### `JRN-0616` — SCAR-XREAL-UNRECTIFIED-VERGENCE-MIRAGE-V173 — Naive Zero-Offset Disparity Mirage, Peak-Locking Bias & Synthetic Render Spoof Guard
+
+- **Cycle:** `CYCLE-V17.3.0-XREAL-DROPZONE-PHOTON-INGEST-AND-BLIND-OOF` | **Volume:** `VOL-II_FAILURES` | **Seq:** `616`
+- **Valid Time:** `2026-12-29T20:08:26Z` | **Tx Time:** `2026-12-29T20:08:26Z`
+- **Merkle Link:** `252473ac5b13` → `42e391e00e9e`
+- **Metadata:** `{"blind_oof_holdout_calibration_verified":true,"compensated_max_abs_err_mm":0.648,"dropzone_mutant_kill_ratio":1.0,"mirage_max_abs_err_mm":184.768,"scar_id":"SCAR-XREAL-UNRECTIFIED-VERGENCE-MIRAGE-V173","synthetic_render_graduation_blocked":true,"unmined_tombstones":0,"unrectified_zero_offset_mirage_refuted":true,"wo_id":"WO-DRM-024-XREAL-DROPZONE-PHOTON-INGEST-V173","z3_dropzone_sabotage_traps_caught":7}`
+
+Logged v17.3.0 XREAL Beam Pro Wi-Fi Dropzone epistemic scar `SCAR-XREAL-UNRECTIFIED-VERGENCE-MIRAGE-V173`: (1) Fitting a naive zero-offset disparity law `Z = f * b / d_raw` strictly on Stops 1–2 (`700/950 mm`) absorbs static principal-point vergence `d_inf` into an inflated focal length and fails on held-out Stops 3–4 (`1350/1796 mm`, `mirage_max_abs_err_mm=184.768`). Refuted in favor of the 2-parameter vergence-compensated law `Z = f * b / (d_raw - d_inf)` (`compensated_max_abs_err_mm=0.648`, `clock_skew_residual_ms=0.01064 <= 0.05 ms`). (2) Discrete 3-point parabolic ZNCC peak-locking on sharp checkerboard edges biased sub-pixel disparity toward integer pixels; eliminated via Gaussian-smoothed Gauss-Newton / Lucas-Kanade bilinear refinement anchored at the ZNCC peak. (3) Blocked synthetic zero-shot-noise renders, homoscedastic noise, duplicated/shifted mono spoofs, and EIS-cropped streams at `TaintLevel=3` (`7/7` Z3 traps, `6/6` AST mutants killed, `ratio=1.0`, `CONJ-AUTO-116` strictly unminted until live physical-photon-attested capture).
 
 ---

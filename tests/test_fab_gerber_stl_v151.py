@@ -23,10 +23,6 @@ from dream_mcp.auth import AuthSettings
 from dream_mcp.server import DREAM_TOOL_NAMES, DreamMcpService, create_dream_app
 from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
 from dreamland.ast_mdl import ConceptLibrary
-from dreamland.autonomy import (
-    FreeRunningAutonomyHarness,
-    render_notebook_v9_to_v151_omnibus_markdown,
-)
 from dreamland.bitemporal_ledger import BiTemporalChronosLedger
 from dreamland.cli import main as cli_main
 from dreamland.embodied_io import (
@@ -73,7 +69,7 @@ def _v151_shared_runtime():
 
 
 def test_v151_version_ten_tools_and_gemini_budget() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
@@ -274,7 +270,7 @@ def test_v151_mcp_fab_drc_mode_health_console_and_hermetic_tmp_cwd(
     assert r_dock["gerber_zip_drc_and_creepage_verified"] is True
 
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.1"
+    assert hd["version"] == "17.3.0"
     assert hd["fab_v151_ready"] is True
     assert hd["gerber_zip_drc_and_creepage_verified"] is True
     assert hd["stl_meshes_watertight_manifold_verified"] is True
@@ -388,6 +384,8 @@ def test_deep_v151_z3_rational_polyhedral_divergence_and_kelvin_4wire_identities
 
 @pytest.mark.deep
 def test_deep_v151_notebook_v9_to_v151_omnibus_renderer_and_scrub(tmp_path: Path) -> None:
+    from dreamland.autonomy import render_notebook_v9_to_v151_omnibus_markdown
+
     out_md = tmp_path / "NOTEBOOK_V9_TO_V151_OMNIBUS.md"
     rep = render_notebook_v9_to_v151_omnibus_markdown(
         REPO_ROOT / "docs/dreamland/journals",
@@ -439,6 +437,8 @@ def test_deep_v151_fab_epoch_isolated_14_predicates_and_closed_spark_prune(tmp_p
         "horizon_plans": [],
         "drained_entry_shas": [],
     }
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     res = FreeRunningAutonomyHarness.run_fab_v151_epoch(
         journals_dir=jdir,
         sidecars_dir=sdir,

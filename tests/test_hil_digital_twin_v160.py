@@ -18,7 +18,6 @@ from dream_mcp import VERSION
 from dream_mcp.auth import AuthSettings
 from dream_mcp.server import DREAM_TOOL_NAMES, DreamMcpService, create_dream_app
 from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.cli import main as cli_main
 from dreamland.embodied_io import (
     audit_hw_docs_pii_and_firewall,
@@ -54,7 +53,7 @@ def _v160_shared_runtime():
 
 
 def test_v160_version_and_10_sorted_tools() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -177,7 +176,7 @@ def test_dream_mcp_hil_digital_twin_status_mode_and_cli_help(_v160_shared_runtim
 def test_server_health_and_console_expose_hil_v160_telemetry(_v160_shared_runtime) -> None:
     _store, _svc, client = _v160_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.1"
+    assert hd["version"] == "17.3.0"
     assert hd["tool_count"] == 10
     assert hd["hil_v160_ready"] is True
     assert hd["anti_runaway_circuit_breaker_verified"] is True
@@ -282,6 +281,8 @@ def test_deep_isolated_run_hil_v160_epoch_passes_all_15_predicates(tmp_path: Pat
         "overlay_memories": [],
         "drained_entry_shas": [],
     }
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     out = FreeRunningAutonomyHarness.run_hil_v160_epoch(
         journals_dir=jdir,
         sidecars_dir=sdir,

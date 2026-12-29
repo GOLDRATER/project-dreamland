@@ -1901,10 +1901,13 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_xreal.add_argument(
         "--action",
-        choices=("audit", "probe", "selftest"),
+        choices=("audit", "probe", "selftest", "dropzone-audit", "ingest-dropzone"),
         default="selftest",
-        help="Docking action: audit (3-profile check), probe (USB/ADB check), or selftest (full ray-trace ZNCC->Pareto->Z3)",
+        help="Docking action: audit, probe, selftest, dropzone-audit, or ingest-dropzone",
     )
+    p_xreal.add_argument("--ingest-dropzone", type=str, default=None, help="Local path or gs:// URI to ingest via dropzone gate")
+    p_xreal.add_argument("--capsule-out", type=str, default=None, help="Optional output directory for OCI v1.1 + BLAKE3 capsule")
+    p_xreal.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_xreal.add_argument("--profile", type=str, default=None, help="Optional XREAL bundle profile ID")
     p_xreal.add_argument("--seed", type=int, default=20261500)
     p_xreal.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
@@ -3450,11 +3453,19 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             "audit": "AUDIT_BUNDLE_PROFILES",
             "probe": "PROBE_ADB_USB",
             "selftest": "SYNTHETIC_STEREO_CALIBRATION",
+            "dropzone-audit": "DROPZONE_READINESS_AUDIT",
+            "ingest-dropzone": "INGEST_DROPZONE",
         }
+        chosen_action = str(args.action)
+        if args.ingest_dropzone and chosen_action == "selftest":
+            chosen_action = "ingest-dropzone"
         res_xreal = XRealAuraDock().dispatch(
-            action=act_map[str(args.action)],
+            action=act_map[chosen_action],
             profile=args.profile,
             seed=int(args.seed),
+            dropzone_path=args.ingest_dropzone,
+            out_capsule_dir=args.capsule_out,
+            repo_root=args.repo_root,
         )
         rendered = json.dumps(res_xreal, indent=2, sort_keys=True, allow_nan=False) + "\n"
         if args.out:
@@ -3474,6 +3485,18 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 print(
                     f"  ZNCC subpixel RMSE={zt['subpixel_disparity_rmse_px']:.4f}px (int={zt['integer_disparity_rmse_px']:.4f}px) "
                     f"| Pareto={pc['discovered_equation']!r} | Z3={pc['z3_triangulation_status']}"
+                )
+            elif "oof_calibration_summary" in res_xreal:
+                oof = res_xreal["oof_calibration_summary"]
+                print(
+                    f"  Dropzone v17.3 | ok={res_xreal.get('ok')} | traps={res_xreal.get('z3_dropzone_sabotage_traps_caught')} "
+                    f"| mutant_kill={res_xreal.get('dropzone_mutant_kill_ratio')} "
+                    f"| mirage_err_mm={oof.get('mirage_max_abs_err_mm')} -> comp_err_mm={oof.get('compensated_max_abs_err_mm')}"
+                )
+            elif "provenance_status" in res_xreal:
+                print(
+                    f"  Dropzone ingest | ok={res_xreal.get('ok')} | provenance={res_xreal.get('provenance_status')} "
+                    f"| conj116_unminted={res_xreal.get('conj_auto_116_reserved_unminted')}"
                 )
             print("=" * 96)
         return 0

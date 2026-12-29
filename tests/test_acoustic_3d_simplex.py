@@ -20,7 +20,6 @@ from dreamland.acoustic_3d_simplex import (
     verify_openscad_tetra_spider,
 )
 from dreamland.ast_mdl import ConceptLibrary
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.bitemporal_ledger import BiTemporalChronosLedger
 from dreamland.cognitive_microkernel import FederatedCognitiveMicrokernel, TaintLevel
 from dreamland.dream_bus import (
@@ -299,7 +298,7 @@ def test_dream_bus_accepts_compact_completion_receipt() -> None:
 
 
 def test_version_112_and_readme_geometry() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     readme = (REPO_ROOT / "hardware/hw02d_tetra_acoustic_array/README.md").read_text(encoding="utf-8")
     assert "28.284" in readme
     assert "80.0 mm" in readme
@@ -362,6 +361,8 @@ def test_isolated_acoustic_3d_v112_consolidation_epoch(tmp_path: Path) -> None:
     dst_docs = tmp_path / "dreamland"
     shutil.copytree(src_docs, dst_docs)
     sdir = dst_docs / "sidecars"
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     res = FreeRunningAutonomyHarness.run_acoustic_3d_v112_epoch(
         journals_dir=dst_docs / "journals",
         sidecars_dir=sdir,

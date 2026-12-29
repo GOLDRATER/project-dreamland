@@ -181,16 +181,177 @@ def _b3_parent_cv(left_cv: Sequence[int], right_cv: Sequence[int]) -> list[int]:
     return _b3_compress(_B3_IV, words, 0, 64, _B3_PARENT)[:8]
 
 
-def _pure_python_blake3_256(data: bytes) -> str:
+def _numpy_blake3_chunk_cvs(data: bytes) -> list[list[int]] | None:
+    """Compute BLAKE3 chunk chaining values in parallel via NumPy uint32 SIMD-style math."""
+    try:
+        import numpy as np  # type: ignore[import-not-found]
+    except Exception:
+        return None
+    n_full_chunks = (len(data) - 1) // 1024
+    if n_full_chunks < 4:
+        return None
+    buf = np.frombuffer(data, dtype="<u4", count=n_full_chunks * 256).reshape(n_full_chunks, 16, 16)
+    mask32 = np.uint32(0xFFFFFFFF)
+    iv = np.array(_B3_IV, dtype=np.uint32)
+    cv = np.broadcast_to(iv, (n_full_chunks, 8)).copy()
+    ctr_lo = np.arange(n_full_chunks, dtype=np.uint32)
+    ctr_hi = np.zeros(n_full_chunks, dtype=np.uint32)
+    blk_len = np.full(n_full_chunks, 64, dtype=np.uint32)
+
+    def _rotr(x: Any, n: int) -> Any:
+        return ((x >> np.uint32(n)) | (x << np.uint32(32 - n))) & mask32
+
+    perm = list(_B3_MSG_PERM)
+    with np.errstate(over="ignore"):
+        for blk_i in range(16):
+            flags = _B3_CHUNK_START if blk_i == 0 else (_B3_CHUNK_END if blk_i == 15 else 0)
+            fl_arr = np.full(n_full_chunks, flags, dtype=np.uint32)
+            s = [
+                cv[:, 0].copy(), cv[:, 1].copy(), cv[:, 2].copy(), cv[:, 3].copy(),
+                cv[:, 4].copy(), cv[:, 5].copy(), cv[:, 6].copy(), cv[:, 7].copy(),
+                np.full(n_full_chunks, _B3_IV[0], dtype=np.uint32),
+                np.full(n_full_chunks, _B3_IV[1], dtype=np.uint32),
+                np.full(n_full_chunks, _B3_IV[2], dtype=np.uint32),
+                np.full(n_full_chunks, _B3_IV[3], dtype=np.uint32),
+                ctr_lo.copy(), ctr_hi.copy(), blk_len.copy(), fl_arr,
+            ]
+            m = [buf[:, blk_i, j] for j in range(16)]
+            for r in range(7):
+                for a, b, c, d, mx, my in (
+                    (0, 4, 8, 12, m[0], m[1]),
+                    (1, 5, 9, 13, m[2], m[3]),
+                    (2, 6, 10, 14, m[4], m[5]),
+                    (3, 7, 11, 15, m[6], m[7]),
+                    (0, 5, 10, 15, m[8], m[9]),
+                    (1, 6, 11, 12, m[10], m[11]),
+                    (2, 7, 8, 13, m[12], m[13]),
+                    (3, 4, 9, 14, m[14], m[15]),
+                ):
+                    sa = s[a] + s[b] + mx
+                    sd = _rotr(s[d] ^ sa, 16)
+                    sc = s[c] + sd
+                    sb = _rotr(s[b] ^ sc, 12)
+                    sa = sa + sb + my
+                    sd = _rotr(sd ^ sa, 8)
+                    sc = sc + sd
+                    sb = _rotr(sb ^ sc, 7)
+                    s[a], s[b], s[c], s[d] = sa, sb, sc, sd
+                if r < 6:
+                    m = [m[idx] for idx in perm]
+            for j in range(8):
+                cv[:, j] = s[j] ^ s[j + 8]
+    return cv.tolist()
+
+
+def _numpy_blake3_reduce_parent_cvs(cvs_list: list[list[int]]) -> tuple[list[int], list[int]] | None:
+    """Reduce K >= 2 BLAKE3 chunk chaining values down to the top-two parent CVs via NumPy uint32 math."""
+    try:
+        import numpy as np  # type: ignore[import-not-found]
+    except Exception:
+        return None
+    if len(cvs_list) < 2:
+        return None
+    cvs = np.asarray(cvs_list, dtype=np.uint32)
+    mask32 = np.uint32(0xFFFFFFFF)
+    perm = list(_B3_MSG_PERM)
+
+    def _rotr(x: Any, n: int) -> Any:
+        return ((x >> np.uint32(n)) | (x << np.uint32(32 - n))) & mask32
+
+    with np.errstate(over="ignore"):
+        while cvs.shape[0] > 2:
+            n_pairs = cvs.shape[0] // 2
+            left = cvs[0 : 2 * n_pairs : 2]
+            right = cvs[1 : 2 * n_pairs : 2]
+            s = [
+                np.full(n_pairs, _B3_IV[0], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[1], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[2], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[3], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[4], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[5], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[6], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[7], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[0], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[1], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[2], dtype=np.uint32),
+                np.full(n_pairs, _B3_IV[3], dtype=np.uint32),
+                np.zeros(n_pairs, dtype=np.uint32),
+                np.zeros(n_pairs, dtype=np.uint32),
+                np.full(n_pairs, 64, dtype=np.uint32),
+                np.full(n_pairs, _B3_PARENT, dtype=np.uint32),
+            ]
+            m = [left[:, j] for j in range(8)] + [right[:, j] for j in range(8)]
+            for r in range(7):
+                for a, b, c, d, mx, my in (
+                    (0, 4, 8, 12, m[0], m[1]),
+                    (1, 5, 9, 13, m[2], m[3]),
+                    (2, 6, 10, 14, m[4], m[5]),
+                    (3, 7, 11, 15, m[6], m[7]),
+                    (0, 5, 10, 15, m[8], m[9]),
+                    (1, 6, 11, 12, m[10], m[11]),
+                    (2, 7, 8, 13, m[12], m[13]),
+                    (3, 4, 9, 14, m[14], m[15]),
+                ):
+                    sa = s[a] + s[b] + mx
+                    sd = _rotr(s[d] ^ sa, 16)
+                    sc = s[c] + sd
+                    sb = _rotr(s[b] ^ sc, 12)
+                    sa = sa + sb + my
+                    sd = _rotr(sd ^ sa, 8)
+                    sc = sc + sd
+                    sb = _rotr(sb ^ sc, 7)
+                    s[a], s[b], s[c], s[d] = sa, sb, sc, sd
+                if r < 6:
+                    m = [m[idx] for idx in perm]
+            parents = np.empty((n_pairs, 8), dtype=np.uint32)
+            for j in range(8):
+                parents[:, j] = s[j] ^ s[j + 8]
+            if cvs.shape[0] & 1:
+                cvs = np.concatenate([parents, cvs[-1:]], axis=0)
+            else:
+                cvs = parents
+    return cvs[0].tolist(), cvs[1].tolist()
+
+
+def _pure_python_blake3_256(data: bytes, *, use_numpy: bool = True) -> str:
     if len(data) <= 1024:
         cv, bw, ctr, blen, flags = _b3_chunk_output(data, 0)
         root_words = _b3_compress(cv, bw, ctr, blen, flags | _B3_ROOT)[:8]
         return struct.pack("<8I", *root_words).hex()
 
-    cv_stack: list[list[int]] = []
+    total = len(data)
+    vec_cvs = _numpy_blake3_chunk_cvs(data) if (use_numpy and total > 4096) else None
+    if vec_cvs is not None:
+        chunk_counter = len(vec_cvs)
+        last_chunk = data[chunk_counter * 1024 :]
+        cv, bw, ctr, blen, flags = _b3_chunk_output(last_chunk, chunk_counter)
+        last_cv = _b3_compress(cv, bw, ctr, blen, flags)[:8]
+        all_cvs = vec_cvs + [last_cv]
+        reduced = _numpy_blake3_reduce_parent_cvs(all_cvs)
+        if reduced is not None:
+            left_root, cur_cv = reduced
+            root_words = _b3_compress(_B3_IV, tuple(left_root) + tuple(cur_cv), 0, 64, _B3_PARENT | _B3_ROOT)[:8]
+            return struct.pack("<8I", *root_words).hex()
+        cv_stack: list[list[int]] = []
+        cc = 0
+        for new_cv in vec_cvs:
+            cc += 1
+            total_chunks = cc
+            while (total_chunks & 1) == 0:
+                new_cv = _b3_parent_cv(cv_stack.pop(), new_cv)
+                total_chunks >>= 1
+            cv_stack.append(new_cv)
+        cur_cv = last_cv
+        while len(cv_stack) > 1:
+            cur_cv = _b3_parent_cv(cv_stack.pop(), cur_cv)
+        left_root = cv_stack.pop()
+        root_words = _b3_compress(_B3_IV, tuple(left_root) + tuple(cur_cv), 0, 64, _B3_PARENT | _B3_ROOT)[:8]
+        return struct.pack("<8I", *root_words).hex()
+
+    cv_stack = []
     chunk_counter = 0
     offset = 0
-    total = len(data)
     while total - offset > 1024:
         chunk = data[offset : offset + 1024]
         cv, bw, ctr, blen, flags = _b3_chunk_output(chunk, chunk_counter)

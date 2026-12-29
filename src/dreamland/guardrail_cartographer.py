@@ -185,10 +185,18 @@ def _solve_g7_integer_caps_z3() -> dict[str, Any]:
     }
 
 
+_GUARDRAIL_MAP_CACHE: dict[str, dict[str, Any]] = {}
+
+
 class GuardrailBoundaryCartographer:
     """Maps the exact critical cliff-edges dG of all 7 constitutional guardrails (0 breaches)."""
 
     def map_all_seven_guardrails(self) -> dict[str, Any]:
+        from dreamland.journals import _fast_json_clone
+
+        cached_map = _GUARDRAIL_MAP_CACHE.get("default")
+        if cached_map is not None:
+            return _fast_json_clone(cached_map)
         # G1: ASME B89.7.3.1 GUM |y - tau| / U_95 == 1.0 & P(flip) == 0.05
         u_c = 1.668e-3  # Rig 1 XREAL Z=1.8m combined std uncertainty (m)
         k_95 = 1.96
@@ -323,6 +331,7 @@ class GuardrailBoundaryCartographer:
         }
         assert_no_nan_or_inf(out)
         scrub_payload(out)
+        _GUARDRAIL_MAP_CACHE["default"] = _fast_json_clone(out)
         return out
 
 

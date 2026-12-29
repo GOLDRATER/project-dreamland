@@ -10,7 +10,6 @@ from pathlib import Path
 import pytest
 
 from dreamland.ast_mdl import ConceptLibrary
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.bitemporal_ledger import BiTemporalChronosLedger
 from dreamland.cognitive_microkernel import FederatedCognitiveMicrokernel, TaintLevel
 from dreamland.embodied_io import (
@@ -205,7 +204,7 @@ def test_uno_r4_firmware_and_hw03_cad_netlist_present() -> None:
 
 
 def test_version_and_hw_campaign_deadlines() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     hw_log = (REPO_ROOT / "docs/dreamland/HARDWARE_ALLOCATION_LOG.md").read_text(encoding="utf-8")
     assert "HW-LOG-001" in hw_log
     assert "January 10, 2027" in hw_log
@@ -339,6 +338,8 @@ def test_isolated_embodied_hil_v111_consolidation_epoch(tmp_path: Path) -> None:
     dst_docs = tmp_path / "dreamland"
     shutil.copytree(src_docs, dst_docs)
     sdir = dst_docs / "sidecars"
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     res = FreeRunningAutonomyHarness.run_embodied_hil_v111_epoch(
         journals_dir=dst_docs / "journals",
         sidecars_dir=sdir,

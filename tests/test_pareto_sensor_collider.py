@@ -19,7 +19,6 @@ from dreamland.at_dream import (
     AtDreamSovereignEngine,
     AtomicOverlayStore,
 )
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.cognitive_microkernel import TaintLevel
 from dreamland.daemon import IncubationDaemon
 from dreamland.open_collider import CompositionalMCTSDiscoverer
@@ -47,7 +46,7 @@ OWNER_PASSCODE = "dreamland-test-passcode-v12"
 
 
 def test_version_120_and_tool_count() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -218,7 +217,7 @@ def test_healthz_and_console_expose_pareto_and_hot_reload_fields() -> None:
     hz = client.get("/healthz")
     assert hz.status_code == 200
     hd = hz.json()
-    assert hd["version"] == "17.2.1"
+    assert hd["version"] == "17.3.0"
     assert hd["pareto_collider_ready"] is True
     assert "total_theorems_indexed" in hd
     assert "capsule_generation" in hd
@@ -350,6 +349,8 @@ def test_deep_pareto_centennial_v120_epoch_isolated(tmp_path: Path) -> None:
     shutil.copytree(REPO_ROOT / "docs/dreamland", dst_docs)
     _write_journal_prefix(dst_docs / "journals", 509)
     mem_store = DreamScopedStore(InMemoryGcsStore())
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     res = FreeRunningAutonomyHarness.run_pareto_centennial_v120_epoch(
         journals_dir=dst_docs / "journals",
         sidecars_dir=dst_docs / "sidecars",

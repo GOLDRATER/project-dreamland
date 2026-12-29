@@ -22,7 +22,6 @@ from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_dumps
 from dream_mcp.server import DREAM_TOOL_NAMES, DreamMcpService, create_dream_app
 from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
 from dreamland.at_dream import AtDreamSovereignEngine
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.bus_relay import build_repo_api_manifest
 from dreamland.cli import main as cli_main
 from dreamland.cognitive_microkernel import FederatedCognitiveMicrokernel, TaintLevel
@@ -143,7 +142,7 @@ def _v150_shared_runtime() -> tuple[DreamScopedStore, AtDreamSovereignEngine, Te
 
 
 def test_v150_version_ten_tools_gemini_budget_and_zero_gra_coupling() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
@@ -428,7 +427,7 @@ def test_v150_health_console_and_sse_expose_xreal_readiness_and_sunday_gate(
 ) -> None:
     _, _, client = _v150_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "17.2.1"
+    assert hd["version"] == "17.3.0"
     assert hd["tool_count"] == 10
     assert hd["daydream_xreal_v150_ready"] is True
     assert hd["xreal_3profile_dock_verified"] is True
@@ -814,6 +813,8 @@ def _v150_epoch_bundle(tmp_path_factory: pytest.TempPathFactory) -> tuple[dict[s
     shutil.copytree(REPO_ROOT / "docs/dreamland", dst_docs)
     _write_journal_prefix(dst_docs / "journals", 542)
     mem_store = DreamScopedStore(InMemoryGcsStore())
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     res = FreeRunningAutonomyHarness.run_daydream_xreal_v150_epoch(
         journals_dir=dst_docs / "journals",
         sidecars_dir=dst_docs / "sidecars",
@@ -1042,6 +1043,8 @@ def test_deep_v1501_hotfix_consolidation_epoch_14_predicates(tmp_path: Path) -> 
         "overlay_memories": [],
         "drained_entry_shas": [],
     }
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     res = FreeRunningAutonomyHarness.run_hotfix_v1501_epoch(
         journals_dir=dst_docs / "journals",
         sidecars_dir=dst_docs / "sidecars",

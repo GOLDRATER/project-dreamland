@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 from dream_mcp import DREAM_RESOURCE_NAME, DREAM_SERVICE_NAME, DREAM_SUPPORTED_SCOPES, VERSION
 from dream_mcp.server import DREAM_TOOL_NAMES, DreamScopedStore, create_dream_app
 from dreamland.at_dream import AtDreamSovereignEngine, AtomicOverlayStore
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.bus_relay import (
     MAX_DRP50_INLINE_BYTES,
     ProgressHeartbeatWriter,
@@ -508,7 +507,7 @@ def test_http_oauth_dream_cognitive_microkernel_and_scoped_store() -> None:
         auth_settings=AuthSettings(master_key=MASTER_KEY, owner_passcode=OWNER_PASSCODE),
     )
     client = TestClient(dream_app)
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert DREAM_TOOL_NAMES[3] == "dream_cognitive_microkernel"

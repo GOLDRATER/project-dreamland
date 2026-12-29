@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "17.2.1"
-description = "Project Dreamland v17.2.1 — Autonomous Sovereign Cognitive Engine, Saboteur-Hardened Edge-Wake Daemon & Idempotent Cloud Run Cortex, Nocturnal Odyssey (JAX Deep-Latent Koopman/Hamiltonian -> Z3 Distiller, Fermionic DPP-MCTS Null-Space Collider & Live Scar Hyperplane Broadcast, 7-Guardrail Phase-Boundary Cartography, Order-2 Telescoping Ville DreamStem, Second-Order Meta-Scar Collider), BigQuery Public Scientific Datasets Taint-3 Observatory, OCI v1.1 + Iroh BLAKE3 Epistemic Capsules, Zero-Server Browser WebGPU Observatory, DeepMind MuJoCo XLA (MJX + JAX) CAD Digital Twin, Outbound Cloud Pub/Sub & L4 Sleep Jobs, Fractal CLS Memory Pyramid (M0..M3), PMEL ISO GUM & Z3 Interlock, Quartermaster v1.1 & Scale-to-Zero @Dream MCP Cortex"
+version = "17.3.0"
+description = "Project Dreamland v17.3.0 — Autonomous Sovereign Cognitive Engine, XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest & Blind OOF Vergence Calibration, Saboteur-Hardened Edge-Wake Daemon & Idempotent Cloud Run Cortex, Nocturnal Odyssey, BigQuery Public Scientific Datasets Taint-3 Observatory, OCI v1.1 + Iroh BLAKE3 Epistemic Capsules, Zero-Server Browser WebGPU Observatory, DeepMind MuJoCo XLA (MJX + JAX) CAD Digital Twin, Outbound Cloud Pub/Sub & L4 Sleep Jobs, Fractal CLS Memory Pyramid (M0..M3), PMEL ISO GUM & Z3 Interlock, Quartermaster v1.1 & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0,<1.0.0",

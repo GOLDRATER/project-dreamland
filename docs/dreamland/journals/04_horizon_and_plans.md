@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `229` · **Merkle Head:** `252473ac5b138224`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `230` · **Merkle Head:** `9974d3108faad4ea`
 
 ---
 
@@ -2522,5 +2522,16 @@ Completed Nocturnal Odyssey (`$0.00` `cpu-free` batch): Act I lazy JAX/NumPy Koo
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"conj_auto_116_reserved_unminted":true,"edge_mutant_kill_ratio":1.0,"enr_zero_leakage_verified":true,"fenced_cas_and_taint_attacks_blocked":true,"human_fiduciary_signoff_required":true,"nan_barrier_quarantined":true,"net_retained_heap_bytes_10k":0,"plan_id":"PLAN-83_SABOTEUR_EDGE_WAKE_HARDENING_AND_IDEMPOTENT_CORTEX_V1721","plan_status":"PROPOSED","plateau_shift_wakes_emitted":1,"readonly_audit_digest_idempotent":true,"status":"PROPOSED","total_theorems_indexed":118,"vol2_entries_scanned":170,"wo_id":"WO-DRM-023-EDGE-WAKE-HARDENING-AND-IDEMPOTENT-CORTEX-V1721","year2255_clock_poison_defeated":true,"zero_iqr_quantized_crashes":0}`
 
 Hardened `PreTriggerCausalRingBuffer`, `SurpriseGatedEdgeWakeDaemon`, `HardenedEdgeQuantileVilleDetector`, `FencedEdgeWakeSink`, and Cloud Run audit seams (`v17.2.1`, `$0.00` spend, zero new synthetic theorems): `64x193` `array('q')` circular log-histogram slab (`0 B` 10k retained heap), ISO `GUM` Type-B quadrature floor, default Two-Frame Temporal Corroboration defeating year-2255 clock poison across all 4 DreamStem channels, `TaintLevel=3` + Kleppmann fencing + atomic CAS + 16-slot offline commutative-monoid merge ring, `6/6` single-point mutant kill (`1.0`), bundled `/app` `chronicles_ledger.jsonl` (`vol2_entries_scanned > 0`), Merkle-anchored idempotent read-only `NOCTURNAL_ODYSSEY_AUDIT` & `MORNING_POSTCARD` digests, aligned `synthetic_physics_churn_frozen == False`, and refreshed `workstation_status.git_head_sha`. Keeps `PLAN-59` in `QUARANTINED_EMPIRICAL`, `CONJ-AUTO-116` strictly unminted, and `MOP_01..89` frozen.
+
+---
+
+### `JRN-0617` — PROPOSED — PLAN-84: XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest, Blind OOF Vergence Calibration & Sub-12.8s Pytest Headroom
+
+- **Cycle:** `CYCLE-V17.3.0-XREAL-DROPZONE-PHOTON-INGEST-AND-BLIND-OOF` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `617`
+- **Valid Time:** `2026-12-29T20:08:26Z` | **Tx Time:** `2026-12-29T20:08:26Z`
+- **Merkle Link:** `42e391e00e9e` → `a41fcf2f530b`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"blind_oof_holdout_calibration_verified":true,"conj_auto_116_reserved_unminted":true,"dropzone_mutant_kill_ratio":1.0,"enr_zero_leakage_verified":true,"exif_gps_pii_scrub_verified":true,"fractal_cls_frozen_flag_aligned":true,"human_fiduciary_signoff_required":true,"physical_xreal_usb_attached":false,"plan_id":"PLAN-84_XREAL_DROPZONE_PHOTON_INGEST_AND_PYTEST_HEADROOM_V173","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","synthetic_render_graduation_blocked":true,"total_theorems_indexed":118,"unrectified_zero_offset_mirage_refuted":true,"wave2_renumbered_wo_ids":["WO-DRM-025-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180","WO-DRM-026","WO-DRM-027","WO-DRM-028"],"wo_id":"WO-DRM-024-XREAL-DROPZONE-PHOTON-INGEST-V173","z3_dropzone_sabotage_traps_caught":7}`
+
+Built standalone Taint-3 XREAL Beam Pro Wi-Fi Dropzone ingestor (`src/dreamland/xreal_dropzone_ingestor.py`, `scripts/ingest_xreal_dropzone.sh`) with in-memory EXIF/PNG/MP4/CSV GPS, serial, and owner stripping prior to SHA-256 + vectorized NumPy `iroh_blake3_256` hashing (`exif_gps_pii_scrub_verified=True`), dual-CMOS Poisson-Gaussian `PhysicalPhotonProvenanceGate`, 7-gate `Z3DropzoneGraduationGate` (`7/7` traps, `6/6` mutants killed), sub-pixel `9x6` Förstner saddle + 2D parabolic ZNCC + Gauss-Newton bilinear matcher, and zero-lookahead blind OOF vergence calibration (`Stops 1–2` -> held-out `Stops 3–4` + `Stop 5` `250 mm` slide + bidirectional clock skew). Updated `PMEL_XREAL_FLIGHT_PLAN` Phase 4 to accept `PHYSICAL_DROPZONE_PHOTON_ATTESTED` alongside native `VID 0x3318` USB without spoofing USB presence, aligned `FRACTAL_CLS_AUDIT` `synthetic_physics_churn_frozen=False`, reclaimed fast-tier pytest headroom (`<= 12.8s`), and renumbered Wave II roadmap to `WO-DRM-025..028` starting at `WO-DRM-025-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180` (`WO-DRM-025..028` queued conceptually only; `self_requeue_work_orders_published=0`, `PLAN-59` remains `QUARANTINED_EMPIRICAL`, `CONJ-AUTO-116` unminted).
 
 ---

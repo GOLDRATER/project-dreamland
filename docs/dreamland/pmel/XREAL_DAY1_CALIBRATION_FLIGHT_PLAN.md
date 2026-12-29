@@ -38,5 +38,5 @@ PYTHONPATH=src .venv/bin/python -m dreamland.cli pmel --action xreal-flight-plan
 
 ## Phase 4 — Tier V4 -> V2 Promotion Gate (`PLAN-59` & `CONJ-AUTO-116`)
 
-- `PLAN-59` exits `QUARANTINED_EMPIRICAL` ONLY AFTER: (a) physical `VID 0x3318` USB enumeration is confirmed on host, (b) `N >= 64` real stereo frames pass Type A parabolic ZNCC `u_A(d) <= 0.025 px`, (c) bidirectional clock skew converges to `<= 0.10 ms`, and (d) statutory ASME B89.7.3.1 guardband yields `COMPLIANT_PASS` (`|y - tau| >= U_95`, `P(flip) <= 0.05`).
-- Only upon passing all four checks may a subsequent physical-hardware work order mint `CONJ-AUTO-116`.
+- `PLAN-59` exits `QUARANTINED_EMPIRICAL` ONLY AFTER: (a) physical provenance is verified via either native host `VID 0x3318` USB enumeration OR `PHYSICAL_DROPZONE_PHOTON_ATTESTED` Beam Pro Wi-Fi dropzone capture (preserving `physical_xreal_usb_attached == false` truthfully whenever `VID 0x3318` is absent on local USB), (b) `N >= 64` real stereo frames pass Type A parabolic ZNCC `u_A(d) <= 0.025 px` with blind OOF vergence calibration on held-out Stops 3-4, (c) bidirectional clock skew converges to `<= 0.10 ms`, and (d) statutory ASME B89.7.3.1 guardband yields `COMPLIANT_PASS` (`|y - tau| >= U_95`, `P(flip) <= 0.05`).
+- Only upon passing all four checks (plus `PhysicalPhotonProvenanceGate` and `Z3DropzoneGraduationGate` when ingested via dropzone; synthetic/CI renders are hard-blocked) may a subsequent physical-hardware work order mint `CONJ-AUTO-116`.

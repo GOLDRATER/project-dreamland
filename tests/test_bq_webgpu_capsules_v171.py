@@ -27,7 +27,6 @@ from dream_mcp import VERSION
 from dream_mcp.json_strict import strict_json_dumps
 from dream_mcp.server import DREAM_TOOL_NAMES, DreamMcpService, create_dream_app
 from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
-from dreamland.autonomy import FreeRunningAutonomyHarness
 from dreamland.bq_public_observatory import (
     BQ_MAX_QUERY_BYTES,
     BQ_MONTHLY_BUDGET_CAP_BYTES,
@@ -61,7 +60,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v171_version_and_frozen_physics_invariants() -> None:
-    assert VERSION == "17.2.1"
+    assert VERSION == "17.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     cap_path = REPO_ROOT / "docs" / "dreamland" / "sidecars" / "latest_capsule.json"
@@ -380,7 +379,7 @@ def test_http_observatory_health_console_and_sse_endpoints() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "17.2.1"
+    assert hd["version"] == "17.3.0"
     assert hd["tool_count"] == 10
     assert hd["bq_webgpu_v171_ready"] is True
     assert hd["bq_dry_run_50mib_guard_verified"] is True
@@ -643,6 +642,8 @@ def test_deep_idempotent_v171_epoch_harness_in_temp_sandbox(tmp_path: Path) -> N
         "cloud_run_deployed_v171": True,
         "defer_store_writes": True,
     }
+    from dreamland.autonomy import FreeRunningAutonomyHarness
+
     r1 = FreeRunningAutonomyHarness.run_bq_webgpu_v171_epoch(**common_kwargs)
     assert r1["ok"] is True
     assert r1["acceptance_predicate_report"]["passed"] is True

@@ -642,4 +642,26 @@ __all__ = [
     "evaluate_acceptance_predicates",
     "normalize_lease_cycle_id",
     "build_and_emit_pytest_loop_heartbeat",
+    "ACCEPTED_PHYSICAL_PROVENANCE_MODES",
+    "DROPZONE_V173_SCHEMA",
+    "PHYSICAL_DROPZONE_PROVENANCE_MODE",
+    "PhysicalPhotonProvenanceGate",
+    "VergenceCompensatedBlindOOFCalibrator",
+    "XRealDropzonePhotonIngestor",
+    "Z3DropzoneGraduationGate",
+    "run_dropzone_mutant_kill_audit",
+    "run_xreal_dropzone_v173_audit",
 ]
+
+for _dz_sym in (
+    "ACCEPTED_PHYSICAL_PROVENANCE_MODES",
+    "DROPZONE_V173_SCHEMA",
+    "PHYSICAL_DROPZONE_PROVENANCE_MODE",
+    "PhysicalPhotonProvenanceGate",
+    "VergenceCompensatedBlindOOFCalibrator",
+    "XRealDropzonePhotonIngestor",
+    "Z3DropzoneGraduationGate",
+    "run_dropzone_mutant_kill_audit",
+    "run_xreal_dropzone_v173_audit",
+):
+    _SYMBOL_TO_MODULE[_dz_sym] = "dreamland.xreal_dropzone_ingestor"

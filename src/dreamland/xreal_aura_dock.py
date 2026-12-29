@@ -1100,6 +1100,9 @@ class XRealAuraDock:
         action: str = "AUDIT_BUNDLE_PROFILES",
         profile: str | None = None,
         seed: int = 20261500,
+        dropzone_path: str | None = None,
+        out_capsule_dir: str | None = None,
+        repo_root: str | None = None,
     ) -> dict[str, Any]:
         """Dispatch cached @Dream TRANSDUCER_DOCK / XREAL_AURA_DOCK actions."""
         act = str(action or "AUDIT_BUNDLE_PROFILES").strip().upper()
@@ -1142,8 +1145,57 @@ class XRealAuraDock:
                 "action": "SYNTHETIC_STEREO_CALIBRATION",
                 **res,
             }
+        if act in {"DROPZONE_READINESS_AUDIT", "DROPZONE_AUDIT"}:
+            from dreamland.xreal_dropzone_ingestor import run_xreal_dropzone_v173_audit
+
+            res = run_xreal_dropzone_v173_audit(repo_root=repo_root)
+            probe = self.probe_adb_and_usb()
+            out = {
+                **res,
+                "mode": "XREAL_AURA_DOCK",
+                "action": "DROPZONE_READINESS_AUDIT",
+                "overlay_mutated": False,
+                "physical_xreal_usb_attached": bool(probe["physical_xreal_usb_attached"]),
+                "plan59_status": str(probe["plan59_status"]),
+                "tier_v4_stereo_quarantine_preserved": bool(probe["tier_v4_stereo_quarantine_preserved"]),
+                "accepted_physical_provenance_modes": [
+                    "NATIVE_USB_VID_3318",
+                    "PHYSICAL_DROPZONE_PHOTON_ATTESTED",
+                ],
+                "hardware_spend_usd": 0.0,
+                "human_fiduciary_signoff_required": True,
+            }
+            assert_no_nan_or_inf(out)
+            scrub_payload(out)
+            return out
+        if act in {"INGEST_DROPZONE", "DROPZONE_INGEST"}:
+            from dreamland.xreal_dropzone_ingestor import XRealDropzonePhotonIngestor
+
+            src_path = str(dropzone_path or "").strip()
+            if not src_path:
+                raise ValueError("INGEST_DROPZONE requires non-empty dropzone_path (local path or gs:// URI)")
+            ingestor = XRealDropzonePhotonIngestor()
+            res = ingestor.ingest_dropzone(
+                src_path,
+                out_capsule_dir=out_capsule_dir,
+            )
+            probe = self.probe_adb_and_usb()
+            out = {
+                **res,
+                "mode": "XREAL_AURA_DOCK",
+                "action": "INGEST_DROPZONE",
+                "overlay_mutated": False,
+                "physical_xreal_usb_attached": bool(probe["physical_xreal_usb_attached"]),
+                "plan59_status": str(probe["plan59_status"]),
+                "hardware_spend_usd": 0.0,
+                "human_fiduciary_signoff_required": True,
+            }
+            assert_no_nan_or_inf(out)
+            scrub_payload(out)
+            return out
         raise ValueError(
-            f"Unsupported XRealAuraDock action {action!r}; expected AUDIT_BUNDLE_PROFILES, PROBE_ADB_USB, or SYNTHETIC_STEREO_CALIBRATION"
+            f"Unsupported XRealAuraDock action {action!r}; expected AUDIT_BUNDLE_PROFILES, PROBE_ADB_USB, "
+            "SYNTHETIC_STEREO_CALIBRATION, DROPZONE_READINESS_AUDIT, or INGEST_DROPZONE"
         )
 
 
