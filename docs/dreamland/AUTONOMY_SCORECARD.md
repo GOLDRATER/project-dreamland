@@ -1,13 +1,11 @@
-# Project Dreamland v17.3.0 Autonomy Scorecard (`CYCLE-V17.3.0-XREAL-DROPZONE-PHOTON-INGEST-AND-BLIND-OOF`)
+# Project Dreamland v17.3.1 Autonomy Scorecard (`CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE`)
 
-- **Merkle Head:** `9974d3108faad4ea46596e7436543af8e304b3e6fe890e2898bac6081eb2b66b` (`618` entries, verified=`True`)
-- **Score:** `A_dreamland=0.9912`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8500`, `WADR=0.9900`, `PSC=38.76 bits`
-- **XREAL Dropzone Photon Ingest (`PLAN-84`):** `exif_scrub=True`, `synth_blocked=True`, `mirage_refuted=True` (`184.77 mm` vs `0.648 mm`), `blind_oof=True`, `traps=7/7`, `mutant_kill=1.00`, `cls_aligned=True`, `usb_attached=False`
-- **Epistemic Invariants:** `total_theorems_indexed=118`, `CONJ-AUTO-116` reserved unminted=`True`, `max_mop_id=89`, `max_plan_id=84`, `actual_spend_executed_usd=0.00`, `human_fiduciary_signoff_required=True`
-- **Cloud Run & Public Scrub:** `revision=dream-mcp-cortex-00028-q7c`, `tracked_files_scanned=221` (`0` violations), `inline_completion_bytes=2974 <= 24576`
-- **Two-Tier Pytest:** fast `565` passed (`12.54s <= 12.8s`), deep `120` passed (`63.62s <= 120.0s`)
+- **Merkle Head:** `9f41c8f95604db21f838a3eb44ca9b9b99209a4aa94f5d293cd020bd17d90d74` (`621` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9918`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8500`, `WADR=0.9900`, `PSC=38.76 bits`
+- **Capsule Witness & Cockpit PTY Nerve (`PLAN-85`):** `unique_mops=True` (`25`), `placeholder_witness=0`, `pty_scrubbed=True`, `mutants=8/8`, `chronos_elapsed_h=0.0`, `dream_tool_count=10`
+- **Two-Tier Pytest:** fast `578` passed (`12.53s <= 12.8s`), deep `124` passed (`73.21s <= 120.0s`)
 
-<!-- DREAMLAND_V173_HEADER_END -->
+<!-- DREAMLAND_V1731_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -326,6 +324,8 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
+
 
 
 

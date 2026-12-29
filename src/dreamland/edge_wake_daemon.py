@@ -1615,7 +1615,7 @@ def measure_edge_detector_heap_10k_bytes(*, force_uncached: bool = False) -> int
         return int(_HEAP_10K_CACHE[0])
     was_tracing = tracemalloc.is_tracing()
     if not was_tracing:
-        tracemalloc.start()
+        tracemalloc.start(1)
     try:
         det = HardenedEdgeQuantileVilleDetector(u_sys=1.0)
         ts = _run_heap_ticks(det, 320, 1_000_000_000_000, 100_000_000)

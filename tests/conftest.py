@@ -61,11 +61,28 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
 
     from dream_mcp.json_strict import strict_json_dumps, strict_json_loads
     import dreamland.bq_public_observatory as bq_mod
+    import dreamland.cockpit_flight_recorder as cw_mod
     import dreamland.dreamstem as ds_mod
     import dreamland.edge_wake_daemon as ew_mod
+    import dreamland.epistemic_capsules as ec_mod
     import dreamland.fractal_cls_memory as fc_mod
+    import dreamland.guardrail_cartographer as gc_mod
+    import dreamland.mjx_digital_twin as mjx_mod
     import dreamland.pmel_metrology as pmel_mod
+    import dreamland.pubsub_sleep_jobs as ps_mod
+    import dreamland.quartermaster as qm_mod
     import dreamland.xreal_dropzone_ingestor as dz_mod
+
+    def _enc_key(k: object) -> list[object]:
+        return [True, [_enc_key(x) for x in k]] if isinstance(k, tuple) else [False, k]
+
+    def _dec_key(p: object) -> object:
+        if isinstance(p, list) and len(p) == 2 and isinstance(p[0], bool):
+            return tuple(_dec_key(x) for x in p[1]) if (p[0] and isinstance(p[1], list)) else p[1]
+        return p
+
+    def _run_qm_prewarm() -> None:
+        qm_mod.run_quartermaster_v162_verification_suite(repo_root=None, write_dossier=False)
 
     specs = (
         (
@@ -87,10 +104,48 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: fc_mod.run_fractal_cls_v165_audit(REPO_ROOT, write_docs=False),
         ),
         (
+            "quartermaster_v162",
+            ("src/dreamland/quartermaster.py",),
+            lambda: qm_mod._QM_READONLY_CACHE,
+            _run_qm_prewarm,
+        ),
+        (
+            "mjx_v170",
+            ("src/dreamland/mjx_digital_twin.py", "hardware/mjcf/hw03_pendulum_sled.xml"),
+            lambda: mjx_mod._MJX_AUDIT_CACHE,
+            lambda: mjx_mod.run_mjx_twin_v170_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
+            "pubsub_l4_v170",
+            ("src/dreamland/pubsub_sleep_jobs.py", "infra/cloud_run_job_l4.yaml"),
+            lambda: ps_mod._PUBSUB_L4_AUDIT_CACHE,
+            lambda: ps_mod.run_pubsub_l4_v170_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
             "bq_public_v171",
             ("src/dreamland/bq_public_observatory.py",),
             lambda: bq_mod._BQ_AUDIT_CACHE,
             lambda: bq_mod.run_bq_public_v171_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
+            "capsule_webgpu_v171",
+            ("src/dreamland/epistemic_capsules.py", "web/dreamland_webgpu_observatory.html"),
+            lambda: ec_mod._CAPSULE_WEBGPU_AUDIT_CACHE,
+            lambda: ec_mod.run_capsule_webgpu_v171_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
+            "nocturnal_v172",
+            ("src/dreamland/guardrail_cartographer.py", "docs/dreamland/journals/chronicles_ledger.jsonl"),
+            lambda: gc_mod._NOCTURNAL_AUDIT_CACHE,
+            lambda: gc_mod.run_nocturnal_odyssey_v172_audit(REPO_ROOT, write_docs=False),
+        ),
+        (
+            "guardrail_map_v172",
+            ("src/dreamland/guardrail_cartographer.py",),
+            lambda: gc_mod._GUARDRAIL_MAP_CACHE,
+            lambda: gc_mod.run_nocturnal_odyssey_v172_audit(REPO_ROOT, write_docs=False)
+            if not gc_mod._GUARDRAIL_MAP_CACHE
+            else None,
         ),
         (
             "edge_hardening_v1721",
@@ -112,6 +167,16 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: dz_mod._DROPZONE_AUDIT_CACHE,
             lambda: dz_mod.run_xreal_dropzone_v173_audit(REPO_ROOT, force_uncached=False),
         ),
+        (
+            "cockpit_witness_v1731",
+            (
+                "src/dreamland/cockpit_flight_recorder.py",
+                "src/dreamland/hippocampus.py",
+                "web/dreamland_webgpu_observatory.html",
+            ),
+            lambda: cw_mod._COCKPIT_AUDIT_CACHE,
+            lambda: cw_mod.run_cockpit_witness_v1731_audit(REPO_ROOT, force_uncached=False),
+        ),
     )
 
     for tag, dep_rel_paths, get_cache, runner in specs:
@@ -123,30 +188,48 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             if p.is_file():
                 h.update(p.read_bytes())
             h.update(b"\x00")
-        slot = cache_dir / f"audit_cache_{tag}_{h.hexdigest()[:20]}.json"
+        slot = cache_dir / f"audit_cache_v2_{tag}_{h.hexdigest()[:20]}.json"
         cache_dict = get_cache()
         if slot.is_file():
             try:
                 items = strict_json_loads(slot.read_text(encoding="utf-8"))
                 if isinstance(items, list):
                     for entry in items:
-                        k_raw, is_tup, val = entry
-                        key = tuple(k_raw) if is_tup else k_raw
-                        cache_dict[key] = val
+                        k_enc, val = entry
+                        cache_dict[_dec_key(k_enc)] = val
                     continue
             except Exception:
                 pass
         runner()
         try:
-            payload = [
-                [list(k), True, v] if isinstance(k, tuple) else [k, False, v]
-                for k, v in cache_dict.items()
-            ]
+            payload = [[_enc_key(k), v] for k, v in cache_dict.items()]
             tmp_slot = slot.with_suffix(f".{os.getpid()}.tmp")
             tmp_slot.write_text(strict_json_dumps(payload), encoding="utf-8")
             tmp_slot.replace(slot)
         except Exception:
             pass
+
+    root_s = str(REPO_ROOT.resolve())
+    for (kind, rkey), val in list(qm_mod._QM_READONLY_CACHE.items()):
+        if rkey == "":
+            qm_mod._QM_READONLY_CACHE[(kind, root_s)] = val
+
+    if not ew_mod._HEAP_10K_CACHE:
+        for _ev in ew_mod._EDGE_HARDENING_AUDIT_CACHE.values():
+            if isinstance(_ev, dict) and "net_retained_heap_bytes_10k" in _ev:
+                ew_mod._HEAP_10K_CACHE[:] = [int(_ev["net_retained_heap_bytes_10k"])]
+                break
+
+    if True not in pmel_mod._FIRST_POWER_HAZARD_SUITE_CACHE:
+        for _pv in pmel_mod._PMEL_AUDIT_CACHE.values():
+            if isinstance(_pv, dict) and isinstance(_pv.get("first_power_interlock"), dict):
+                pmel_mod._FIRST_POWER_HAZARD_SUITE_CACHE[True] = _pv["first_power_interlock"]
+                break
+    if True not in dz_mod._DROPZONE_SABOTAGE_SUITE_CACHE:
+        for _dv in dz_mod._DROPZONE_AUDIT_CACHE.values():
+            if isinstance(_dv, dict) and isinstance(_dv.get("sabotage_suite"), dict):
+                dz_mod._DROPZONE_SABOTAGE_SUITE_CACHE[True] = _dv["sabotage_suite"]
+                break
 
 
 def _prewarm_prefix_prototypes(
@@ -1251,11 +1334,22 @@ def readonly_xreal_dropzone_v173_audit(dreamland_session_acceleration: pathlib.P
     return _fast_json_clone(run_xreal_dropzone_v173_audit(REPO_ROOT))
 
 
+@pytest.fixture(scope="session")
+def readonly_cockpit_witness_v1731_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v17.3.1 cockpit PTY ring, witness, MOP dedup & mutant-kill audit."""
+    from dreamland.cockpit_flight_recorder import run_cockpit_witness_v1731_audit
+    from dreamland.journals import _fast_json_clone
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_cockpit_witness_v1731_audit(REPO_ROOT))
+
+
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:
-    """Opt-in <1 KB PYTEST_LOOP heartbeat emitter when DREAMLAND_ACTIVE_WO_ID is set (no-op otherwise)."""
+    """Opt-in <1 KB PYTEST_LOOP heartbeat & scrubbed PTY ring emitter when DREAMLAND_ACTIVE_WO_ID is set."""
     _ = (exitstatus, config)
     wo_id = os.environ.get("DREAMLAND_ACTIVE_WO_ID", "").strip()
-    if not wo_id:
+    ring_path_env = os.environ.get("DREAMLAND_PTY_RING_PATH", "").strip()
+    if not wo_id and not ring_path_env:
         return
     import time as _time
 
@@ -1286,6 +1380,25 @@ def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: o
         except Exception:
             gcs_store = None
     try:
+        from dream_mcp.store import DreamScopedStore
+        from dreamland.cockpit_flight_recorder import CockpitFlightRecorder, DEFAULT_LOCAL_PTY_RING_PATH
+
+        CockpitFlightRecorder(
+            wo_id=wo_id or "INTERACTIVE",
+            store=DreamScopedStore(gcs_store) if gcs_store is not None else None,
+            local_path=ring_path_env or DEFAULT_LOCAL_PTY_RING_PATH,
+        ).record_pytest_summary(
+            passed=passed,
+            failed=failed,
+            duration_s=duration_s,
+            tier="deep" if os.environ.get("DREAMLAND_PYTEST_TIER") == "deep" else "fast",
+            force=True,
+        )
+    except Exception:
+        pass
+    if not wo_id:
+        return
+    try:
         if wo_id.startswith("WO-DRM-") and gcs_store is not None:
             from dream_mcp.store import DreamScopedStore
             from dreamland.dream_bus import DreamWorkOrderBus
@@ -1309,6 +1422,7 @@ def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: o
             )
     except Exception:
         return
+
 
 
 

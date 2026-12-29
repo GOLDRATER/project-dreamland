@@ -42,6 +42,7 @@ _V2_SUBCOMMANDS = frozenset(
         "capsule",
         "nocturnal-odyssey",
         "edge-wake",
+        "cockpit-wrap",
     }
 )
 
@@ -2151,6 +2152,23 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_ew.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_ew.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_ew.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_cw = subs.add_parser(
+        "cockpit-wrap",
+        help="Run a command wrapped in the scrubbed 64-line PTY CockpitFlightRecorder (v17.3.1, PLAN-85)",
+    )
+    p_cw.add_argument("--wo-id", type=str, default="INTERACTIVE", help="Active work-order ID label")
+    p_cw.add_argument("--ring-path", type=str, default=None, help="Optional local PTY tail ring JSON path")
+    p_cw.add_argument("--gcs", action="store_true", help="Also flush ring to dreamland/lab_nerve/pty_tail_ring.json on GCS")
+    p_cw.add_argument("--bucket", type=str, default=None, help="Optional GCS bucket override")
+    p_cw.add_argument("--min-flush-s", type=float, default=5.0, help="Minimum flush interval in seconds (>= 5.0)")
+    p_cw.add_argument("--audit", action="store_true", help="Run v17.3.1 cockpit/witness mutant-kill audit")
+    p_cw.add_argument("--tail", action="store_true", help="Read and emit current local/GCS PTY tail ring")
+    p_cw.add_argument("--echo", action="store_true", help="Echo wrapped subprocess output to stdout")
+    p_cw.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_cw.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_cw.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+    p_cw.add_argument("cmd", nargs=argparse.REMAINDER, help="Command to execute after '--'")
     return parser
 
 
@@ -4161,6 +4179,64 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_ew.get("ok") else 1
+
+    if args.command == "cockpit-wrap":
+        from dreamland.cockpit_flight_recorder import (
+            DEFAULT_LOCAL_PTY_RING_PATH,
+            CockpitFlightRecorder,
+            read_local_pty_tail_ring,
+            run_cockpit_witness_v1731_audit,
+        )
+
+        root = Path(args.repo_root).resolve() if args.repo_root else Path(__file__).resolve().parents[2]
+        ring_p = args.ring_path or DEFAULT_LOCAL_PTY_RING_PATH
+        gcs_store = None
+        if getattr(args, "gcs", False):
+            from dream_mcp.store import DreamScopedStore
+            from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+            bkt = args.bucket or os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts")
+            proj = os.environ.get("DREAMLAND_GCP_PROJECT", "goldrater-web")
+            gcs_store = DreamScopedStore(GcloudWorkOrderBusStore(bkt, project_id=proj))
+
+        if getattr(args, "audit", False):
+            res_cw: dict[str, Any] = run_cockpit_witness_v1731_audit(repo_root=root, force_uncached=True)
+            res_cw["action"] = "audit"
+        elif getattr(args, "tail", False):
+            ring_doc = None
+            if gcs_store is not None:
+                from dreamland.dream_bus import DreamWorkOrderBus
+
+                ring_doc, _ = DreamWorkOrderBus(gcs_store).read_pty_tail_ring()
+            if ring_doc is None:
+                ring_doc = read_local_pty_tail_ring(ring_p)
+            res_cw = {"ok": True, "action": "tail", "found": ring_doc is not None, "pty_tail_ring": ring_doc}
+        else:
+            raw_cmd = list(getattr(args, "cmd", []) or [])
+            if raw_cmd and raw_cmd[0] == "--":
+                raw_cmd = raw_cmd[1:]
+            rec = CockpitFlightRecorder(
+                wo_id=str(args.wo_id or "INTERACTIVE"),
+                store=gcs_store,
+                local_path=ring_p,
+                min_flush_interval_s=float(args.min_flush_s),
+            )
+            res_cw = rec.wrap_command(raw_cmd, cwd=root, echo_stdout=bool(getattr(args, "echo", False)))
+            res_cw["action"] = "wrap"
+        rendered = json.dumps(res_cw, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND COCKPIT-WRAP v17.3.1 | action={res_cw.get('action')} | ok={res_cw.get('ok')} "
+                f"| wo_id={args.wo_id}"
+            )
+            print("=" * 96)
+        return 0 if res_cw.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

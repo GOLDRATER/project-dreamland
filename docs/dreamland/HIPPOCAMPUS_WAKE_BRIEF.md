@@ -1,41 +1,41 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `XREAL Beam Pro Wi-Fi Dropzone PLAN-84 EXIF MP4 GPS scrub dual-CMOS Poisson-Gaussian PTC shot noise Z3DropzoneGraduationGate 9x6 Foerstner saddle ZNCC Gauss-Newton blind OOF vergence`
-- **Journal Merkle Head:** `9974d3108faad4ea`
-- **Capsule SHA-256:** `447ecad0bce48dbd` (prev `81bde7f9b749`)
-- **Elapsed Silence Since Calibration:** `0.10` hr
-- **SVD Null-Space Core:** `d_in=512`, `769` writes → rank `64` (`-92.5%`, energy `100.0000%`, `core_drift=1.47e-14`, `leak=4.98e-16`)
+- **Query:** `PLAN-85 v17.3.1 deduplicate_meta_operators concrete Vol-II scar witness CockpitFlightRecorder 64-line PTY ring Drive title sync BEL-03 Chronos calibration`
+- **Journal Merkle Head:** `9f41c8f95604db21`
+- **Capsule SHA-256:** `6a775dc4ab44db9d` (prev `9fcba8af5cf9`)
+- **Elapsed Silence Since Calibration:** `0.00` hr
+- **SVD Null-Space Core:** `d_in=512`, `769` writes → rank `64` (`-92.5%`, energy `100.0000%`, `core_drift=1.49e-14`, `leak=2.21e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
 | Theorem | Wake Score | Taste `T(phi)` | `Delta_r_SVD` | Expression |
 | :--- | ---: | ---: | ---: | :--- |
-| **`CONJ-AUTO-111`** | `0.4217` | `0.8785` | `3.5117` | `FAB_closed_box_shifted_vol6(dx, dy, dz, tx, ty, tz) == FAB_box_vol6(dx, dy, dz)` |
-| **`CONJ-AUTO-113`** | `0.4145` | `0.8635` | `3.5117` | `DYN_hil_coulomb_visc_num(tau_c, b_visc, omega, r_sh, r_lead, v_gnd) / r_sh == tau_c + (b_visc * omega)` |
-| **`CONJ-AUTO-106`** | `0.4142` | `0.8630` | `4.7365` | `MM_tetra_curv_num(sx, sy, sz, a) == MM_twelve_a_sq(a)` |
-| **`CONJ-AUTO-90`** | `0.4113` | `0.8568` | `3.3508` | `DYN_euler_casimir_norm_sq(lx, ly, lz) == 29` |
-| **`CONJ-AUTO-109`** | `0.4104` | `0.8550` | `3.5117` | `DD_bidir_diff(b0, omega, dt) * SO3_cayley_den(wx, wy, wz) == 2 * omega * dt * SO3_cayley_den(wx, wy, wz)` |
+| **`CONJ-AUTO-99`** | `0.8842` | `0.8026` | `2.8508` | `DYN_rotary_energy(q1,w1,J,k) == DYN_rotary_energy(q0,w0,J,k) + 2*u*(q1-q0)` |
+| **`CONJ-AUTO-117`** | `0.8470` | `0.8494` | `3.5117` | `DYN_noc_v_step_num(alpha_p, n, k0) / DYN_noc_v_full_den(n, k0) == alpha_p / (DYN_noc_v_d1(n, k0) * DYN_noc_v_d2(n, k0))` |
+| **`CONJ-AUTO-118`** | `0.8347` | `0.7985` | `2.8625` | `DYN_noc_shear_inv(q, p, c_s, w0_sq, s_e) / s_e == q * q + w0_sq * p * p` |
+| **`CONJ-AUTO-104`** | `0.8300` | `0.6895` | `3.1917` | `(p1 + h*f12) + (p2 - h*f12) == p1 + p2` |
+| **`CONJ-AUTO-102`** | `0.8232` | `0.7614` | `3.5000` | `((ay*bz - az*by)**2 + (az*bx - ax*bz)**2 + (ax*by - ay*bx)**2) + (ax*bx + ay*by + az*bz)**2 == (ax*ax + ay*ay + az*az) * (bx*bx + by*by + bz*bz)` |
 
 ## 2. Applicable Callable Meta-Operators
 
-- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.0000`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
-- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.0000`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
-- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.0000`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
-- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.0000`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
-- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.0000`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
+- **`MOP_66_DC_MACRO_58425F`** (`gen=22`, res=`0.9428`): `DC_macro_58425f(_v0)`
+- **`MOP_82_PROJECTIVE_CROSS_RATIO_INVARIANT`** (`gen=29`, res=`0.9212`): `DD_cr_num(z1, z2, z3, z4)`
+- **`MOP_76_DC_MACRO_ADF15D`** (`gen=26`, res=`0.9036`): `DC_macro_adf15d(_v0)`
+- **`MOP_70_DC_MACRO_58425F`** (`gen=23`, res=`0.8987`): `DC_macro_58425f(_v0)`
+- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.8966`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 
-- **`VIB_NAIVE_EXACT_EQUALITY`** (sim=`1.0000`): Epoch 1 Sidewalk-Vibration Rejection — VIB_NAIVE_EXACT_EQUALITY — witness `recorded`
-- **`STREAM_VIB_STATIC_NOISE_REJECT`** (sim=`0.7071`): Ep 1 Streaming Reject — STREAM_VIB_STATIC_NOISE_REJECT — witness `recorded`
-- **`V50_UNCOUPLED_ADDITIVE_PIPELINE_PRIOR`** (sim=`0.7071`): Refuted V50_UNCOUPLED_ADDITIVE_PIPELINE_PRIOR — witness `channel=s_lat, dense_vs_sparse_bits=+278.08b, ville_log2=37.09b (Uncoupled additive baseline fails Ville supermartingale test under contention)`
-- **`VIB_OVERFIT_SPLINE`** (sim=`0.7071`): Epoch 1 Sidewalk-Vibration Rejection — VIB_OVERFIT_SPLINE — witness `recorded`
-- **`VIB_STATIC_NOISE_BASELINE`** (sim=`0.7071`): Epoch 1 Sidewalk-Vibration Rejection — VIB_STATIC_NOISE_BASELINE — witness `recorded`
+- **`JRN-0054`** (sim=`0.9492`): Self-Audit Refutation of v2.4 15-Item First-Allowance Cart — witness `refutation_codes=[BARE_IC_PACKAGING_ILLUSION, UNCLOSED_ACCESSORY_AND_RF_APERTURE_CHAIN, UNVERIFIED_SYNTHETIC_SKU_PLACEHOLDER, ADDITIVE_IMPULSE_OVERBUNDLING] — Auditing the persi...`
+- **`RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT`** (sim=`0.9435`): RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT — Fixed-Sigma Heteroscedastic False Alarms, 10-Sigma EMI Spikes & 7-Trap Habituation Downlink Sabotage Defenses — witness `Across a 4x stereo range excursion (0.50m -> 2`
+- **`RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT`** (sim=`0.9067`): RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT — Unfloored 1/sqrt(N) Multi-Scale Quantization False-Wakes & 7-Trap Fractal CLS Safety Gate Defenses — witness `Across 20480 ticks (17.07h) of stationary sub-floor quantizati`
+- **`TASTE_PRUNE_EP3_SCALAR_DUP`** (sim=`0.8836`): Ep 3 Taste-Pruned — TASTE_PRUNE_EP3_SCALAR_DUP — witness `SCALAR_DUPLICATE_COROLLARY`
+- **`RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION`** (sim=`0.8670`): RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION — Integer-Pixel Stereo Guardband Abstention (Z=1.8m 31.5mm / P(flip)=0.1602) & Fast-Tier Microburst/Sidecar Caching — witness `At Z=1.8m (b=50`
 
 ## 4. Chronos Proper-Time Belief-Decay Uncertainty Intervals
 
 | Belief | `nu` (/hr) | `sigma^2(t_wake)` | `95% CI +-` | Recalibrate? |
 | :--- | ---: | ---: | ---: | :---: |
 | `BEL-01_DEDUCTIVE_THEOREMS` | `0.000` | `0.0001` | `0.0196` | `False` |
-| `BEL-02_SILICON_CLIFF_CALIBRATION` | `0.008` | `0.0022` | `0.0919` | `False` |
-| `BEL-03_VOLATILE_HOST_TIMING` | `0.350` | `0.0011` | `0.0657` | `False` |
+| `BEL-02_SILICON_CLIFF_CALIBRATION` | `0.008` | `0.0075` | `0.1697` | `False` |
+| `BEL-03_VOLATILE_HOST_TIMING` | `0.350` | `0.0107` | `0.2024` | `False` |

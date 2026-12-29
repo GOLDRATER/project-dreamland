@@ -17,9 +17,6 @@ AUDIT_MODE=0
 JSON_OUT=0
 CAPSULE_OUT=""
 PROJECT_ID="${GCP_PROJECT_ID:-${DREAMLAND_GCP_PROJECT:-}}"
-if [[ -z "${PROJECT_ID}" ]] && command -v gcloud >/dev/null 2>&1; then
-  PROJECT_ID="$(gcloud config get-value project --quiet 2>/dev/null || true)"
-fi
 DEFAULT_GCS_HINT="gs://<state-bucket>/dreamland/xreal_dropzone"
 
 usage() {
@@ -64,6 +61,10 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+if [[ "${AUDIT_MODE}" -eq 0 && -z "${PROJECT_ID}" && "${SOURCE}" == gs://* ]] && command -v gcloud >/dev/null 2>&1; then
+  PROJECT_ID="$(gcloud config get-value project --quiet 2>/dev/null || true)"
+fi
 
 TMP_STAGE=""
 cleanup() {

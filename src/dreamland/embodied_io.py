@@ -209,9 +209,11 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
         "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "scripts/unbox_xreal_dock.sh",
         "scripts/ingest_xreal_dropzone.sh",
+        "scripts/sync_cockpit_drive_feed.py",
     ):
         p = root / rel
         if p.is_file():
@@ -540,6 +542,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
         "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
         "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md",
         "docs/dreamland/pmel/PMEL_SAFE_FIRST_POWER_RUNBOOK.md",
@@ -560,6 +563,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "hardware/udev/51-xreal-dreamland.rules",
         "scripts/unbox_xreal_dock.sh",
         "scripts/ingest_xreal_dropzone.sh",
+        "scripts/sync_cockpit_drive_feed.py",
         "scripts/agy_bus_dispatcher.py",
         "scripts/install_agy_dispatcher_systemd.sh",
         "scripts/setup_pubsub_bus_notifications.sh",
@@ -608,6 +612,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "scripts/setup_pubsub_bus_notifications.sh",
         "scripts/deploy_dream_sleep_job.sh",
         "scripts/ingest_xreal_dropzone.sh",
+        "scripts/sync_cockpit_drive_feed.py",
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
@@ -619,6 +624,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V171_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V172_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V173_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",

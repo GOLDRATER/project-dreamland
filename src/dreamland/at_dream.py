@@ -3424,6 +3424,12 @@ class AtDreamSovereignEngine:
             "INGEST_DROPZONE",
             "DROPZONE_INGEST",
         }
+        cockpit_witness_actions = {
+            "COCKPIT_PTY_TAIL",
+            "PTY_TAIL_RING",
+            "COCKPIT_WITNESS_V1731_AUDIT",
+            "COCKPIT_WITNESS_AUDIT",
+        }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
             if wk_act in fractal_cls_actions:
@@ -3434,6 +3440,9 @@ class AtDreamSovereignEngine:
                 return self.run_edge_wake_saboteur_hardening(**kwargs)
             if wk_act in xreal_dropzone_actions:
                 return self.run_xreal_aura_dock(**kwargs)
+            if wk_act in cockpit_witness_actions:
+                wk_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_cockpit_witness_v1731(action=wk_act, **wk_kw)
             return self.wake_recall(
                 query=str(kwargs.get("query", "Dreamland sovereign continuity overview")),
                 top_k=int(kwargs.get("top_k", 5)),
@@ -3619,6 +3628,9 @@ class AtDreamSovereignEngine:
             return self.run_fab_drc_audit(**kwargs)
         if m in ("AGY_DISPATCHER", "DISPATCHER"):
             ag_act = str(kwargs.get("action") or "").strip().upper()
+            if ag_act in cockpit_witness_actions:
+                ag_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_cockpit_witness_v1731(action=ag_act, **ag_kw)
             if ag_act in pubsub_job_actions:
                 return self.run_pubsub_sleep_jobs(**kwargs)
             return self.run_agy_dispatcher_audit(**kwargs)
@@ -3809,6 +3821,9 @@ class AtDreamSovereignEngine:
             from dreamland.dream_bus import DreamWorkOrderBus
 
             bus_act = str(kwargs.get("bus_action") or kwargs.get("action") or "STATUS")
+            if bus_act.strip().upper() in cockpit_witness_actions:
+                bus_cw_kw = {k: v for k, v in kwargs.items() if k not in ("bus_action", "action")}
+                return self.run_cockpit_witness_v1731(action=bus_act, **bus_cw_kw)
             bus_kwargs = {k: v for k, v in kwargs.items() if k not in ("bus_action", "action")}
             return {
                 "mode": "WORK_ORDER_BUS",
@@ -4090,6 +4105,62 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(out)
         scrub_payload(out)
         return out
+
+    def run_cockpit_witness_v1731(
+        self,
+        *,
+        action: str = "COCKPIT_PTY_TAIL",
+        repo_root: Optional[str] = None,
+        force_uncached: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Return scrubbed 64-line PTY tail ring or run zero-refresh v17.3.1 witness/cockpit audit."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.cockpit_flight_recorder import run_cockpit_witness_v1731_audit
+        from dreamland.dream_bus import COCKPIT_PTY_RING_BLOB, DreamWorkOrderBus
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "COCKPIT_PTY_TAIL").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        bus = DreamWorkOrderBus(self.store)
+        pty_doc, pty_gen = bus.read_pty_tail_ring()
+        ws_doc, ws_gen = bus.read_workstation_status()
+        if act in {"COCKPIT_PTY_TAIL", "PTY_TAIL_RING"}:
+            out_tail: Dict[str, Any] = {
+                "ok": True,
+                "mode": "WORK_ORDER_BUS",
+                "action": "COCKPIT_PTY_TAIL",
+                "blob_path": COCKPIT_PTY_RING_BLOB,
+                "pty_tail_ring": pty_doc,
+                "pty_tail_ring_generation": int(pty_gen),
+                "workstation_status": ws_doc,
+                "workstation_status_generation": int(ws_gen),
+                "found": pty_doc is not None,
+                "overlay_mutated": False,
+                "actual_spend_executed_usd": 0.0,
+            }
+            assert_no_nan_or_inf(out_tail)
+            scrub_payload(out_tail)
+            return out_tail
+
+        res = run_cockpit_witness_v1731_audit(repo_root=root, force_uncached=bool(force_uncached))
+        out_aud: Dict[str, Any] = {
+            **res,
+            "mode": "AGY_DISPATCHER",
+            "action": act,
+            "pty_tail_ring": pty_doc,
+            "pty_tail_ring_generation": int(pty_gen),
+            "workstation_status": ws_doc,
+            "workstation_status_generation": int(ws_gen),
+            "overlay_mutated": False,
+            "conj_auto_116_reserved_unminted": True,
+            "total_theorems_indexed": int(max(118, getattr(self, "_hydrated_theorem_count", 118) or 118)),
+        }
+        self._last_cockpit_witness_v1731_telemetry = dict(out_aud)
+        assert_no_nan_or_inf(out_aud)
+        scrub_payload(out_aud)
+        return out_aud
 
     def run_fab_drc_audit(
         self,
@@ -5932,3 +6003,27 @@ class AtDreamSovereignEngine:
             "spark_id": spark_id,
             "meditation_id": med_id,
         }
+
+
+def calibrate_live_silicon_bel03_chronos(*, micro_bursts: int = 4) -> Dict[str, Any]:
+    """Execute one $0.00 live host silicon micro-burst and return fresh Chronos BEL-02/BEL-03 overrides."""
+    transducer = RealityAndPOMDPTransducer(OverflowSafeVectorEvaluator())
+    silicon = transducer.probe_live_host_silicon(micro_bursts=micro_bursts)
+    l1_ns = max(1.0, float(silicon.get("l1_burst_median_ns", 100.0)))
+    iqr_ns = max(0.0, float(silicon.get("vibration_iqr_ns", 0.0)))
+    jitter_ratio = min(0.5, iqr_ns / max(1.0, l1_ns * 20.0))
+    obs_var_b3 = min(0.035, max(0.012, 0.014 + 0.04 * jitter_ratio))
+    b3_post = round(1.0 / ((1.0 / 0.025) + (1.0 / obs_var_b3)), 6)
+    b2_post = round(1.0 / ((1.0 / 0.015) + (1.0 / 0.015)), 6)
+    cal_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "calibrated_at_utc": cal_utc,
+        "elapsed_hours": 0.0,
+        "posterior_sigma2_overrides": {
+            "BEL-02_SILICON_CLIFF_CALIBRATION": b2_post,
+            "BEL-03_VOLATILE_HOST_TIMING": b3_post,
+        },
+        "host_silicon_probe": silicon,
+        "hardware_spend_usd": 0.0,
+    }
+

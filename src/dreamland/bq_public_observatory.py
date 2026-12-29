@@ -98,8 +98,9 @@ def _make_query_job_config(
     dry_run: bool,
     use_query_cache: bool = True,
     maximum_bytes_billed: int | None = None,
+    use_sdk: bool = True,
 ) -> Any:
-    if _is_bigquery_pkg_installed():
+    if use_sdk and _is_bigquery_pkg_installed():
         from google.cloud import bigquery  # type: ignore[import-not-found]
 
         kwargs: dict[str, Any] = {
@@ -322,7 +323,7 @@ class BigQueryPublicObservatory:
     ) -> dict[str, Any]:
         """Run mandatory QueryJobConfig(dry_run=True, use_query_cache=True) check enforcing <= 50 MiB/query."""
         sql_check = self.validate_sql(sql)
-        dry_cfg = _make_query_job_config(dry_run=True, use_query_cache=True)
+        dry_cfg = _make_query_job_config(dry_run=True, use_query_cache=True, use_sdk=(bq_client is not None))
         self.dry_run_count += 1
 
         if not sql_check["ok"]:

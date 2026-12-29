@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Dreamland v17.3.0 — Zero-Server Browser WebGPU Observatory</title>
+<title>Project Dreamland v17.3.1 — Zero-Server Browser WebGPU Observatory</title>
 <style>
 :root{--bg:#0B132B;--card:#131E3A;--border:#2A3A63;--gold:#D4AF37;--ink:#F4F6FA;--muted:#9BA7C0;--ok:#34D399;--warn:#F59E0B;--bad:#F87171}
 *{box-sizing:border-box}
@@ -26,6 +26,8 @@ input[type="range"]{accent-color:var(--gold)}
 .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 8px;font-size:12px}
 .kv .k{color:var(--muted)}
 .kv .v{color:var(--ink);word-break:break-all}
+.pty-log{margin:0;padding:10px;background:#070D1E;border:1px solid #223052;border-radius:6px;color:#E2E8F0;font-size:11px;line-height:1.4;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.drawer-hidden{display:none}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 </style>
@@ -33,21 +35,21 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
 <body>
 <header>
   <div>
-    <h1>Project Dreamland v17.3.0 — Zero-Server Browser WebGPU Observatory</h1>
-    <div class="sub">Offline file:// &amp; Read-Only /observatory &middot; 5-Lobe 512-Dim SVD &middot; 12-Scale M1 Haar &middot; MJX HW-03 &middot; OCI v1.1 + Iroh BLAKE3 Verifier &middot; 7-Guardrail Cartography</div>
+    <h1>Project Dreamland v17.3.1 — Zero-Server Browser WebGPU Observatory</h1>
+    <div class="sub">Offline file:// &amp; Read-Only /observatory &middot; 5-Lobe 512-Dim SVD &middot; 12-Scale M1 Haar &middot; MJX HW-03 &middot; OCI v1.1 + Iroh BLAKE3 Verifier &middot; Scrubbed 64-Line PTY Cockpit Drawer</div>
   </div>
   <div class="badges">
     <span class="badge" id="badge-renderer">Renderer: probing WebGPU...</span>
     <span class="badge" id="badge-taint">Inbound Quarantine: TaintLevel=3</span>
     <span class="badge" id="badge-theorems">Theorems: 118 Indexed (CONJ-AUTO-116 Reserved)</span>
-    <span class="badge" id="badge-nocturnal">Nocturnal v17.3.0: 7/7 Guardrails &middot; 16+ DPP-MCTS &middot; Hardened Edge Wake</span>
+    <span class="badge" id="badge-nocturnal">v17.3.1: Unique MOPs &middot; 0 Recorded Witnesses &middot; 64-Line PTY Ring</span>
     <span class="badge" id="badge-spend">Cloud Spend: $0.00</span>
   </div>
 </header>
 
 <section class="panel" id="panel-nocturnal-status" style="margin-bottom:16px">
-  <h2>Nocturnal Odyssey v17.3.0 Guardrail &amp; DPP-MCTS Status Strip</h2>
-  <div class="controls" id="nocturnal-status-strip">G1 ASME GUM &middot; G2 12-Scale Haar Floor &middot; G3 Foster-Stine MDL &middot; G4 DRP-HIL 0.65/18/100ms &middot; G5 512-dim MP/TW1 &middot; G6 Prime-521 Z3 Mirage &middot; G7 50 MiB/24 KiB/$0.00 Caps</div>
+  <h2>Nocturnal Odyssey &amp; Cockpit Nerve v17.3.1 Guardrail Strip</h2>
+  <div class="controls" id="nocturnal-status-strip">G1 ASME GUM &middot; G2 12-Scale Haar Floor &middot; G3 Foster-Stine MDL &middot; G4 DRP-HIL 0.65/18/100ms &middot; G5 512-dim MP/TW1 &middot; G6 Prime-521 Z3 Mirage &middot; G7 50 MiB/24 KiB/16 KiB PTY/$0.00 Caps</div>
 </section>
 
 <main class="grid">
@@ -95,6 +97,25 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
     <div class="kv" id="capsule-output"></div>
   </section>
 </main>
+
+<section class="panel" id="panel-cockpit-pty-drawer" style="margin-top:16px">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">5. Live Cockpit 64-Line Scrubbed PTY &amp; Work-Order Bus Drawer</h2>
+    <div class="controls">
+      <button id="btn-cockpit-sample" type="button">Load Sample Ring</button>
+      <button id="btn-cockpit-fetch" type="button">Refresh from /health</button>
+      <button id="btn-cockpit-drawer-toggle" type="button">Collapse Drawer</button>
+    </div>
+  </div>
+  <div id="cockpit-drawer-body" style="display:flex;flex-direction:column;gap:10px">
+    <div class="kv" id="cockpit-bus-kv"></div>
+    <pre class="pty-log" id="cockpit-pty-log">Cockpit PTY ring idle (0 background daemons, $0.00 spend). Load a sample ring, drop a pty_tail_ring.json file, or refresh from /health.</pre>
+    <div class="controls">
+      <label>Load local pty_tail_ring.json: <input id="cockpit-ring-file" type="file" accept=".json"></label>
+      <span id="cockpit-meta">Cap: 64 lines &middot; &le; 16 KiB &middot; strict allow_nan=False &middot; textContent-only</span>
+    </div>
+  </div>
+</section>
 
 <footer>
   <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
@@ -521,6 +542,75 @@ function wireControls() {
       ["Expected Vector", expected, ""],
       ["Parity Verdict", ok ? "EXACT MATCH" : "MISMATCH", ok ? "ok" : "bad"]
     ]);
+  });
+
+  function renderCockpitRing(ring, extraPairs) {
+    const kv = document.getElementById("cockpit-bus-kv");
+    const pre = document.getElementById("cockpit-pty-log");
+    const safeRing = (ring && typeof ring === "object") ? ring : {};
+    const lines = Array.isArray(safeRing.lines) ? safeRing.lines.slice(-64) : [];
+    const pairs = [
+      ["Work Order", String(safeRing.wo_id || "none"), ""],
+      ["Phase / Status", String(safeRing.phase || "IDLE") + " / " + String(safeRing.status || "IDLE"), "ok"],
+      ["Lines / Bytes", lines.length + " / " + String(safeRing.byte_size || 0) + " B (<= 16384 B)", ""],
+      ["Redactions", String(safeRing.redactions_count || 0), "ok"],
+      ["Idle Daemons / Spend", String(safeRing.idle_background_daemons || 0) + " / $" + Number(safeRing.actual_spend_executed_usd || 0).toFixed(2), "ok"]
+    ];
+    if (Array.isArray(extraPairs)) {
+      for (const p of extraPairs) pairs.push(p);
+    }
+    renderKeyValues(kv, pairs);
+    pre.textContent = lines.length ? lines.join("\n") : "No PTY lines recorded yet.";
+  }
+
+  document.getElementById("btn-cockpit-drawer-toggle").addEventListener("click", (ev) => {
+    const body = document.getElementById("cockpit-drawer-body");
+    const hidden = body.classList.toggle("drawer-hidden");
+    ev.target.textContent = hidden ? "Expand Drawer" : "Collapse Drawer";
+  });
+  document.getElementById("btn-cockpit-sample").addEventListener("click", () => {
+    renderCockpitRing({
+      wo_id: "WO-DRM-024B-CAPSULE-WITNESS-AND-COCKPIT-NERVE-V1731",
+      phase: "PYTEST_LOOP",
+      status: "COMPLETED",
+      byte_size: 412,
+      redactions_count: 1,
+      idle_background_daemons: 0,
+      actual_spend_executed_usd: 0.0,
+      lines: [
+        "PHASE=INIT STATUS=IN_PROGRESS | PLAN-85 v17.3.1 CockpitFlightRecorder online",
+        "[REDACTED-AUTH-HEADER]",
+        "PYTEST tier=fast passed=575 failed=0 duration_s=12.10",
+        "PHASE=COMPLETE STATUS=COMPLETED | unique_mops=True placeholder_witness=0"
+      ]
+    }, [["Source", "Offline built-in sample (TaintLevel=3)", "warn"]]);
+  });
+  document.getElementById("cockpit-ring-file").addEventListener("change", async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      const txt = await file.text();
+      const parsed = JSON.parse(txt);
+      renderCockpitRing(parsed, [["Source", "Local file: " + file.name, "ok"]]);
+    } catch (_err) {
+      document.getElementById("cockpit-pty-log").textContent = "Rejected malformed JSON ring file.";
+    }
+  });
+  document.getElementById("btn-cockpit-fetch").addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const cw = data.cockpit_witness_v1731_telemetry || {};
+      const ring = data.pty_tail_ring || cw.pty_tail_ring || cw.sample_ring || null;
+      renderCockpitRing(ring, [
+        ["Server Version", String(data.version || ""), "ok"],
+        ["Tool Count", String(data.tool_count || 0), "ok"],
+        ["Mutant Kill", String(cw.cockpit_witness_mutant_kill_ratio || 1.0), "ok"]
+      ]);
+    } catch (_err) {
+      document.getElementById("cockpit-pty-log").textContent = "Offline mode (file://): use 'Load Sample Ring' or local pty_tail_ring.json.";
+    }
   });
 }
 

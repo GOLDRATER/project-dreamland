@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `172` · **Merkle Head:** `9974d3108faad4ea`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `173` · **Merkle Head:** `9f41c8f95604db21`
 
 ---
 
@@ -1931,5 +1931,16 @@ Logged v17.2.1 edge-wake & Cloud Run resilience scar `SCAR-EDGE-SABOTEUR-V1721`:
 - **Metadata:** `{"blind_oof_holdout_calibration_verified":true,"compensated_max_abs_err_mm":0.648,"dropzone_mutant_kill_ratio":1.0,"mirage_max_abs_err_mm":184.768,"scar_id":"SCAR-XREAL-UNRECTIFIED-VERGENCE-MIRAGE-V173","synthetic_render_graduation_blocked":true,"unmined_tombstones":0,"unrectified_zero_offset_mirage_refuted":true,"wo_id":"WO-DRM-024-XREAL-DROPZONE-PHOTON-INGEST-V173","z3_dropzone_sabotage_traps_caught":7}`
 
 Logged v17.3.0 XREAL Beam Pro Wi-Fi Dropzone epistemic scar `SCAR-XREAL-UNRECTIFIED-VERGENCE-MIRAGE-V173`: (1) Fitting a naive zero-offset disparity law `Z = f * b / d_raw` strictly on Stops 1–2 (`700/950 mm`) absorbs static principal-point vergence `d_inf` into an inflated focal length and fails on held-out Stops 3–4 (`1350/1796 mm`, `mirage_max_abs_err_mm=184.768`). Refuted in favor of the 2-parameter vergence-compensated law `Z = f * b / (d_raw - d_inf)` (`compensated_max_abs_err_mm=0.648`, `clock_skew_residual_ms=0.01064 <= 0.05 ms`). (2) Discrete 3-point parabolic ZNCC peak-locking on sharp checkerboard edges biased sub-pixel disparity toward integer pixels; eliminated via Gaussian-smoothed Gauss-Newton / Lucas-Kanade bilinear refinement anchored at the ZNCC peak. (3) Blocked synthetic zero-shot-noise renders, homoscedastic noise, duplicated/shifted mono spoofs, and EIS-cropped streams at `TaintLevel=3` (`7/7` Z3 traps, `6/6` AST mutants killed, `ratio=1.0`, `CONJ-AUTO-116` strictly unminted until live physical-photon-attested capture).
+
+---
+
+### `JRN-0619` — SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731 — Repeated MOP Concatenation, 'recorded' Placeholder Witness & Stale Chronos
+
+- **Cycle:** `CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE` | **Volume:** `VOL-II_FAILURES` | **Seq:** `619`
+- **Valid Time:** `2026-12-29T20:55:24Z` | **Tx Time:** `2026-12-29T20:55:24Z`
+- **Merkle Link:** `9974d3108faa` → `ffb9b6ba486c`
+- **Metadata:** `{"failure_mode":"CAPSULE_DUPLICATE_MOP_AND_PLACEHOLDER_WITNESS","placeholder_recorded_witness_count":0,"scar_id":"SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731","unique_meta_operators_exported":true,"unmined_tombstones":0,"witness":"prev_svd.operator_index had 203 rows (25 unique) and 22 Vol-II scars exported witness=='recorded'","wo_id":"WO-DRM-024B-CAPSULE-WITNESS-AND-COCKPIT-NERVE-V1731"}`
+
+Logged v17.3.1 producer capsule hygiene scar `SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731`: (1) Epoch runners concatenated `operator_index + applicable_meta_operators` without deduplicating by `operator_id`, repeating `MOP_67`/`MOP_87` slots across wake capsules; fixed via canonical `deduplicate_meta_operators` (`unique_meta_operators_exported=True`). (2) Volume II serialization fell back to placeholder `'recorded'` on 22 scars lacking `metadata.witness`; fixed via `extract_concrete_vol2_witness` parsing body regexes and structured counterexample fields (`placeholder_recorded_witness_count=0`). (3) Legacy `v5..v8` telemetry sub-dicts reporting `dream_tool_count` 7/8/9 sat at top-level; nested under `legacy_pre_spinout_archive` so top-level sidecars report `dream_tool_count=10`.
 
 ---

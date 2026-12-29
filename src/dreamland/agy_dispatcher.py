@@ -1019,6 +1019,8 @@ class AgyWorkOrderDispatcher:
         watched_gens: list[int] = []
         bus_status: dict[str, Any] | None = None
         ws_status: dict[str, Any] | None = None
+        pty_tail_ring: dict[str, Any] | None = None
+        pty_tail_ring_gen = 0
         store_error = ""
         if include_bus_status:
             try:
@@ -1030,6 +1032,9 @@ class AgyWorkOrderDispatcher:
                     repo_root=self.repo_root,
                     fallback_sha=str(g_state.get("git_head_sha") or ""),
                 )
+                if isinstance(bus_status, dict):
+                    pty_tail_ring = bus_status.get("pty_tail_ring")
+                    pty_tail_ring_gen = int(bus_status.get("pty_tail_ring_generation") or 0)
                 if isinstance(bus_status, dict) and ws_status is not None:
                     bus_status = dict(bus_status)
                     bus_status["workstation_status"] = ws_status
@@ -1051,6 +1056,8 @@ class AgyWorkOrderDispatcher:
             "git_state": g_state,
             "systemd_installer": sysd,
             "workstation_status": ws_status,
+            "pty_tail_ring": pty_tail_ring,
+            "pty_tail_ring_generation": pty_tail_ring_gen,
             "bus_status": bus_status,
             "pubsub_streamer_status": self.pubsub_streamer.status(),
             "store_error": store_error,
@@ -1223,6 +1230,16 @@ class AgyWorkOrderDispatcher:
             last_hb_ts = t_start
             timed_out_flag = [False]
             watchdog_timer: threading.Timer | None = None
+            from dreamland.cockpit_flight_recorder import CockpitFlightRecorder
+
+            pty_recorder = CockpitFlightRecorder(
+                wo_id=wo_id,
+                store=self.store,
+                local_path=None,
+                git_head_sha=str(g_state.get("git_head_sha") or ""),
+                clock_fn=self.clock_fn,
+            )
+            pty_recorder.append_line(last_preview, phase=current_phase, auto_flush=False)
 
             def _on_timeout() -> None:
                 timed_out_flag[0] = True
@@ -1281,6 +1298,12 @@ class AgyWorkOrderDispatcher:
                     stream_mode=stream_mode,
                     last_reason=preview_lbl,
                 )
+                pty_recorder.record_phase(
+                    phase_lbl,
+                    preview_lbl,
+                    status=status_lbl,
+                    force=(status_lbl != "IN_PROGRESS"),
+                )
 
             _emit_midrun_hb(current_phase, "IN_PROGRESS", last_preview)
 
@@ -1300,6 +1323,7 @@ class AgyWorkOrderDispatcher:
                         current_phase = parsed_phase
                         if parsed_preview:
                             last_preview = parsed_preview
+                            pty_recorder.append_line(parsed_preview, phase=current_phase, auto_flush=True)
                         now_t = float(self.clock_fn())
                         if (now_t - t_start) > self.wo_timeout_seconds:
                             timed_out_flag[0] = True

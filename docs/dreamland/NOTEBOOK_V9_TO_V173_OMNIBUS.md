@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v17.3.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v17.3.0`, journal span `JRN-0459..JRN-0618` (`160` Merkle-chained entries; total ledger `618`, head `9974d3108faad4ea`), theorem catalog `CONJ-AUTO-86..115` (`33` cataloged here; `118` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..84`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v17.3.0`, journal span `JRN-0459..JRN-0621` (`163` Merkle-chained entries; total ledger `621`, head `9f41c8f95604db21`), theorem catalog `CONJ-AUTO-86..115` (`33` cataloged here; `118` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..84`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v17.3.0`)
 
@@ -85,7 +85,7 @@
 | `CONJ-AUTO-118` | `nocturnal_v172:koopman_symplectic_polynomial_shear_invariant` | `((q + 1 * p * p) - 1 * p * p) ** 2 + 2 * p * p == q * q + 2 * p * p` |
 | `CONJ-AUTO-119` | `nocturnal_v172:dpp_rank1_schur_and_floored_variance_duality` | `((a * c - b * b) * (u_a * u_a + u_s * u_s)) / (u_a * u_a + u_s * u_s) == a * c - b * b` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0618`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0621`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -249,3 +249,6 @@
 | `JRN-0616` | `VOL-II_FAILURES` | `CYCLE-V17.3.0-XREAL-DROPZONE-PHOTON-INGEST-AND-BLIND-OOF` | `2026-12-29T20:08:26Z` | SCAR-XREAL-UNRECTIFIED-VERGENCE-MIRAGE-V173 — Naive Zero-Offset Disparity Mirage, Peak-Locking Bias & Synthetic Render Spoof Guard | `42e391e00e9e` |
 | `JRN-0617` | `VOL-IV_HORIZON` | `CYCLE-V17.3.0-XREAL-DROPZONE-PHOTON-INGEST-AND-BLIND-OOF` | `2026-12-29T20:08:26Z` | PROPOSED — PLAN-84: XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest, Blind OOF Vergence Calibration & Sub-12.8s Pytest Headroom | `a41fcf2f530b` |
 | `JRN-0618` | `VOL-V_MEDITATIONS` | `CYCLE-V17.3.0-XREAL-DROPZONE-PHOTON-INGEST-AND-BLIND-OOF` | `2026-12-29T20:08:26Z` | Dreamland v17.3.0 XREAL Dropzone Photon Ingest & Blind OOF Vergence Seal — 118 Theorems / Rank 64 (CONJ-AUTO-116 Reserved) | `9974d3108faa` |
+| `JRN-0619` | `VOL-II_FAILURES` | `CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE` | `2026-12-29T20:55:24Z` | SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731 — Repeated MOP Concatenation, 'recorded' Placeholder Witness & Stale Chronos | `ffb9b6ba486c` |
+| `JRN-0620` | `VOL-IV_HORIZON` | `CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE` | `2026-12-29T20:55:24Z` | PROPOSED — PLAN-85: Producer Capsule Witness Hygiene, Scrubbed 64-Line PTY Cockpit Flight Recorder & Title-Resolved Drive Feed | `62abe0087ac5` |
+| `JRN-0621` | `VOL-V_MEDITATIONS` | `CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE` | `2026-12-29T20:55:24Z` | Dreamland v17.3.1 Capsule Witness Hygiene & Scrubbed PTY Cockpit Nerve Seal — 118 Theorems / 25 Unique MOPs | `9f41c8f95604` |

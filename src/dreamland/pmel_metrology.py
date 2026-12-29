@@ -1670,6 +1670,11 @@ class Z3FirstPowerInterlockGate:
 
     def run_first_power_hazard_suite(self) -> dict[str, Any]:
         """Verify canonical 2P0X1 SAT sequence and catch 8/8 (>= 6) bring-up hazards with witnesses."""
+        from dreamland.journals import _fast_json_clone
+
+        z3_key = bool(self.z3_available and _Z3_AVAILABLE)
+        if z3_key in _FIRST_POWER_HAZARD_SUITE_CACHE:
+            return _fast_json_clone(_FIRST_POWER_HAZARD_SUITE_CACHE[z3_key])
         canonical = self.verify_sequence(CANONICAL_2P0X1_FIRST_POWER_STATE)
         hazards: list[tuple[str, str, dict[str, Any], str]] = [
             (
@@ -1767,6 +1772,7 @@ class Z3FirstPowerInterlockGate:
         }
         assert_no_nan_or_inf(out)
         scrub_payload(out)
+        _FIRST_POWER_HAZARD_SUITE_CACHE[z3_key] = _fast_json_clone(out)
         return out
 
 
@@ -1937,6 +1943,7 @@ def render_pmel_safe_first_power_runbook_md(
     return rendered
 
 
+_FIRST_POWER_HAZARD_SUITE_CACHE: dict[bool, dict[str, Any]] = {}
 _PMEL_AUDIT_CACHE: dict[str, dict[str, Any]] = {}
 
 

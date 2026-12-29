@@ -1,7 +1,9 @@
-# Project Dreamland v17.3.0 — Standalone Cognitive Constitution (`project-dreamland`)
+# Project Dreamland v17.3.1 — Standalone Cognitive Constitution (`project-dreamland`)
 
-Project Dreamland is an independent sovereign cognitive engine at **XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest & Blind OOF Vergence Calibration (`v17.3.0`, `PLAN-84`)**
-atop **Saboteur Edge-Wake Hardening (`v17.2.1`, `PLAN-83`)** and **Nocturnal Odyssey (`v17.2.0`, `PLAN-82`)**:
+Project Dreamland is an independent sovereign cognitive engine at **Producer Capsule MOP Deduplication, Concrete Vol-II Witness Export, Scrubbed 64-Line PTY Cockpit Flight Recorder & Drive Feed Sync (`v17.3.1`, `PLAN-85`)**
+atop **XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest (`v17.3.0`, `PLAN-84`)**, **Saboteur Edge-Wake Hardening (`v17.2.1`, `PLAN-83`)**, and **Nocturnal Odyssey (`v17.2.0`, `PLAN-82`)**:
+producer-side `operator_id` MOP deduplication (`deduplicate_meta_operators`, `unique_meta_operators_exported == True`), concrete Volume II counterexample witness extraction (`placeholder_recorded_witness_count == 0`), `legacy_pre_spinout_archive` nesting (`dream_tool_count == 10`), fresh `$0.00` silicon Chronos `BEL-03` calibration (`persisted_chronos_elapsed_hours < 1.0`),
+scrubbed `<= 16 KiB` 64-line rolling PTY `CockpitFlightRecorder` (`dreamland cockpit-wrap`, `dreamland/lab_nerve/pty_tail_ring.json`, `0` idle daemons), terminal `COMPLETED` heartbeat + `workstation_status.json` refresh hook, Live Cockpit PTY Drawer inside `web/dreamland_webgpu_observatory.html` (`strict textContent`), zero-hardcoded-ID Drive title sync (`scripts/sync_cockpit_drive_feed.py`), `8/8` mutant kill (`cockpit_witness_mutant_kill_ratio == 1.0`),
 strict `TaintLevel = 3` (`sensory.raw.xreal.dropzone.*`) dropzone ingest (`src/dreamland/xreal_dropzone_ingestor.py`, `scripts/ingest_xreal_dropzone.sh`) with in-memory EXIF/MP4 GPS/serial/owner stripping prior to SHA-256 + vectorized `iroh_blake3_256` hashing,
 `PhysicalPhotonProvenanceGate` + 7-gate `Z3DropzoneGraduationGate` (`7/7` traps, `6/6` AST mutants, `synthetic_render_graduation_blocked == True`),
 sub-pixel `9x6` Förstner saddle-corner + 2D parabolic ZNCC + Gauss-Newton bilinear matcher,
@@ -15,7 +17,7 @@ It preserves **Nocturnal Odyssey** (`deep_latent_distiller.py`, `dpp_parallel_co
 atop BigQuery Public Observatory (`v17.1.0`), OCI v1.1 + `BLAKE3` Epistemic Capsules, WGSL `WebGPU` Observatory,
 `32`-env MuJoCo XLA `HW-03` twin (`v17.0.0`), Fractal CLS `M0..M3`, DreamStem Tile-4, PMEL ISO GUM & `2P0X1` first-power interlock,
 Quartermaster v1.1, PCBWay Gerbers/STLs, and `RP2350` PIO PDM firmware with zero external control-plane coupling
-and MIT open-source readiness (`project-dreamland==17.3.0`).
+and MIT open-source readiness (`project-dreamland==17.3.1`).
 
 - **Server Identity:** `serverInfo.name = "Dream"`, RFC 9728 `resource_name = "Dream"`
 - **Protocol:** MCP Streamable HTTP `2025-11-25` JSON-RPC 2.0 at `/mcp` plus `--stdio`
@@ -149,7 +151,7 @@ project-dreamland/
                                        # dpp_parallel_collider, guardrail_cartographer, bq_public_observatory, epistemic_capsules,
                                        # mjx_digital_twin, pubsub_sleep_jobs, fractal_cls_memory, dreamstem, pmel_metrology, quartermaster
   docs/dreamland/{nocturnal,federation,mjx,memory,dreamstem,pmel,quartermaster}/  # Postcard, specs, GUM budgets, BOM dossiers
-  docs/dreamland/                      # Chronicles (VOL-I..V), NOTEBOOK_V9_TO_V173_OMNIBUS.md (+ V172..V160 mirrors), sidecars
+  docs/dreamland/                      # Chronicles (VOL-I..V), NOTEBOOK_V9_TO_V1731_OMNIBUS.md (+ V173..V160 mirrors), sidecars
   tests/                               # Fast (not deep, <=12.8s) + @pytest.mark.deep (<=120s)
 ```
 
@@ -159,12 +161,12 @@ project-dreamland/
 
 ```bash
 # Tier 1 — Fast inner-loop suite (default via pyproject.toml addopts; zero JAX/MuJoCo import)
-.venv/bin/pytest -m "not deep"                            # >= 560 passed, 0 failed, <= 12.8s
+.venv/bin/pytest -m "not deep"                            # >= 570 passed, 0 failed, <= 12.8s
 
-# Tier 2 — Deep XREAL Dropzone, Edge-Hardening, Nocturnal JAX/DPP/Z3, BQ/OCI/WebGPU, 32-env MJX vmap, Pub/Sub, CLS & PMEL suite
-XLA_PYTHON_CLIENT_PREALLOCATE=false .venv/bin/pytest -v -m deep   # >= 118 passed, 0 failed, <= 120.0s
+# Tier 2 — Deep Cockpit/Witness, XREAL Dropzone, Edge-Hardening, Nocturnal JAX/DPP/Z3, BQ/OCI/WebGPU, 32-env MJX vmap, Pub/Sub, CLS & PMEL suite
+XLA_PYTHON_CLIENT_PREALLOCATE=false .venv/bin/pytest -v -m deep   # >= 120 passed, 0 failed, <= 120.0s
 
-# Container protocol, Z3/SciPy parity, XREAL Dropzone v17.3.0, Edge-Hardening v17.2.1 & 10-tool smoke gate
+# Container protocol, Z3/SciPy parity, Cockpit Witness v17.3.1, XREAL Dropzone v17.3.0 & 10-tool smoke gate
 PYTHONPATH=src .venv/bin/python -m dream_mcp.server --smoke
 ```
 
@@ -183,8 +185,8 @@ SKIP_BOOTSTRAP_IAM=1 bash scripts/deploy_dream_mcp.sh
 - **Sleep Jobs:** `scripts/deploy_dream_sleep_job.sh --profile cpu-free` (free tier) or `--profile gpu-l4` (hard-blocked unless `DREAMLAND_ALLOW_PAID_L4_EXECUTION=1`; default `$0.00` executed).
 - **Auth Secrets (Secret Manager Only):** `GRA_MCP_MASTER_KEY` and `GRA_MCP_OWNER_PASSCODE`.
 - **Post-Deploy Probes:**
-  1. `GET /health` -> `HTTP 200` (`version == "17.3.0"`, `tool_count == 10`, `xreal_dropzone_v173_ready == true`, `conj_auto_116_reserved_unminted == true`, `physical_xreal_usb_attached == false`, `synthetic_render_graduation_blocked == true`, `exif_gps_pii_scrub_verified == true`, `unrectified_zero_offset_mirage_refuted == true`, `blind_oof_holdout_calibration_verified == true`, `z3_dropzone_sabotage_traps_caught >= 6`, `dropzone_mutant_kill_ratio == 1.0`, `fractal_cls_frozen_flag_aligned == true`, `edge_hardening_v1721_ready == true`, `actual_spend_executed_usd == 0.0`, `total_theorems_indexed >= 118`, `max_plan_id >= 84`).
-  2. `GET /observatory` -> `HTTP 200` (`@compute`, `#panel-nocturnal-status`, `#panel-svd-5lobe`, `#panel-oci-capsule-verifier`).
+  1. `GET /health` -> `HTTP 200` (`version == "17.3.1"`, `tool_count == 10`, `cockpit_witness_v1731_ready == true`, `unique_meta_operators_exported == true`, `placeholder_recorded_witness_count == 0`, `cockpit_pty_ring_scrubbed_verified == true`, `cockpit_witness_mutant_kill_ratio == 1.0`, `xreal_dropzone_v173_ready == true`, `conj_auto_116_reserved_unminted == true`, `physical_xreal_usb_attached == false`, `actual_spend_executed_usd == 0.0`, `total_theorems_indexed >= 118`, `max_plan_id >= 85`).
+  2. `GET /observatory` -> `HTTP 200` (`@compute`, `#panel-nocturnal-status`, `#panel-svd-5lobe`, `#panel-oci-capsule-verifier`, `#panel-cockpit-pty-drawer`).
   3. `GET /.well-known/oauth-protected-resource/mcp` -> `HTTP 200` (`resource_name == "Dream"`).
-  4. `GET /console` & `GET /console/events?once=true` -> `HTTP 200` (`#xreal-dropzone-v173-badge`, `#xreal-dropzone-v173-card`, `event: xreal_dropzone_v173_telemetry`).
+  4. `GET /console` & `GET /console/events?once=true` -> `HTTP 200` (`#cockpit-witness-v1731-badge`, `#cockpit-witness-v1731-card`, `event: cockpit_witness_v1731_telemetry`).
   5. Unauthenticated `POST /mcp` -> `HTTP 401`.

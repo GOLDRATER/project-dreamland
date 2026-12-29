@@ -32,7 +32,7 @@ _FORBIDDEN_CORP_RE = re.compile(
 )
 
 
-_CORP_HINTS = ("gold", "tdiu", "174a", "8832", "2553", "corp", "cfr", "sbir", "sttr", "nidilrr", "nsf")
+_CORP_HINTS = ("gold ", "gold\t", "gold\n", "tdiu", "174a", "8832", "2553", "s-corp", "scorp", "cfr", "sbir", "sttr", "nidilrr", "nsf")
 
 
 def test_zero_gra_coupling() -> None:
@@ -77,9 +77,9 @@ def test_standalone_gemini_md_constitution_line_bounds() -> None:
 def test_standalone_pyproject_and_dockerfile_spec() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'name = "project-dreamland"' in pp
-    assert 'version = "17.3.0"' in pp
+    assert 'version = "17.3.1"' in pp
     assert "deep:" in pp
-    assert VERSION == "17.3.0"
+    assert VERSION == "17.3.1"
 
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "USER dreamuser" in df

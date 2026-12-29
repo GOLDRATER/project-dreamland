@@ -1499,10 +1499,11 @@ class PhysicalPhotonProvenanceGate:
         for y in range(4, h - 4, row_step):
             row = img[y]
             dr = gx[y]
-            x = 2
-            while x < w - 3:
-                if dr[x] < 18.0:
-                    x += 1
+            cand_xs = np.flatnonzero(dr[2 : w - 3] >= 18.0) + 2
+            next_x = 2
+            for cx in cand_xs:
+                x = int(cx)
+                if x < next_x:
                     continue
                 # Find local gradient peak
                 x_end = min(w - 2, x + 5)
@@ -1521,7 +1522,7 @@ class PhysicalPhotonProvenanceGate:
                         width_10_90 = max(0.0, t90 - t10)
                         if width_10_90 > 0.0:
                             sigmas.append(width_10_90 / 2.5631031311)
-                x = pk + 4
+                next_x = pk + 4
         if not sigmas:
             return 0.0
         return float(np.median(np.asarray(sigmas, dtype=np.float64)))
@@ -1626,7 +1627,9 @@ class PhysicalPhotonProvenanceGate:
             if na > 1e-12:
                 windows = np.lib.stride_tricks.sliding_window_view(rs, tpl.shape[1], axis=1)  # (R, 2*max_shift+1, W_c)
                 numer = np.einsum("rw,rsw->s", tpl, windows)
-                nb = np.sqrt(np.einsum("rsw,rsw->s", windows, windows))
+                w_tpl = tpl.shape[1]
+                cs = np.concatenate(([0.0], np.cumsum(np.sum(rs * rs, axis=0))))
+                nb = np.sqrt(np.maximum(0.0, cs[w_tpl:] - cs[: rs.shape[1] - w_tpl + 1]))
                 corrs = np.where(nb > 1e-12, np.abs(numer) / (na * nb), 0.0)
                 best_abs_corr = float(np.max(corrs))
                 return best_abs_corr, mean_abs_diff
@@ -1869,6 +1872,11 @@ class Z3DropzoneGraduationGate:
         return out
 
     def run_dropzone_sabotage_suite(self) -> dict[str, Any]:
+        from dreamland.journals import _fast_json_clone
+
+        z3_key = _get_z3_module() is not None
+        if z3_key in _DROPZONE_SABOTAGE_SUITE_CACHE:
+            return _fast_json_clone(_DROPZONE_SABOTAGE_SUITE_CACHE[z3_key])
         canonical = self.verify_state(CANONICAL_DROPZONE_GRADUATION_STATE)
         traps: list[tuple[str, str, dict[str, Any], str]] = [
             (
@@ -1946,6 +1954,7 @@ class Z3DropzoneGraduationGate:
         }
         assert_no_nan_or_inf(out)
         scrub_payload(out)
+        _DROPZONE_SABOTAGE_SUITE_CACHE[z3_key] = _fast_json_clone(out)
         return out
 
 
@@ -2994,6 +3003,7 @@ class XRealDropzonePhotonIngestor:
 # 10. Cached Readiness Audit (Zero CONJ-AUTO-116 Mint, Honest USB=False)
 # ==============================================================================
 
+_DROPZONE_SABOTAGE_SUITE_CACHE: dict[bool, dict[str, Any]] = {}
 _DROPZONE_AUDIT_CACHE: dict[str, dict[str, Any]] = {}
 
 

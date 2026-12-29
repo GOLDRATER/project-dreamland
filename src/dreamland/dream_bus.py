@@ -22,6 +22,7 @@ DREAM_WORK_ORDERS_PREFIX = "dreamland/work_orders"
 DREAM_WORK_ORDERS_INDEX_BLOB = f"{DREAM_WORK_ORDERS_PREFIX}/_index.json"
 DREAM_HEARTBEATS_PREFIX = f"{DREAM_WORK_ORDERS_PREFIX}/heartbeats"
 DREAM_WORKSTATION_NERVE_BLOB = "dreamland/lab_nerve/workstation_status.json"
+COCKPIT_PTY_RING_BLOB = "dreamland/lab_nerve/pty_tail_ring.json"
 INAUGURAL_DREAM_WO_ID = "WO-DRM-001-STANDALONE-CORTEX-V90"
 ALLOWED_DREAM_TARGET_REPOS: tuple[str, ...] = ("project-dreamland", "dream-mcp-cortex")
 ALLOWED_LEGACY_TARGET_REPOS: tuple[str, ...] = ("goldrater-web", "2nd-sense", "gra-infra")
@@ -29,11 +30,12 @@ VALID_WORK_PACKAGES: tuple[str, ...] = ("WP1", "WP2", "WP3", "WP4", "WP5", "WP6"
 
 _WO_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$")
 _VALID_WO_STATUSES = frozenset({"PENDING", "COMPLETED", "FAILED", "BLOCKED", "IN_PROGRESS"})
-_VALID_BUS_ACTIONS = ("PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX")
+_VALID_BUS_ACTIONS = ("PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX", "COCKPIT_PTY_TAIL")
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
 MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
 MAX_WORKSTATION_STATUS_BYTES = 4_096
+MAX_PTY_RING_BYTES = 16_384
 
 
 def build_compact_completion_metrics(
@@ -629,6 +631,51 @@ class StandaloneWorkOrderStoreService:
                 "blob_path": blob_path,
             }
         )
+        terminal_hb_written = False
+        ws_nerve_refreshed = False
+        if self.orders_prefix == DREAM_WORK_ORDERS_PREFIX and target_status in {"COMPLETED", "FAILED", "BLOCKED"}:
+            try:
+                hb_blob = f"{DREAM_HEARTBEATS_PREFIX}/{clean_id}.json"
+                cycle_id = f"LEASE-{clean_id[:24]}"
+                hb_doc: dict[str, Any] = {
+                    "schema": "dreamland.work_order_heartbeat.v1",
+                    "wo_id": clean_id,
+                    "phase": "COMPLETE" if target_status == "COMPLETED" else target_status,
+                    "status": target_status,
+                    "detail": str(summary or f"{target_status} {clean_id}")[:180],
+                    "git_head_sha": str(commit_sha or "")[:40],
+                    "cycle_id": cycle_id,
+                    "updated_at_utc": now_iso,
+                }
+                assert_no_nan_or_inf(hb_doc)
+                scrub_payload(hb_doc)
+                self.store.write_json(hb_blob, hb_doc, max_bytes=MAX_MIDRUN_HEARTBEAT_BYTES)
+                terminal_hb_written = True
+            except Exception:
+                pass
+            try:
+                prev_ws, _ = self.store.read_json(DREAM_WORKSTATION_NERVE_BLOB)
+                ws_doc: dict[str, Any] = dict(prev_ws) if isinstance(prev_ws, Mapping) else {}
+                ws_doc.setdefault("schema", "dreamland.lab_nerve.workstation_status.v1")
+                ws_doc["dispatcher_state"] = "IDLE"
+                ws_doc["paused"] = False
+                ws_doc["active_wo_id"] = None
+                ws_doc["runner_pid"] = None
+                ws_doc["last_completed_wo_id"] = clean_id
+                if commit_sha:
+                    ws_doc["git_head_sha"] = str(commit_sha)[:40]
+                ws_doc["last_reason"] = f"{target_status}:{clean_id}"[:120]
+                ws_doc["updated_at_utc"] = now_iso
+                assert_no_nan_or_inf(ws_doc)
+                scrub_payload(ws_doc)
+                self.store.write_json(
+                    DREAM_WORKSTATION_NERVE_BLOB,
+                    ws_doc,
+                    max_bytes=MAX_WORKSTATION_STATUS_BYTES,
+                )
+                ws_nerve_refreshed = True
+            except Exception:
+                pass
         return {
             "ok": True,
             "wo_id": clean_id,
@@ -637,6 +684,8 @@ class StandaloneWorkOrderStoreService:
             "size_bytes": auth_size,
             "completion_bytes": len(completion_encoded),
             "blob_path": blob_path,
+            "terminal_heartbeat_written": terminal_hb_written,
+            "workstation_status_refreshed": ws_nerve_refreshed,
             "acceptance_predicate_report": pred_report,
             "completion": updated["completion"],
             "work_order": updated,
@@ -791,6 +840,35 @@ class DreamWorkOrderBus:
             return raw, int(gen or 0)
         return None, 0
 
+    def read_pty_tail_ring(self) -> tuple[dict[str, Any] | None, int]:
+        """Read scrubbed <=16 KiB rolling 64-line PTY ring from ``dreamland/lab_nerve/pty_tail_ring.json``."""
+        raw, gen = self.store.read_json(COCKPIT_PTY_RING_BLOB)
+        if isinstance(raw, dict):
+            return raw, int(gen or 0)
+        return None, 0
+
+    def write_pty_tail_ring(
+        self,
+        payload: Mapping[str, Any],
+        *,
+        max_bytes: int = MAX_PTY_RING_BYTES,
+    ) -> dict[str, Any]:
+        """Write scrubbed <=16 KiB strict-JSON rolling 64-line PTY ring (zero deletes)."""
+        doc = dict(payload)
+        doc.setdefault("schema", "dreamland.lab_nerve.pty_tail_ring.v1")
+        doc.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(doc)
+        scrub_payload(doc)
+        cap = min(MAX_PTY_RING_BYTES, max(512, int(max_bytes)))
+        gen, nbytes = self.store.write_json(COCKPIT_PTY_RING_BLOB, doc, max_bytes=cap)
+        return {
+            "ok": True,
+            "blob_path": COCKPIT_PTY_RING_BLOB,
+            "generation": int(gen),
+            "size_bytes": int(nbytes),
+            "pty_tail_ring": doc,
+        }
+
     def write_workstation_status(
         self,
         payload: Mapping[str, Any],
@@ -871,6 +949,7 @@ class DreamWorkOrderBus:
         listed = self.service.list_work_orders(status="ALL", limit=50)
         orders = listed["work_orders"]
         ws_doc, ws_gen = self.read_workstation_status()
+        pty_doc, pty_gen = self.read_pty_tail_ring()
         active_ws_wo = str((ws_doc or {}).get("active_wo_id") or "").strip()
 
         active_heartbeats: dict[str, dict[str, Any]] = {}
@@ -905,6 +984,8 @@ class DreamWorkOrderBus:
             "active_heartbeats": active_heartbeats,
             "workstation_status": ws_doc,
             "workstation_status_generation": int(ws_gen),
+            "pty_tail_ring": pty_doc,
+            "pty_tail_ring_generation": int(pty_gen),
             "bus_status_surfaces_live_heartbeat": True,
             "zero_delete_enforced": True,
             "allow_nan_false_enforced": True,
@@ -919,6 +1000,22 @@ class DreamWorkOrderBus:
             raise ValueError(f"Unsupported dream_work_order_bus action {act!r}; expected one of {_VALID_BUS_ACTIONS}")
         if act == "STATUS":
             return self.status_summary()
+        if act == "COCKPIT_PTY_TAIL":
+            pty_doc, pty_gen = self.read_pty_tail_ring()
+            ws_doc, ws_gen = self.read_workstation_status()
+            out_tail = {
+                "ok": True,
+                "action": "COCKPIT_PTY_TAIL",
+                "blob_path": COCKPIT_PTY_RING_BLOB,
+                "pty_tail_ring": pty_doc,
+                "pty_tail_ring_generation": int(pty_gen),
+                "workstation_status": ws_doc,
+                "workstation_status_generation": int(ws_gen),
+                "found": pty_doc is not None,
+            }
+            assert_no_nan_or_inf(out_tail)
+            scrub_payload(out_tail)
+            return out_tail
         if act == "RECONCILE_INDEX":
             return self.service.reconcile_index_generations()
         if act == "PUBLISH":
@@ -938,8 +1035,11 @@ class DreamWorkOrderBus:
                 target_repo=kwargs.get("target_repo"),
             )
             ws_doc, ws_gen = self.read_workstation_status()
+            pty_doc, pty_gen = self.read_pty_tail_ring()
             res["workstation_status"] = ws_doc
             res["workstation_status_generation"] = int(ws_gen)
+            res["pty_tail_ring"] = pty_doc
+            res["pty_tail_ring_generation"] = int(pty_gen)
             if res.get("found") and res.get("wo_id"):
                 hb_doc, hb_gen = self.read_heartbeat(str(res["wo_id"]))
                 wo_st = str((res.get("work_order") or {}).get("status") or "PENDING")
@@ -1113,6 +1213,7 @@ def seed_and_complete_inaugural_wo_drm_001(
 __all__ = [
     "ALLOWED_DREAM_TARGET_REPOS",
     "ALLOWED_LEGACY_TARGET_REPOS",
+    "COCKPIT_PTY_RING_BLOB",
     "DREAM_HEARTBEATS_PREFIX",
     "DREAM_WORK_ORDERS_INDEX_BLOB",
     "DREAM_WORK_ORDERS_PREFIX",
@@ -1121,6 +1222,7 @@ __all__ = [
     "INAUGURAL_DREAM_WO_ID",
     "MAX_COMPLETION_RECEIPT_BYTES",
     "MAX_MIDRUN_HEARTBEAT_BYTES",
+    "MAX_PTY_RING_BYTES",
     "MAX_WORKSTATION_STATUS_BYTES",
     "StandaloneWorkOrderStoreService",
     "build_compact_completion_metrics",

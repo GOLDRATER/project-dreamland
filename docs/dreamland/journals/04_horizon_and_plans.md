@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `230` · **Merkle Head:** `9974d3108faad4ea`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `231` · **Merkle Head:** `9f41c8f95604db21`
 
 ---
 
@@ -2533,5 +2533,16 @@ Hardened `PreTriggerCausalRingBuffer`, `SurpriseGatedEdgeWakeDaemon`, `HardenedE
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"blind_oof_holdout_calibration_verified":true,"conj_auto_116_reserved_unminted":true,"dropzone_mutant_kill_ratio":1.0,"enr_zero_leakage_verified":true,"exif_gps_pii_scrub_verified":true,"fractal_cls_frozen_flag_aligned":true,"human_fiduciary_signoff_required":true,"physical_xreal_usb_attached":false,"plan_id":"PLAN-84_XREAL_DROPZONE_PHOTON_INGEST_AND_PYTEST_HEADROOM_V173","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","synthetic_render_graduation_blocked":true,"total_theorems_indexed":118,"unrectified_zero_offset_mirage_refuted":true,"wave2_renumbered_wo_ids":["WO-DRM-025-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180","WO-DRM-026","WO-DRM-027","WO-DRM-028"],"wo_id":"WO-DRM-024-XREAL-DROPZONE-PHOTON-INGEST-V173","z3_dropzone_sabotage_traps_caught":7}`
 
 Built standalone Taint-3 XREAL Beam Pro Wi-Fi Dropzone ingestor (`src/dreamland/xreal_dropzone_ingestor.py`, `scripts/ingest_xreal_dropzone.sh`) with in-memory EXIF/PNG/MP4/CSV GPS, serial, and owner stripping prior to SHA-256 + vectorized NumPy `iroh_blake3_256` hashing (`exif_gps_pii_scrub_verified=True`), dual-CMOS Poisson-Gaussian `PhysicalPhotonProvenanceGate`, 7-gate `Z3DropzoneGraduationGate` (`7/7` traps, `6/6` mutants killed), sub-pixel `9x6` Förstner saddle + 2D parabolic ZNCC + Gauss-Newton bilinear matcher, and zero-lookahead blind OOF vergence calibration (`Stops 1–2` -> held-out `Stops 3–4` + `Stop 5` `250 mm` slide + bidirectional clock skew). Updated `PMEL_XREAL_FLIGHT_PLAN` Phase 4 to accept `PHYSICAL_DROPZONE_PHOTON_ATTESTED` alongside native `VID 0x3318` USB without spoofing USB presence, aligned `FRACTAL_CLS_AUDIT` `synthetic_physics_churn_frozen=False`, reclaimed fast-tier pytest headroom (`<= 12.8s`), and renumbered Wave II roadmap to `WO-DRM-025..028` starting at `WO-DRM-025-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180` (`WO-DRM-025..028` queued conceptually only; `self_requeue_work_orders_published=0`, `PLAN-59` remains `QUARANTINED_EMPIRICAL`, `CONJ-AUTO-116` unminted).
+
+---
+
+### `JRN-0620` — PROPOSED — PLAN-85: Producer Capsule Witness Hygiene, Scrubbed 64-Line PTY Cockpit Flight Recorder & Title-Resolved Drive Feed
+
+- **Cycle:** `CYCLE-V17.3.1-CAPSULE-WITNESS-AND-COCKPIT-NERVE` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `620`
+- **Valid Time:** `2026-12-29T20:55:24Z` | **Tx Time:** `2026-12-29T20:55:24Z`
+- **Merkle Link:** `ffb9b6ba486c` → `62abe0087ac5`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"cockpit_pty_ring_scrubbed_verified":true,"cockpit_witness_mutant_kill_ratio":1.0,"dream_tool_count":10,"enr_zero_leakage_verified":true,"placeholder_recorded_witness_count":0,"plan_id":"PLAN-85_CAPSULE_WITNESS_AND_COCKPIT_PTY_NERVE_V1731","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","unique_meta_operators_exported":true,"wo_id":"WO-DRM-024B-CAPSULE-WITNESS-AND-COCKPIT-NERVE-V1731"}`
+
+Implemented `deduplicate_meta_operators`, `extract_concrete_vol2_witness`, `legacy_pre_spinout_archive` nesting (`dream_tool_count=10`), and fresh `$0.00` silicon Chronos `BEL-03` calibration (`persisted_chronos_elapsed_hours=0.0`). Added `CockpitFlightRecorder` (`dreamland cockpit-wrap`, `<= 16 KiB` 64-line scrubbed PTY ring, `>= 5.0s` throttle, `0` idle daemons), automatic terminal `COMPLETED` heartbeat + `workstation_status.json` stamping, Live Cockpit PTY & Bus Drawer inside `web/dreamland_webgpu_observatory.html` (`strict textContent`), zero-hardcoded-ID Drive title sync (`scripts/sync_cockpit_drive_feed.py`), and `8/8` mutant kill (`CONJ-AUTO-116` strictly unminted, `self_requeue_work_orders_published=0`, `0.00 USD` spend).
 
 ---

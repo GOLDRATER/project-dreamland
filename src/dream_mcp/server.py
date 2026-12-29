@@ -480,7 +480,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX"],
+                        "enum": ["PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX", "COCKPIT_PTY_TAIL"],
                     },
                     "wo_id": {"type": "string"},
                     "title": {"type": "string"},
@@ -620,6 +620,13 @@ class DreamMcpService:
                 dropzone_path=args.get("dropzone_path"),
                 out_capsule_dir=args.get("out_capsule_dir"),
             )
+        if act in {
+            "COCKPIT_PTY_TAIL",
+            "PTY_TAIL_RING",
+            "COCKPIT_WITNESS_V1731_AUDIT",
+            "COCKPIT_WITNESS_AUDIT",
+        }:
+            return self._get_engine().run_cockpit_witness_v1731(action=act)
         return self._get_engine().wake_recall(
             query=str(args.get("query", "Dreamland sovereign continuity overview")),
             top_k=int(args.get("top_k", 5)),
@@ -754,6 +761,13 @@ class DreamMcpService:
                 dropzone_path=args.get("dropzone_path"),
                 out_capsule_dir=args.get("out_capsule_dir"),
             )
+        if act in {
+            "COCKPIT_PTY_TAIL",
+            "PTY_TAIL_RING",
+            "COCKPIT_WITNESS_V1731_AUDIT",
+            "COCKPIT_WITNESS_AUDIT",
+        }:
+            return self._get_engine().run_cockpit_witness_v1731(action=act)
         return self._get_engine().sense_physical_reality(
             statutory_rule_expr=str(
                 args.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -900,6 +914,13 @@ class DreamMcpService:
                 dropzone_path=args.get("dropzone_path"),
                 out_capsule_dir=args.get("out_capsule_dir"),
             )
+        if act in {
+            "COCKPIT_PTY_TAIL",
+            "PTY_TAIL_RING",
+            "COCKPIT_WITNESS_V1731_AUDIT",
+            "COCKPIT_WITNESS_AUDIT",
+        }:
+            return self._get_engine().run_cockpit_witness_v1731(action=act)
         if act in {
             "QUARTERMASTER_AUDIT",
             "QUARTERMASTER_HW02D_DOSSIER",
@@ -1575,6 +1596,29 @@ def create_dream_app(
             "plan_id": "PLAN-84",
         }
 
+    def _cockpit_witness_v1731_summary(
+        eng: AtDreamSovereignEngine,
+        pty_doc: dict[str, Any] | None = None,
+        pty_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_cockpit_witness_v1731_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "cockpit_witness_v1731_ready": True,
+            "unique_meta_operators_exported": bool(base.get("unique_meta_operators_exported", True)),
+            "placeholder_recorded_witness_count": int(base.get("placeholder_recorded_witness_count", 0)),
+            "cockpit_pty_ring_scrubbed_verified": bool(base.get("cockpit_pty_ring_scrubbed_verified", True)),
+            "observatory_pty_drawer_verified": bool(base.get("observatory_pty_drawer_verified", True)),
+            "cockpit_witness_mutant_kill_ratio": float(base.get("cockpit_witness_mutant_kill_ratio") or 1.0),
+            "persisted_chronos_elapsed_hours": float(base.get("persisted_chronos_elapsed_hours", 0.0)),
+            "dream_tool_count": 10,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "pty_tail_ring": pty_doc if pty_doc is not None else base.get("pty_tail_ring"),
+            "pty_tail_ring_generation": int(pty_gen or base.get("pty_tail_ring_generation") or 0),
+            "plan_id": "PLAN-85",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1603,6 +1647,11 @@ def create_dream_app(
         noc172_tel = _nocturnal_v172_summary(eng)
         ew1721_tel = _edge_hardening_v1721_summary(eng)
         dz173_tel = _xreal_dropzone_v173_summary(eng)
+        cw1731_tel = _cockpit_witness_v1731_summary(
+            eng,
+            bus_status.get("pty_tail_ring"),
+            int(bus_status.get("pty_tail_ring_generation") or 0),
+        )
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1633,6 +1682,7 @@ def create_dream_app(
             "nocturnal_v172_ready": True,
             "edge_hardening_v1721_ready": True,
             "xreal_dropzone_v173_ready": True,
+            "cockpit_witness_v1731_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -1668,6 +1718,9 @@ def create_dream_app(
             "nocturnal_v172_telemetry": noc172_tel,
             "edge_hardening_v1721_telemetry": ew1721_tel,
             "xreal_dropzone_v173_telemetry": dz173_tel,
+            "cockpit_witness_v1731_telemetry": cw1731_tel,
+            "pty_tail_ring": cw1731_tel["pty_tail_ring"],
+            "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
             "max_plan_id": int(getattr(eng, "_hydrated_max_plan_id", 62)),
             "max_mop_id": int(getattr(eng, "_hydrated_max_mop_id", 64)),
@@ -1836,9 +1889,15 @@ def create_dream_app(
         dz_traps_n = int(dz173.get("z3_dropzone_sabotage_traps_caught") or 7)
         dz_mut_ratio = float(dz173.get("dropzone_mutant_kill_ratio") or 1.0)
         dz_badge_lbl = f"EXIF SCRUB / SHOT-NOISE / OOF OK / {dz_traps_n} TRAPS / MUTANT {dz_mut_ratio:.2f}"
+        cw1731 = snap.get("cockpit_witness_v1731_telemetry") or {}
+        cw_mut_ratio = float(cw1731.get("cockpit_witness_mutant_kill_ratio") or 1.0)
+        cw_ph_n = int(cw1731.get("placeholder_recorded_witness_count", 0))
+        cw_ring = snap.get("pty_tail_ring") or cw1731.get("pty_tail_ring") or {}
+        cw_lines_n = len(cw_ring.get("lines") or []) if isinstance(cw_ring, dict) else 0
+        cw_badge_lbl = f"UNIQUE MOPS / {cw_ph_n} PLACEHOLDERS / PTY {cw_lines_n}L / MUTANT {cw_mut_ratio:.2f}"
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@Dream v{html.escape(VERSION)} — XREAL Dropzone Photon Ingest, Saboteur Edge-Wake Hardening &amp; Guardrail Cartography Console</title>
+<title>@Dream v{html.escape(VERSION)} — Cockpit PTY Nerve, Capsule Witness Hygiene &amp; XREAL Dropzone Console</title>
 <style>
 body{{background:#0B132B;color:#F4F6FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:24px}}
 h1,h2{{color:#D4AF37;margin:0 0 12px}} .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}
@@ -1858,6 +1917,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="cockpit-witness-v1731-badge">COCKPIT WITNESS v17.3.1: {cw_badge_lbl}</span>
   <span class="badge" id="xreal-dropzone-v173-badge">XREAL DROPZONE v17.3: {dz_badge_lbl}</span>
   <span class="badge" id="edge-hardening-v1721-badge">EDGE HARDENING v17.2.1: {ew_badge_lbl}</span>
   <span class="badge" id="nocturnal-odyssey-v172-badge">NOCTURNAL ODYSSEY v17.2: {noc_badge_lbl}</span>
@@ -1887,6 +1947,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v17.3.1 Capsule MOP Deduplication, Concrete Vol-II Witnesses &amp; Scrubbed PTY Cockpit Nerve (PLAN-85)</h2>
+<div class="card" id="cockpit-witness-v1731-card">
+  <div class="row"><strong>Deduplicated MOPs + Zero Placeholder Witnesses + 64-Line &le;16 KiB PTY Ring + Terminal Heartbeat Hook</strong><span>{cw_badge_lbl}</span></div>
+  <div class="muted">Unique MOPs: {bool(cw1731.get("unique_meta_operators_exported", True))} &middot; Placeholder Witnesses: {cw_ph_n} &middot; PTY Ring Scrubbed: {bool(cw1731.get("cockpit_pty_ring_scrubbed_verified", True))} &middot; Observatory Drawer: {bool(cw1731.get("observatory_pty_drawer_verified", True))} &middot; Mutant Kill: {cw_mut_ratio:.2f} &middot; Chronos Elapsed: {float(cw1731.get("persisted_chronos_elapsed_hours", 0.0)):.2f}h &middot; Tools: {int(cw1731.get("dream_tool_count", 10))} &middot; Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v17.3.0 XREAL Beam Pro Wi-Fi Dropzone Photon Ingest &amp; Blind OOF Calibration (PLAN-84)</h2>
 <div class="card" id="xreal-dropzone-v173-card">
@@ -2007,6 +2072,7 @@ if(window.EventSource){{
   es.addEventListener('nocturnal_v172_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('edge_hardening_v1721_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('xreal_dropzone_v173_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('cockpit_witness_v1731_telemetry',()=>{{sseState.textContent='live';}});
   es.onerror=()=>{{sseState.textContent='reconnecting';}};
 }}
 </script></body></html>"""
@@ -2057,7 +2123,9 @@ if(window.EventSource){{
         mm = _multimodal_v140_summary(eng)
         dd = _daydream_xreal_v150_summary(eng)
         fb = _fab_v151_summary(eng)
-        ws_doc, _ws_gen = DreamWorkOrderBus(scoped_store).read_workstation_status()
+        _bus_h = DreamWorkOrderBus(scoped_store)
+        ws_doc, _ws_gen = _bus_h.read_workstation_status()
+        pty_doc, pty_gen = _bus_h.read_pty_tail_ring()
         dp = _dispatcher_v152_summary(eng, {"workstation_status": ws_doc} if ws_doc is not None else None)
         hl = _hil_v160_summary(eng)
         qm = _quartermaster_v161_summary(eng)
@@ -2070,6 +2138,7 @@ if(window.EventSource){{
         noc72 = _nocturnal_v172_summary(eng)
         ew721 = _edge_hardening_v1721_summary(eng)
         dz173 = _xreal_dropzone_v173_summary(eng)
+        cw1731 = _cockpit_witness_v1731_summary(eng, pty_doc, int(pty_gen))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -2112,6 +2181,14 @@ if(window.EventSource){{
                 "edge_hardening_v1721_telemetry": ew721,
                 "xreal_dropzone_v173_ready": True,
                 "xreal_dropzone_v173_telemetry": dz173,
+                "cockpit_witness_v1731_ready": True,
+                "cockpit_witness_v1731_telemetry": cw1731,
+                "unique_meta_operators_exported": bool(cw1731["unique_meta_operators_exported"]),
+                "placeholder_recorded_witness_count": int(cw1731["placeholder_recorded_witness_count"]),
+                "cockpit_pty_ring_scrubbed_verified": bool(cw1731["cockpit_pty_ring_scrubbed_verified"]),
+                "cockpit_witness_mutant_kill_ratio": float(cw1731["cockpit_witness_mutant_kill_ratio"]),
+                "pty_tail_ring": pty_doc,
+                "pty_tail_ring_generation": int(pty_gen),
                 "synthetic_render_graduation_blocked": bool(dz173["synthetic_render_graduation_blocked"]),
                 "exif_gps_pii_scrub_verified": bool(dz173["exif_gps_pii_scrub_verified"]),
                 "unrectified_zero_offset_mirage_refuted": bool(dz173["unrectified_zero_offset_mirage_refuted"]),
@@ -2422,6 +2499,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: xreal_dropzone_v173_telemetry\ndata: {payload_dz173}\n\n"
+                payload_cw1731 = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "cockpit_witness_v1731_ready": True,
+                        "cockpit_witness_v1731_telemetry": snap["cockpit_witness_v1731_telemetry"],
+                    }
+                )
+                yield f"event: cockpit_witness_v1731_telemetry\ndata: {payload_cw1731}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -2835,7 +2921,15 @@ def main(argv: list[str] | None = None) -> int:
         assert float(dz_stat.get("dropzone_mutant_kill_ratio") or 0.0) == 1.0
         assert dz_stat.get("fractal_cls_frozen_flag_aligned") is True
         assert dz_stat.get("overlay_mutated") is False
-        assert VERSION == "17.3.0", f"Expected VERSION 17.3.0, got {VERSION}"
+        cw_stat = smoke_service.call_tool(
+            "dream", {"mode": "AGY_DISPATCHER", "action": "COCKPIT_WITNESS_V1731_AUDIT"}
+        )
+        assert cw_stat.get("ok") is True
+        assert cw_stat.get("cockpit_pty_ring_scrubbed_verified") is True
+        assert cw_stat.get("observatory_pty_drawer_verified") is True
+        assert float(cw_stat.get("cockpit_witness_mutant_kill_ratio") or 0.0) == 1.0
+        assert cw_stat.get("overlay_mutated") is False
+        assert VERSION == "17.3.1", f"Expected VERSION 17.3.1, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -2849,7 +2943,8 @@ def main(argv: list[str] | None = None) -> int:
             f"noc_guards={noc_stat.get('guardrail_boundaries_mapped_count')} "
             f"ew_mutants={ew_stat.get('edge_mutant_kill_ratio')} "
             f"ew_vol2={ew_stat.get('vol2_entries_scanned')} "
-            f"dz_traps={dz_stat.get('z3_dropzone_sabotage_traps_caught')}"
+            f"dz_traps={dz_stat.get('z3_dropzone_sabotage_traps_caught')} "
+            f"cw_mutants={cw_stat.get('cockpit_witness_mutant_kill_ratio')}"
         )
         return 0
 

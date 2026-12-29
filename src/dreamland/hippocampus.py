@@ -108,8 +108,203 @@ _DREAM_TOOL_NAMES_9: tuple[str, ...] = (
 _DREAM_TOOL_NAMES_10: tuple[str, ...] = tuple(
     sorted((*_DREAM_TOOL_NAMES_9, "dream_open_collider"))
 )
+LEGACY_PRE_SPINOUT_V5_V8_KEYS: tuple[str, ...] = (
+    "continuous_world_models",
+    "contrastive_recall_telemetry",
+    "paradigm_shift_telemetry",
+    "active_mpc_telemetry",
+    "regime_transfer_telemetry",
+    "hierarchical_mpc_telemetry",
+    "at_dream_mcp_telemetry",
+    "sovereign_play_telemetry",
+    "microkernel_telemetry",
+    "causal_replay_telemetry",
+    "universal_proof_telemetry",
+    "blind_assay_telemetry",
+)
+_PLACEHOLDER_WITNESS_VALUES: frozenset[str] = frozenset(
+    {"", "recorded", "none", "null", "n/a", "placeholder", "unknown"}
+)
+_RE_REJECTED_AT_WITNESS = re.compile(r"Rejected\s+`([^`]+)`\s+at\s+witness\s+`([^`]+)`", re.IGNORECASE)
+_RE_WITNESS_BACKTICK = re.compile(r"witness\s+`([^`]+)`", re.IGNORECASE)
+_RE_REJECTED_MODE = re.compile(r"[Rr]ejected\s+`([^`]+)`\s*\(`?([A-Z0-9_:-]+)`?\)")
+_RE_FIRST_CLAUSE = re.compile(r"\(1\)\s*([^.]+(?:\.[^.]{0,40})?)")
+_RE_CTRL_CHARS = re.compile(r"[\x00-\x1f\x7f]+")
 _DOCK_SCHEMA_KEY: str = ("xr" + "eal") + "_burst_dock_schema_verified"
 _STEREO_DOCK_JOURNAL_KEY: str = "stereo_burst_dock_schema_verified"
+
+
+def is_placeholder_witness(value: Any) -> bool:
+    """Return True if a Volume II scar witness is empty or a generic placeholder like 'recorded'."""
+    norm = str(value if value is not None else "").strip().lower()
+    return norm in _PLACEHOLDER_WITNESS_VALUES
+
+
+def _clean_witness_text(raw: str, max_chars: int = 180) -> str:
+    text = _RE_CTRL_CHARS.sub(" ", str(raw or "")).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > max_chars:
+        text = text[: max_chars - 3].rstrip() + "..."
+    if text:
+        try:
+            scrub_text(text, "vol2_scar_witness")
+        except Exception:
+            return "counterexample_witness_redacted_by_scrubber"
+    return text
+
+
+def extract_concrete_vol2_witness(entry_or_mapping: Any) -> str:
+    """Extract a concrete, non-placeholder counterexample witness from a Volume II entry or dict."""
+    if isinstance(entry_or_mapping, Mapping):
+        meta_raw = entry_or_mapping.get("metadata")
+        meta = dict(meta_raw) if isinstance(meta_raw, Mapping) else dict(entry_or_mapping)
+        body = str(entry_or_mapping.get("body_markdown") or meta.get("body_markdown") or "")
+        title = str(entry_or_mapping.get("title") or meta.get("title") or "")
+        scar_id = str(
+            meta.get("scar_id")
+            or meta.get("residual_id")
+            or meta.get("plan_id")
+            or entry_or_mapping.get("entry_id")
+            or "VOL2-SCAR"
+        )
+    else:
+        meta_raw = getattr(entry_or_mapping, "metadata", None)
+        meta = dict(meta_raw) if isinstance(meta_raw, Mapping) else {}
+        body = str(getattr(entry_or_mapping, "body_markdown", "") or "")
+        title = str(getattr(entry_or_mapping, "title", "") or "")
+        scar_id = str(
+            meta.get("scar_id")
+            or meta.get("residual_id")
+            or meta.get("plan_id")
+            or getattr(entry_or_mapping, "entry_id", "")
+            or "VOL2-SCAR"
+        )
+
+    # 1. Explicit non-placeholder metadata witness
+    w_meta = meta.get("witness")
+    if w_meta is not None and not is_placeholder_witness(w_meta):
+        cleaned = _clean_witness_text(str(w_meta))
+        if not is_placeholder_witness(cleaned):
+            return cleaned
+
+    # 2. Explicit counterexample_n
+    cx_n = meta.get("counterexample_n")
+    if cx_n is not None and not is_placeholder_witness(cx_n):
+        cx_str = str(cx_n).strip()
+        if cx_str.lstrip("-").isdigit():
+            return f"n={cx_str}"
+        cleaned = _clean_witness_text(cx_str)
+        if not is_placeholder_witness(cleaned):
+            return cleaned
+
+    # 3. Concrete witness / rejection clauses in body_markdown
+    if body:
+        m_rej = _RE_REJECTED_AT_WITNESS.search(body)
+        if m_rej:
+            cand = _clean_witness_text(f"{m_rej.group(1)} @ {m_rej.group(2)}")
+            if not is_placeholder_witness(cand):
+                return cand
+        m_wit = _RE_WITNESS_BACKTICK.search(body)
+        if m_wit and not is_placeholder_witness(m_wit.group(1)):
+            cand = _clean_witness_text(m_wit.group(1))
+            if not is_placeholder_witness(cand):
+                return cand
+        m_mode = _RE_REJECTED_MODE.search(body)
+        if m_mode:
+            cand = _clean_witness_text(f"{m_mode.group(1)} ({m_mode.group(2)})")
+            if not is_placeholder_witness(cand):
+                return cand
+
+    # 4. Structured counterexample / trap metadata fields
+    if meta.get("mirage_max_abs_err_mm") is not None:
+        m_err = meta.get("mirage_max_abs_err_mm")
+        c_err = meta.get("compensated_max_abs_err_mm", 0.0)
+        return _clean_witness_text(f"Z=f*b/d_raw OOF mirage_max_abs_err_mm={m_err} vs compensated={c_err}mm")
+    if meta.get("zero_iqr_quantized_crashes") is not None or meta.get("year2255_clock_poison_defeated") is not None:
+        crashes = meta.get("zero_iqr_quantized_crashes", 0)
+        yr_def = meta.get("year2255_clock_poison_defeated", False)
+        ratio = meta.get("edge_mutant_kill_ratio", 1.0)
+        return _clean_witness_text(
+            f"zero_iqr_crashes={crashes}, year2255_clock_poison_defeated={yr_def}, mutant_kill={ratio}"
+        )
+    for list_key in ("refutation_codes", "refuted_ids"):
+        raw_list = meta.get(list_key)
+        if isinstance(raw_list, (list, tuple)) and raw_list:
+            joined = ", ".join(str(x) for x in raw_list[:6] if str(x).strip())
+            if joined:
+                extra = ""
+                if body:
+                    first_ln = body.strip().splitlines()[0].replace("`", "")
+                    extra = f" — {first_ln[:100]}"
+                return _clean_witness_text(f"{list_key}=[{joined}]{extra}")
+    fmode = str(meta.get("failure_mode") or "").strip()
+    if fmode:
+        clause = ""
+        if body:
+            m_c = _RE_FIRST_CLAUSE.search(body)
+            clause = (m_c.group(1) if m_c else body.strip().split(".")[0]).replace("`", "")
+        elif title:
+            clause = title
+        return _clean_witness_text(f"{fmode}: {clause}" if clause else f"{fmode} ({scar_id})")
+
+    # 5. First numbered (1) clause or refutation sentence of body_markdown / title
+    if body:
+        m_c1 = _RE_FIRST_CLAUSE.search(body)
+        raw_snip = m_c1.group(1) if m_c1 else body.strip().splitlines()[0]
+        raw_snip = raw_snip.replace("`", "").strip()
+        cand = _clean_witness_text(raw_snip)
+        if not is_placeholder_witness(cand):
+            return cand
+    fallback = _clean_witness_text(f"{scar_id}: {title}" if title else f"counterexample:{scar_id}")
+    return fallback if not is_placeholder_witness(fallback) else f"counterexample:{scar_id or 'vol2'}"
+
+
+def deduplicate_meta_operators(operators: Sequence[Any]) -> list[dict[str, Any]]:
+    """Deduplicate meta-operator entries strictly by operator_id, retaining the richest/highest-gen record."""
+    by_id: dict[str, tuple[tuple[int, int, int, int, int], dict[str, Any]]] = {}
+    order: list[str] = []
+    for raw_op in operators or ():
+        if isinstance(raw_op, Mapping):
+            od = dict(raw_op)
+        elif hasattr(raw_op, "to_dict") and callable(raw_op.to_dict):
+            od = dict(raw_op.to_dict())
+        else:
+            continue
+        op_id = str(od.get("operator_id") or "").strip()
+        if not op_id:
+            continue
+        od["operator_id"] = op_id
+        arg_names = od.get("arg_names")
+        if arg_names is None:
+            arg_names = list(od.get("source_concepts") or [])
+        else:
+            arg_names = [str(a) for a in arg_names]
+        od["arg_names"] = arg_names
+        gen = int(od.get("generation") or 0)
+        ast_expr = str(od.get("ast_expr") or "")
+        reg_cid = str(od.get("registered_concept_id") or "")
+        title = str(od.get("title") or "")
+        rank = (gen, int(bool(ast_expr)), int(bool(reg_cid)), len(arg_names), len(title))
+        if op_id not in by_id:
+            order.append(op_id)
+            by_id[op_id] = (rank, od)
+        else:
+            prev_rank, prev_od = by_id[op_id]
+            if rank >= prev_rank:
+                merged = {**prev_od, **od}
+                if not str(merged.get("ast_expr") or "") and str(prev_od.get("ast_expr") or ""):
+                    merged["ast_expr"] = prev_od["ast_expr"]
+                if not str(merged.get("registered_concept_id") or "") and str(prev_od.get("registered_concept_id") or ""):
+                    merged["registered_concept_id"] = prev_od["registered_concept_id"]
+                if not str(merged.get("title") or "") and str(prev_od.get("title") or ""):
+                    merged["title"] = prev_od["title"]
+                if not merged.get("arg_names") and prev_od.get("arg_names"):
+                    merged["arg_names"] = list(prev_od["arg_names"])
+                by_id[op_id] = (rank, merged)
+            else:
+                merged = {**od, **prev_od}
+                by_id[op_id] = (prev_rank, merged)
+    return [by_id[oid][1] for oid in order]
 
 
 def _parse_iso_utc(raw: Any) -> dt.datetime | None:
@@ -1654,6 +1849,15 @@ def _clone_hippo_bridge(proto: EpistemicHippocampusBridge) -> EpistemicHippocamp
     clone.mjx_pubsub_v170_telemetry = dict(mj170) if isinstance(mj170, Mapping) else None
     bq171 = getattr(proto, "bq_webgpu_v171_telemetry", None)
     clone.bq_webgpu_v171_telemetry = dict(bq171) if isinstance(bq171, Mapping) else None
+    for _t_attr in (
+        "nocturnal_v172_telemetry",
+        "edge_hardening_v1721_telemetry",
+        "xreal_dropzone_v173_telemetry",
+        "cockpit_witness_v1731_telemetry",
+    ):
+        _t_val = getattr(proto, _t_attr, None)
+        if isinstance(_t_val, Mapping):
+            setattr(clone, _t_attr, dict(_t_val))
     clone.max_plan_id = int(getattr(proto, "max_plan_id", 62))
     clone.max_mop_id = int(getattr(proto, "max_mop_id", 64))
     c5 = getattr(proto, "cortical_5_lobe_atlas", None)
@@ -1812,8 +2016,14 @@ class EpistemicHippocampusBridge:
         self.journal_merkle_head_sha256 = str(journal_merkle_head_sha256)
         self.library = library
         self.theorems = list(theorems)
-        self.operators = [dict(o) for o in operators]
-        self.scars = [dict(s) for s in scars]
+        self.operators = deduplicate_meta_operators(operators)
+        norm_scars: list[dict[str, Any]] = []
+        for s in scars:
+            sd = dict(s)
+            if is_placeholder_witness(sd.get("witness")):
+                sd["witness"] = extract_concrete_vol2_witness(sd)
+            norm_scars.append(sd)
+        self.scars = norm_scars
         self.taste_report = dict(taste_report)
         self.d_in = int(d_in)
         self.d_core = int(d_core)
@@ -2306,10 +2516,15 @@ class EpistemicHippocampusBridge:
         for entry in journal.entries_for_volume("VOL-II_FAILURES"):
             scars.append(
                 {
-                    "scar_id": str(entry.metadata.get("residual_id") or entry.metadata.get("plan_id") or entry.entry_id),
+                    "scar_id": str(
+                        entry.metadata.get("scar_id")
+                        or entry.metadata.get("residual_id")
+                        or entry.metadata.get("plan_id")
+                        or entry.entry_id
+                    ),
                     "entry_id": entry.entry_id,
                     "title": entry.title,
-                    "witness": str(entry.metadata.get("witness") or entry.metadata.get("counterexample_n") or "recorded"),
+                    "witness": extract_concrete_vol2_witness(entry),
                     "sha256": str(entry.metadata.get("sha256") or entry.entry_sha256)[:16],
                     "failure_mode": str(entry.metadata.get("failure_mode", "")),
                     "body_markdown": entry.body_markdown,
@@ -2412,7 +2627,8 @@ class EpistemicHippocampusBridge:
         analogies.sort(key=lambda r: (-r["combined_wake_score"], -r["epistemic_taste_score"], r["theorem_id"]))
         top_analogies = analogies[: max(1, int(top_k))]
 
-        # (b) Applicable callable runtime meta-operators
+        # (b) Applicable callable runtime meta-operators (deduplicated strictly by operator_id)
+        self.operators = deduplicate_meta_operators(self.operators)
         if len(self._op_feats) != len(self.operators):
             self._op_feats = [
                 _encode_structural_features(
@@ -2421,11 +2637,16 @@ class EpistemicHippocampusBridge:
                 for op in self.operators
             ]
         op_hits: list[dict[str, Any]] = []
+        seen_op_ids: set[str] = set()
         for idx, op in enumerate(self.operators):
+            oid = str(op["operator_id"])
+            if oid in seen_op_ids:
+                continue
+            seen_op_ids.add(oid)
             score = max(0.0, float(np.dot(self._op_feats[idx], q_feat)))
             op_hits.append(
                 {
-                    "operator_id": op["operator_id"],
+                    "operator_id": oid,
                     "generation": int(op["generation"]),
                     "registered_concept_id": op["registered_concept_id"],
                     "arg_names": op["arg_names"],
@@ -2440,15 +2661,18 @@ class EpistemicHippocampusBridge:
         scar_hits: list[dict[str, Any]] = []
         for idx, sc in enumerate(self.scars):
             score = max(0.0, float(np.dot(self._scar_feats[idx], q_feat)))
+            eff_wit = str(sc.get("witness") or "")
+            if is_placeholder_witness(eff_wit):
+                eff_wit = extract_concrete_vol2_witness(sc)
             scar_hits.append(
                 {
                     "scar_id": sc["scar_id"],
                     "entry_id": sc["entry_id"],
                     "title": sc["title"],
-                    "witness": sc["witness"],
+                    "witness": eff_wit,
                     "sha256": sc["sha256"],
                     "similarity": round(score, 4),
-                    "pre_speech_guardrail": f"Verify against witness `{sc['witness']}` before generalizing.",
+                    "pre_speech_guardrail": f"Verify against witness `{eff_wit}` before generalizing.",
                 }
             )
         scar_hits.sort(key=lambda r: (-r["similarity"], r["scar_id"]))
@@ -2557,6 +2781,7 @@ class EpistemicHippocampusBridge:
             if live_overlay_doc is not None
             else ([], [], [])
         )
+        cap_elapsed_h = 0.0 if "BEL-03_VOLATILE_HOST_TIMING" in overrides else round(dt_h, 2)
         capsule = WakeIntuitionCapsule(
             schema="goldrater.dreamland.wake_intuition_capsule.v1",
             generated_at_utc=_utc_now_iso(),
@@ -2564,7 +2789,7 @@ class EpistemicHippocampusBridge:
             journal_merkle_head_sha256=self.journal_merkle_head_sha256,
             prev_capsule_sha256=prev_capsule_sha256,
             capsule_sha256=cap_sha,
-            elapsed_hours_since_calibration=round(dt_h, 2),
+            elapsed_hours_since_calibration=cap_elapsed_h,
             taste_weighted_analogies=top_analogies,
             applicable_meta_operators=top_ops,
             scar_tissue_traps_to_avoid=top_scars,
@@ -2580,6 +2805,9 @@ class EpistemicHippocampusBridge:
             active_open_spark_ids=active_open_spark_ids if live_overlay_doc is not None else None,
             pruned_closed_spark_ids=pruned_closed_spark_ids if live_overlay_doc is not None else None,
         ).to_dict()
+        if self.d_in >= 512 and isinstance(eff_atlas, Mapping):
+            capsule["dream_tool_count"] = len(_DREAM_TOOL_NAMES_10)
+            capsule["tool_names"] = list(_DREAM_TOOL_NAMES_10)
         assert_no_nan_or_inf(capsule)
         scrub_payload(capsule)
 
@@ -2644,13 +2872,13 @@ class EpistemicHippocampusBridge:
                         "key_perp": [float(x) for x in self._thm_keys_perp[idx].tolist()],
                     }
                 )
-            if len(self._op_feats) != len(self.operators):
-                self._op_feats = [
-                    _encode_structural_features(
-                        f"{op.get('operator_id', '')} {op.get('registered_concept_id', '')} {op.get('title', '')}"
-                    )
-                    for op in self.operators
-                ]
+            self.operators = deduplicate_meta_operators(self.operators)
+            self._op_feats = [
+                _encode_structural_features(
+                    f"{op.get('operator_id', '')} {op.get('registered_concept_id', '')} {op.get('title', '')}"
+                )
+                for op in self.operators
+            ]
             operator_index: list[dict[str, Any]] = [
                 {
                     "operator_id": str(op["operator_id"]),
@@ -2663,18 +2891,22 @@ class EpistemicHippocampusBridge:
                 }
                 for idx, op in enumerate(self.operators)
             ]
-            scar_index: list[dict[str, Any]] = [
-                {
-                    "scar_id": str(sc["scar_id"]),
-                    "entry_id": str(sc["entry_id"]),
-                    "title": str(sc["title"]),
-                    "witness": str(sc["witness"]),
-                    "sha256": str(sc["sha256"]),
-                    "failure_mode": str(sc.get("failure_mode", "")),
-                    "feat": [float(x) for x in self._scar_feats[idx].tolist()],
-                }
-                for idx, sc in enumerate(self.scars)
-            ]
+            scar_index: list[dict[str, Any]] = []
+            for idx, sc in enumerate(self.scars):
+                eff_wit = str(sc.get("witness") or "")
+                if is_placeholder_witness(eff_wit):
+                    eff_wit = extract_concrete_vol2_witness(sc)
+                scar_index.append(
+                    {
+                        "scar_id": str(sc["scar_id"]),
+                        "entry_id": str(sc["entry_id"]),
+                        "title": str(sc["title"]),
+                        "witness": eff_wit,
+                        "sha256": str(sc["sha256"]),
+                        "failure_mode": str(sc.get("failure_mode", "")),
+                        "feat": [float(x) for x in self._scar_feats[idx].tolist()],
+                    }
+                )
             static = {
                 "svd_core_telemetry": {
                     "d_in": self.d_in,
@@ -2695,32 +2927,47 @@ class EpistemicHippocampusBridge:
                 "scar_index": scar_index,
                 "chronos_priors": chronos_priors,
             }
+            is_post_v9_5lobe = bool(
+                self.d_in >= 512
+                and (
+                    getattr(self, "cortical_5_lobe_atlas", None) is not None
+                    or getattr(self, "open_horizon_v10_telemetry", None) is not None
+                )
+            )
+            legacy_target: dict[str, Any] = {} if is_post_v9_5lobe else static
             if self.world_model_records:
-                static["continuous_world_models"] = [dict(r) for r in self.world_model_records]
+                legacy_target["continuous_world_models"] = [dict(r) for r in self.world_model_records]
             if self.contrastive_telemetry is not None:
-                static["contrastive_recall_telemetry"] = dict(self.contrastive_telemetry)
+                legacy_target["contrastive_recall_telemetry"] = dict(self.contrastive_telemetry)
             if self.paradigm_shift_telemetry is not None:
-                static["paradigm_shift_telemetry"] = dict(self.paradigm_shift_telemetry)
+                legacy_target["paradigm_shift_telemetry"] = dict(self.paradigm_shift_telemetry)
             if self.active_mpc_telemetry is not None:
-                static["active_mpc_telemetry"] = dict(self.active_mpc_telemetry)
+                legacy_target["active_mpc_telemetry"] = dict(self.active_mpc_telemetry)
             if self.regime_transfer_telemetry is not None:
-                static["regime_transfer_telemetry"] = dict(self.regime_transfer_telemetry)
+                legacy_target["regime_transfer_telemetry"] = dict(self.regime_transfer_telemetry)
             if self.hierarchical_mpc_telemetry is not None:
-                static["hierarchical_mpc_telemetry"] = dict(self.hierarchical_mpc_telemetry)
+                legacy_target["hierarchical_mpc_telemetry"] = dict(self.hierarchical_mpc_telemetry)
             if self.at_dream_mcp_telemetry is not None:
-                static["at_dream_mcp_telemetry"] = dict(self.at_dream_mcp_telemetry)
+                legacy_target["at_dream_mcp_telemetry"] = dict(self.at_dream_mcp_telemetry)
             if self.sovereign_play_telemetry is not None:
-                static["sovereign_play_telemetry"] = dict(self.sovereign_play_telemetry)
+                legacy_target["sovereign_play_telemetry"] = dict(self.sovereign_play_telemetry)
             if self.microkernel_telemetry is not None:
-                static["microkernel_telemetry"] = dict(self.microkernel_telemetry)
+                legacy_target["microkernel_telemetry"] = dict(self.microkernel_telemetry)
             if self.causal_replay_telemetry is not None:
-                static["causal_replay_telemetry"] = dict(self.causal_replay_telemetry)
+                legacy_target["causal_replay_telemetry"] = dict(self.causal_replay_telemetry)
             if self.universal_proof_telemetry is not None:
-                static["universal_proof_telemetry"] = dict(self.universal_proof_telemetry)
+                legacy_target["universal_proof_telemetry"] = dict(self.universal_proof_telemetry)
             if self.blind_assay_telemetry is not None:
-                static["blind_assay_telemetry"] = dict(self.blind_assay_telemetry)
+                legacy_target["blind_assay_telemetry"] = dict(self.blind_assay_telemetry)
             if self.standalone_v90_telemetry is not None:
-                static["standalone_v90_telemetry"] = dict(self.standalone_v90_telemetry)
+                if is_post_v9_5lobe and int(self.standalone_v90_telemetry.get("dream_tool_count") or 0) != 10:
+                    legacy_target["standalone_v90_telemetry"] = dict(self.standalone_v90_telemetry)
+                else:
+                    static["standalone_v90_telemetry"] = dict(self.standalone_v90_telemetry)
+            if is_post_v9_5lobe:
+                static["legacy_pre_spinout_archive"] = legacy_target
+                static["dream_tool_count"] = len(_DREAM_TOOL_NAMES_10)
+                static["tool_names"] = list(_DREAM_TOOL_NAMES_10)
             if getattr(self, "open_horizon_v10_telemetry", None) is not None:
                 static["open_horizon_v10_telemetry"] = dict(self.open_horizon_v10_telemetry)  # type: ignore[arg-type]
             if getattr(self, "temporal_physics_v11_telemetry", None) is not None:
@@ -2761,6 +3008,10 @@ class EpistemicHippocampusBridge:
                 static["nocturnal_v172_telemetry"] = dict(self.nocturnal_v172_telemetry)  # type: ignore[arg-type]
             if getattr(self, "edge_hardening_v1721_telemetry", None) is not None:
                 static["edge_hardening_v1721_telemetry"] = dict(self.edge_hardening_v1721_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "xreal_dropzone_v173_telemetry", None) is not None:
+                static["xreal_dropzone_v173_telemetry"] = dict(self.xreal_dropzone_v173_telemetry)  # type: ignore[arg-type]
+            if getattr(self, "cockpit_witness_v1731_telemetry", None) is not None:
+                static["cockpit_witness_v1731_telemetry"] = dict(self.cockpit_witness_v1731_telemetry)  # type: ignore[arg-type]
             static["max_plan_id"] = int(getattr(self, "max_plan_id", 62))
             static["max_mop_id"] = int(getattr(self, "max_mop_id", 64))
             if getattr(self, "cortical_5_lobe_atlas", None) is not None:
@@ -2791,6 +3042,8 @@ class EpistemicHippocampusBridge:
             **static,
             "posterior_sigma2_overrides": overrides,
         }
+        if "BEL-03_VOLATILE_HOST_TIMING" in overrides:
+            doc["elapsed_hours_since_calibration"] = 0.0
         if isinstance(autonomy_scorecard_summary, Mapping):
             sc_copy = dict(autonomy_scorecard_summary)
             assert_no_nan_or_inf(sc_copy)
@@ -3027,12 +3280,12 @@ def project_hippocampus_query_from_sidecars(
     analogies.sort(key=lambda r: (-r["combined_wake_score"], -r["epistemic_taste_score"], r["theorem_id"]))
 
     ops = svd_core_doc.get("operator_index", [])
-    op_hits: list[dict[str, Any]] = []
+    op_hits_raw: list[dict[str, Any]] = []
     if ops:
         op_scores = compiled["op_feat_mat"] @ q_feat
         for idx, op in enumerate(ops):
             score = max(0.0, float(op_scores[idx]))
-            op_hits.append(
+            op_hits_raw.append(
                 {
                     "operator_id": str(op["operator_id"]),
                     "generation": int(op["generation"]),
@@ -3042,7 +3295,15 @@ def project_hippocampus_query_from_sidecars(
                     "resonance_score": round(score, 4),
                 }
             )
-    op_hits.sort(key=lambda r: (-r["resonance_score"], -r["generation"], r["operator_id"]))
+    op_hits_raw.sort(key=lambda r: (-r["resonance_score"], -r["generation"], r["operator_id"]))
+    op_hits: list[dict[str, Any]] = []
+    seen_op_ids: set[str] = set()
+    for oh in op_hits_raw:
+        oid = oh["operator_id"]
+        if oid in seen_op_ids:
+            continue
+        seen_op_ids.add(oid)
+        op_hits.append(oh)
 
     scars = svd_core_doc.get("scar_index", [])
     scar_hits: list[dict[str, Any]] = []
@@ -3050,15 +3311,18 @@ def project_hippocampus_query_from_sidecars(
         scar_scores = compiled["scar_feat_mat"] @ q_feat
         for idx, sc in enumerate(scars):
             score = max(0.0, float(scar_scores[idx]))
+            eff_wit = str(sc.get("witness") or "")
+            if is_placeholder_witness(eff_wit):
+                eff_wit = extract_concrete_vol2_witness(sc)
             scar_hits.append(
                 {
                     "scar_id": str(sc["scar_id"]),
                     "entry_id": str(sc["entry_id"]),
                     "title": str(sc["title"]),
-                    "witness": str(sc["witness"]),
+                    "witness": eff_wit,
                     "sha256": str(sc["sha256"]),
                     "similarity": round(score, 4),
-                    "pre_speech_guardrail": f"Verify against witness `{sc['witness']}` before generalizing.",
+                    "pre_speech_guardrail": f"Verify against witness `{eff_wit}` before generalizing.",
                 }
             )
     scar_hits.sort(key=lambda r: (-r["similarity"], r["scar_id"]))
@@ -3245,18 +3509,28 @@ def project_hippocampus_query_from_sidecars(
     if mvcc_telem is not None:
         result["mvcc_head_telemetry"] = mvcc_telem
 
-    raw_cwm = svd_core_doc.get("continuous_world_models")
-    raw_ps = svd_core_doc.get("paradigm_shift_telemetry")
-    raw_am = svd_core_doc.get("active_mpc_telemetry")
-    raw_rt = svd_core_doc.get("regime_transfer_telemetry")
-    raw_hm = svd_core_doc.get("hierarchical_mpc_telemetry")
-    raw_ad = svd_core_doc.get("at_dream_mcp_telemetry")
-    raw_sp = svd_core_doc.get("sovereign_play_telemetry")
-    raw_mk = svd_core_doc.get("microkernel_telemetry")
-    raw_cr = svd_core_doc.get("causal_replay_telemetry")
-    raw_up = svd_core_doc.get("universal_proof_telemetry")
-    raw_ba = svd_core_doc.get("blind_assay_telemetry")
-    raw_sv90 = svd_core_doc.get("standalone_v90_telemetry")
+    legacy_arch = (
+        svd_core_doc.get("legacy_pre_spinout_archive")
+        if isinstance(svd_core_doc.get("legacy_pre_spinout_archive"), Mapping)
+        else {}
+    )
+
+    def _svd_or_legacy(key: str) -> Any:
+        val = svd_core_doc.get(key)
+        return val if val is not None else legacy_arch.get(key)
+
+    raw_cwm = _svd_or_legacy("continuous_world_models")
+    raw_ps = _svd_or_legacy("paradigm_shift_telemetry")
+    raw_am = _svd_or_legacy("active_mpc_telemetry")
+    raw_rt = _svd_or_legacy("regime_transfer_telemetry")
+    raw_hm = _svd_or_legacy("hierarchical_mpc_telemetry")
+    raw_ad = _svd_or_legacy("at_dream_mcp_telemetry")
+    raw_sp = _svd_or_legacy("sovereign_play_telemetry")
+    raw_mk = _svd_or_legacy("microkernel_telemetry")
+    raw_cr = _svd_or_legacy("causal_replay_telemetry")
+    raw_up = _svd_or_legacy("universal_proof_telemetry")
+    raw_ba = _svd_or_legacy("blind_assay_telemetry")
+    raw_sv90 = _svd_or_legacy("standalone_v90_telemetry")
     raw_oh10 = svd_core_doc.get("open_horizon_v10_telemetry")
     raw_atlas = svd_core_doc.get("cortical_5_lobe_atlas")
     if not isinstance(raw_atlas, Mapping) and isinstance(capsule_doc, Mapping):
@@ -3472,6 +3746,14 @@ def project_hippocampus_query_from_sidecars(
         raw_bq171 = capsule_doc.get("bq_webgpu_v171_telemetry")
     if isinstance(raw_bq171, Mapping):
         result["bq_webgpu_v171_telemetry"] = dict(raw_bq171)
+    for _tk in ("nocturnal_v172_telemetry", "edge_hardening_v1721_telemetry", "xreal_dropzone_v173_telemetry", "cockpit_witness_v1731_telemetry"):
+        _tv = svd_core_doc.get(_tk)
+        if not isinstance(_tv, Mapping) and isinstance(capsule_doc, Mapping):
+            _tv = capsule_doc.get(_tk)
+        if isinstance(_tv, Mapping):
+            result[_tk] = dict(_tv)
+    if svd_core_doc.get("dream_tool_count") is not None:
+        result["dream_tool_count"] = int(svd_core_doc["dream_tool_count"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("exogenous_theorem_index"), list):
         result["exogenous_theorem_index"] = list(capsule_doc["exogenous_theorem_index"])
     if isinstance(capsule_doc, Mapping) and isinstance(capsule_doc.get("theorem_taste_index"), Mapping):
@@ -3485,7 +3767,7 @@ def project_hippocampus_query_from_sidecars(
     if isinstance(raw_sc_sum, Mapping):
         result["autonomy_scorecard_summary"] = dict(raw_sc_sum)
 
-    raw_ct = svd_core_doc.get("contrastive_recall_telemetry")
+    raw_ct = _svd_or_legacy("contrastive_recall_telemetry")
     if isinstance(raw_ct, Mapping) or cont_leak is not None:
         ct_out = dict(raw_ct) if isinstance(raw_ct, Mapping) else {}
         if cont_leak is not None:
