@@ -8,13 +8,16 @@ legacy bus tests without any dependency on external control-plane packages.
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import hashlib
+import os
 import re
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from dream_mcp import MAX_WORK_ORDER_BYTES
-from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_dumps
+from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_dumps, strict_json_loads
 from dream_mcp.scrubber import scrub_payload
 from dream_mcp.store import GenerationConflictError, PayloadTooLargeError, StateStore
 
@@ -23,6 +26,9 @@ DREAM_WORK_ORDERS_INDEX_BLOB = f"{DREAM_WORK_ORDERS_PREFIX}/_index.json"
 DREAM_HEARTBEATS_PREFIX = f"{DREAM_WORK_ORDERS_PREFIX}/heartbeats"
 DREAM_WORKSTATION_NERVE_BLOB = "dreamland/lab_nerve/workstation_status.json"
 COCKPIT_PTY_RING_BLOB = "dreamland/lab_nerve/pty_tail_ring.json"
+LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB = "dreamland/lab_nerve/latest_nocturnal_marathon_receipt.json"
+NOCTURNAL_MARATHON_RUNS_PREFIX = "dreamland/nocturnal/runs"
+DEFAULT_LOCAL_MARATHON_RECEIPT_PATH = "/tmp/dreamland_latest_nocturnal_marathon_receipt.json"
 INAUGURAL_DREAM_WO_ID = "WO-DRM-001-STANDALONE-CORTEX-V90"
 ALLOWED_DREAM_TARGET_REPOS: tuple[str, ...] = ("project-dreamland", "dream-mcp-cortex")
 ALLOWED_LEGACY_TARGET_REPOS: tuple[str, ...] = ("goldrater-web", "2nd-sense", "gra-infra")
@@ -33,6 +39,7 @@ _VALID_WO_STATUSES = frozenset({"PENDING", "COMPLETED", "FAILED", "BLOCKED", "IN
 _VALID_BUS_ACTIONS = ("PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX", "COCKPIT_PTY_TAIL")
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
+MAX_NOCTURNAL_MARATHON_RECEIPT_BYTES = 24_576
 MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
 MAX_WORKSTATION_STATUS_BYTES = 4_096
 MAX_PTY_RING_BYTES = 16_384
@@ -828,6 +835,8 @@ class DreamWorkOrderBus:
             orders_prefix=DREAM_WORK_ORDERS_PREFIX,
             allowed_target_repos=ALLOWED_DREAM_TARGET_REPOS,
         )
+        self._cached_marathon_gen: int = -1
+        self._cached_marathon_doc: dict[str, Any] | None = None
 
     def _heartbeat_blob(self, wo_id: str) -> str:
         return f"{DREAM_HEARTBEATS_PREFIX}/{_validate_wo_id(wo_id)}.json"
@@ -853,6 +862,111 @@ class DreamWorkOrderBus:
         if isinstance(raw, dict):
             return raw, int(gen or 0)
         return None, 0
+
+    def read_latest_nocturnal_marathon_receipt(
+        self,
+        *,
+        local_fallback_path: str | Path | None = DEFAULT_LOCAL_MARATHON_RECEIPT_PATH,
+    ) -> tuple[dict[str, Any] | None, int]:
+        """Generation-cached hot-read of ``dreamland/lab_nerve/latest_nocturnal_marathon_receipt.json``."""
+        gen = 0
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            try:
+                meta = meta_fn(LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB)
+                if isinstance(meta, Mapping):
+                    gen = int(meta.get("generation") or 0)
+            except Exception:
+                gen = 0
+        if gen <= 0:
+            gen_fn = getattr(self.store, "get_generation", None)
+            if callable(gen_fn):
+                try:
+                    gen = int(gen_fn(LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB) or 0)
+                except Exception:
+                    gen = 0
+        if gen <= 0:
+            if local_fallback_path:
+                lp = Path(local_fallback_path)
+                if lp.is_file():
+                    try:
+                        parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                        if isinstance(parsed, dict):
+                            return copy.deepcopy(parsed), 0
+                    except Exception:
+                        pass
+            return None, 0
+        if gen == self._cached_marathon_gen and self._cached_marathon_doc is not None:
+            return copy.deepcopy(self._cached_marathon_doc), gen
+        raw, r_gen = self.store.read_json(LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB)
+        eff_gen = int(r_gen or gen)
+        if isinstance(raw, dict):
+            self._cached_marathon_gen = eff_gen
+            self._cached_marathon_doc = copy.deepcopy(raw)
+            return copy.deepcopy(raw), eff_gen
+        return None, 0
+
+    def write_nocturnal_marathon_receipt(
+        self,
+        receipt: Mapping[str, Any],
+        *,
+        marathon_id: str | None = None,
+        local_path: str | Path | None = DEFAULT_LOCAL_MARATHON_RECEIPT_PATH,
+        max_bytes: int = MAX_NOCTURNAL_MARATHON_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed <=24 KiB latest soak receipt and append-only run archive (0 deletes)."""
+        cap = min(MAX_NOCTURNAL_MARATHON_RECEIPT_BYTES, max(512, int(max_bytes)))
+        payload = copy.deepcopy(dict(receipt))
+        mid_raw = str(marathon_id or payload.get("marathon_id") or "MARATHON-UNKNOWN")
+        mid = re.sub(r"[^A-Za-z0-9._-]+", "-", mid_raw).strip("-")[:80] or "MARATHON-UNKNOWN"
+        payload["marathon_id"] = mid
+        payload.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        encoded = strict_json_dumps(payload).encode("utf-8")
+        if len(encoded) > cap:
+            raise ValueError(f"Marathon receipt payload {len(encoded)} B exceeds max_bytes={cap}")
+
+        latest_gen, _ = self.store.write_json(
+            LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB,
+            payload,
+            max_bytes=cap,
+        )
+        run_blob = f"{NOCTURNAL_MARATHON_RUNS_PREFIX}/{mid}.json"
+        existing_gen = 0
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            try:
+                existing_gen = int(gen_fn(run_blob) or 0)
+            except Exception:
+                existing_gen = 0
+        if existing_gen > 0:
+            run_blob = f"{NOCTURNAL_MARATHON_RUNS_PREFIX}/{mid}-g{int(latest_gen)}.json"
+        run_gen, _ = self.store.write_json(
+            run_blob,
+            payload,
+            if_generation_match=0,
+            max_bytes=cap,
+        )
+        if local_path is not None:
+            lp = Path(local_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = lp.with_suffix(".tmp")
+            tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
+            os.replace(tmp_p, lp)
+
+        self._cached_marathon_gen = int(latest_gen)
+        self._cached_marathon_doc = copy.deepcopy(payload)
+        return {
+            "ok": True,
+            "marathon_id": mid,
+            "latest_blob": LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB,
+            "latest_generation": int(latest_gen),
+            "archive_blob": run_blob,
+            "archive_generation": int(run_gen),
+            "receipt_bytes": len(encoded),
+            "receipt": payload,
+        }
 
     def write_pty_tail_ring(
         self,
@@ -957,6 +1071,7 @@ class DreamWorkOrderBus:
         orders = listed["work_orders"]
         ws_doc, ws_gen = self.read_workstation_status()
         pty_doc, pty_gen = self.read_pty_tail_ring()
+        soak_doc, soak_gen = self.read_latest_nocturnal_marathon_receipt()
         active_ws_wo = str((ws_doc or {}).get("active_wo_id") or "").strip()
 
         active_heartbeats: dict[str, dict[str, Any]] = {}
@@ -993,6 +1108,8 @@ class DreamWorkOrderBus:
             "workstation_status_generation": int(ws_gen),
             "pty_tail_ring": pty_doc,
             "pty_tail_ring_generation": int(pty_gen),
+            "latest_nocturnal_marathon_receipt": soak_doc,
+            "latest_nocturnal_marathon_generation": int(soak_gen),
             "bus_status_surfaces_live_heartbeat": True,
             "zero_delete_enforced": True,
             "allow_nan_false_enforced": True,
@@ -1010,6 +1127,7 @@ class DreamWorkOrderBus:
         if act == "COCKPIT_PTY_TAIL":
             pty_doc, pty_gen = self.read_pty_tail_ring()
             ws_doc, ws_gen = self.read_workstation_status()
+            soak_doc, soak_gen = self.read_latest_nocturnal_marathon_receipt()
             out_tail = {
                 "ok": True,
                 "action": "COCKPIT_PTY_TAIL",
@@ -1018,6 +1136,8 @@ class DreamWorkOrderBus:
                 "pty_tail_ring_generation": int(pty_gen),
                 "workstation_status": ws_doc,
                 "workstation_status_generation": int(ws_gen),
+                "latest_nocturnal_marathon_receipt": soak_doc,
+                "latest_nocturnal_marathon_generation": int(soak_gen),
                 "found": pty_doc is not None,
             }
             assert_no_nan_or_inf(out_tail)
@@ -1043,10 +1163,13 @@ class DreamWorkOrderBus:
             )
             ws_doc, ws_gen = self.read_workstation_status()
             pty_doc, pty_gen = self.read_pty_tail_ring()
+            soak_doc, soak_gen = self.read_latest_nocturnal_marathon_receipt()
             res["workstation_status"] = ws_doc
             res["workstation_status_generation"] = int(ws_gen)
             res["pty_tail_ring"] = pty_doc
             res["pty_tail_ring_generation"] = int(pty_gen)
+            res["latest_nocturnal_marathon_receipt"] = soak_doc
+            res["latest_nocturnal_marathon_generation"] = int(soak_gen)
             if res.get("found") and res.get("wo_id"):
                 hb_doc, hb_gen = self.read_heartbeat(str(res["wo_id"]))
                 wo_st = str((res.get("work_order") or {}).get("status") or "PENDING")
@@ -1221,16 +1344,20 @@ __all__ = [
     "ALLOWED_DREAM_TARGET_REPOS",
     "ALLOWED_LEGACY_TARGET_REPOS",
     "COCKPIT_PTY_RING_BLOB",
+    "DEFAULT_LOCAL_MARATHON_RECEIPT_PATH",
     "DREAM_HEARTBEATS_PREFIX",
     "DREAM_WORK_ORDERS_INDEX_BLOB",
     "DREAM_WORK_ORDERS_PREFIX",
     "DREAM_WORKSTATION_NERVE_BLOB",
     "DreamWorkOrderBus",
     "INAUGURAL_DREAM_WO_ID",
+    "LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB",
     "MAX_COMPLETION_RECEIPT_BYTES",
     "MAX_MIDRUN_HEARTBEAT_BYTES",
+    "MAX_NOCTURNAL_MARATHON_RECEIPT_BYTES",
     "MAX_PTY_RING_BYTES",
     "MAX_WORKSTATION_STATUS_BYTES",
+    "NOCTURNAL_MARATHON_RUNS_PREFIX",
     "StandaloneWorkOrderStoreService",
     "build_compact_completion_metrics",
     "seed_and_complete_inaugural_wo_drm_001",

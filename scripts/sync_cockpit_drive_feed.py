@@ -69,6 +69,9 @@ def build_cockpit_feed_markdown(
     repo_root: Path,
     *,
     pty_ring_path: str | Path | None = None,
+    marathon_receipt_path: str | Path | None = None,
+    marathon_receipt: Mapping[str, Any] | None = None,
+    pty_ring_override: Mapping[str, Any] | None = None,
     version: str | None = None,
 ) -> str:
     """Assemble sanitized Markdown cockpit telemetry summary from local sidecars and git HEAD."""
@@ -109,6 +112,7 @@ def build_cockpit_feed_markdown(
     simd = snap.get("simd_pytest_telemetry") or {}
     latest_tel: Mapping[str, Any] = {}
     for t_key in (
+        "marathon_v185_telemetry",
         "ci_hotfix_v1841_telemetry",
         "pin01_v184_telemetry",
         "fpga_v183_telemetry",
@@ -124,7 +128,7 @@ def build_cockpit_feed_markdown(
         if isinstance(cand_tel, Mapping) and cand_tel:
             latest_tel = cand_tel
             break
-    ring_doc = _load_json_if_file(Path(pty_ring_path)) if pty_ring_path else {}
+    ring_doc = dict(pty_ring_override) if isinstance(pty_ring_override, Mapping) and pty_ring_override else (_load_json_if_file(Path(pty_ring_path)) if pty_ring_path else {})
     if not ring_doc:
         default_rp = Path("/tmp/dreamland_cockpit_pty_tail_ring.json")
         if default_rp.is_file():
@@ -139,6 +143,32 @@ def build_cockpit_feed_markdown(
                 ring_doc = cand_ring
     ring_lines = list((ring_doc.get("lines") or []))[-16:]
 
+    soak_doc: Mapping[str, Any] = {}
+    if isinstance(marathon_receipt, Mapping) and marathon_receipt:
+        soak_doc = dict(marathon_receipt)
+    elif marathon_receipt_path:
+        soak_doc = _load_json_if_file(Path(marathon_receipt_path))
+    if not soak_doc:
+        default_mp = Path("/tmp/dreamland_latest_nocturnal_marathon_receipt.json")
+        if default_mp.is_file():
+            soak_doc = _load_json_if_file(default_mp)
+    if not soak_doc and isinstance(snap.get("latest_nocturnal_marathon_receipt"), Mapping):
+        soak_doc = dict(snap["latest_nocturnal_marathon_receipt"])
+    if not soak_doc and isinstance(snap.get("marathon_v185_telemetry"), Mapping):
+        soak_doc = dict(snap["marathon_v185_telemetry"])
+
+    m_id = str(soak_doc.get("marathon_id") or soak_doc.get("maiden_marathon_id") or "standby")
+    m_prof = str(soak_doc.get("profile") or "standard")
+    m_state = str(soak_doc.get("final_state") or "QUIESCENT")
+    m_epochs = soak_doc.get("epochs_completed", "n/a")
+    m_qreason = str(soak_doc.get("quiescence_reason") or "STANDBY")
+    m_stages = soak_doc.get("stages_verified_count", 5 if soak_doc.get("wave2_five_stage_marathon_verified") else "n/a")
+    m_fuzz = soak_doc.get("total_fuzz_inputs_tested", "n/a")
+    m_crashes = soak_doc.get("total_fuzz_crashes", 0)
+    m_alpha = soak_doc.get("ville_alpha_spent", "0.0")
+    m_spur = soak_doc.get("spurious_noise_laws_admitted", 0)
+    m_cos = soak_doc.get("min_scar_cosine", "n/a")
+
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
         "",
@@ -152,6 +182,13 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
         f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Wave-II Nocturnal Marathon Receipt",
+        f"- Marathon ID: `{m_id}` | Profile: `{m_prof}` | Status: `{m_state}`",
+        f"- Epochs Completed: `{m_epochs}` | Quiescence: `{m_qreason}`",
+        f"- Stages Verified (S1..S5): `{m_stages}/5` | Fuzz Inputs: `{m_fuzz}` (`{m_crashes}` crashes)",
+        f"- Ville Alpha-Wealth Spent: `{m_alpha}` (`spurious_noise_laws_admitted={m_spur}`) | Scar Cosine: `{m_cos}`",
+        "- `CONJ-AUTO-116`: `RESERVED_UNMINTED` (`0` synthetic fallback) | Spend: `$0.00`",
         "",
         "## Recent Scrubbed PTY Ring Tail",
         "```text",
@@ -294,13 +331,44 @@ def sync_cockpit_drive_feed(
     *,
     title: str = TARGET_DRIVE_TITLE,
     pty_ring_path: str | Path | None = None,
+    marathon_receipt_path: str | Path | None = None,
+    marathon_receipt: Mapping[str, Any] | None = None,
+    from_gcs: bool = False,
     apply_update: bool = False,
     token_override: str | None = None,
     opener: Callable[..., Any] = urllib.request.urlopen,
 ) -> dict[str, Any]:
     """Build sanitized feed and sync by exact Drive title (graceful no-op when offline/unscoped)."""
     root = Path(repo_root).resolve()
-    feed_text = build_cockpit_feed_markdown(root, pty_ring_path=pty_ring_path)
+    eff_marathon = dict(marathon_receipt) if isinstance(marathon_receipt, Mapping) and marathon_receipt else None
+    eff_ring_override: dict[str, Any] | None = None
+    if from_gcs and os.environ.get("DREAMLAND_OFFLINE_CI") != "1":
+        src_dir = root / "src"
+        if str(src_dir) not in sys.path:
+            sys.path.insert(0, str(src_dir))
+        try:
+            from dream_mcp.store import DreamScopedStore
+            from dreamland.bus_relay import GcloudWorkOrderBusStore
+            from dreamland.dream_bus import DreamWorkOrderBus
+
+            bus = DreamWorkOrderBus(DreamScopedStore(GcloudWorkOrderBusStore()))
+            if eff_marathon is None:
+                g_soak, _ = bus.read_latest_nocturnal_marathon_receipt(local_fallback_path=None)
+                if isinstance(g_soak, dict):
+                    eff_marathon = g_soak
+            g_ring, _ = bus.read_pty_tail_ring()
+            if isinstance(g_ring, dict):
+                eff_ring_override = g_ring
+        except Exception:
+            pass
+
+    feed_text = build_cockpit_feed_markdown(
+        root,
+        pty_ring_path=pty_ring_path,
+        marathon_receipt_path=marathon_receipt_path,
+        marathon_receipt=eff_marathon,
+        pty_ring_override=eff_ring_override,
+    )
     if os.environ.get("DREAMLAND_DISABLE_DRIVE_SYNC") == "1" and not token_override:
         return {
             "ok": True,
@@ -357,6 +425,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo-root", type=str, default=str(Path(__file__).resolve().parents[1]))
     parser.add_argument("--title", type=str, default=TARGET_DRIVE_TITLE)
     parser.add_argument("--ring-path", type=str, default=None)
+    parser.add_argument("--marathon-receipt-path", type=str, default=None)
+    parser.add_argument("--from-gcs", action="store_true", help="Optionally pull latest marathon receipt and PTY ring from GCS")
     parser.add_argument("--apply", action="store_true", help="Perform live Drive update (dry-run otherwise)")
     parser.add_argument("--json", action="store_true", help="Print strict JSON receipt")
     args = parser.parse_args(argv)
@@ -364,6 +434,8 @@ def main(argv: list[str] | None = None) -> int:
         args.repo_root,
         title=args.title,
         pty_ring_path=args.ring_path,
+        marathon_receipt_path=args.marathon_receipt_path,
+        from_gcs=bool(args.from_gcs),
         apply_update=bool(args.apply),
     )
     rendered = json.dumps(res, indent=2, sort_keys=True, allow_nan=False) + "\n"

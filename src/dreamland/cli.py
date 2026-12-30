@@ -41,6 +41,7 @@ _V2_SUBCOMMANDS = frozenset(
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
+        "nocturnal-marathon",
         "edge-wake",
         "cockpit-wrap",
         "code-wizard",
@@ -2144,6 +2145,33 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_noc.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_noc.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
 
+    p_mar = subs.add_parser(
+        "nocturnal-marathon",
+        help="Run Project Dreamland v18.5.0 Wave-II 5-Stage Nocturnal Marathon & Direct Soak Reader (PLAN-94)",
+    )
+    p_mar.add_argument(
+        "--action",
+        choices=["run", "audit", "read-latest"],
+        default="run",
+        help="Marathon action to execute",
+    )
+    p_mar.add_argument(
+        "--profile",
+        choices=["smoke", "standard", "overnight"],
+        default="standard",
+        help="Bounded marathon execution profile",
+    )
+    p_mar.add_argument("--wo-id", type=str, default="WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185")
+    p_mar.add_argument("--max-wall-minutes", type=float, default=None)
+    p_mar.add_argument("--max-epochs", type=int, default=None)
+    p_mar.add_argument("--fuzz-iterations-per-epoch", type=int, default=None)
+    p_mar.add_argument("--persist-gcs", action="store_true", help="Flush real PTY ring and soak receipts to GCS")
+    p_mar.add_argument("--sync-drive", action="store_true", help="Trigger title-resolved Drive cockpit feed sync")
+    p_mar.add_argument("--write-docs", action="store_true", help="Write docs/dreamland/nocturnal/WAVE2_NOCTURNAL_MARATHON_POSTCARD.md")
+    p_mar.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_mar.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_mar.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
     p_ew = subs.add_parser(
         "edge-wake",
         help="Run Project Dreamland v17.2.1 Saboteur Edge-Wake Hardening & Mutant-Kill Audit",
@@ -4240,6 +4268,71 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             print("=" * 96)
         return 0 if res_noc.get("ok") else 1
+
+    if args.command == "nocturnal-marathon":
+        from dreamland.wave2_nocturnal_marathon import (
+            Wave2NocturnalMarathonHarness,
+            read_latest_nocturnal_soak_receipt,
+            run_wave2_marathon_v185_audit,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        m_act = str(args.action or "run").strip().lower()
+        gcs_store = None
+        if args.persist_gcs or m_act == "read-latest":
+            try:
+                from dream_mcp.store import DreamScopedStore
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                gcs_store = DreamScopedStore(GcloudWorkOrderBusStore())
+            except Exception:
+                gcs_store = None
+        if m_act == "audit":
+            res_mar: dict[str, Any] = run_wave2_marathon_v185_audit(
+                repo_root=root,
+                write_docs=bool(args.write_docs),
+            )
+            res_mar["action"] = "audit"
+        elif m_act == "read-latest":
+            res_mar = read_latest_nocturnal_soak_receipt(store=gcs_store, repo_root=root)
+        else:
+            harness = Wave2NocturnalMarathonHarness(repo_root=root, store=gcs_store)
+            res_mar = harness.run(
+                profile=str(args.profile or "standard"),
+                wo_id=str(args.wo_id),
+                max_wall_minutes=args.max_wall_minutes,
+                max_epochs=args.max_epochs,
+                fuzz_iterations_per_epoch=args.fuzz_iterations_per_epoch,
+                persist_gcs=bool(args.persist_gcs and gcs_store is not None),
+                is_self_check=False,
+                write_docs=bool(args.write_docs),
+            )
+            res_mar["action"] = "run"
+            if args.sync_drive:
+                import subprocess as _sub
+
+                sync_py = root / "scripts" / "sync_cockpit_drive_feed.py"
+                if sync_py.is_file():
+                    _sub.run(
+                        [sys.executable, str(sync_py), "--repo-root", str(root), "--apply", "--json"],
+                        cwd=str(root),
+                        check=False,
+                        timeout=60,
+                    )
+        rendered = json.dumps(res_mar, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered)
+        else:
+            print("=" * 96)
+            print(
+                f"DREAMLAND WAVE-II NOCTURNAL MARATHON v18.5.0 | action={m_act} "
+                f"| state={res_mar.get('final_state', res_mar.get('source', 'OK'))} | ok={res_mar.get('ok')}"
+            )
+            print("=" * 96)
+        return 0 if res_mar.get("ok") else 1
 
     if args.command == "edge-wake":
         from dreamland.edge_wake_daemon import (

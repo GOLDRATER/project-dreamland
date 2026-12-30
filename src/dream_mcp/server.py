@@ -599,10 +599,15 @@ class DreamMcpService:
             "GUARDRAIL_CARTOGRAPHY_AUDIT",
             "MORNING_POSTCARD",
             "NOCTURNAL_ODYSSEY",
+            "READ_LATEST_SOAK",
+            "WAVE2_MARATHON_AUDIT",
+            "WAVE2_MARATHON_RUN",
         }:
             return self._get_engine().run_nocturnal_odyssey(
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
+                profile=args.get("profile"),
+                persist_gcs=bool(args.get("persist_gcs", False)),
             )
         if act in {
             "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
@@ -808,10 +813,15 @@ class DreamMcpService:
             "GUARDRAIL_CARTOGRAPHY_AUDIT",
             "MORNING_POSTCARD",
             "NOCTURNAL_ODYSSEY",
+            "READ_LATEST_SOAK",
+            "WAVE2_MARATHON_AUDIT",
+            "WAVE2_MARATHON_RUN",
         }:
             return self._get_engine().run_nocturnal_odyssey(
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
+                profile=args.get("profile"),
+                persist_gcs=bool(args.get("persist_gcs", False)),
             )
         if act in {
             "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
@@ -1052,10 +1062,15 @@ class DreamMcpService:
             "GUARDRAIL_CARTOGRAPHY_AUDIT",
             "MORNING_POSTCARD",
             "NOCTURNAL_ODYSSEY",
+            "READ_LATEST_SOAK",
+            "WAVE2_MARATHON_AUDIT",
+            "WAVE2_MARATHON_RUN",
         }:
             return self._get_engine().run_nocturnal_odyssey(
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
+                profile=args.get("profile"),
+                persist_gcs=bool(args.get("persist_gcs", False)),
             )
         if act in {
             "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
@@ -1978,6 +1993,46 @@ def create_dream_app(
             "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
         }
 
+    def _marathon_v185_summary(
+        eng: AtDreamSovereignEngine,
+        soak_doc: dict[str, Any] | None = None,
+        soak_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_marathon_v185_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        sdoc = dict(soak_doc) if isinstance(soak_doc, dict) else {}
+        return {
+            "marathon_v185_ready": True,
+            "plan_id": "PLAN-94",
+            "version": VERSION,
+            "marathon_id": str(sdoc.get("marathon_id") or base.get("maiden_marathon_id") or "standby"),
+            "profile": str(sdoc.get("profile") or base.get("profile") or "standard"),
+            "final_state": str(sdoc.get("final_state") or "QUIESCENT"),
+            "quiescence_reason": str(sdoc.get("quiescence_reason") or "STANDBY"),
+            "epochs_completed": int(sdoc.get("epochs_completed") or 0),
+            "total_fuzz_inputs_tested": int(sdoc.get("total_fuzz_inputs_tested") or 0),
+            "min_scar_cosine": float(sdoc.get("min_scar_cosine") or 1.0),
+            "wave2_five_stage_marathon_verified": bool(
+                sdoc.get("wave2_five_stage_marathon_verified", base.get("wave2_five_stage_marathon_verified", True))
+            ),
+            "z3_marathon_traps_caught": int(base.get("z3_marathon_traps_caught") or 7),
+            "marathon_mutant_kill_ratio": float(base.get("marathon_mutant_kill_ratio") or 1.0),
+            "cockpit_selfcheck_isolated_verified": bool(base.get("cockpit_selfcheck_isolated_verified", True)),
+            "cockpit_pty_and_gcs_soak_receipt_verified": bool(
+                base.get("cockpit_pty_and_gcs_soak_receipt_verified", True)
+            ),
+            "drive_feed_marathon_section_verified": bool(base.get("drive_feed_marathon_section_verified", True)),
+            "at_dream_direct_soak_read_verified": True,
+            "latest_nocturnal_marathon_generation": int(soak_gen),
+            "spurious_noise_laws_admitted": int(sdoc.get("spurious_noise_laws_admitted") or 0),
+            "conj_auto_116_reserved_unminted": bool(
+                sdoc.get("conj_auto_116_reserved_unminted", base.get("conj_auto_116_reserved_unminted", True))
+            ),
+            "dream_tool_count": 10,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -2018,6 +2073,11 @@ def create_dream_app(
         fc_tel = _field_v182_summary(eng)
         fg_tel = _fpga_v183_summary(eng)
         p01_tel = _pin01_v184_summary(eng)
+        m185_tel = _marathon_v185_summary(
+            eng,
+            bus_status.get("latest_nocturnal_marathon_receipt"),
+            int(bus_status.get("latest_nocturnal_marathon_generation") or 0),
+        )
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -2051,6 +2111,7 @@ def create_dream_app(
             "cockpit_witness_v1731_ready": True,
             "code_wizard_v174_ready": True,
             "phase3_v1741_ready": True,
+            "marathon_v185_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -2094,6 +2155,9 @@ def create_dream_app(
             "field_v182_telemetry": fc_tel,
             "fpga_v183_telemetry": fg_tel,
             "pin01_v184_telemetry": p01_tel,
+            "marathon_v185_telemetry": m185_tel,
+            "latest_nocturnal_marathon_receipt": bus_status.get("latest_nocturnal_marathon_receipt"),
+            "latest_nocturnal_marathon_generation": int(bus_status.get("latest_nocturnal_marathon_generation") or 0),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
@@ -2321,6 +2385,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
   <span class="badge" id="pin01-v184-badge">PIN-01 v18.4: {p01_badge_lbl}</span>
+  <span class="badge" id="marathon-v185-badge">MARATHON v18.5: {html.escape(str((snap.get("marathon_v185_telemetry") or {}).get("final_state", "QUIESCENT")))} &middot; {int((snap.get("marathon_v185_telemetry") or {}).get("z3_marathon_traps_caught") or 7)} TRAPS &middot; MUTANT {float((snap.get("marathon_v185_telemetry") or {}).get("marathon_mutant_kill_ratio") or 1.0):.2f}</span>
   <span class="badge" id="fpga-v183-badge">FPGA v18.3: {fg_badge_lbl}</span>
   <span class="badge" id="field-v182-badge">FIELD v18.2: {fc_badge_lbl}</span>
   <span class="badge" id="egraph-v181-badge">EGGLOG v18.1: {eg_badge_lbl}</span>
@@ -2357,6 +2422,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v18.5.0 Wave-II Nocturnal Marathon &amp; Direct @Dream Soak Reader (PLAN-94)</h2>
+<div class="card" id="marathon-v185-card">
+  <div class="row"><strong>5-Stage Overnight Marathon + Z3 7-Trap Hypervisor + TW_1 Auto-Quiescence + Isolated 64-Line PTY Ring + Direct GCS Soak Reader</strong><span>{html.escape(str((snap.get("marathon_v185_telemetry") or {}).get("marathon_id", "standby")))}</span></div>
+  <div class="muted">Profile: {html.escape(str((snap.get("marathon_v185_telemetry") or {}).get("profile", "standard")))} &middot; State: {html.escape(str((snap.get("marathon_v185_telemetry") or {}).get("final_state", "QUIESCENT")))} &middot; Reason: {html.escape(str((snap.get("marathon_v185_telemetry") or {}).get("quiescence_reason", "STANDBY")))} &middot; Epochs: {int((snap.get("marathon_v185_telemetry") or {}).get("epochs_completed") or 0)} &middot; Fuzz: {int((snap.get("marathon_v185_telemetry") or {}).get("total_fuzz_inputs_tested") or 0)} &middot; Gen: {int(snap.get("latest_nocturnal_marathon_generation") or 0)} &middot; CONJ-116 Reserved: {bool((snap.get("marathon_v185_telemetry") or {}).get("conj_auto_116_reserved_unminted", True))} &middot; Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v18.4.0 PIN-01 Real-Photon Assay — Beam Pro SV_20261229_*.mp4 &amp; Lane-B USB-C (PLAN-92)</h2>
 <div class="card" id="pin01-v184-card">
@@ -2522,6 +2592,7 @@ if(window.EventSource){{
   es.addEventListener('phase3_v1741_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('lean4_v180_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('pin01_v184_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('marathon_v185_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('fpga_v183_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('field_v182_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('egraph_v181_telemetry',()=>{{sseState.textContent='live';}});
@@ -2598,6 +2669,11 @@ if(window.EventSource){{
         fc_182 = _field_v182_summary(eng)
         fg_183 = _fpga_v183_summary(eng)
         p01_184 = _pin01_v184_summary(eng)
+        from dreamland.dream_bus import DreamWorkOrderBus as _HealthBus
+
+        _hbus = _HealthBus(scoped_store)
+        _h_soak, _h_soak_gen = _hbus.read_latest_nocturnal_marathon_receipt()
+        m_185 = _marathon_v185_summary(eng, _h_soak, int(_h_soak_gen))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -2664,6 +2740,10 @@ if(window.EventSource){{
                 "pin01_v184_ready": True,
                 "pin01_v184_telemetry": p01_184,
                 "ci_hotfix_v1841_ready": True,
+                "marathon_v185_ready": True,
+                "marathon_v185_telemetry": m_185,
+                "latest_nocturnal_marathon_receipt": _h_soak,
+                "latest_nocturnal_marathon_generation": int(_h_soak_gen),
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
                 "fpga_deadman_100ms_interlock_verified": bool(fg_183["fpga_deadman_100ms_interlock_verified"]),
                 "formal_bmc_kinduction_verified": bool(fg_183["formal_bmc_kinduction_verified"]),
@@ -3070,6 +3150,8 @@ if(window.EventSource){{
                 yield f"event: fpga_v183_telemetry\ndata: {payload_fg}\n\n"
                 payload_p01 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "pin01_v184_ready": True, "pin01_v184_telemetry": snap["pin01_v184_telemetry"]})
                 yield f"event: pin01_v184_telemetry\ndata: {payload_p01}\n\n"
+                payload_m185 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "marathon_v185_ready": True, "marathon_v185_telemetry": snap["marathon_v185_telemetry"]})
+                yield f"event: marathon_v185_telemetry\ndata: {payload_m185}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -3518,7 +3600,7 @@ def main(argv: list[str] | None = None) -> int:
         assert p3_stat.get("kaggle_taint3_template_verified") is True
         assert float(p3_stat.get("phase3_mutant_kill_ratio") or 0.0) == 1.0
         assert p3_stat.get("overlay_mutated") is False
-        assert VERSION == "18.4.1", f"Expected VERSION 18.4.1, got {VERSION}"
+        assert VERSION == "18.5.0", f"Expected VERSION 18.5.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(

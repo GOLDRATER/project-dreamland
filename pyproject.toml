@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "18.4.1"
-description = "Project Dreamland v18.4.1 — Clean-Room GitHub Actions CI & Exact-Pinned OSV Lockfile Parity atop PIN-01 Real-Photon Assay, Wave II (Lean 4, Egglog, Weak-Form PySINDy, 160 MHz FPGA), Code Wizard, Nocturnal Odyssey, BigQuery Public Observatory, MJX Twin, Fractal CLS, PMEL ISO GUM & Scale-to-Zero @Dream MCP Cortex"
+version = "18.5.0"
+description = "Project Dreamland v18.5.0 — Wave-II Nocturnal Marathon & Direct @Dream Soak Cockpit atop Clean-Room GitHub Actions CI, PIN-01 Real-Photon Assay, Wave II (Lean 4, Egglog, Weak-Form PySINDy, 160 MHz FPGA), Code Wizard, Nocturnal Odyssey, BigQuery Public Observatory, MJX Twin, Fractal CLS, PMEL ISO GUM & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

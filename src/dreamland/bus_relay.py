@@ -2657,25 +2657,77 @@ def build_repo_api_manifest(
                         break
                 if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
                     break
-        if encoded_len > MAX_REPO_API_MANIFEST_BYTES:
-            if include_signatures and not any(bool(info.get("sig")) for info in modules.values()):
-                sig_cands = sorted(
-                    (k for k in modules if orig_snapshot[k]["sig"]),
-                    key=lambda k: min(len(f"{fn}:{s}") for fn, s in orig_snapshot[k]["sig"].items()),
-                )
-                if sig_cands:
-                    bk = sig_cands[0]
-                    bfn, bsig = min(orig_snapshot[bk]["sig"].items(), key=lambda kv: len(kv[0]) + len(kv[1]))
-                    modules[bk]["sig"] = {bfn: bsig}
-            trim_order = sorted(
-                modules.keys(),
-                key=lambda k: (
-                    bool(modules[k].get("sig")),
-                    -max((len(s) for s in list(modules[k]["c"]) + list(modules[k]["f"])), default=0),
-                    k,
-                ),
+        if include_signatures and not any(bool(info.get("sig")) for info in modules.values()):
+            sig_cands = sorted(
+                (k for k in modules if orig_snapshot[k]["sig"]),
+                key=lambda k: min(len(f"{fn}:{s}") for fn, s in orig_snapshot[k]["sig"].items()),
             )
-            for mk in trim_order:
+            if sig_cands:
+                bk = sig_cands[0]
+                bfn, bsig = min(orig_snapshot[bk]["sig"].items(), key=lambda kv: len(kv[0]) + len(kv[1]))
+                modules[bk]["sig"] = {bfn: bsig}
+
+        def _added_cost(mk: str) -> int:
+            base = orig_snapshot[mk]
+            cur = modules[mk]
+            opts: list[int] = []
+            if len(cur["c"]) <= 1 and len(base["c"]) > 1:
+                opts.append(len(base["c"][1]) + 4)
+            if len(cur["f"]) <= 1 and len(base["f"]) > 1:
+                opts.append(len(base["f"][1]) + 4)
+            return min(opts) if opts else 9999
+
+        multi_n = sum(1 for v in modules.values() if len(v["c"]) > 1 or len(v["f"]) > 1)
+        if multi_n < 6:
+            promo_cands = [
+                mk
+                for mk in sorted(modules.keys(), key=lambda k: (_added_cost(k), k))
+                if len(modules[mk]["c"]) <= 1
+                and len(modules[mk]["f"]) <= 1
+                and (len(orig_snapshot[mk]["c"]) > 1 or len(orig_snapshot[mk]["f"]) > 1)
+            ]
+            for mk in promo_cands:
+                if multi_n >= 6:
+                    break
+                base = orig_snapshot[mk]
+                prev_c, prev_f = list(modules[mk]["c"]), list(modules[mk]["f"])
+                c_opt = len(base["c"][1]) if len(prev_c) <= 1 and len(base["c"]) > 1 else 9999
+                f_opt = len(base["f"][1]) if len(prev_f) <= 1 and len(base["f"]) > 1 else 9999
+                if c_opt <= f_opt and c_opt < 9999:
+                    modules[mk]["c"] = base["c"][:2]
+                    multi_n += 1
+                elif f_opt < 9999:
+                    modules[mk]["f"] = base["f"][:2]
+                    multi_n += 1
+
+        protected = {
+            k
+            for k, v in modules.items()
+            if bool(v.get("sig")) or len(v["c"]) > 1 or len(v["f"]) > 1
+        }
+        encoded_len = _encoded_max_len(manifest)
+        if encoded_len > MAX_REPO_API_MANIFEST_BYTES:
+            # Pass A: on non-protected modules with both 1 class and 1 func, drop the longer symbol
+            pass_a = sorted(
+                (k for k in modules if k not in protected and len(modules[k]["c"]) == 1 and len(modules[k]["f"]) == 1),
+                key=lambda k: (-max(len(modules[k]["c"][0]), len(modules[k]["f"][0])), k),
+            )
+            for mk in pass_a:
+                info = modules[mk]
+                if len(info["f"][0]) >= len(info["c"][0]):
+                    info["f"] = []
+                else:
+                    info["c"] = []
+                encoded_len = _encoded_max_len(manifest)
+                if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
+                    break
+        if encoded_len > MAX_REPO_API_MANIFEST_BYTES:
+            # Pass B: emergency clear remaining symbols on non-protected modules longest-first
+            pass_b = sorted(
+                (k for k in modules if k not in protected and (modules[k]["c"] or modules[k]["f"])),
+                key=lambda k: (-max((len(s) for s in list(modules[k]["c"]) + list(modules[k]["f"])), default=0), k),
+            )
+            for mk in pass_b:
                 info = modules[mk]
                 if info["c"]:
                     info["c"] = []
@@ -2687,16 +2739,6 @@ def build_repo_api_manifest(
         if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
             multi_n = sum(1 for v in modules.values() if len(v["c"]) > 1 or len(v["f"]) > 1)
             if multi_n < 8:
-                def _added_cost(mk: str) -> int:
-                    base = orig_snapshot[mk]
-                    cur = modules[mk]
-                    opts: list[int] = []
-                    if len(cur["c"]) <= 1 and len(base["c"]) > 1:
-                        opts.append(len(base["c"][1]) + 4)
-                    if len(cur["f"]) <= 1 and len(base["f"]) > 1:
-                        opts.append(len(base["f"][1]) + 4)
-                    return min(opts) if opts else 9999
-
                 cands = [
                     mk
                     for mk in sorted(modules.keys(), key=lambda k: (_added_cost(k), k))

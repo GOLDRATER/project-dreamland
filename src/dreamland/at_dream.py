@@ -2312,6 +2312,7 @@ class AtDreamSovereignEngine:
         v182_doc = svd_doc.get("field_v182_telemetry") or capsule_doc.get("field_v182_telemetry")
         v183_doc = svd_doc.get("fpga_v183_telemetry") or capsule_doc.get("fpga_v183_telemetry")
         v184_doc = svd_doc.get("pin01_v184_telemetry") or capsule_doc.get("pin01_v184_telemetry")
+        v185_doc = svd_doc.get("marathon_v185_telemetry") or capsule_doc.get("marathon_v185_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2400,6 +2401,8 @@ class AtDreamSovereignEngine:
             self._last_fpga_v183_telemetry = dict(v183_doc)
         if isinstance(v184_doc, dict):
             self._last_pin01_v184_telemetry = dict(v184_doc)
+        if isinstance(v185_doc, dict):
+            self._last_marathon_v185_telemetry = dict(v185_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3431,6 +3434,9 @@ class AtDreamSovereignEngine:
             "GUARDRAIL_CARTOGRAPHY_AUDIT",
             "MORNING_POSTCARD",
             "NOCTURNAL_ODYSSEY",
+            "READ_LATEST_SOAK",
+            "WAVE2_MARATHON_AUDIT",
+            "WAVE2_MARATHON_RUN",
         }
         edge_hardening_actions = {
             "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT",
@@ -5737,9 +5743,13 @@ class AtDreamSovereignEngine:
         num_branches: int = 16,
         use_jax: bool = False,
         write_docs: bool = False,
+        profile: Optional[str] = None,
+        max_epochs: Optional[int] = None,
+        fuzz_iterations_per_epoch: Optional[int] = None,
+        persist_gcs: bool = False,
         **_: Any,
     ) -> Dict[str, Any]:
-        """Run zero-refresh v17.2 Nocturnal Odyssey audit (Acts I-IV, 7 guardrails, postcard)."""
+        """Run zero-refresh v17.2 Nocturnal Odyssey & v18.5.0 Wave-II Marathon soak reader."""
         from dream_mcp.json_strict import assert_no_nan_or_inf
         from dream_mcp.scrubber import scrub_payload
         from dreamland.guardrail_cartographer import (
@@ -5751,11 +5761,82 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
+        root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act == "READ_LATEST_SOAK":
+            from dreamland.wave2_nocturnal_marathon import read_latest_nocturnal_soak_receipt
+
+            soak_res = read_latest_nocturnal_soak_receipt(store=self.store, repo_root=root)
+            soak_res["mode"] = "NOCTURNAL_ODYSSEY"
+            soak_res["plan_id"] = "PLAN-94"
+            soak_res["dream_tool_count"] = 10
+            if isinstance(soak_res.get("latest_nocturnal_marathon_receipt"), dict):
+                self._last_marathon_v185_telemetry = dict(
+                    getattr(self, "_last_marathon_v185_telemetry", None) or {}
+                )
+                self._last_marathon_v185_telemetry["latest_nocturnal_marathon_generation"] = int(
+                    soak_res.get("receipt_generation") or 0
+                )
+                self._last_marathon_v185_telemetry["at_dream_direct_soak_read_verified"] = True
+            return soak_res
+        if act == "WAVE2_MARATHON_AUDIT":
+            from dreamland.wave2_nocturnal_marathon import (
+                read_latest_nocturnal_soak_receipt,
+                run_wave2_marathon_v185_audit,
+            )
+
+            aud = run_wave2_marathon_v185_audit(repo_root=root, write_docs=bool(write_docs))
+            live_soak = read_latest_nocturnal_soak_receipt(store=self.store, repo_root=root)
+            aud["mode"] = "NOCTURNAL_ODYSSEY"
+            aud["action"] = act
+            aud["overlay_mutated"] = False
+            aud["latest_nocturnal_marathon_receipt"] = live_soak.get("latest_nocturnal_marathon_receipt")
+            aud["latest_nocturnal_marathon_generation"] = int(live_soak.get("receipt_generation") or 0)
+            aud["pty_tail_ring_generation"] = int(live_soak.get("pty_tail_ring_generation") or 0)
+            self._last_marathon_v185_telemetry = {
+                k: v for k, v in aud.items() if k != "sample_marathon_receipt" and k != "latest_nocturnal_marathon_receipt"
+            }
+            assert_no_nan_or_inf(aud)
+            scrub_payload(aud)
+            return aud
+        if act == "WAVE2_MARATHON_RUN":
+            from dreamland.wave2_nocturnal_marathon import Wave2NocturnalMarathonHarness
+
+            safe_prof = str(profile or "smoke").strip().lower()
+            if safe_prof not in {"smoke", "standard"}:
+                safe_prof = "standard"
+            eff_persist = bool(persist_gcs)
+            run_res = Wave2NocturnalMarathonHarness(
+                repo_root=root,
+                store=self.store if eff_persist else None,
+            ).run(
+                profile=safe_prof,
+                max_epochs=max_epochs,
+                fuzz_iterations_per_epoch=fuzz_iterations_per_epoch,
+                persist_gcs=eff_persist,
+                is_self_check=not eff_persist,
+                write_docs=bool(write_docs),
+            )
+            run_res["mode"] = "NOCTURNAL_ODYSSEY"
+            run_res["action"] = act
+            self._last_marathon_v185_telemetry = {
+                "marathon_v185_ready": True,
+                "plan_id": "PLAN-94",
+                "maiden_marathon_id": run_res.get("marathon_id"),
+                "wave2_five_stage_marathon_verified": bool(run_res.get("wave2_five_stage_marathon_verified")),
+                "spurious_noise_laws_admitted": int(run_res.get("spurious_noise_laws_admitted") or 0),
+                "conj_auto_116_reserved_unminted": True,
+                "dream_tool_count": 10,
+                "actual_spend_executed_usd": 0.0,
+                "self_requeue_work_orders_published": 0,
+            }
+            assert_no_nan_or_inf(run_res)
+            scrub_payload(run_res)
+            return run_res
+
         b_cnt = max(16, int(num_branches))
         cache_key = f"{act}:{b_cnt}:{bool(use_jax)}:{bool(write_docs)}"
         cached = _NOCTURNAL_V172_CACHE.get(cache_key) if not use_jax and not write_docs else None
         if cached is None:
-            root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
             if act == "GUARDRAIL_CARTOGRAPHY_AUDIT":
                 core_res = GuardrailBoundaryCartographer().map_all_seven_guardrails()
             elif act == "MORNING_POSTCARD":

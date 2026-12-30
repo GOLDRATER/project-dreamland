@@ -572,6 +572,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1741_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V185_OMNIBUS.md",
         ".github/workflows/dreamland_ci.yml",
         "docs/dreamland/code_wizard/CODEBASE_STANDARDS_AND_TRANSLATION_MATRIX.md",
         "docs/dreamland/pmel/BENCH_GUM_UNCERTAINTY_BUDGETS.md",
@@ -583,6 +584,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/mjx/MJX_PUBSUB_L4_ARCHITECTURE.md",
         "docs/dreamland/federation/EPISTEMIC_CAPSULE_SPEC.md",
         "docs/dreamland/nocturnal/MORNING_ADVENTURE_POSTCARD_V172.md",
+        "docs/dreamland/nocturnal/WAVE2_NOCTURNAL_MARATHON_POSTCARD.md",
         "web/dreamland_webgpu_observatory.html",
         "data/public_benchmarks/bq_snapshots/PROVENANCE_BQ_MANIFEST.json",
         "Dockerfile.dream_job_l4",
@@ -602,6 +604,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "scripts/install_agy_dispatcher_systemd.sh",
         "scripts/setup_pubsub_bus_notifications.sh",
         "scripts/deploy_dream_sleep_job.sh",
+        "scripts/run_wave2_nocturnal_marathon.sh",
     ):
         if (root / extra).is_file() and extra not in rel_files:
             rel_files.append(extra)
@@ -651,6 +654,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "scripts/fuzz_smoke_atheris.py",
         "scripts/provision_phase3_free_gcp_hooks.sh",
         "scripts/kaggle_batch_offload_template.py",
+        "scripts/run_wave2_nocturnal_marathon.sh",
         "docs/dreamland/HARDWARE_ALLOCATION_LOG.md",
         "docs/dreamland/NOTEBOOK_HW_AND_V11_MIRROR.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V151_OMNIBUS.md",
@@ -665,6 +669,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V1731_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1741_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V185_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",

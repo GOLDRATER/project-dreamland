@@ -98,6 +98,16 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
     def _run_qm_prewarm() -> None:
         qm_mod.run_quartermaster_v162_verification_suite(repo_root=None, write_dossier=False)
 
+    def _load_marathon_cache() -> dict[object, object]:
+        import dreamland.wave2_nocturnal_marathon as mar_mod
+
+        return mar_mod._MARATHON_V185_AUDIT_CACHE  # type: ignore[return-value]
+
+    def _run_marathon_prewarm() -> None:
+        import dreamland.wave2_nocturnal_marathon as mar_mod
+
+        mar_mod.run_wave2_marathon_v185_audit(REPO_ROOT, write_docs=False, force_uncached=False)
+
     specs = (
         (
             "pmel_v163",
@@ -262,6 +272,19 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: fwc_mod._FPGA_V183_AUDIT_CACHE,
             lambda: fwc_mod.run_fpga_v183_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+        ),
+        (
+            "marathon_v185",
+            (
+                "src/dreamland/wave2_nocturnal_marathon.py",
+                "src/dreamland/cockpit_flight_recorder.py",
+                "src/dreamland/dream_bus.py",
+                "scripts/run_wave2_nocturnal_marathon.sh",
+                "scripts/sync_cockpit_drive_feed.py",
+                "web/dreamland_webgpu_observatory.html",
+            ),
+            lambda: _load_marathon_cache(),
+            lambda: _run_marathon_prewarm(),
         ),
     )
 

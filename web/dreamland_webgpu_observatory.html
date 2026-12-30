@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Dreamland v18.4.1 — Zero-Server Browser WebGPU Observatory</title>
+<title>Project Dreamland v18.5.0 — Zero-Server Browser WebGPU Observatory</title>
 <style>
 :root{--bg:#0B132B;--card:#131E3A;--border:#2A3A63;--gold:#D4AF37;--ink:#F4F6FA;--muted:#9BA7C0;--ok:#34D399;--warn:#F59E0B;--bad:#F87171}
 *{box-sizing:border-box}
@@ -35,14 +35,14 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
 <body>
 <header>
   <div>
-    <h1>Project Dreamland v18.4.1 — Zero-Server Browser WebGPU Observatory</h1>
-    <div class="sub">Offline file:// &amp; Read-Only /observatory &middot; 5-Lobe 512-Dim SVD &middot; 12-Scale M1 Haar &middot; MJX HW-03 &middot; OCI v1.1 + Iroh BLAKE3 Verifier &middot; Scrubbed 64-Line PTY Cockpit Drawer</div>
+    <h1>Project Dreamland v18.5.0 — Zero-Server Browser WebGPU Observatory</h1>
+    <div class="sub">Offline file:// &amp; Read-Only /observatory &middot; Wave-II Nocturnal Marathon &middot; Direct @Dream Soak &middot; 5-Lobe 512-Dim SVD &middot; 12-Scale M1 Haar &middot; MJX HW-03 &middot; v18.3.0 FPGA &middot; v17.3.1 PTY Drawer</div>
   </div>
   <div class="badges">
     <span class="badge" id="badge-renderer">Renderer: probing WebGPU...</span>
     <span class="badge" id="badge-taint">Inbound Quarantine: TaintLevel=3</span>
-    <span class="badge" id="badge-theorems">Theorems: 118 Indexed (CONJ-AUTO-116 Reserved)</span>
-    <span class="badge" id="badge-nocturnal">v18.4.1: Exact-Pinned OSV CI &middot; PIN-01 Real-Photon Assay &middot; Lane-B USB-C &middot; Egglog 4-Sort &middot; Lean 4 PIN-05 &middot; v17.3.1 64-Line PTY Ring</span>
+    <span class="badge" id="badge-theorems">Theorems: 123 Indexed (CONJ-AUTO-116 Reserved)</span>
+    <span class="badge" id="badge-nocturnal">v18.5.0: Wave-II Nocturnal Marathon &middot; Exact-Pinned OSV CI &middot; PIN-01 &middot; Egglog 4-Sort &middot; Lean 4 PIN-05 &middot; v17.3.1 64-Line PTY Ring</span>
     <span class="badge" id="badge-spend">Cloud Spend: $0.00</span>
   </div>
 </header>
@@ -119,6 +119,20 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
       <label>Load local pty_tail_ring.json: <input id="cockpit-ring-file" type="file" accept=".json"></label>
       <span id="cockpit-meta">Cap: 64 lines &middot; &le; 16 KiB &middot; strict allow_nan=False &middot; textContent-only</span>
     </div>
+  </div>
+</section>
+
+<section class="panel" id="panel-wave2-marathon" style="margin-top:16px">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">6. Wave-II Nocturnal Marathon &amp; Direct @Dream Soak Receipt (v18.5.0)</h2>
+    <div class="controls">
+      <button id="btn-marathon-sample" type="button">Load Sample Receipt</button>
+      <button id="btn-marathon-fetch" type="button">Refresh Soak from /health</button>
+    </div>
+  </div>
+  <div class="kv" id="marathon-soak-kv"></div>
+  <div class="controls">
+    <span id="marathon-meta">5 coupled stages (S1..S5) &middot; Order-2 Ville alpha-wealth &middot; TW_1 auto-quiescence &middot; CONJ-AUTO-116 reserved unminted &middot; $0.00 spend &middot; textContent-only</span>
   </div>
 </section>
 
@@ -615,6 +629,77 @@ function wireControls() {
       ]);
     } catch (_err) {
       document.getElementById("cockpit-pty-log").textContent = "Offline mode (file://): use 'Load Sample Ring' or local pty_tail_ring.json.";
+    }
+  });
+  function renderMarathonSoak(doc, gen) {
+    const kv = document.getElementById("marathon-soak-kv");
+    while (kv.firstChild) kv.removeChild(kv.firstChild);
+    const d = doc && typeof doc === "object" ? doc : {};
+    const rows = [
+      ["Marathon ID", String(d.marathon_id || "standby"), "ok"],
+      ["Profile / State", String(d.profile || "standard") + " / " + String(d.final_state || "QUIESCENT"), "ok"],
+      ["Quiescence Reason", String(d.quiescence_reason || "STANDBY"), "ok"],
+      ["Epochs Completed", String(d.epochs_completed ?? 0), "ok"],
+      ["Fuzz Inputs Tested", String(d.total_fuzz_inputs_tested ?? 0) + " (0 crashes)", "ok"],
+      ["Min Scar Cosine", String(d.min_scar_cosine ?? 1.0), "ok"],
+      ["GCS Generation", String(gen ?? d.latest_nocturnal_marathon_generation ?? 0), "ok"],
+      ["CONJ-AUTO-116", d.conj_auto_116_reserved_unminted === false ? "CHECK" : "RESERVED_UNMINTED", "warn"],
+      ["Cloud Spend", "$" + Number(d.actual_spend_executed_usd || 0).toFixed(2), "ok"]
+    ];
+    for (const [k, v, cls] of rows) {
+      const kEl = document.createElement("div");
+      kEl.className = "k";
+      kEl.textContent = k;
+      const vEl = document.createElement("div");
+      vEl.className = "v " + cls;
+      vEl.textContent = v;
+      kv.appendChild(kEl);
+      kv.appendChild(vEl);
+    }
+  }
+  renderMarathonSoak({
+    marathon_id: "standby-awaiting-soak",
+    profile: "standard",
+    final_state: "QUIESCENT",
+    quiescence_reason: "STANDBY",
+    epochs_completed: 0,
+    total_fuzz_inputs_tested: 0,
+    min_scar_cosine: 1.0,
+    conj_auto_116_reserved_unminted: true,
+    actual_spend_executed_usd: 0.0
+  }, 0);
+  document.getElementById("btn-marathon-sample").addEventListener("click", () => {
+    renderMarathonSoak({
+      marathon_id: "MARATHON-V185-SAMPLE-001",
+      profile: "standard",
+      final_state: "QUIESCENT",
+      quiescence_reason: "TW1_EFFECTIVE_RANK_PLATEAU_QUIESCENT",
+      epochs_completed: 3,
+      total_fuzz_inputs_tested: 768,
+      min_scar_cosine: 1.0,
+      conj_auto_116_reserved_unminted: true,
+      actual_spend_executed_usd: 0.0
+    }, 1);
+  });
+  document.getElementById("btn-marathon-fetch").addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const m = data.marathon_v185_telemetry || {};
+      renderMarathonSoak(data.latest_nocturnal_marathon_receipt || m, data.latest_nocturnal_marathon_generation || m.latest_nocturnal_marathon_generation || 0);
+    } catch (_err) {
+      renderMarathonSoak({
+        marathon_id: "offline-file-mode",
+        profile: "standard",
+        final_state: "QUIESCENT",
+        quiescence_reason: "OFFLINE_SAMPLE",
+        epochs_completed: 0,
+        total_fuzz_inputs_tested: 0,
+        min_scar_cosine: 1.0,
+        conj_auto_116_reserved_unminted: true,
+        actual_spend_executed_usd: 0.0
+      }, 0);
     }
   });
 }

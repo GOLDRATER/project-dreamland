@@ -224,13 +224,23 @@ class CockpitFlightRecorder:
         max_bytes: int = MAX_PTY_RING_BYTES,
         git_head_sha: str = "",
         clock_fn: Callable[[], float] | None = None,
+        persist_gcs: bool = True,
+        is_self_check: bool = False,
     ) -> None:
         self.wo_id = str(wo_id or "INTERACTIVE").strip()
-        if store is not None and not isinstance(store, DreamScopedStore):
-            self.store: StateStore | None = DreamScopedStore(store)
+        self.is_self_check = bool(is_self_check)
+        self.persist_gcs = bool(persist_gcs) and not self.is_self_check
+        if self.persist_gcs and store is not None:
+            if not isinstance(store, DreamScopedStore):
+                self.store: StateStore | None = DreamScopedStore(store)
+            else:
+                self.store = store
         else:
-            self.store = store
-        self.local_path: Path | None = Path(local_path) if local_path else None
+            self.store = None
+        if self.is_self_check and local_path is not None and str(local_path) == DEFAULT_LOCAL_PTY_RING_PATH:
+            self.local_path: Path | None = None
+        else:
+            self.local_path = Path(local_path) if local_path else None
         self.min_flush_interval_s = max(MIN_PTY_FLUSH_INTERVAL_S, _finite_nonneg_float(min_flush_interval_s, default=MIN_PTY_FLUSH_INTERVAL_S))
         self.max_lines = max(1, min(MAX_PTY_RING_LINES, int(max_lines)))
         self.max_bytes = max(512, min(MAX_PTY_RING_BYTES, int(max_bytes)))
@@ -658,6 +668,61 @@ def run_cockpit_witness_mutant_kill_audit() -> dict[str, Any]:
     }
 
 
+def verify_cockpit_selfcheck_isolation(tmp_dir: str | Path | None = None) -> dict[str, Any]:
+    """Prove that synthetic self-checks (is_self_check=True / persist_gcs=False) never overwrite live PTY rings."""
+    from dream_mcp.store import InMemoryGcsStore
+
+    mem = InMemoryGcsStore()
+    scoped = DreamScopedStore(mem)
+    sentinel = build_pty_tail_ring_payload(
+        wo_id="WO-DRM-032-LIVE-SENTINEL",
+        phase="S3_FUZZ_WIZARD_FPGA",
+        status="IN_PROGRESS",
+        lines=["live marathon epoch 1 running"],
+        elapsed_s=12.5,
+    )
+    gen_before, _ = scoped.write_json(COCKPIT_PTY_RING_BLOB, sentinel, max_bytes=MAX_PTY_RING_BYTES)
+
+    local_sentinel_path: Path | None = None
+    local_before_txt: str | None = None
+    if tmp_dir is not None:
+        local_sentinel_path = Path(tmp_dir) / "live_pty_tail_ring_sentinel.json"
+        local_before_txt = strict_json_dumps(sentinel) + "\n"
+        local_sentinel_path.write_text(local_before_txt, encoding="utf-8")
+
+    rec = CockpitFlightRecorder(
+        wo_id="SELF-CHECK-SYNTHETIC",
+        store=scoped,
+        local_path=DEFAULT_LOCAL_PTY_RING_PATH,
+        persist_gcs=False,
+        is_self_check=True,
+    )
+    rec.record_phase("AUDIT", "synthetic self-check isolation probe", status="COMPLETED", force=True)
+
+    gen_after = int(scoped.get_generation(COCKPIT_PTY_RING_BLOB) or 0)
+    after_doc, _ = scoped.read_json(COCKPIT_PTY_RING_BLOB)
+    live_preserved = (
+        gen_after == int(gen_before)
+        and isinstance(after_doc, dict)
+        and str(after_doc.get("wo_id") or "") == "WO-DRM-032-LIVE-SENTINEL"
+        and rec.store is None
+        and rec.local_path is None
+    )
+    local_preserved = True
+    if local_sentinel_path is not None and local_before_txt is not None:
+        local_preserved = local_sentinel_path.read_text(encoding="utf-8") == local_before_txt
+
+    isolated_ok = bool(live_preserved and local_preserved)
+    return {
+        "ok": isolated_ok,
+        "cockpit_selfcheck_isolated_verified": isolated_ok,
+        "gcs_generation_before": int(gen_before),
+        "gcs_generation_after": int(gen_after),
+        "live_wo_id_preserved": bool(live_preserved),
+        "local_sentinel_preserved": bool(local_preserved),
+    }
+
+
 def run_cockpit_witness_v1731_audit(
     repo_root: str | Path | None = None,
     *,
@@ -676,6 +741,7 @@ def run_cockpit_witness_v1731_audit(
         return copy.deepcopy(_COCKPIT_AUDIT_CACHE[ckey])
 
     mut = run_cockpit_witness_mutant_kill_audit()
+    iso = verify_cockpit_selfcheck_isolation()
     obs_ok = False
     if obs_html.is_file():
         html_txt = obs_html.read_text(encoding="utf-8")
@@ -702,10 +768,11 @@ def run_cockpit_witness_v1731_audit(
         and len(sample_ring["lines"]) <= MAX_PTY_RING_LINES
     )
     out: dict[str, Any] = {
-        "ok": bool(mut["ok"] and scrub_verified and obs_ok),
+        "ok": bool(mut["ok"] and scrub_verified and obs_ok and iso["cockpit_selfcheck_isolated_verified"]),
         "plan_id": "PLAN-85",
         "dream_tool_count": 10,
         "cockpit_pty_ring_scrubbed_verified": scrub_verified,
+        "cockpit_selfcheck_isolated_verified": bool(iso["cockpit_selfcheck_isolated_verified"]),
         "observatory_pty_drawer_verified": obs_ok,
         "drive_feed_sync_script_present": drive_script_present,
         "cockpit_witness_mutant_kill_ratio": float(mut["cockpit_witness_mutant_kill_ratio"]),
@@ -742,4 +809,5 @@ __all__ = [
     "run_cockpit_witness_mutant_kill_audit",
     "run_cockpit_witness_v1731_audit",
     "sanitize_pty_line",
+    "verify_cockpit_selfcheck_isolation",
 ]

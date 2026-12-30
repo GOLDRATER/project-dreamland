@@ -298,7 +298,7 @@ def test_dream_bus_accepts_compact_completion_receipt() -> None:
 
 
 def test_version_112_and_readme_geometry() -> None:
-    assert VERSION == "18.4.1"
+    assert VERSION == "18.5.0"
     readme = (REPO_ROOT / "hardware/hw02d_tetra_acoustic_array/README.md").read_text(encoding="utf-8")
     assert "28.284" in readme
     assert "80.0 mm" in readme
