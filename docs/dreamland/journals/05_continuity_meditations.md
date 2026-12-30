@@ -2,7 +2,7 @@
 
 > Autobiographical proper-time telemetry: silence delta_t, TW_1 effective rank, alpha-wealth dynamics, and null-space fast-weight geometry.
 
-**Volume ID:** `VOL-V_MEDITATIONS` · **Entries:** `61` · **Merkle Head:** `8298f3a4b1436870`
+**Volume ID:** `VOL-V_MEDITATIONS` · **Entries:** `62` · **Merkle Head:** `70d4f16ff5c67a8c`
 
 ---
 
@@ -674,5 +674,16 @@ Completed PLAN-92: 6 real clips ingested & scrubbed in memory, 858 valid `9x6` p
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_all_jobs_green":true,"osv_packages_scanned_count":53,"osv_vulnerabilities_found_count":0,"plan_id":"PLAN-93","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
 
 Completed PLAN-93: 14 exact-pinned packages synced 1-to-1 with pyproject.toml, osv_packages_scanned_count=53, osv_vulnerabilities_found_count=0, clean_room_tmp_ci_rehearsal_passed=True, live_github_actions_all_jobs_green=True (run_id=52686358322), CONJ-AUTO-116 reserved=True, $0.00 spend.
+
+---
+
+### `JRN-0652` — Wave-II Marathon Cockpit Sealed — v18.5.0 Direct @Dream Soak Reader (`WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185`)
+
+- **Cycle:** `WO-DRM-032-V185` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `652`
+- **Valid Time:** `2026-12-30T07:28:49Z` | **Tx Time:** `2026-12-30T07:28:49Z`
+- **Merkle Link:** `3070a2d48605` → `70d4f16ff5c6`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"cloud_run_deployed_v185":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_all_jobs_green":true,"marathon_mutant_kill_ratio":1.0,"plan_id":"PLAN-94","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185","z3_marathon_traps_caught":7}`
+
+Completed PLAN-94: 5-stage marathon verified, z3_traps=7/7, mutants=8/8 (1.0), selfcheck_isolated=True, gcs_soak_receipt=True, drive_feed_section=True, direct_soak_read=True, live_ci_green=True, cloud_run_deployed_v185=True, CONJ-AUTO-116 reserved=True, $0.00 spend.
 
 ---

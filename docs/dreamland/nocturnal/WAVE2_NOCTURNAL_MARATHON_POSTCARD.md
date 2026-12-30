@@ -2,7 +2,7 @@
 
 - **Marathon ID:** `MARATHON-V185-AUDIT-SMOKE` | **Profile:** `smoke`
 - **Final State:** `QUIESCENT` (`MAX_EPOCHS_REACHED`)
-- **Epochs Completed:** `2/2` | **Wall Time:** `2.517s` (cap `5.0m`)
+- **Epochs Completed:** `2/2` | **Wall Time:** `1.599s` (cap `5.0m`)
 - **Rotating Seeds:** `True` unique (`SHA-256(marathon_id || epoch)`)
 - **Order-2 Ville Alpha Spent:** `0.00833333` (weight sum `0.83333333`, spurious laws `0`)
 - **TW_1 Effective-Rank History:** `[10.450960254804263, 1.0]`

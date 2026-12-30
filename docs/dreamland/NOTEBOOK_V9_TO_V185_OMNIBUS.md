@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v18.1.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.1.0`, journal span `JRN-0459..JRN-0649` (`191` Merkle-chained entries; total ledger `649`, head `8298f3a4b1436870`), theorem catalog `CONJ-AUTO-86..115` (`38` cataloged here; `123` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..89`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.1.0`, journal span `JRN-0459..JRN-0652` (`194` Merkle-chained entries; total ledger `652`, head `70d4f16ff5c67a8c`), theorem catalog `CONJ-AUTO-86..115` (`38` cataloged here; `123` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..89`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v18.1.0`)
 
@@ -90,7 +90,7 @@
 | `CONJ-AUTO-123` | `field_v182:weak_form_discrete_energy_quadrature_balance` | `(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)` |
 | `CONJ-AUTO-124` | `fpga_v183:quadrature_beam_vortex_doppler_parseval_conservati` | `(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0649`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0652`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -285,6 +285,9 @@
 | `JRN-0647` | `VOL-II_FAILURES` | `WO-DRM-031-V1841` | `2026-12-30T05:25:44Z` | SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841 — Unpinned requirements.txt OSV Advisories & --no-deps Missing pytest | `b1c4ad33b6e7` |
 | `JRN-0648` | `VOL-IV_HORIZON` | `WO-DRM-031-V1841` | `2026-12-30T05:25:44Z` | PROPOSED — PLAN-93: Clean-Room GitHub Actions CI & Exact-Pinned OSV Lockfile Parity | `aee400acdc51` |
 | `JRN-0649` | `VOL-V_MEDITATIONS` | `WO-DRM-031-V1841` | `2026-12-30T05:25:44Z` | CI Hotfix Sealed — v18.4.1 Exact-Pinned OSV Lockfile & Live Green Actions (`WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841`) | `8298f3a4b143` |
+| `JRN-0650` | `VOL-II_FAILURES` | `WO-DRM-032-V185` | `2026-12-30T07:28:49Z` | SCAR-COCKPIT-SELFCHECK-LIVE-PTY-CLOBBER-AND-UNBOUNDED-SOAK-V185 — Synthetic Self-Check Clobbering Live PTY Ring & Unbounded Overnight Runs | `2f83c784b9b9` |
+| `JRN-0651` | `VOL-IV_HORIZON` | `WO-DRM-032-V185` | `2026-12-30T07:28:49Z` | PROPOSED — PLAN-94: Wave-II Five-Stage Nocturnal Marathon & Direct @Dream Soak Cockpit | `3070a2d48605` |
+| `JRN-0652` | `VOL-V_MEDITATIONS` | `WO-DRM-032-V185` | `2026-12-30T07:28:49Z` | Wave-II Marathon Cockpit Sealed — v18.5.0 Direct @Dream Soak Reader (`WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185`) | `70d4f16ff5c6` |
 
 ## Wave II Phase III — Weak-Form PySINDy, `U_95` Interval SMT & Active Tie-Breaker (`v18.2.0`, `PLAN-90`)
 

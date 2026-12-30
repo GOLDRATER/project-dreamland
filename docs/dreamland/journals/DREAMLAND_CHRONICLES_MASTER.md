@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `649`
-- **Merkle Head SHA-256:** `8298f3a4b14368709a4effa8dbc247ec2d08d771dc49f0de4b33b7fdc49135c0`
+- **Entries:** `652`
+- **Merkle Head SHA-256:** `70d4f16ff5c67a8ced79ec6dfb74c98b5957e720cb0d47915c3ce6f1d790473b`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -2555,6 +2555,15 @@ Refuted naive tripod-variance averaging and zero-offset disparity (`d_inf=0`) on
 - **Metadata:** `{"failure_mode":"UNPINNED_LOCKFILE_AND_OMITTED_DEV_CI_DEPS","scar_id":"SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841","unmined_tombstones":0,"witness":"v18.4.0 CI: pytest exit 127 (--no-deps) + osv-scanner exit 1 (unpinned >= & pytest 8.4.2 GHSA-6w46-j5rx-g56g)","wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
 
 Live v18.4.0 GitHub Actions run failed because requirements.txt omitted pytest/hypothesis/cryptography/python-multipart while installing -e . with --no-deps (exit 127), and used unpinned >= ranges tripping osv-scanner (plus pytest 8.4.2 GHSA-6w46-j5rx-g56g). Fixed via exact-pinned 14-package lockfile parity, pytest 9.2.0, egg-info audit filtering, warmed import latency checks, and osv-scanner-action@v2.2.2.
+
+### `JRN-0650` — SCAR-COCKPIT-SELFCHECK-LIVE-PTY-CLOBBER-AND-UNBOUNDED-SOAK-V185 — Synthetic Self-Check Clobbering Live PTY Ring & Unbounded Overnight Runs
+
+- **Cycle:** `WO-DRM-032-V185` | **Volume:** `VOL-II_FAILURES` | **Seq:** `650`
+- **Valid Time:** `2026-12-30T07:28:49Z` | **Tx Time:** `2026-12-30T07:28:49Z`
+- **Merkle Link:** `8298f3a4b143` → `2f83c784b9b9`
+- **Metadata:** `{"failure_mode":"SELFCHECK_PTY_CLOBBER_AND_UNBOUNDED_SOAK","scar_id":"SCAR-COCKPIT-SELFCHECK-LIVE-PTY-CLOBBER-AND-UNBOUNDED-SOAK-V185","unmined_tombstones":0,"witness":"run_ci_hotfix_v1841_epoch unconditionally wrote cw_audit['sample_ring'] to COCKPIT_PTY_RING_BLOB","wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185"}`
+
+Prior autonomy epochs unconditionally wrote synthetic cw_audit['sample_ring'] to live dreamland/lab_nerve/pty_tail_ring.json, masking real marathon telemetry. Fixed via explicit CockpitFlightRecorder(persist_gcs=False, is_self_check=True) isolation, removing sample_ring writes from PLAN-94 epochs, and gating overnight marathons with Z3NocturnalMarathonGate (7/7 traps, <= 480m wall cap, Order-2 Ville alpha-wealth, TW_1 auto-quiescence, 0 paid L4 spend).
 
 ---
 
@@ -5796,6 +5805,15 @@ Synced & scrubbed 6 real Beam Pro `SV_20261229_*.mp4` clips (`858` valid `9x6` s
 
 Synchronized exact-pinned requirements.txt (14 packages, 0 OSV vulns), hardened .github/workflows/dreamland_ci.yml (workflow_dispatch, concurrency, cache-dependency-path, ffmpeg, --no-build-isolation -e ., lockfile parity, osv-scanner-action@v2.2.2), and verified clean-room /tmp CI rehearsal.
 
+### `JRN-0651` — PROPOSED — PLAN-94: Wave-II Five-Stage Nocturnal Marathon & Direct @Dream Soak Cockpit
+
+- **Cycle:** `WO-DRM-032-V185` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `651`
+- **Valid Time:** `2026-12-30T07:28:49Z` | **Tx Time:** `2026-12-30T07:28:49Z`
+- **Merkle Link:** `2f83c784b9b9` → `3070a2d48605`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"marathon_mutant_kill_ratio":1.0,"plan_id":"PLAN-94_WAVE2_NOCTURNAL_MARATHON_COCKPIT_V185","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185","z3_marathon_traps_caught":7}`
+
+Built Wave2NocturnalMarathonHarness (S1..S5, rotating SHA-256 seeds, Order-2 Ville alpha-wealth, TW_1 effective-rank auto-quiescence), Z3NocturnalMarathonGate (7/7 traps, 8/8 mutants), isolated CockpitFlightRecorder, zero-delete GCS soak receipts, Drive feed marathon section, WebGPU card, and generation-aware @Dream READ_LATEST_SOAK hot-reader.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6350,5 +6368,14 @@ Completed PLAN-92: 6 real clips ingested & scrubbed in memory, 858 valid `9x6` p
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_all_jobs_green":true,"osv_packages_scanned_count":53,"osv_vulnerabilities_found_count":0,"plan_id":"PLAN-93","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
 
 Completed PLAN-93: 14 exact-pinned packages synced 1-to-1 with pyproject.toml, osv_packages_scanned_count=53, osv_vulnerabilities_found_count=0, clean_room_tmp_ci_rehearsal_passed=True, live_github_actions_all_jobs_green=True (run_id=52686358322), CONJ-AUTO-116 reserved=True, $0.00 spend.
+
+### `JRN-0652` — Wave-II Marathon Cockpit Sealed — v18.5.0 Direct @Dream Soak Reader (`WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185`)
+
+- **Cycle:** `WO-DRM-032-V185` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `652`
+- **Valid Time:** `2026-12-30T07:28:49Z` | **Tx Time:** `2026-12-30T07:28:49Z`
+- **Merkle Link:** `3070a2d48605` → `70d4f16ff5c6`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"cloud_run_deployed_v185":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_all_jobs_green":true,"marathon_mutant_kill_ratio":1.0,"plan_id":"PLAN-94","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185","z3_marathon_traps_caught":7}`
+
+Completed PLAN-94: 5-stage marathon verified, z3_traps=7/7, mutants=8/8 (1.0), selfcheck_isolated=True, gcs_soak_receipt=True, drive_feed_section=True, direct_soak_read=True, live_ci_green=True, cloud_run_deployed_v185=True, CONJ-AUTO-116 reserved=True, $0.00 spend.
 
 ---

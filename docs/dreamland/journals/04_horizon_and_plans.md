@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `239` · **Merkle Head:** `8298f3a4b1436870`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `240` · **Merkle Head:** `70d4f16ff5c67a8c`
 
 ---
 
@@ -2632,5 +2632,16 @@ Synced & scrubbed 6 real Beam Pro `SV_20261229_*.mp4` clips (`858` valid `9x6` s
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"osv_packages_scanned_count":53,"osv_vulnerabilities_found_count":0,"plan_id":"PLAN-93_CLEAN_ROOM_GITHUB_ACTIONS_CI_V1841","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
 
 Synchronized exact-pinned requirements.txt (14 packages, 0 OSV vulns), hardened .github/workflows/dreamland_ci.yml (workflow_dispatch, concurrency, cache-dependency-path, ffmpeg, --no-build-isolation -e ., lockfile parity, osv-scanner-action@v2.2.2), and verified clean-room /tmp CI rehearsal.
+
+---
+
+### `JRN-0651` — PROPOSED — PLAN-94: Wave-II Five-Stage Nocturnal Marathon & Direct @Dream Soak Cockpit
+
+- **Cycle:** `WO-DRM-032-V185` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `651`
+- **Valid Time:** `2026-12-30T07:28:49Z` | **Tx Time:** `2026-12-30T07:28:49Z`
+- **Merkle Link:** `2f83c784b9b9` → `3070a2d48605`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"marathon_mutant_kill_ratio":1.0,"plan_id":"PLAN-94_WAVE2_NOCTURNAL_MARATHON_COCKPIT_V185","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185","z3_marathon_traps_caught":7}`
+
+Built Wave2NocturnalMarathonHarness (S1..S5, rotating SHA-256 seeds, Order-2 Ville alpha-wealth, TW_1 effective-rank auto-quiescence), Z3NocturnalMarathonGate (7/7 traps, 8/8 mutants), isolated CockpitFlightRecorder, zero-delete GCS soak receipts, Drive feed marathon section, WebGPU card, and generation-aware @Dream READ_LATEST_SOAK hot-reader.
 
 ---

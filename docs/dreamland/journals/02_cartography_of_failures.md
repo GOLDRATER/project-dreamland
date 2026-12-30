@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `181` · **Merkle Head:** `8298f3a4b1436870`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `182` · **Merkle Head:** `70d4f16ff5c67a8c`
 
 ---
 
@@ -2030,5 +2030,16 @@ Refuted naive tripod-variance averaging and zero-offset disparity (`d_inf=0`) on
 - **Metadata:** `{"failure_mode":"UNPINNED_LOCKFILE_AND_OMITTED_DEV_CI_DEPS","scar_id":"SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841","unmined_tombstones":0,"witness":"v18.4.0 CI: pytest exit 127 (--no-deps) + osv-scanner exit 1 (unpinned >= & pytest 8.4.2 GHSA-6w46-j5rx-g56g)","wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
 
 Live v18.4.0 GitHub Actions run failed because requirements.txt omitted pytest/hypothesis/cryptography/python-multipart while installing -e . with --no-deps (exit 127), and used unpinned >= ranges tripping osv-scanner (plus pytest 8.4.2 GHSA-6w46-j5rx-g56g). Fixed via exact-pinned 14-package lockfile parity, pytest 9.2.0, egg-info audit filtering, warmed import latency checks, and osv-scanner-action@v2.2.2.
+
+---
+
+### `JRN-0650` — SCAR-COCKPIT-SELFCHECK-LIVE-PTY-CLOBBER-AND-UNBOUNDED-SOAK-V185 — Synthetic Self-Check Clobbering Live PTY Ring & Unbounded Overnight Runs
+
+- **Cycle:** `WO-DRM-032-V185` | **Volume:** `VOL-II_FAILURES` | **Seq:** `650`
+- **Valid Time:** `2026-12-30T07:28:49Z` | **Tx Time:** `2026-12-30T07:28:49Z`
+- **Merkle Link:** `8298f3a4b143` → `2f83c784b9b9`
+- **Metadata:** `{"failure_mode":"SELFCHECK_PTY_CLOBBER_AND_UNBOUNDED_SOAK","scar_id":"SCAR-COCKPIT-SELFCHECK-LIVE-PTY-CLOBBER-AND-UNBOUNDED-SOAK-V185","unmined_tombstones":0,"witness":"run_ci_hotfix_v1841_epoch unconditionally wrote cw_audit['sample_ring'] to COCKPIT_PTY_RING_BLOB","wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185"}`
+
+Prior autonomy epochs unconditionally wrote synthetic cw_audit['sample_ring'] to live dreamland/lab_nerve/pty_tail_ring.json, masking real marathon telemetry. Fixed via explicit CockpitFlightRecorder(persist_gcs=False, is_self_check=True) isolation, removing sample_ring writes from PLAN-94 epochs, and gating overnight marathons with Z3NocturnalMarathonGate (7/7 traps, <= 480m wall cap, Order-2 Ville alpha-wealth, TW_1 auto-quiescence, 0 paid L4 spend).
 
 ---
