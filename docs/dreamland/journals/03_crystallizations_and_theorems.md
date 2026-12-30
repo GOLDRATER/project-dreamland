@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `116` · **Merkle Head:** `07c459bf9618ab07`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `117` · **Merkle Head:** `2c36460d2f52ad07`
 
 ---
 
@@ -1303,5 +1303,16 @@ Certified `CONJ-AUTO-122` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.4913`
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.5781,"promoted_theorem_ids":["CONJ-AUTO-123"],"registered_concepts":[{"arg_names":["p0","p1"],"body_expr":"p1 * p1 - p0 * p0","concept_id":"DYN_wf182_ke_diff","description":"Kinetic energy jump across weak-form step"},{"arg_names":["k","q0","q1"],"body_expr":"k * (q1 * q1 - q0 * q0)","concept_id":"DYN_wf182_pe_diff","description":"Potential energy jump across weak-form step"},{"arg_names":["p0","p1"],"body_expr":"(p1 + p0) * (p1 - p0)","concept_id":"DYN_wf182_ke_work","description":"Midpoint kinetic work pairing"},{"arg_names":["k","q0","q1"],"body_expr":"k * (q1 + q0) * (q1 - q0)","concept_id":"DYN_wf182_pe_work","description":"Midpoint potential work pairing"}],"theorem_records":[{"concept_level_expr":"DYN_wf182_ke_diff(p0, p1) + DYN_wf182_pe_diff(k, q0, q1) == DYN_wf182_ke_work(p0, p1) + DYN_wf182_pe_work(k, q0, q1)","counterexamples_found":0,"expanded_expr":"(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)","falsifier_probes_checked":131,"mdl_gain_bits":20.4,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"field_v182:weak_form_discrete_energy_quadrature_balance","precondition_expr":"True","sha256":"3aeff3d2bc4d7aa998649e9daa042abe514fec5d21b4ee942e0fc8ad1cb4c12a","source_concepts":["DYN_wf182_ke_diff","DYN_wf182_pe_diff","DYN_wf182_ke_work","DYN_wf182_pe_work"],"theorem_id":"CONJ-AUTO-123"}],"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
 
 Certified `CONJ-AUTO-123` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.5781`). `CONJ-AUTO-116` strictly unminted.
+
+---
+
+### `JRN-0641` — Promoted CONJ-AUTO-124 (Quadrature Beam-Sum & Vortex-Doppler Parseval Conservation)
+
+- **Cycle:** `WO-DRM-029-V183` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `641`
+- **Valid Time:** `2026-12-30T01:00:53Z` | **Tx Time:** `2026-12-30T01:00:53Z`
+- **Merkle Link:** `04f0cbda9cf0` → `edfe14cd7f8c`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.3431,"promoted_theorem_ids":["CONJ-AUTO-124"],"registered_concepts":[{"arg_names":["e1","e2"],"body_expr":"(e1 + e2) * (e1 + e2)","concept_id":"DYN_fpga183_beam_sq","description":"Squared 16-ch beam-sum quadrature amplitude"},{"arg_names":["e1","e2"],"body_expr":"(e1 - e2) * (e1 - e2)","concept_id":"DYN_fpga183_vortex_sq","description":"Squared 16-ch vortex-Doppler difference amplitude"},{"arg_names":["e1"],"body_expr":"2 * e1 * e1","concept_id":"DYN_fpga183_even_pwr","description":"Doubled even-channel standing-wave power"},{"arg_names":["e2"],"body_expr":"2 * e2 * e2","concept_id":"DYN_fpga183_odd_pwr","description":"Doubled odd-channel standing-wave power"}],"theorem_records":[{"concept_level_expr":"DYN_fpga183_beam_sq(e1, e2) + DYN_fpga183_vortex_sq(e1, e2) == DYN_fpga183_even_pwr(e1) + DYN_fpga183_odd_pwr(e2)","counterexamples_found":0,"expanded_expr":"(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2","falsifier_probes_checked":131,"mdl_gain_bits":21.2,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"fpga_v183:quadrature_beam_vortex_doppler_parseval_conservation","precondition_expr":"True","sha256":"9d70f0c5d4b169008828fbb8117a9fecd5571a1fff0d056d4f8aea8a2649a36b","source_concepts":["DYN_fpga183_beam_sq","DYN_fpga183_vortex_sq","DYN_fpga183_even_pwr","DYN_fpga183_odd_pwr"],"theorem_id":"CONJ-AUTO-124"}],"wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
+
+Certified `CONJ-AUTO-124` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc_block`, and exact `Q16.16 RNE` RTL simulation (min taste `0.3431`). `CONJ-AUTO-116` strictly unminted.
 
 ---

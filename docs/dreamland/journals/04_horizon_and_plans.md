@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `236` · **Merkle Head:** `07c459bf9618ab07`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `237` · **Merkle Head:** `2c36460d2f52ad07`
 
 ---
 
@@ -2599,5 +2599,16 @@ Implemented `src/dreamland/egraph_canonicalizer.py` (4 sorts, `max_enodes<=2048`
 - **Metadata:** `{"active_tiebreaker_j_gt_1_verified":true,"actual_spend_executed_usd":0.0,"delta_locked_to_pmel_u95_verified":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-90_DREAL_WEAK_PYSINDY_FIELD_V182","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","weak_form_nl_recovery_verified":true,"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
 
 Implemented `src/dreamland/transcendental_field_collider.py` (C^4 bump weak-form ODE/PDE collider, outward-rounded interval SMT locked to PMEL U_95, 1,024-world active tie-breaker J(u*)>1, 7/7 traps, 8/8 mutants, $0.00 spend).
+
+---
+
+### `JRN-0642` — PROPOSED — PLAN-91: Wave II Phase IV Finale 160 MHz 16-Ch YoWASP FPGA Wavefront
+
+- **Cycle:** `WO-DRM-029-V183` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `642`
+- **Valid Time:** `2026-12-30T01:00:53Z` | **Tx Time:** `2026-12-30T01:00:53Z`
+- **Merkle Link:** `edfe14cd7f8c` → `2efad78fe62c`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"dream_tool_count":10,"enr_zero_leakage_verified":true,"formal_bmc_kinduction_verified":true,"fpga_160mhz_16ch_rtl_verified":true,"fpga_deadman_100ms_interlock_verified":true,"plan_id":"PLAN-91_YOWASP_FPGA_WAVEFRONT_V183","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
+
+Implemented `firmware/fpga/{deadman_cdc_interlock.v,tetra_wavefront_16ch.v,tetra_wavefront.sby}` and `src/dreamland/fpga_wavefront_compiler.py` (160 MHz, 6.25 ns, 2.145 um, 2-FF CDC, 16M-tick deadman, Z3 QF_BV BMC/k-induction, lazy YoWASP yowasp-yosys, 7/7 traps, 8/8 mutants, $0.00 spend).
 
 ---

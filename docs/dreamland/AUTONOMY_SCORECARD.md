@@ -1,9 +1,9 @@
-# Project Dreamland v18.2.0 Autonomy Scorecard (`WO-DRM-028-V182`)
+# Project Dreamland v18.3.0 Autonomy Scorecard (`WO-DRM-029-V183`)
 
-- **Merkle Head:** `07c459bf9618ab07f319b0a986420406c8ae0e527ea8ec49a39713f3151dff50` (`639` entries)
-- **Wave II Phase III (`PLAN-90`):** `weak-form=True`, `U_95_lock=True`, `J(u*)=1.0529`, `traps=7/7`, `theorems=122` (`CONJ-AUTO-123`, `116` reserved)
+- **Merkle Head:** `2c36460d2f52ad07fc566e19aad90aea77ceb879439f1c6b9c55e2dba440ac10` (`643` entries)
+- **Wave II Phase IV Finale (`PLAN-91`):** `160MHz-16ch=True`, `deadman-100ms=True`, `BMC/k-ind=True`, `traps=7/7`, `theorems=123` (`CONJ-AUTO-124`, `116` reserved)
 
-<!-- DREAMLAND_V182_HEADER_END -->
+<!-- DREAMLAND_V183_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -322,6 +322,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `639`
-- **Merkle Head SHA-256:** `07c459bf9618ab07f319b0a986420406c8ae0e527ea8ec49a39713f3151dff50`
+- **Entries:** `643`
+- **Merkle Head SHA-256:** `2c36460d2f52ad07fc566e19aad90aea77ceb879439f1c6b9c55e2dba440ac10`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -280,6 +280,10 @@
 | `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.41` | `f9c63eaac8ed` |
 | `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.43` | `70b55ee1d89e` |
 | `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.33` | `92d219064bbf` |
+| `DYN_fpga183_beam_sq` | `(e1 + e2) * (e1 + e2)` | `44.90` | `adde8870f58c` |
+| `DYN_fpga183_vortex_sq` | `(e1 - e2) * (e1 - e2)` | `44.90` | `1fce0babc342` |
+| `DYN_fpga183_even_pwr` | `2 * e1 * e1` | `32.09` | `bd059b009ab1` |
+| `DYN_fpga183_odd_pwr` | `2 * e2 * e2` | `32.09` | `ea22d8406f38` |
 
 ## Verified Endogenous Theorems
 
@@ -405,6 +409,7 @@
 - **`CONJ-AUTO-121`** (lean4_pin05:arbitrary_dim_centroid_polarization_cancellation): `sum_{i=0}^d (||s - p_i||^2 - ||p_i||^2) == (d + 1) * ||s||^2` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-122`** (egglog_v181:cyclic_jacobi_and_difference_of_squares_canonical): `a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2` (`131` probes, `3/3` mutants killed)
 - **`CONJ-AUTO-123`** (field_v182:weak_form_discrete_energy_quadrature_balance): `(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)` (`131` probes, `3/3` mutants killed)
+- **`CONJ-AUTO-124`** (fpga_v183:quadrature_beam_vortex_doppler_parseval_conservation): `(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2` (`131` probes, `3/3` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -2524,6 +2529,15 @@ Logged v18.1.0 e-graph scar blocking `a/b -> a`, `TRIG_WAVE`->`LIE_SO3_SE3` cros
 
 Logged v18.2.0 scar refuting naive finite-difference blowup (omega_rel_err > 50x) and small-angle sin(theta) approx theta mirage via C^4 weak-form bump integration and outward-rounded interval counterexample boxes (7/7 traps, 8/8 mutants).
 
+### `JRN-0640` — SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183 — Hardware Safety & Formal RTL Guards
+
+- **Cycle:** `WO-DRM-029-V183` | **Volume:** `VOL-II_FAILURES` | **Seq:** `640`
+- **Valid Time:** `2026-12-30T01:00:53Z` | **Tx Time:** `2026-12-30T01:00:53Z`
+- **Merkle Link:** `07c459bf9618` → `04f0cbda9cf0`
+- **Metadata:** `{"failure_mode":"FPGA_RTL_CDC_AND_DEADMAN_SAFETY","scar_id":"SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183","unmined_tombstones":0,"witness":"unwrapped 24-bit cnt wraps to 0 at 2^24; 32-bit sum overflows; direct async CDC blocked; TaintLevel=3 rejected","wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
+
+Logged v18.3.0 RTL scar catching single-FF metastable CDC, inferred combo latches, narrow signed 32-bit 16-ch overflow, 24-bit deadman wraparound past 16,000,000 ticks, tx_enable bypass, comb feedback loops, and TaintLevel=3 bitstream lowering (7/7 traps, 8/8 mutants).
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3597,6 +3611,15 @@ Certified `CONJ-AUTO-122` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.4913`
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.5781,"promoted_theorem_ids":["CONJ-AUTO-123"],"registered_concepts":[{"arg_names":["p0","p1"],"body_expr":"p1 * p1 - p0 * p0","concept_id":"DYN_wf182_ke_diff","description":"Kinetic energy jump across weak-form step"},{"arg_names":["k","q0","q1"],"body_expr":"k * (q1 * q1 - q0 * q0)","concept_id":"DYN_wf182_pe_diff","description":"Potential energy jump across weak-form step"},{"arg_names":["p0","p1"],"body_expr":"(p1 + p0) * (p1 - p0)","concept_id":"DYN_wf182_ke_work","description":"Midpoint kinetic work pairing"},{"arg_names":["k","q0","q1"],"body_expr":"k * (q1 + q0) * (q1 - q0)","concept_id":"DYN_wf182_pe_work","description":"Midpoint potential work pairing"}],"theorem_records":[{"concept_level_expr":"DYN_wf182_ke_diff(p0, p1) + DYN_wf182_pe_diff(k, q0, q1) == DYN_wf182_ke_work(p0, p1) + DYN_wf182_pe_work(k, q0, q1)","counterexamples_found":0,"expanded_expr":"(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)","falsifier_probes_checked":131,"mdl_gain_bits":20.4,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"field_v182:weak_form_discrete_energy_quadrature_balance","precondition_expr":"True","sha256":"3aeff3d2bc4d7aa998649e9daa042abe514fec5d21b4ee942e0fc8ad1cb4c12a","source_concepts":["DYN_wf182_ke_diff","DYN_wf182_pe_diff","DYN_wf182_ke_work","DYN_wf182_pe_work"],"theorem_id":"CONJ-AUTO-123"}],"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
 
 Certified `CONJ-AUTO-123` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.5781`). `CONJ-AUTO-116` strictly unminted.
+
+### `JRN-0641` — Promoted CONJ-AUTO-124 (Quadrature Beam-Sum & Vortex-Doppler Parseval Conservation)
+
+- **Cycle:** `WO-DRM-029-V183` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `641`
+- **Valid Time:** `2026-12-30T01:00:53Z` | **Tx Time:** `2026-12-30T01:00:53Z`
+- **Merkle Link:** `04f0cbda9cf0` → `edfe14cd7f8c`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.3431,"promoted_theorem_ids":["CONJ-AUTO-124"],"registered_concepts":[{"arg_names":["e1","e2"],"body_expr":"(e1 + e2) * (e1 + e2)","concept_id":"DYN_fpga183_beam_sq","description":"Squared 16-ch beam-sum quadrature amplitude"},{"arg_names":["e1","e2"],"body_expr":"(e1 - e2) * (e1 - e2)","concept_id":"DYN_fpga183_vortex_sq","description":"Squared 16-ch vortex-Doppler difference amplitude"},{"arg_names":["e1"],"body_expr":"2 * e1 * e1","concept_id":"DYN_fpga183_even_pwr","description":"Doubled even-channel standing-wave power"},{"arg_names":["e2"],"body_expr":"2 * e2 * e2","concept_id":"DYN_fpga183_odd_pwr","description":"Doubled odd-channel standing-wave power"}],"theorem_records":[{"concept_level_expr":"DYN_fpga183_beam_sq(e1, e2) + DYN_fpga183_vortex_sq(e1, e2) == DYN_fpga183_even_pwr(e1) + DYN_fpga183_odd_pwr(e2)","counterexamples_found":0,"expanded_expr":"(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2","falsifier_probes_checked":131,"mdl_gain_bits":21.2,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"fpga_v183:quadrature_beam_vortex_doppler_parseval_conservation","precondition_expr":"True","sha256":"9d70f0c5d4b169008828fbb8117a9fecd5571a1fff0d056d4f8aea8a2649a36b","source_concepts":["DYN_fpga183_beam_sq","DYN_fpga183_vortex_sq","DYN_fpga183_even_pwr","DYN_fpga183_odd_pwr"],"theorem_id":"CONJ-AUTO-124"}],"wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
+
+Certified `CONJ-AUTO-124` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc_block`, and exact `Q16.16 RNE` RTL simulation (min taste `0.3431`). `CONJ-AUTO-116` strictly unminted.
 
 ---
 
@@ -5728,6 +5751,15 @@ Implemented `src/dreamland/egraph_canonicalizer.py` (4 sorts, `max_enodes<=2048`
 
 Implemented `src/dreamland/transcendental_field_collider.py` (C^4 bump weak-form ODE/PDE collider, outward-rounded interval SMT locked to PMEL U_95, 1,024-world active tie-breaker J(u*)>1, 7/7 traps, 8/8 mutants, $0.00 spend).
 
+### `JRN-0642` — PROPOSED — PLAN-91: Wave II Phase IV Finale 160 MHz 16-Ch YoWASP FPGA Wavefront
+
+- **Cycle:** `WO-DRM-029-V183` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `642`
+- **Valid Time:** `2026-12-30T01:00:53Z` | **Tx Time:** `2026-12-30T01:00:53Z`
+- **Merkle Link:** `edfe14cd7f8c` → `2efad78fe62c`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"dream_tool_count":10,"enr_zero_leakage_verified":true,"formal_bmc_kinduction_verified":true,"fpga_160mhz_16ch_rtl_verified":true,"fpga_deadman_100ms_interlock_verified":true,"plan_id":"PLAN-91_YOWASP_FPGA_WAVEFRONT_V183","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
+
+Implemented `firmware/fpga/{deadman_cdc_interlock.v,tetra_wavefront_16ch.v,tetra_wavefront.sby}` and `src/dreamland/fpga_wavefront_compiler.py` (160 MHz, 6.25 ns, 2.145 um, 2-FF CDC, 16M-tick deadman, Z3 QF_BV BMC/k-induction, lazy YoWASP yowasp-yosys, 7/7 traps, 8/8 mutants, $0.00 spend).
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6255,5 +6287,14 @@ Completed `WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181` (`CYCLE-V18
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"plan_id":"PLAN-90","self_requeue_work_orders_published":0,"total_theorems_indexed":122,"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
 
 Completed PLAN-90 weak-form ODE/PDE collider, outward-rounded interval SMT locked to PMEL U_95, 1,024-world active tie-breaker (`J(u*)=1.0529`), `7/7` traps, `8/8` mutants, `122` theorems (`CONJ-AUTO-116` reserved), `$0.00` spend.
+
+### `JRN-0643` — Wave II Finale Sealed — v18.3.0 160 MHz 16-Ch YoWASP FPGA Wavefront & CONJ-AUTO-124 (`WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183`)
+
+- **Cycle:** `WO-DRM-029-V183` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `643`
+- **Valid Time:** `2026-12-30T01:00:53Z` | **Tx Time:** `2026-12-30T01:00:53Z`
+- **Merkle Link:** `2efad78fe62c` → `2c36460d2f52`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"plan_id":"PLAN-91","self_requeue_work_orders_published":0,"total_theorems_indexed":123,"wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
+
+Completed Wave II Phases I..IV (PLAN-88..91): 160 MHz (6.25 ns, 2.145 um) 16-ch Verilog-2005 RTL, 2-FF CDC, saturating 16M-tick deadman, Z3 QF_BV BMC/k-induction, lazy YoWASP yowasp-yosys, 7/7 traps, 8/8 mutants, 123 theorems (CONJ-AUTO-116 reserved), $0.00 spend.
 
 ---

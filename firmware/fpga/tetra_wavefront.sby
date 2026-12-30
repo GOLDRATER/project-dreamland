@@ -1,0 +1,22 @@
+[tasks]
+bmc
+prove
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal deadman_cdc_interlock.v tetra_wavefront_16ch.v
+chparam -set TIMEOUT_TICKS 8 tetra_wavefront_16ch
+prep -top tetra_wavefront_16ch
+async2sync
+
+[files]
+deadman_cdc_interlock.v
+tetra_wavefront_16ch.v

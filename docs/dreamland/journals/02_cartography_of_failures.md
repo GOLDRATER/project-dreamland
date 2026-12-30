@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `178` · **Merkle Head:** `07c459bf9618ab07`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `179` · **Merkle Head:** `2c36460d2f52ad07`
 
 ---
 
@@ -1997,5 +1997,16 @@ Logged v18.1.0 e-graph scar blocking `a/b -> a`, `TRIG_WAVE`->`LIE_SO3_SE3` cros
 - **Metadata:** `{"failure_mode":"FINITE_DIFF_NOISE_AND_INTERVAL_UNSOUNDNESS","scar_id":"SCAR-FINITE-DIFF-NOISE-AND-SMALL-ANGLE-MIRAGE-V182","unmined_tombstones":0,"witness":"naive FD omega_rel_error>0.35; small-angle |sin(theta)-theta|>U_95 witness box emitted; delta==0 rejected","wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
 
 Logged v18.2.0 scar refuting naive finite-difference blowup (omega_rel_err > 50x) and small-angle sin(theta) approx theta mirage via C^4 weak-form bump integration and outward-rounded interval counterexample boxes (7/7 traps, 8/8 mutants).
+
+---
+
+### `JRN-0640` — SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183 — Hardware Safety & Formal RTL Guards
+
+- **Cycle:** `WO-DRM-029-V183` | **Volume:** `VOL-II_FAILURES` | **Seq:** `640`
+- **Valid Time:** `2026-12-30T01:00:53Z` | **Tx Time:** `2026-12-30T01:00:53Z`
+- **Merkle Link:** `07c459bf9618` → `04f0cbda9cf0`
+- **Metadata:** `{"failure_mode":"FPGA_RTL_CDC_AND_DEADMAN_SAFETY","scar_id":"SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183","unmined_tombstones":0,"witness":"unwrapped 24-bit cnt wraps to 0 at 2^24; 32-bit sum overflows; direct async CDC blocked; TaintLevel=3 rejected","wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
+
+Logged v18.3.0 RTL scar catching single-FF metastable CDC, inferred combo latches, narrow signed 32-bit 16-ch overflow, 24-bit deadman wraparound past 16,000,000 ticks, tx_enable bypass, comb feedback loops, and TaintLevel=3 bitstream lowering (7/7 traps, 8/8 mutants).
 
 ---

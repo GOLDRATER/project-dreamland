@@ -79,6 +79,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
     import dreamland.guardrail_cartographer as gc_mod
     import dreamland.egraph_canonicalizer as eg_mod
     import dreamland.transcendental_field_collider as tfc_mod
+    import dreamland.fpga_wavefront_compiler as fwc_mod
     import dreamland.lean4_proof_kernel as l4_mod
     import dreamland.mjx_digital_twin as mjx_mod
     import dreamland.pmel_metrology as pmel_mod
@@ -240,6 +241,17 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: tfc_mod._FIELD_V182_AUDIT_CACHE,
             lambda: tfc_mod.run_field_v182_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+        ),
+        (
+            "fpga_v183",
+            (
+                "src/dreamland/fpga_wavefront_compiler.py",
+                "firmware/fpga/deadman_cdc_interlock.v",
+                "firmware/fpga/tetra_wavefront_16ch.v",
+                "firmware/fpga/tetra_wavefront.sby",
+            ),
+            lambda: fwc_mod._FPGA_V183_AUDIT_CACHE,
+            lambda: fwc_mod.run_fpga_v183_audit(REPO_ROOT, write_docs=False, force_uncached=False),
         ),
     )
 
@@ -1496,6 +1508,16 @@ def readonly_field_v182_audit(dreamland_session_acceleration: pathlib.Path) -> d
 
     _ = dreamland_session_acceleration
     return _fast_json_clone(run_field_v182_audit(REPO_ROOT, write_docs=False))
+
+
+@pytest.fixture(scope="session")
+def readonly_fpga_v183_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v18.3.0 160 MHz 16-ch FPGA Wavefront & Formal k-Induction audit."""
+    from dreamland.fpga_wavefront_compiler import run_fpga_v183_audit
+    from dreamland.journals import _fast_json_clone
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_fpga_v183_audit(REPO_ROOT, write_docs=False))
 
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:

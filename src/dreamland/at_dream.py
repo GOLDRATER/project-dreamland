@@ -2310,6 +2310,7 @@ class AtDreamSovereignEngine:
         v180_doc = svd_doc.get("lean4_v180_telemetry") or capsule_doc.get("lean4_v180_telemetry")
         v181_doc = svd_doc.get("egraph_v181_telemetry") or capsule_doc.get("egraph_v181_telemetry")
         v182_doc = svd_doc.get("field_v182_telemetry") or capsule_doc.get("field_v182_telemetry")
+        v183_doc = svd_doc.get("fpga_v183_telemetry") or capsule_doc.get("fpga_v183_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2394,6 +2395,8 @@ class AtDreamSovereignEngine:
             self._last_egraph_v181_telemetry = dict(v181_doc)
         if isinstance(v182_doc, dict):
             self._last_field_v182_telemetry = dict(v182_doc)
+        if isinstance(v183_doc, dict):
+            self._last_fpga_v183_telemetry = dict(v183_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3474,6 +3477,12 @@ class AtDreamSovereignEngine:
             "COUNTERFACTUAL_TIEBREAKER_AUDIT",
             "FIELD_AUDIT",
         }
+        fpga_actions = {
+            "FPGA_WAVEFRONT_AUDIT",
+            "FPGA_FORMAL_BMC",
+            "WAVE2_OMNIBUS_AUDIT",
+            "FPGA_AUDIT",
+        }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
             if wk_act in fractal_cls_actions:
@@ -3496,6 +3505,9 @@ class AtDreamSovereignEngine:
             if wk_act in field_actions:
                 wk_fc_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_field_v182(action=wk_act, **wk_fc_kw)
+            if wk_act in fpga_actions:
+                wk_fg_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_fpga_v183(action=wk_act, **wk_fg_kw)
             if wk_act in phase3_actions:
                 wk_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=wk_act, **wk_p3_kw)
@@ -3614,6 +3626,9 @@ class AtDreamSovereignEngine:
             if r_act in field_actions:
                 r_fc_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_field_v182(action=r_act, **r_fc_kw)
+            if r_act in fpga_actions:
+                r_fg_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_fpga_v183(action=r_act, **r_fg_kw)
             if r_act in phase3_actions:
                 r_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=r_act, **r_p3_kw)
@@ -3671,6 +3686,9 @@ class AtDreamSovereignEngine:
             if hz_act in field_actions:
                 hz_fc_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_field_v182(action=hz_act, **hz_fc_kw)
+            if hz_act in fpga_actions:
+                hz_fg_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_fpga_v183(action=hz_act, **hz_fg_kw)
             if hz_act in phase3_actions:
                 hz_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=hz_act, **hz_p3_kw)
@@ -3804,6 +3822,9 @@ class AtDreamSovereignEngine:
             if pk_act in field_actions:
                 pk_fc_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_field_v182(action=pk_act, **pk_fc_kw)
+            if pk_act in fpga_actions:
+                pk_fg_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_fpga_v183(action=pk_act, **pk_fg_kw)
             from dreamland.ast_mdl import ConceptLibrary, SandboxViolation as AstMdlSandboxViolation
             from dreamland.proof_kernel import PiecewisePolyhedralBranchProver, RetroactiveRegistryCertifier
 
@@ -3941,6 +3962,8 @@ class AtDreamSovereignEngine:
                 return self.run_egraph_v181(action=wiz_act, **wiz_kw)
             if wiz_act.strip().upper() in field_actions:
                 return self.run_field_v182(action=wiz_act, **wiz_kw)
+            if wiz_act.strip().upper() in fpga_actions:
+                return self.run_fpga_v183(action=wiz_act, **wiz_kw)
             if wiz_act.strip().upper() in phase3_actions:
                 return self.run_phase3_v1741(action=wiz_act, **wiz_kw)
             return self.run_code_wizard_v174(action=wiz_act, **wiz_kw)
@@ -4610,6 +4633,51 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(out_fc)
         scrub_payload(out_fc)
         return out_fc
+
+    def run_fpga_v183(
+        self,
+        *,
+        action: str = "FPGA_WAVEFRONT_AUDIT",
+        repo_root: Optional[str] = None,
+        use_yowasp_probe: bool = False,
+        write_docs: bool = False,
+        force_uncached: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh Wave II Phase IV 160 MHz 16-ch FPGA Wavefront & Formal BMC (v18.3.0, PLAN-91)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.fpga_wavefront_compiler import FormalRTLModelChecker, run_fpga_v183_audit
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "FPGA_WAVEFRONT_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "FPGA_FORMAL_BMC":
+            chk = FormalRTLModelChecker()
+            res_b = chk.verify_z3_bmc_and_kinduction()
+            if use_yowasp_probe:
+                res_b["yowasp_probe"] = chk.run_optional_yowasp_probe(root)
+                res_b["ok"] = bool(res_b["ok"] and res_b["yowasp_probe"]["ok"])
+            out_b: Dict[str, Any] = {**res_b, "mode": "REALITY", "action": act, "dream_tool_count": 10, "overlay_mutated": False, "actual_spend_executed_usd": 0.0, "conj_auto_116_reserved_unminted": True}
+            assert_no_nan_or_inf(out_b)
+            scrub_payload(out_b)
+            return out_b
+        res = run_fpga_v183_audit(repo_root=root, write_docs=bool(write_docs), force_uncached=bool(force_uncached), use_yowasp_probe=bool(use_yowasp_probe))
+        out_fg: Dict[str, Any] = {
+            **res,
+            "mode": "REALITY",
+            "action": act,
+            "dream_tool_count": 10,
+            "overlay_mutated": False,
+            "conj_auto_116_reserved_unminted": True,
+            "total_theorems_indexed": int(max(123, getattr(self, "_hydrated_theorem_count", 123) or 123)),
+        }
+        if act == "WAVE2_OMNIBUS_AUDIT":
+            out_fg["wave2_phases"] = ["v18.0.0_PLAN-88_LEAN4", "v18.1.0_PLAN-89_EGGLOG", "v18.2.0_PLAN-90_FIELD", "v18.3.0_PLAN-91_FPGA"]
+        self._last_fpga_v183_telemetry = dict(out_fg)
+        assert_no_nan_or_inf(out_fg)
+        scrub_payload(out_fg)
+        return out_fg
 
     def run_fab_drc_audit(
         self,

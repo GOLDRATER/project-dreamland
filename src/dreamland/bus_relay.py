@@ -2657,6 +2657,33 @@ def build_repo_api_manifest(
                         break
                 if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
                     break
+        if encoded_len > MAX_REPO_API_MANIFEST_BYTES:
+            if include_signatures and not any(bool(info.get("sig")) for info in modules.values()):
+                sig_cands = sorted(
+                    (k for k in modules if orig_snapshot[k]["sig"]),
+                    key=lambda k: min(len(f"{fn}:{s}") for fn, s in orig_snapshot[k]["sig"].items()),
+                )
+                if sig_cands:
+                    bk = sig_cands[0]
+                    bfn, bsig = min(orig_snapshot[bk]["sig"].items(), key=lambda kv: len(kv[0]) + len(kv[1]))
+                    modules[bk]["sig"] = {bfn: bsig}
+            trim_order = sorted(
+                modules.keys(),
+                key=lambda k: (
+                    bool(modules[k].get("sig")),
+                    -max((len(s) for s in list(modules[k]["c"]) + list(modules[k]["f"])), default=0),
+                    k,
+                ),
+            )
+            for mk in trim_order:
+                info = modules[mk]
+                if info["c"]:
+                    info["c"] = []
+                elif info["f"]:
+                    info["f"] = []
+                encoded_len = _encoded_max_len(manifest)
+                if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
+                    break
         if encoded_len <= MAX_REPO_API_MANIFEST_BYTES:
             multi_n = sum(1 for v in modules.values() if len(v["c"]) > 1 or len(v["f"]) > 1)
             if multi_n < 8:

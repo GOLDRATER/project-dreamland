@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v18.1.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.1.0`, journal span `JRN-0459..JRN-0639` (`181` Merkle-chained entries; total ledger `639`, head `07c459bf9618ab07`), theorem catalog `CONJ-AUTO-86..115` (`37` cataloged here; `122` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..89`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.1.0`, journal span `JRN-0459..JRN-0643` (`185` Merkle-chained entries; total ledger `643`, head `2c36460d2f52ad07`), theorem catalog `CONJ-AUTO-86..115` (`38` cataloged here; `123` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..89`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v18.1.0`)
 
@@ -88,8 +88,9 @@
 | `CONJ-AUTO-121` | `lean4_pin05:arbitrary_dim_centroid_polarization_cancellation` | `sum_{i=0}^d (//s - p_i//^2 - //p_i//^2) == (d + 1) * //s//^2` |
 | `CONJ-AUTO-122` | `egglog_v181:cyclic_jacobi_and_difference_of_squares_canonica` | `a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2` |
 | `CONJ-AUTO-123` | `field_v182:weak_form_discrete_energy_quadrature_balance` | `(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)` |
+| `CONJ-AUTO-124` | `fpga_v183:quadrature_beam_vortex_doppler_parseval_conservati` | `(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0639`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0643`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -274,6 +275,10 @@
 | `JRN-0637` | `VOL-III_THEOREMS` | `WO-DRM-028-V182` | `2026-12-30T00:47:25Z` | Promoted CONJ-AUTO-123 (Weak-Form Discrete Energy-Quadrature Balance Law) | `80f8c8ccd926` |
 | `JRN-0638` | `VOL-IV_HORIZON` | `WO-DRM-028-V182` | `2026-12-30T00:47:25Z` | PROPOSED — PLAN-90: Wave II Phase III Weak-Form PySINDy & U_95 Interval SMT | `00073e4122a4` |
 | `JRN-0639` | `VOL-V_MEDITATIONS` | `WO-DRM-028-V182` | `2026-12-30T00:47:26Z` | Wave II Phase III Sealed — v18.2.0 Weak-Form PySINDy, U_95 Interval SMT & CONJ-AUTO-123 (`WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD | `07c459bf9618` |
+| `JRN-0640` | `VOL-II_FAILURES` | `WO-DRM-029-V183` | `2026-12-30T01:00:53Z` | SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183 — Hardware Safety & Formal RTL Guards | `04f0cbda9cf0` |
+| `JRN-0641` | `VOL-III_THEOREMS` | `WO-DRM-029-V183` | `2026-12-30T01:00:53Z` | Promoted CONJ-AUTO-124 (Quadrature Beam-Sum & Vortex-Doppler Parseval Conservation) | `edfe14cd7f8c` |
+| `JRN-0642` | `VOL-IV_HORIZON` | `WO-DRM-029-V183` | `2026-12-30T01:00:53Z` | PROPOSED — PLAN-91: Wave II Phase IV Finale 160 MHz 16-Ch YoWASP FPGA Wavefront | `2efad78fe62c` |
+| `JRN-0643` | `VOL-V_MEDITATIONS` | `WO-DRM-029-V183` | `2026-12-30T01:00:53Z` | Wave II Finale Sealed — v18.3.0 160 MHz 16-Ch YoWASP FPGA Wavefront & CONJ-AUTO-124 (`WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183`) | `2c36460d2f52` |
 
 ## Wave II Phase III — Weak-Form PySINDy, `U_95` Interval SMT & Active Tie-Breaker (`v18.2.0`, `PLAN-90`)
 

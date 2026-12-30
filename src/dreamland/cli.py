@@ -47,6 +47,7 @@ _V2_SUBCOMMANDS = frozenset(
         "lean4-kernel",
         "egraph",
         "field-collider",
+        "fpga-wavefront",
     }
 )
 
@@ -2242,6 +2243,23 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_fc.add_argument("--write-docs", action="store_true", help="Write DREAL_WEAK_PYSINDY_FIELD_PHYSICS.md")
     p_fc.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_fc.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_fpga = subs.add_parser(
+        "fpga-wavefront",
+        help="Run 160 MHz 16-ch FPGA Wavefront RTL compiler & Formal Z3/YoWASP BMC (v18.3.0, PLAN-91)",
+    )
+    p_fpga.add_argument(
+        "--action",
+        type=str,
+        default="audit",
+        choices=["audit", "synthesize", "formal-bmc"],
+        help="FPGA wavefront action to execute",
+    )
+    p_fpga.add_argument("--use-yowasp", action="store_true", help="Run lazy YoWASP yowasp-yosys formal SMT2 + synth_ice40 probe")
+    p_fpga.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_fpga.add_argument("--write-docs", action="store_true", help="Write FPGA_NANOSECOND_WAVEFRONT_METROLOGY.md")
+    p_fpga.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_fpga.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -4465,6 +4483,54 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             print(f"DREAMLAND FIELD-COLLIDER v{VERSION} | action={act_f} | ok={res_f.get('ok')}")
             print("=" * 96)
         return 0 if res_f.get("ok") else 1
+
+    if args.command == "fpga-wavefront":
+        from dream_mcp import VERSION
+        from dreamland.fpga_wavefront_compiler import (
+            FPGAWavefrontCompiler,
+            FormalRTLModelChecker,
+            run_fpga_v183_audit,
+        )
+
+        root_g = Path(args.repo_root).resolve() if args.repo_root else Path(__file__).resolve().parents[2]
+        act_g = str(args.action or "audit")
+        if act_g == "synthesize":
+            comp_g = FPGAWavefrontCompiler()
+            res_g = {
+                **comp_g.compile_wiz_ir(),
+                "rtl_checks": comp_g.inspect_rtl_files(root_g),
+                "simulation": comp_g.simulate_16ch_cycle_accurate(),
+            }
+            if args.use_yowasp:
+                res_g["yowasp_probe"] = FormalRTLModelChecker().run_optional_yowasp_probe(root_g)
+                res_g["ok"] = bool(res_g["ok"] and res_g["rtl_checks"]["ok"] and res_g["simulation"]["ok"] and res_g["yowasp_probe"]["ok"])
+            else:
+                res_g["ok"] = bool(res_g["ok"] and res_g["rtl_checks"]["ok"] and res_g["simulation"]["ok"])
+        elif act_g == "formal-bmc":
+            chk_g = FormalRTLModelChecker()
+            res_g = chk_g.verify_z3_bmc_and_kinduction()
+            if args.use_yowasp:
+                res_g["yowasp_probe"] = chk_g.run_optional_yowasp_probe(root_g)
+                res_g["ok"] = bool(res_g["ok"] and res_g["yowasp_probe"]["ok"])
+        else:
+            res_g = run_fpga_v183_audit(
+                repo_root=root_g,
+                write_docs=bool(args.write_docs),
+                force_uncached=bool(args.write_docs or args.use_yowasp),
+                use_yowasp_probe=bool(args.use_yowasp),
+            )
+        res_g["action"] = act_g
+        rendered_g = json.dumps(res_g, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_g, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_g)
+        else:
+            print("=" * 96)
+            print(f"DREAMLAND FPGA-WAVEFRONT v{VERSION} | action={act_g} | ok={res_g.get('ok')}")
+            print("=" * 96)
+        return 0 if res_g.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

@@ -1,4 +1,4 @@
-# Project Dreamland (`v18.2.0`)
+# Project Dreamland (`v18.3.0`)
 
 **Autonomous Sovereign Cognitive Engine — Wave II Phase I Lean 4 Constructive Proof Kernel (`PLAN-88`, `PIN-05`) atop Phase III Ecosystem Hardening (`PLAN-87`) atop Code Wizard Polyglot Exotic Foundry (`PLAN-86`), Producer Capsule Witness Hygiene & Scrubbed PTY Cockpit Nerve (`PLAN-85`), XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest (`PLAN-84`), Saboteur Edge-Wake Hardening (`PLAN-83`), and Nocturnal Odyssey (`PLAN-82`).**
 
@@ -6,7 +6,7 @@ Project Dreamland is a standalone, zero-leakage (`ENR == 1.0000`) scientific dis
 
 ---
 
-## Core Architecture (`v18.2.0`, evolving cleanly from `v15.0.1` MIT spinout through `v17.4.0`)
+## Core Architecture (`v18.3.0`, evolving cleanly from `v15.0.1` MIT spinout through `v17.4.0`)
 
 - **Producer Capsule Witness Hygiene & Scrubbed PTY Cockpit Nerve (`PLAN-85`, `dreamland cockpit-wrap --wo-id <id> -- <cmd>`):**
   - **MOP Deduplication, Concrete Vol-II Witnesses & Fresh Chronos (`src/dreamland/hippocampus.py`, `src/dreamland/at_dream.py`):** `deduplicate_meta_operators` eliminates duplicate `operator_id` slots across `latest_capsule.json`, `latest_svd_core.json`, and recall projection. `extract_concrete_vol2_witness` extracts explicit counterexamples/refutations for every Vol-II scar (`placeholder_recorded_witness_count == 0`). Pre-v9.0 `v5..v8` sub-dicts nest under `legacy_pre_spinout_archive` so top-level sidecars report `dream_tool_count == 10`, and `calibrate_live_silicon_bel03_chronos()` resets `persisted_chronos_elapsed_hours < 1.0` at `$0.00`.

@@ -1,6 +1,6 @@
-# Project Dreamland v18.2.0 — Standalone Cognitive Constitution (`project-dreamland`)
+# Project Dreamland v18.3.0 — Standalone Cognitive Constitution (`project-dreamland`)
 
-Project Dreamland is an independent sovereign cognitive engine at **Wave II Phase III Weak-Form PySINDy & U_95 Interval SMT (`v18.2.0`, `PLAN-90`)** atop **Egglog 4-Sort Canonicalizer (`v18.1.0`, `PLAN-89`)** and **Lean 4 Constructive Proof Kernel (`v18.0.0`, `PLAN-88`, `PIN-05`)**
+Project Dreamland is an independent sovereign cognitive engine at **Wave II Phase IV 160 MHz FPGA Wavefront & Formal k-Induction (`v18.3.0`, `PLAN-91`)** atop **Weak-Form PySINDy & U_95 Interval SMT (`v18.2.0`, `PLAN-90`)** atop **Egglog 4-Sort Canonicalizer (`v18.1.0`, `PLAN-89`)** and **Lean 4 Constructive Proof Kernel (`v18.0.0`, `PLAN-88`, `PIN-05`)**
 atop **Phase III Ecosystem Hardening (`v17.4.1`, `PLAN-87`)**
 atop **Code Wizard Polyglot Exotic Foundry & A2A Discovery Card (`v17.4.0`, `PLAN-86`)**, **Producer Capsule Witness Hygiene & Scrubbed PTY Cockpit Nerve (`v17.3.1`, `PLAN-85`)**, **XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest (`v17.3.0`, `PLAN-84`)**, and **Saboteur Edge-Wake Hardening (`v17.2.1`, `PLAN-83`)**:
 `.github/workflows/dreamland_ci.yml` (fast `pytest`, `test_zero_gra_coupling`, `--smoke`, fuzz smoke, Google `osv-scanner`), `scripts/fuzz_smoke_atheris.py` (`>= 256` adversarial byte-mutation inputs across `DRP-HIL/1.0`, JPEG/ISOBMFF dropzone headers, and `WIZ-IR/1.0`), `A2APeerHandshakeVerifier` (`Crucible v0.2.0` agent card & OCI v1.1/`BLAKE3` zero-trust quarantine), `scripts/kaggle_batch_offload_template.py` (`TaintLevel=3`, `enable_internet=false`, `0.00 USD`), and `--dry-run`-default `scripts/provision_phase3_free_gcp_hooks.sh` (`cpu-free`, `gpu-l4` hard-blocked; `8/8` Phase III mutants killed),
@@ -20,7 +20,7 @@ It preserves **Nocturnal Odyssey** (`deep_latent_distiller.py`, `dpp_parallel_co
 atop BigQuery Public Observatory (`v17.1.0`), OCI v1.1 + `BLAKE3` Epistemic Capsules, WGSL `WebGPU` Observatory,
 `32`-env MuJoCo XLA `HW-03` twin (`v17.0.0`), Fractal CLS `M0..M3`, DreamStem Tile-4, PMEL ISO GUM & `2P0X1` first-power interlock,
 Quartermaster v1.1, PCBWay Gerbers/STLs, and `RP2350` PIO PDM firmware with zero external control-plane coupling
-and MIT open-source readiness (`project-dreamland==18.2.0`).
+and MIT open-source readiness (`project-dreamland==18.3.0`).
 
 - **Server Identity:** `serverInfo.name = "Dream"`, RFC 9728 `resource_name = "Dream"`
 - **Protocol:** MCP Streamable HTTP `2025-11-25` JSON-RPC 2.0 at `/mcp` plus `--stdio`
