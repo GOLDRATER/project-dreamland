@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `176` · **Merkle Head:** `14bfcfe88bdbc863`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `177` · **Merkle Head:** `67bf84e17289ccbb`
 
 ---
 
@@ -1975,5 +1975,16 @@ Logged v17.4.1 fuzz & A2A hardening scar `SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT
 - **Metadata:** `{"failure_mode":"FINITE_DIM_PREFIX_MIRAGE_AND_SORRY_AXIOM_SPOOF","scar_id":"SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180","sorry_axioms_admitted":0,"unmined_tombstones":0,"witness":"d=4 => (d-1)*(d-2)*(d-3)=6 != 0; d=1,n=1 => sum=3 != 4; so/-x-/rry blocked (7/7 traps, 0 sorry)","wo_id":"WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180","zero_sorry_sabotage_traps_caught":7}`
 
 Logged v18.0.0 Lean 4 constructive kernel scar `SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180`: (1) `(d-1)*(d-2)*(d-3)==0` holds on `d in {1,2,3}` but fails at `d=4` (`val=6 != 0`). (2) Unscaled Hockey-Stick sum holds at `d=0` but fails at `d=1, n=1` (`sum=3 != 4`). (3) `ZeroSorryAxiomAuditor` blocked `7/7` traps including comment-disguised `so/-x-/rry`, `admit`, custom `axiom`, `unsafeCoerce`, `@[extern]`, finite-dim match tables, and `TaintLevel=3` bypasses.
+
+---
+
+### `JRN-0632` — SCAR-EGRAPH-UNSOUND-CANCEL-AND-SORT-CONFUSION-V181 — E-Graph Rewrite & Blowup Guards
+
+- **Cycle:** `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `632`
+- **Valid Time:** `2026-12-30T00:30:41Z` | **Tx Time:** `2026-12-30T00:30:41Z`
+- **Merkle Link:** `14bfcfe88bdb` → `036374d69633`
+- **Metadata:** `{"failure_mode":"EGRAPH_SOUNDNESS_AND_BLOWUP","scar_id":"SCAR-EGRAPH-UNSOUND-CANCEL-AND-SORT-CONFUSION-V181","unmined_tombstones":0,"witness":"a/b->a rejected; TRIG_WAVE->LIE_SO3_SE3 blocked; enodes=4096>2048 capped; py_eval blocked","wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
+
+Logged v18.1.0 e-graph scar blocking `a/b -> a`, `TRIG_WAVE`->`LIE_SO3_SE3` cross-sort union, `>2048` enode blowup, missing pole guards, `py_eval` escapes, and `TaintLevel=3` direct promotions (`7/7` traps, `8/8` mutants).
 
 ---

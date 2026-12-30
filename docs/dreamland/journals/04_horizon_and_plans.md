@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `234` · **Merkle Head:** `14bfcfe88bdbc863`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `235` · **Merkle Head:** `67bf84e17289ccbb`
 
 ---
 
@@ -2577,5 +2577,16 @@ Added `.github/workflows/dreamland_ci.yml` (fast `pytest`, `test_zero_gra_coupli
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"dream_tool_count":10,"enr_zero_leakage_verified":true,"import_dreamland_under_250ms_verified":true,"lean4_constructive_kernel_verified":true,"lean4_mutant_kill_ratio":1.0,"phase3_audit_explicit_route_verified":true,"pin05_arbitrary_dim_theorems_proved":2,"plan_id":"PLAN-88_LEAN4_CONSTRUCTIVE_PROOF_KERNEL_PIN05_V180","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"sorry_axioms_admitted":0,"status":"PROPOSED","wo_id":"WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180","zero_sorry_sabotage_traps_caught":7}`
 
 Implemented `src/dreamland/lean4_proof_kernel.py` (`Lean4ConstructiveKernel`, `PeanoSymbolicRingKernel`, `PantographTacticMCTS`, `ZeroSorryAxiomAuditor` `7/7` traps, `calc` block verifier for Phase II egglog bridge), repaired v17.4.1 explicit `PHASE3_AUDIT` route, PTY monotonic duration isolation, word-boundary Vol-II witness slicing, and `files_changed` fallback. Proved `CONJ-AUTO-120..121` (`CONJ-AUTO-116` unminted, `MOP_01..89` frozen, `import_ms=6.2`, `0` eager heavy deps, `8/8` mutants killed, `$0.00` spend).
+
+---
+
+### `JRN-0634` — PROPOSED — PLAN-89: Wave II Phase II Egglog 4-Sort Equality-Saturation Canonicalizer
+
+- **Cycle:** `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `634`
+- **Valid Time:** `2026-12-30T00:30:41Z` | **Tx Time:** `2026-12-30T00:30:41Z`
+- **Merkle Link:** `2fa8f154e0db` → `fc3f28f3368f`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"dream_tool_count":10,"egraph_four_sort_saturation_verified":true,"egraph_to_lean4_calc_bridge_verified":true,"enr_zero_leakage_verified":true,"mdl_duplicate_collapse_ratio":8.0,"plan_id":"PLAN-89_EGGLOG_4SORT_CANONICALIZER_V181","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
+
+Implemented `src/dreamland/egraph_canonicalizer.py` (4 sorts, `max_enodes<=2048`, `max_rounds<=8`, lazy Egglog 3 API, `8.0x` collapse, zero-sorry Lean 4 `calc` bridge, `7/7` traps, `8/8` mutants, `$0.00` spend).
 
 ---

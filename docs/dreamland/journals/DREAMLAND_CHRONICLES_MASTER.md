@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `631`
-- **Merkle Head SHA-256:** `14bfcfe88bdbc86350f73c512d80d27a500a8568076b950e9c690946c196726a`
+- **Entries:** `635`
+- **Merkle Head SHA-256:** `67bf84e17289ccbb7b2b390666478cb9c52f865587a9958a18e7de03fa8d9916`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -256,20 +256,26 @@
 | `DYN_noc_floor_var` | `DYN_noc_ua_sq(u_a) + DYN_noc_us_sq(u_s)` | `45.39` | `01c1ca306bae` |
 | `DYN_noc_gram_det` | `a * c - b * b` | `44.90` | `cbc41cbb0e0a` |
 | `DYN_noc_schur_gram` | `DYN_noc_gram_det(a, b, c) * DYN_noc_floor_var(u_a, u_s)` | `68.51` | `4ed3f2d3e25c` |
-| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.06` | `75191501dd9e` |
-| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.08` | `f9c63eaac8ed` |
-| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.10` | `70b55ee1d89e` |
-| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.00` | `92d219064bbf` |
 | `DYN_pin05_dp1` | `d + 1` | `19.10` | `80eaa2f21f35` |
 | `DYN_pin05_np1` | `n + 1` | `19.10` | `5b0b88307a83` |
 | `DYN_pin05_ndp1` | `n + d + 1` | `31.50` | `93bb10a76f58` |
 | `DYN_pin05_ndp2` | `n + d + 2` | `32.09` | `3c986a29e8ad` |
 | `DYN_pin05_hs_sum` | `(n + 1) * b1 + (d + 1) * b1` | `67.70` | `96ed7408db1c` |
-| `DYN_pin05_hs_tgt` | `DYN_pin05_ndp2(n, d) * b1` | `40.51` | `5452eb69e923` |
-| `DYN_pin05_base_pol` | `DYN_pin05_dp1(d) * (rp + (sp + h) * (sp + h) - h * h)` | `107.22` | `e683a4cf52dd` |
-| `DYN_pin05_apex_pol` | `rp + (sp - DYN_pin05_dp1(d) * h) * (sp - DYN_pin05_dp1(d) * h) - (DYN_pin05_dp1(d) * h) * (DYN_pin05_dp1(d) * h)` | `182.60` | `6c138060f5f9` |
-| `DYN_pin05_polar_tot` | `DYN_pin05_base_pol(d, rp, sp, h) + DYN_pin05_apex_pol(d, rp, sp, h)` | `91.76` | `d581d77a280b` |
+| `DYN_pin05_hs_tgt` | `DYN_pin05_ndp2(n, d) * b1` | `40.49` | `5452eb69e923` |
+| `DYN_pin05_base_pol` | `DYN_pin05_dp1(d) * (rp + (sp + h) * (sp + h) - h * h)` | `107.20` | `e683a4cf52dd` |
+| `DYN_pin05_apex_pol` | `rp + (sp - DYN_pin05_dp1(d) * h) * (sp - DYN_pin05_dp1(d) * h) - (DYN_pin05_dp1(d) * h) * (DYN_pin05_dp1(d) * h)` | `182.51` | `6c138060f5f9` |
+| `DYN_pin05_polar_tot` | `DYN_pin05_base_pol(d, rp, sp, h) + DYN_pin05_apex_pol(d, rp, sp, h)` | `91.72` | `d581d77a280b` |
 | `DYN_pin05_polar_tgt` | `(d + 2) * (rp + sp * sp)` | `56.89` | `c8e6100addcd` |
+| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.23` | `75191501dd9e` |
+| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.25` | `f9c63eaac8ed` |
+| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.27` | `70b55ee1d89e` |
+| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.17` | `92d219064bbf` |
+| `DYN_eg181_sq_diff` | `a * a - b * b` | `44.90` | `1d47f0e5b67f` |
+| `DYN_eg181_fac_prod` | `(a - b) * (a + b)` | `44.90` | `f463192e00aa` |
+| `DYN_eg181_jac_ab` | `a * (b - c)` | `32.50` | `fc6dbd337514` |
+| `DYN_eg181_jac_bc` | `b * (c - a)` | `32.50` | `e0be21cb6e59` |
+| `DYN_eg181_jac_ca` | `c * (a - b)` | `32.50` | `4144aeb6bf41` |
+| `DYN_eg181_eg_sum` | `DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c)` | `117.00` | `eacb9eaf7cb5` |
 
 ## Verified Endogenous Theorems
 
@@ -393,6 +399,7 @@
 - **`CONJ-AUTO-119`** (nocturnal_v172:dpp_rank1_schur_and_floored_variance_duality): `((a * c - b * b) * (u_a * u_a + u_s * u_s)) / (u_a * u_a + u_s * u_s) == a * c - b * b` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-120`** (lean4_pin05:simplicial_hockey_stick_inductive_law): `(d + 1) * sum_{k=0}^n binom(k + d, d) == (n + d + 1) * binom(n + d, d)` (`131` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-121`** (lean4_pin05:arbitrary_dim_centroid_polarization_cancellation): `sum_{i=0}^d (||s - p_i||^2 - ||p_i||^2) == (d + 1) * ||s||^2` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-122`** (egglog_v181:cyclic_jacobi_and_difference_of_squares_canonical): `a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2` (`131` probes, `3/3` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -2494,6 +2501,15 @@ Logged v17.4.1 fuzz & A2A hardening scar `SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT
 
 Logged v18.0.0 Lean 4 constructive kernel scar `SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180`: (1) `(d-1)*(d-2)*(d-3)==0` holds on `d in {1,2,3}` but fails at `d=4` (`val=6 != 0`). (2) Unscaled Hockey-Stick sum holds at `d=0` but fails at `d=1, n=1` (`sum=3 != 4`). (3) `ZeroSorryAxiomAuditor` blocked `7/7` traps including comment-disguised `so/-x-/rry`, `admit`, custom `axiom`, `unsafeCoerce`, `@[extern]`, finite-dim match tables, and `TaintLevel=3` bypasses.
 
+### `JRN-0632` — SCAR-EGRAPH-UNSOUND-CANCEL-AND-SORT-CONFUSION-V181 — E-Graph Rewrite & Blowup Guards
+
+- **Cycle:** `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `632`
+- **Valid Time:** `2026-12-30T00:30:41Z` | **Tx Time:** `2026-12-30T00:30:41Z`
+- **Merkle Link:** `14bfcfe88bdb` → `036374d69633`
+- **Metadata:** `{"failure_mode":"EGRAPH_SOUNDNESS_AND_BLOWUP","scar_id":"SCAR-EGRAPH-UNSOUND-CANCEL-AND-SORT-CONFUSION-V181","unmined_tombstones":0,"witness":"a/b->a rejected; TRIG_WAVE->LIE_SO3_SE3 blocked; enodes=4096>2048 capped; py_eval blocked","wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
+
+Logged v18.1.0 e-graph scar blocking `a/b -> a`, `TRIG_WAVE`->`LIE_SO3_SE3` cross-sort union, `>2048` enode blowup, missing pole guards, `py_eval` escapes, and `TaintLevel=3` direct promotions (`7/7` traps, `8/8` mutants).
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3549,6 +3565,15 @@ Separated self-restraint from constitutional guardrails: preserved `CONJ-AUTO-11
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.4156,"promoted_theorem_ids":["CONJ-AUTO-120","CONJ-AUTO-121"],"registered_concepts":[{"arg_names":["d"],"body_expr":"d + 1","concept_id":"DYN_pin05_dp1","description":"Simplicial dimension factor d+1"},{"arg_names":["n"],"body_expr":"n + 1","concept_id":"DYN_pin05_np1","description":"Simplicial step index n+1"},{"arg_names":["n","d"],"body_expr":"n + d + 1","concept_id":"DYN_pin05_ndp1","description":"Hockey-Stick absorption numerator"},{"arg_names":["n","d"],"body_expr":"n + d + 2","concept_id":"DYN_pin05_ndp2","description":"Successor Hockey-Stick coefficient"},{"arg_names":["n","d","b1"],"body_expr":"(n + 1) * b1 + (d + 1) * b1","concept_id":"DYN_pin05_hs_sum","description":"Hockey-Stick inductive step sum"},{"arg_names":["n","d","b1"],"body_expr":"DYN_pin05_ndp2(n, d) * b1","concept_id":"DYN_pin05_hs_tgt","description":"Hockey-Stick closed form target"},{"arg_names":["d","rp","sp","h"],"body_expr":"DYN_pin05_dp1(d) * (rp + (sp + h) * (sp + h) - h * h)","concept_id":"DYN_pin05_base_pol","description":"Base d-simplex polarization lift"},{"arg_names":["d","rp","sp","h"],"body_expr":"rp + (sp - DYN_pin05_dp1(d) * h) * (sp - DYN_pin05_dp1(d) * h) - (DYN_pin05_dp1(d) * h) * (DYN_pin05_dp1(d) * h)","concept_id":"DYN_pin05_apex_pol","description":"Simplex apex polarization lift"},{"arg_names":["d","rp","sp","h"],"body_expr":"DYN_pin05_base_pol(d, rp, sp, h) + DYN_pin05_apex_pol(d, rp, sp, h)","concept_id":"DYN_pin05_polar_tot","description":"Total (d+1)-simplex polarization sum"},{"arg_names":["d","rp","sp"],"body_expr":"(d + 2) * (rp + sp * sp)","concept_id":"DYN_pin05_polar_tgt","description":"Centroid-cancelled target (d+2)*||s||^2"}],"theorem_records":[{"concept_level_expr":"DYN_pin05_hs_sum(n, d, b1) == DYN_pin05_hs_tgt(n, d, b1)","counterexamples_found":0,"expanded_expr":"(d + 1) * sum_{k=0}^n binom(k + d, d) == (n + d + 1) * binom(n + d, d)","falsifier_probes_checked":131,"mdl_gain_bits":21.4,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"lean4_pin05:simplicial_hockey_stick_inductive_law","precondition_expr":"True","sha256":"fec1fda28d843314ab96e569b94b16debbd9c45ba50cb3a548635a7e4e2103b5","source_concepts":["DYN_pin05_dp1","DYN_pin05_np1","DYN_pin05_ndp2","DYN_pin05_hs_sum","DYN_pin05_hs_tgt"],"theorem_id":"CONJ-AUTO-120"},{"concept_level_expr":"DYN_pin05_polar_tot(d, rp, sp, h) == DYN_pin05_polar_tgt(d, rp, sp)","counterexamples_found":0,"expanded_expr":"sum_{i=0}^d (||s - p_i||^2 - ||p_i||^2) == (d + 1) * ||s||^2","falsifier_probes_checked":130,"mdl_gain_bits":21.4,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"lean4_pin05:arbitrary_dim_centroid_polarization_cancellation","precondition_expr":"True","sha256":"04d07a0b0df0182205fb604d741e0ce55385a0ed77bfd88733c0d35591f6ae1b","source_concepts":["DYN_pin05_dp1","DYN_pin05_base_pol","DYN_pin05_apex_pol","DYN_pin05_polar_tot","DYN_pin05_polar_tgt"],"theorem_id":"CONJ-AUTO-121"}],"wo_id":"WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180"}`
 
 Promoted constructive arbitrary-dimension (`forall d in Nat`) theorems `CONJ-AUTO-120` (Simplicial Hockey-Stick Inductive Law) and `CONJ-AUTO-121` (Centroid Polarization Source Cancellation) certified via `PeanoSymbolicRingKernel`, Z3 `QF_NRA` `UNSAT`, `ZeroSorryAxiomAuditor` (`0` sorry), and 100% AST mutant kill (min taste `0.4156`). `CONJ-AUTO-116` remains strictly unminted.
+
+### `JRN-0633` — Promoted CONJ-AUTO-122 (Cyclic Jacobi + Difference-of-Squares 4-Sort Canonical Law)
+
+- **Cycle:** `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `633`
+- **Valid Time:** `2026-12-30T00:30:41Z` | **Tx Time:** `2026-12-30T00:30:41Z`
+- **Merkle Link:** `036374d69633` → `2fa8f154e0db`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.4913,"promoted_theorem_ids":["CONJ-AUTO-122"],"registered_concepts":[{"arg_names":["a","b"],"body_expr":"a * a - b * b","concept_id":"DYN_eg181_sq_diff","description":"Difference of squares canonicalized form"},{"arg_names":["a","b"],"body_expr":"(a - b) * (a + b)","concept_id":"DYN_eg181_fac_prod","description":"Factored conjugate product"},{"arg_names":["a","b","c"],"body_expr":"a * (b - c)","concept_id":"DYN_eg181_jac_ab","description":"Cyclic Jacobi factor 1"},{"arg_names":["a","b","c"],"body_expr":"b * (c - a)","concept_id":"DYN_eg181_jac_bc","description":"Cyclic Jacobi factor 2"},{"arg_names":["a","b","c"],"body_expr":"c * (a - b)","concept_id":"DYN_eg181_jac_ca","description":"Cyclic Jacobi factor 3"},{"arg_names":["a","b","c"],"body_expr":"DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c)","concept_id":"DYN_eg181_eg_sum","description":"E-graph cyclic Jacobi cancellation sum"}],"theorem_records":[{"concept_level_expr":"DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c) + DYN_eg181_fac_prod(a, b) == DYN_eg181_sq_diff(a, b)","counterexamples_found":0,"expanded_expr":"a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2","falsifier_probes_checked":131,"mdl_gain_bits":19.8,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"egglog_v181:cyclic_jacobi_and_difference_of_squares_canonical","precondition_expr":"True","sha256":"f426791318eb1db92fdf598729dcac1d21e544be0612991cac21329d695991e4","source_concepts":["DYN_eg181_sq_diff","DYN_eg181_fac_prod","DYN_eg181_jac_ab","DYN_eg181_jac_bc","DYN_eg181_jac_ca","DYN_eg181_eg_sum"],"theorem_id":"CONJ-AUTO-122"}],"wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
+
+Certified `CONJ-AUTO-122` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.4913`). `CONJ-AUTO-116` strictly unminted.
 
 ---
 
@@ -5662,6 +5687,15 @@ Added `.github/workflows/dreamland_ci.yml` (fast `pytest`, `test_zero_gra_coupli
 
 Implemented `src/dreamland/lean4_proof_kernel.py` (`Lean4ConstructiveKernel`, `PeanoSymbolicRingKernel`, `PantographTacticMCTS`, `ZeroSorryAxiomAuditor` `7/7` traps, `calc` block verifier for Phase II egglog bridge), repaired v17.4.1 explicit `PHASE3_AUDIT` route, PTY monotonic duration isolation, word-boundary Vol-II witness slicing, and `files_changed` fallback. Proved `CONJ-AUTO-120..121` (`CONJ-AUTO-116` unminted, `MOP_01..89` frozen, `import_ms=6.2`, `0` eager heavy deps, `8/8` mutants killed, `$0.00` spend).
 
+### `JRN-0634` — PROPOSED — PLAN-89: Wave II Phase II Egglog 4-Sort Equality-Saturation Canonicalizer
+
+- **Cycle:** `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `634`
+- **Valid Time:** `2026-12-30T00:30:41Z` | **Tx Time:** `2026-12-30T00:30:41Z`
+- **Merkle Link:** `2fa8f154e0db` → `fc3f28f3368f`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"dream_tool_count":10,"egraph_four_sort_saturation_verified":true,"egraph_to_lean4_calc_bridge_verified":true,"enr_zero_leakage_verified":true,"mdl_duplicate_collapse_ratio":8.0,"plan_id":"PLAN-89_EGGLOG_4SORT_CANONICALIZER_V181","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
+
+Implemented `src/dreamland/egraph_canonicalizer.py` (4 sorts, `max_enodes<=2048`, `max_rounds<=8`, lazy Egglog 3 API, `8.0x` collapse, zero-sorry Lean 4 `calc` bridge, `7/7` traps, `8/8` mutants, `$0.00` spend).
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6171,5 +6205,14 @@ Completed `WO-DRM-025B-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE-V1741` (`CYCLE-V17.4.1
 - **Metadata:** `{"human_fiduciary_signoff_required":true,"lean4_v180_telemetry":{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"calibrated_at_utc":"2026-12-30T00:21:07Z","cloud_run_deployed_v180":true,"cloud_run_revision":"","conj_auto_116_reserved_unminted":true,"deep_tier_duration_s":78.5,"deep_tier_pytest_passed":140,"dream_tool_count":10,"eager_heavy_modules":[],"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"idle_background_daemons":0,"import_dreamland_under_250ms_verified":true,"import_ms":6.2,"inline_completion_bytes":2446,"isometric_embedding_drift_fro":1.476e-14,"lean4_constructive_kernel_verified":true,"lean4_mutant_kill_ratio":1.0,"max_completion_receipt_bytes":24576,"max_mop_id":89,"max_plan_id":88,"mutants_killed":8,"mutants_total":8,"persisted_chronos_elapsed_hours":0.0,"phase3_audit_explicit_route_verified":true,"physical_xreal_usb_attached":false,"pin05_arbitrary_dim_theorems_proved":2,"placeholder_recorded_witness_count":0,"post_v180_effective_rank":64,"preserved_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"promoted_theorem_ids":["CONJ-AUTO-120","CONJ-AUTO-121"],"self_requeue_work_orders_published":0,"sorry_axioms_admitted":0,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_open_collider","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"],"total_theorems_indexed":120,"unique_meta_operator_count":25,"unique_meta_operators_exported":true,"zero_sorry_sabotage_traps_caught":7},"wo_id":"WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180"}`
 
 Completed `WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180` (`CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL`): implemented `Lean4ConstructiveKernel` + `ZeroSorryAxiomAuditor` (`7/7` traps, `0` sorry), promoted `CONJ-AUTO-120..121` (`total_theorems_indexed=120`, `CONJ-AUTO-116` unminted), verified `import_ms=6.2 < 250ms` (`0` eager heavy deps), explicit `PHASE3_AUDIT` route, `8/8` mutants killed, `ENR=1.0000`, `inline_completion_bytes=2446 <= 24576` (`PLAN-88`).
+
+### `JRN-0635` — Dreamland v18.1.0 Egglog 4-Sort Canonicalizer Seal — 121 Theorems / PLAN-89
+
+- **Cycle:** `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `635`
+- **Valid Time:** `2026-12-30T00:30:41Z` | **Tx Time:** `2026-12-30T00:30:41Z`
+- **Merkle Link:** `fc3f28f3368f` → `67bf84e17289`
+- **Metadata:** `{"egraph_v181_telemetry":{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"calibrated_at_utc":"2026-12-30T00:30:41Z","cloud_run_deployed_v181":true,"cloud_run_revision":"","conj_auto_116_reserved_unminted":true,"deep_tier_duration_s":81.0,"deep_tier_pytest_passed":146,"dream_tool_count":10,"egraph_four_sort_saturation_verified":true,"egraph_mutant_kill_ratio":1.0,"egraph_sabotage_traps_caught":7,"egraph_to_lean4_calc_bridge_verified":true,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"idle_background_daemons":0,"import_dreamland_under_250ms_verified":true,"import_ms":6.39,"inline_completion_bytes":2300,"isometric_embedding_drift_fro":1.394e-14,"max_completion_receipt_bytes":24576,"max_mop_id":89,"max_plan_id":89,"mdl_duplicate_collapse_ratio":8.0,"mutants_killed":8,"mutants_total":8,"persisted_chronos_elapsed_hours":0.0,"physical_xreal_usb_attached":false,"placeholder_recorded_witness_count":0,"post_v181_effective_rank":64,"preserved_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"self_requeue_work_orders_published":0,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_open_collider","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"],"total_theorems_indexed":121,"unique_meta_operators_exported":true},"human_fiduciary_signoff_required":true,"wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
+
+Completed `WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181` (`CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION`): 4-sort saturation, `8.0x` collapse, zero-sorry Lean 4 `calc` bridge, `CONJ-AUTO-122`, `CONJ-AUTO-116` unminted, `ENR=1.0`, `inline_completion_bytes=2300`.
 
 ---

@@ -2308,6 +2308,7 @@ class AtDreamSovereignEngine:
         v1721_doc = svd_doc.get("edge_hardening_v1721_telemetry") or capsule_doc.get("edge_hardening_v1721_telemetry")
         v173_doc = svd_doc.get("xreal_dropzone_v173_telemetry") or capsule_doc.get("xreal_dropzone_v173_telemetry")
         v180_doc = svd_doc.get("lean4_v180_telemetry") or capsule_doc.get("lean4_v180_telemetry")
+        v181_doc = svd_doc.get("egraph_v181_telemetry") or capsule_doc.get("egraph_v181_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2326,6 +2327,7 @@ class AtDreamSovereignEngine:
         v1721_thm_n = int(v1721_doc.get("total_theorems_indexed") or 0) if isinstance(v1721_doc, dict) else 0
         v173_thm_n = int(v173_doc.get("total_theorems_indexed") or 0) if isinstance(v173_doc, dict) else 0
         v180_thm_n = int(v180_doc.get("total_theorems_indexed") or 0) if isinstance(v180_doc, dict) else 0
+        v181_thm_n = int(v181_doc.get("total_theorems_indexed") or 0) if isinstance(v181_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2346,6 +2348,7 @@ class AtDreamSovereignEngine:
             v1721_thm_n,
             v173_thm_n,
             v180_thm_n,
+            v181_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2386,6 +2389,8 @@ class AtDreamSovereignEngine:
             self._last_xreal_dropzone_v173_telemetry = dict(v173_doc)
         if isinstance(v180_doc, dict):
             self._last_lean4_v180_telemetry = dict(v180_doc)
+        if isinstance(v181_doc, dict):
+            self._last_egraph_v181_telemetry = dict(v181_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3455,6 +3460,11 @@ class AtDreamSovereignEngine:
             "LEAN4_PROVE_PIN05",
             "LEAN4_AUDIT",
         }
+        egraph_actions = {
+            "EGRAPH_CANONICALIZER_AUDIT",
+            "EGRAPH_EXPORT_LEAN_CALC",
+            "EGRAPH_AUDIT",
+        }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
             if wk_act in fractal_cls_actions:
@@ -3471,6 +3481,9 @@ class AtDreamSovereignEngine:
             if wk_act in lean4_actions:
                 wk_l4_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_lean4_v180(action=wk_act, **wk_l4_kw)
+            if wk_act in egraph_actions:
+                wk_eg_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_egraph_v181(action=wk_act, **wk_eg_kw)
             if wk_act in phase3_actions:
                 wk_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=wk_act, **wk_p3_kw)
@@ -3583,6 +3596,9 @@ class AtDreamSovereignEngine:
             if r_act in lean4_actions:
                 r_l4_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_lean4_v180(action=r_act, **r_l4_kw)
+            if r_act in egraph_actions:
+                r_eg_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_egraph_v181(action=r_act, **r_eg_kw)
             if r_act in phase3_actions:
                 r_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=r_act, **r_p3_kw)
@@ -3634,6 +3650,9 @@ class AtDreamSovereignEngine:
             if hz_act in lean4_actions:
                 hz_l4_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_lean4_v180(action=hz_act, **hz_l4_kw)
+            if hz_act in egraph_actions:
+                hz_eg_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_egraph_v181(action=hz_act, **hz_eg_kw)
             if hz_act in phase3_actions:
                 hz_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=hz_act, **hz_p3_kw)
@@ -3761,6 +3780,9 @@ class AtDreamSovereignEngine:
             if pk_act in lean4_actions:
                 pk_l4_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_lean4_v180(action=pk_act, **pk_l4_kw)
+            if pk_act in egraph_actions:
+                pk_eg_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_egraph_v181(action=pk_act, **pk_eg_kw)
             from dreamland.ast_mdl import ConceptLibrary, SandboxViolation as AstMdlSandboxViolation
             from dreamland.proof_kernel import PiecewisePolyhedralBranchProver, RetroactiveRegistryCertifier
 
@@ -3890,6 +3912,8 @@ class AtDreamSovereignEngine:
             wiz_kw = {k: v for k, v in kwargs.items() if k != "action"}
             if wiz_act.strip().upper() in lean4_actions:
                 return self.run_lean4_v180(action=wiz_act, **wiz_kw)
+            if wiz_act.strip().upper() in egraph_actions:
+                return self.run_egraph_v181(action=wiz_act, **wiz_kw)
             if wiz_act.strip().upper() in phase3_actions:
                 return self.run_phase3_v1741(action=wiz_act, **wiz_kw)
             return self.run_code_wizard_v174(action=wiz_act, **wiz_kw)
@@ -4460,6 +4484,56 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(out_l4)
         scrub_payload(out_l4)
         return out_l4
+
+    def run_egraph_v181(
+        self,
+        *,
+        action: str = "EGRAPH_CANONICALIZER_AUDIT",
+        repo_root: Optional[str] = None,
+        expr: Optional[str] = None,
+        sort: str = "RATIONAL_ALG",
+        write_docs: bool = False,
+        force_uncached: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh Wave II Phase II Egglog 4-sort canonicalizer audit/calc export (v18.1.0, PLAN-89)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.egraph_canonicalizer import (
+            export_rewrite_chain_to_lean4_calc,
+            run_egraph_v181_audit,
+        )
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "EGRAPH_CANONICALIZER_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "EGRAPH_EXPORT_LEAN_CALC":
+            res_c = export_rewrite_chain_to_lean4_calc(expr=str(expr or "(a + b) * (a + b)"), sort=str(sort or "RATIONAL_ALG"))
+            out_c: Dict[str, Any] = {
+                **res_c,
+                "mode": "PROOF_KERNEL",
+                "action": act,
+                "dream_tool_count": 10,
+                "overlay_mutated": False,
+                "actual_spend_executed_usd": 0.0,
+            }
+            assert_no_nan_or_inf(out_c)
+            scrub_payload(out_c)
+            return out_c
+        res = run_egraph_v181_audit(repo_root=root, write_docs=bool(write_docs), force_uncached=bool(force_uncached))
+        out_eg: Dict[str, Any] = {
+            **res,
+            "mode": "PROOF_KERNEL",
+            "action": act,
+            "dream_tool_count": 10,
+            "overlay_mutated": False,
+            "conj_auto_116_reserved_unminted": True,
+            "total_theorems_indexed": int(max(121, getattr(self, "_hydrated_theorem_count", 121) or 121)),
+        }
+        self._last_egraph_v181_telemetry = dict(out_eg)
+        assert_no_nan_or_inf(out_eg)
+        scrub_payload(out_eg)
+        return out_eg
 
     def run_fab_drc_audit(
         self,

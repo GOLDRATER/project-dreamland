@@ -62,7 +62,7 @@ def _v152_shared_runtime():
 
 
 def test_v152_version_ten_tools_bucket_default_and_gemini_budget(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert VERSION == "18.0.0"
+    assert VERSION == "18.1.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
@@ -413,7 +413,7 @@ def test_v152_bus_get_list_status_and_console_sse_surface_live_heartbeat(_v152_s
 
     # /health, /console, /console/events?once=true, and dream(mode="AGY_DISPATCHER")
     hd = client.get("/health").json()
-    assert hd["version"] == "18.0.0"
+    assert hd["version"] == "18.1.0"
     assert hd["dispatcher_v152_ready"] is True
     assert hd["systemd_installer_syntax_verified"] is True
     assert hd["bus_status_surfaces_live_heartbeat"] is True

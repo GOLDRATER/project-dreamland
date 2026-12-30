@@ -1418,6 +1418,13 @@ class DreamCoderLibraryLearner:
         }
 
 
+def egraph_precollapse_candidates(candidates: Sequence[str], *, sort: str = "RATIONAL_ALG") -> dict[str, Any]:
+    """Lazily collapse algebraically equivalent MCTS candidates via 4-sort equality saturation."""
+    from dreamland.egraph_canonicalizer import collapse_equivalent_candidates
+
+    return collapse_equivalent_candidates(candidates, sort=sort)
+
+
 __all__ = [
     "CompositionalMCTSDiscoverer",
     "DiscoveredCandidate",
@@ -1428,6 +1435,7 @@ __all__ = [
     "V90_KINEMATIC_MOP_REINDEX_MAP",
     "allocate_next_mop_id",
     "deduplicate_equations_by_ideal_quotient",
+    "egraph_precollapse_candidates",
     "extract_max_mop_id",
     "extract_max_plan_id",
     "extract_mop_num",

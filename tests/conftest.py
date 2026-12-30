@@ -77,6 +77,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
     import dreamland.epistemic_capsules as ec_mod
     import dreamland.fractal_cls_memory as fc_mod
     import dreamland.guardrail_cartographer as gc_mod
+    import dreamland.egraph_canonicalizer as eg_mod
     import dreamland.lean4_proof_kernel as l4_mod
     import dreamland.mjx_digital_twin as mjx_mod
     import dreamland.pmel_metrology as pmel_mod
@@ -220,6 +221,15 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: l4_mod._LEAN4_V180_AUDIT_CACHE,
             lambda: l4_mod.run_lean4_v180_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+        ),
+        (
+            "egraph_v181",
+            (
+                "src/dreamland/egraph_canonicalizer.py",
+                "src/dreamland/lean4_proof_kernel.py",
+            ),
+            lambda: eg_mod._EGRAPH_V181_AUDIT_CACHE,
+            lambda: eg_mod.run_egraph_v181_audit(REPO_ROOT, write_docs=False, force_uncached=False),
         ),
     )
 
@@ -1456,6 +1466,16 @@ def readonly_lean4_v180_audit(dreamland_session_acceleration: pathlib.Path) -> d
 
     _ = dreamland_session_acceleration
     return _fast_json_clone(run_lean4_v180_audit(REPO_ROOT, write_docs=False))
+
+
+@pytest.fixture(scope="session")
+def readonly_egraph_v181_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v18.1.0 Egglog 4-sort canonicalizer audit."""
+    from dreamland.egraph_canonicalizer import run_egraph_v181_audit
+    from dreamland.journals import _fast_json_clone
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_egraph_v181_audit(REPO_ROOT, write_docs=False))
 
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:

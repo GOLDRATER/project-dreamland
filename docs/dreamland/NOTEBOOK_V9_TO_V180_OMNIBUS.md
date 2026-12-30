@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v18.0.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.0.0`, journal span `JRN-0459..JRN-0631` (`173` Merkle-chained entries; total ledger `631`, head `14bfcfe88bdbc863`), theorem catalog `CONJ-AUTO-86..115` (`35` cataloged here; `120` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..88`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.0.0`, journal span `JRN-0459..JRN-0635` (`177` Merkle-chained entries; total ledger `635`, head `67bf84e17289ccbb`), theorem catalog `CONJ-AUTO-86..115` (`36` cataloged here; `121` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..88`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v18.0.0`)
 
@@ -86,8 +86,9 @@
 | `CONJ-AUTO-119` | `nocturnal_v172:dpp_rank1_schur_and_floored_variance_duality` | `((a * c - b * b) * (u_a * u_a + u_s * u_s)) / (u_a * u_a + u_s * u_s) == a * c - b * b` |
 | `CONJ-AUTO-120` | `lean4_pin05:simplicial_hockey_stick_inductive_law` | `(d + 1) * sum_{k=0}^n binom(k + d, d) == (n + d + 1) * binom(n + d, d)` |
 | `CONJ-AUTO-121` | `lean4_pin05:arbitrary_dim_centroid_polarization_cancellation` | `sum_{i=0}^d (//s - p_i//^2 - //p_i//^2) == (d + 1) * //s//^2` |
+| `CONJ-AUTO-122` | `egglog_v181:cyclic_jacobi_and_difference_of_squares_canonica` | `a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0631`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0635`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -264,3 +265,7 @@
 | `JRN-0629` | `VOL-III_THEOREMS` | `CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL` | `2026-12-30T00:21:07Z` | Promoted CONJ-AUTO-120..121 (PIN-05 Arbitrary-d Hockey-Stick & Centroid Polarization) | `01e0b77ddabd` |
 | `JRN-0630` | `VOL-IV_HORIZON` | `CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL` | `2026-12-30T00:21:07Z` | PROPOSED — PLAN-88: Wave II Phase I Lean 4 / Mathlib 4 Constructive Proof Kernel (PIN-05) | `f698213f89e4` |
 | `JRN-0631` | `VOL-V_MEDITATIONS` | `CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL` | `2026-12-30T00:21:07Z` | Dreamland v18.0.0 Lean 4 Constructive Proof Kernel Seal — 120 Theorems / PLAN-88 | `14bfcfe88bdb` |
+| `JRN-0632` | `VOL-II_FAILURES` | `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | `2026-12-30T00:30:41Z` | SCAR-EGRAPH-UNSOUND-CANCEL-AND-SORT-CONFUSION-V181 — E-Graph Rewrite & Blowup Guards | `036374d69633` |
+| `JRN-0633` | `VOL-III_THEOREMS` | `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | `2026-12-30T00:30:41Z` | Promoted CONJ-AUTO-122 (Cyclic Jacobi + Difference-of-Squares 4-Sort Canonical Law) | `2fa8f154e0db` |
+| `JRN-0634` | `VOL-IV_HORIZON` | `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | `2026-12-30T00:30:41Z` | PROPOSED — PLAN-89: Wave II Phase II Egglog 4-Sort Equality-Saturation Canonicalizer | `fc3f28f3368f` |
+| `JRN-0635` | `VOL-V_MEDITATIONS` | `CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION` | `2026-12-30T00:30:41Z` | Dreamland v18.1.0 Egglog 4-Sort Canonicalizer Seal — 121 Theorems / PLAN-89 | `67bf84e17289` |

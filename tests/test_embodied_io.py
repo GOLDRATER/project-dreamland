@@ -204,7 +204,7 @@ def test_uno_r4_firmware_and_hw03_cad_netlist_present() -> None:
 
 
 def test_version_and_hw_campaign_deadlines() -> None:
-    assert VERSION == "18.0.0"
+    assert VERSION == "18.1.0"
     hw_log = (REPO_ROOT / "docs/dreamland/HARDWARE_ALLOCATION_LOG.md").read_text(encoding="utf-8")
     assert "HW-LOG-001" in hw_log
     assert "January 10, 2027" in hw_log

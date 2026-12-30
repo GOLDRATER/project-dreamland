@@ -45,6 +45,7 @@ _V2_SUBCOMMANDS = frozenset(
         "cockpit-wrap",
         "code-wizard",
         "lean4-kernel",
+        "egraph",
     }
 )
 
@@ -2205,6 +2206,24 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_l4.add_argument("--write-docs", action="store_true", help="Write LEAN4_PIN05_CONSTRUCTIVE_PROOFS.md")
     p_l4.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_l4.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_eg = subs.add_parser(
+        "egraph",
+        help="Run Egglog 4-sort equality-saturation canonicalizer & calc exporter (v18.1.0, PLAN-89)",
+    )
+    p_eg.add_argument(
+        "--action",
+        type=str,
+        default="audit",
+        choices=["audit", "canonicalize", "export-calc"],
+        help="E-graph action to execute",
+    )
+    p_eg.add_argument("--expr", type=str, default="(a + b) * (a + b)", help="Expression to canonicalize/export")
+    p_eg.add_argument("--sort", type=str, default="RATIONAL_ALG", help="E-graph sort")
+    p_eg.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_eg.add_argument("--write-docs", action="store_true", help="Write EGGLOG_CANONICALIZER_AND_CALC_PROOFS.md")
+    p_eg.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_eg.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -4347,6 +4366,47 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             print(f"DREAMLAND LEAN4-KERNEL v{VERSION} | action={act_l4} | ok={res_l4.get('ok')}")
             print("=" * 96)
         return 0 if res_l4.get("ok") else 1
+
+    if args.command == "egraph":
+        from dream_mcp import VERSION
+        from dreamland.egraph_canonicalizer import (
+            ProofProducingEGraph,
+            export_rewrite_chain_to_lean4_calc,
+            run_egraph_v181_audit,
+        )
+
+        root_e = Path(args.repo_root).resolve() if args.repo_root else Path(__file__).resolve().parents[2]
+        act_e = str(args.action or "audit")
+        if act_e == "canonicalize":
+            rec = ProofProducingEGraph().canonicalize_expr(str(args.expr), str(args.sort))
+            res_e = {
+                "ok": True,
+                "expr": rec.expr,
+                "sort": rec.sort,
+                "canonical_expr": rec.canonical_expr,
+                "soundness_guard": rec.soundness_guard,
+                "enodes_used": rec.enodes_used,
+                "rounds_run": rec.rounds_run,
+                "steps": [{"lhs": s.lhs, "rhs": s.rhs, "rule": s.rule} for s in rec.steps],
+            }
+        elif act_e == "export-calc":
+            res_e = export_rewrite_chain_to_lean4_calc(expr=str(args.expr), sort=str(args.sort))
+        else:
+            res_e = run_egraph_v181_audit(
+                repo_root=root_e, write_docs=bool(args.write_docs), force_uncached=bool(args.write_docs)
+            )
+        res_e["action"] = act_e
+        rendered_e = json.dumps(res_e, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_e, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_e)
+        else:
+            print("=" * 96)
+            print(f"DREAMLAND EGRAPH v{VERSION} | action={act_e} | ok={res_e.get('ok')}")
+            print("=" * 96)
+        return 0 if res_e.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 
