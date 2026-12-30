@@ -39,6 +39,8 @@ _V2_SUBCOMMANDS = frozenset(
         "mjx-twin",
         "sleep-job",
         "pin01-l4",
+        "trio-dock",
+        "l4-year-end-soak",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2061,7 +2063,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak"],
         default="audit",
         help="Sleep job action to execute",
     )
@@ -2120,6 +2122,42 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_p01.add_argument("--repo-root", type=str, default=None)
     p_p01.add_argument("--out", type=str, default=None)
     p_p01.add_argument("--json", action="store_true")
+
+    p_td = subs.add_parser(
+        "trio-dock",
+        help="Heterogeneous 3-device spatial trio dock, honest XREAL Eye exclusion & Z3 gate v19.2 CLI",
+    )
+    p_td.add_argument(
+        "--action",
+        choices=["audit", "probe", "mutant-kill", "three-clock", "trifocal", "z3-traps"],
+        default="audit",
+    )
+    p_td.add_argument("--execute-live", action="store_true")
+    p_td.add_argument("--write-docs", action="store_true")
+    p_td.add_argument("--repo-root", type=str, default=None)
+    p_td.add_argument("--out", type=str, default=None)
+    p_td.add_argument("--json", action="store_true")
+
+    p_ye = subs.add_parser(
+        "l4-year-end-soak",
+        help="Option 2 2-shard 16,384-world / 256-DPP / 262,144-fuzz Year-End L4 Discovery Soak v19.2 CLI",
+    )
+    p_ye.add_argument(
+        "--action",
+        choices=["run-local", "audit", "read-latest", "execute-cloud-l4"],
+        default="audit",
+    )
+    p_ye.add_argument("--shape", choices=["cpu-free", "l4-4c16g", "l4-8c32g"], default="cpu-free")
+    p_ye.add_argument("--scale", choices=["smoke", "production"], default="smoke")
+    p_ye.add_argument("--task-count", type=int, default=2)
+    p_ye.add_argument("--timeout-s", type=float, default=900.0)
+    p_ye.add_argument("--simulate-all-shards", action="store_true")
+    p_ye.add_argument("--persist-gcs", action="store_true")
+    p_ye.add_argument("--use-jax-mjx", action="store_true")
+    p_ye.add_argument("--run-id", type=str, default=None)
+    p_ye.add_argument("--repo-root", type=str, default=None)
+    p_ye.add_argument("--out", type=str, default=None)
+    p_ye.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -4135,7 +4173,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "tier2-audit"
             res_sj["profile"] = profile
-        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst"}:
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak"}:
             import shutil
 
             def _resolve_tier2_store(persist_gcs: bool) -> Any:
@@ -4168,6 +4206,37 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
                 res_sj = read_latest_l4_sleep_job_receipt(store=eff_store, repo_root=root)
                 res_sj["action"] = "read-latest-l4-job"
+            elif sj_act == "read-latest-year-end-soak":
+                from dreamland.l4_gpu_runner import read_latest_year_end_l4_soak_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_year_end_l4_soak_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-year-end-soak"
+            elif sj_act == "run-year-end-soak":
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_year_end_sharded_soak(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count) if args.task_count else None,
+                    simulate_all_shards_locally=not bool(args.persist_gcs),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    use_jax_mjx=bool(args.use_jax_mjx),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                )
+                res_sj["action"] = "run-year-end-soak"
             else:
                 from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
                 from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
@@ -4210,11 +4279,94 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print("=" * 96)
             print(
-                f"DREAMLAND SLEEP JOB v19.1 | action={sj_act} | profile={profile} | ok={res_sj.get('ok')} "
-                f"| spend_usd={res_sj.get('actual_spend_executed_usd', 0.0)}"
+                f"DREAMLAND SLEEP JOB v19.2 | action={sj_act} | profile={profile} | ok={res_sj.get('ok')} "
+                f"| spend_usd={res_sj.get('soak_settled_usd', res_sj.get('actual_spend_executed_usd', 0.0))}"
             )
             print("=" * 96)
         return 0 if res_sj.get("ok") else 1
+
+    if args.command == "trio-dock":
+        from dreamland.heterogeneous_trio_dock import (
+            HeterogeneousSpatialTrioDock,
+            run_heterogeneous_trio_v192_audit,
+            run_trio_dock_mutant_kill_audit,
+        )
+
+        root_td = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        td_act = str(args.action or "audit").strip().lower()
+        if td_act == "probe":
+            res_td = HeterogeneousSpatialTrioDock().probe_trio(execute_live=bool(args.execute_live))
+        elif td_act == "mutant-kill":
+            res_td = run_trio_dock_mutant_kill_audit()
+        else:
+            res_td = run_heterogeneous_trio_v192_audit(root_td, write_docs=bool(args.write_docs))
+        res_td["action"] = td_act
+        rendered_td = json.dumps(res_td, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_td, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_td)
+        else:
+            print(f"DREAMLAND TRIO-DOCK v19.2 | action={td_act} | ok={res_td.get('ok')}")
+        return 0 if res_td.get("ok") else 1
+
+    if args.command == "l4-year-end-soak":
+        import os
+        import shutil
+
+        from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+        from dreamland.l4_gpu_runner import L4ServerlessSleepRunner, read_latest_year_end_l4_soak_receipt
+        from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+        root_ye = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        ye_act = str(args.action or "audit").strip().lower()
+
+        def _resolve_ye_store(persist_gcs: bool) -> Any:
+            if not persist_gcs:
+                return DreamScopedStore(InMemoryGcsStore())
+            bucket = os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip() or "goldrater-aurora-artifacts"
+            if shutil.which("gcloud") and (
+                os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+            ):
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket))
+            return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+        if ye_act == "read-latest":
+            eff_store = _resolve_ye_store(True) if args.persist_gcs else None
+            res_ye = read_latest_year_end_l4_soak_receipt(store=eff_store, repo_root=root_ye)
+        else:
+            allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+            eff_store = _resolve_ye_store(bool(args.persist_gcs))
+            runner = L4ServerlessSleepRunner(repo_root=root_ye, store=eff_store, governor=Tier2L4BudgetGovernor(store=eff_store))
+            res_ye = runner.run_year_end_sharded_soak(
+                run_id=args.run_id,
+                shape=str(args.shape or "cpu-free"),
+                scale="smoke" if ye_act == "audit" else str(args.scale or "smoke"),
+                timeout_s=float(args.timeout_s),
+                task_count=int(args.task_count),
+                simulate_all_shards_locally=bool(args.simulate_all_shards or not args.persist_gcs),
+                human_fiduciary_signoff=bool(
+                    allow_l4
+                    or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                ),
+                use_jax_mjx=bool(args.use_jax_mjx),
+                persist_gcs=bool(args.persist_gcs),
+                is_self_check=not bool(args.persist_gcs),
+            )
+        res_ye["action"] = ye_act
+        rendered_ye = json.dumps(res_ye, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_ye, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_ye)
+        else:
+            print(f"DREAMLAND L4-YEAR-END-SOAK v19.2 | action={ye_act} | ok={res_ye.get('ok')}")
+        return 0 if res_ye.get("ok") else 1
 
     if args.command == "pin01-l4":
         import os

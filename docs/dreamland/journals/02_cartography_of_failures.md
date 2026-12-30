@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `184` · **Merkle Head:** `d6086cff35d14d49`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `185` · **Merkle Head:** `0a7bcb9583db525b`
 
 ---
 
@@ -2063,5 +2063,16 @@ Prior autonomy epochs unconditionally wrote synthetic cw_audit['sample_ring'] to
 - **Metadata:** `{"failure_mode":"DROPPED_JACOBIAN_COVARIANCE_AND_UNSCRUBBED_UPLOAD","scar_id":"SCAR-DROPPED-CORRELATED-JACOBIAN-AND-UNSCRUBBED-GCS-V191","unmined_tombstones":0,"witness":"ADA_405_2 u_c_naive_diagonal_mm=25.18488 vs u_c_correlated_mm=31.35219; Z3 traps 9/9 caught","wo_id":"WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191"}`
 
 Ignoring correlated stereo-plane cross-covariance (rho_ab != 0) understates ADA 405.2 running-slope standard uncertainty (25.185 mm naive diagonal vs 31.352 mm full J*Sigma*J^T), risking false PASS/FAIL verdicts inside the ASME B89.7.3.1 w=1.0 guardband. Uploading unscrubbed MP4s risks leaking ISOBMFF GPS/serial atoms. Fixed by local in-memory scrubbing before SHA-256/BLAKE3 staging, full J*Sigma*J^T propagation, Z3 CEGIS active-rescan synthesis, 9/9 Z3 traps, and 8/8 mutant kill (1.0).
+
+---
+
+### `JRN-0659` — SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192 — XREAL Eye Proprietary Bridge Exclusion & Multi-Serial ADB Routing
+
+- **Cycle:** `WO-DRM-035-V192` | **Volume:** `VOL-II_FAILURES` | **Seq:** `659`
+- **Valid Time:** `2026-12-30T19:37:58Z` | **Tx Time:** `2026-12-30T19:37:58Z`
+- **Merkle Link:** `d6086cff35d1` → `9df5dbcac47d`
+- **Metadata:** `{"failure_mode":"PROPRIETARY_ACCESSORY_BRIDGE_NO_STANDALONE_USB","scar_id":"SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192","unmined_tombstones":0,"witness":"XREAL Eye X7011 has 0 standalone USB-C/UVC host interfaces (requires proprietary glasses bridge); Trio Dock pivoted to Aura 64mm + Beam Pro 50mm + Z Fold 6 SM-F956* Flex-Mode witness; 9/9 Z3 traps caught","wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192"}`
+
+Empirical bench inspection confirmed XREAL Eye X7011 has no standalone USB-C/UVC host interface (requires proprietary glasses bridge). Reclassified honestly as EXCLUDED_NO_STANDALONE_USB and pivoted Trio Dock to Aura (64.0 mm USB 3.1 5 Gbps) + Beam Pro (50.0 mm dual-50MP) + Samsung Galaxy Z Fold 6 (SM-F956* Flex-Mode stationary witness) with deterministic adb -s <serial> routing and 9/9 Z3 traps.
 
 ---

@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `242` · **Merkle Head:** `d6086cff35d14d49`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `243` · **Merkle Head:** `0a7bcb9583db525b`
 
 ---
 
@@ -2665,5 +2665,16 @@ Built Tier2L4BudgetGovernor (atomic if_generation_match ledger, 30 USD default /
 - **Metadata:** `{"actual_spend_executed_usd":0.06683,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-96_L4_REAL_CLIP_PIN01_STATUTORY_CEGIS_V191","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","statutory_mutant_kill_ratio":1.0,"statutory_z3_traps_caught":9,"wo_id":"WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191"}`
 
 Implemented LocalPreUploadMediaScrubberStager, real GCS-staged Batch-1 W4 stereo photogrammetry inside Dockerfile.dream_job_l4 (ffmpeg + opencv-python-headless isolated from lean HTTP pods), 5-rule correlated-GUM StatutoryGeometricCEGISBridge (ADA 405.2, 405.3, 404.2.3, 403.5.1, 303.2), Z3 CEGIS active-rescan prescription, 9-trap Z3StatutoryPhotogrammetryGate (8/8 mutants killed), READ_LATEST_PIN01_L4 / STATUTORY_CEGIS_AUDIT @Dream routes, Observatory Panel 8, and Drive title-resolved notebook sync.
+
+---
+
+### `JRN-0661` — PROPOSED — PLAN-97: Heterogeneous 3-Device Trio Dock & 2-Shard 16,384-World Year-End L4 Discovery Soak
+
+- **Cycle:** `WO-DRM-035-V192` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `661`
+- **Valid Time:** `2026-12-30T19:37:58Z` | **Tx Time:** `2026-12-30T19:37:58Z`
+- **Merkle Link:** `b9128110dc40` → `a28753cb551d`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-97_HETEROGENEOUS_TRIO_DOCK_YEAR_END_L4_SOAK_V192","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"soak_settled_usd":0.03488,"status":"PROPOSED","trio_mutant_kill_ratio":1.0,"trio_z3_traps_caught":9,"wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192"}`
+
+Implemented honest XREAL Eye X7011 exclusion scar, MultiSerialAdbRouter, HeterogeneousSpatialTrioDock (Aura 64mm + Beam Pro 50mm + Z Fold 6 SM-F956* witness), ThreeClockCyclicByzantineCalibrator, DualBaselineTrifocalVerifier, Z3HeterogeneousTrioGate (9/9 traps, 8/8 mutants), CONJ-AUTO-125 (124 theorems), persistent GCS XLA cache, terminal QUIESCENT/COMPLETED PTY ring seal, and Option 2 2-shard 16,384-world / 256-DPP / 262,144-fuzz Year-End NVIDIA L4 Discovery Soak.
 
 ---

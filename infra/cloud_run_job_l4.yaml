@@ -1,4 +1,4 @@
-# Project Dreamland v19.1.0 — Tier-2 Serverless NVIDIA L4 GPU Cloud Run Sleep Job Manifest (PLAN-95/96)
+# Project Dreamland v19.2.0 — Tier-2 Serverless NVIDIA L4 GPU Cloud Run Sleep Job Manifest (PLAN-95..97)
 # Provisioned ONLY after explicit human fiduciary sign-off (two-phase atomic GCS escrow <= $30 default / $100 hard max/mo).
 # Zero idle instances; zero automatic retries; zonal redundancy disabled (0.0001867 USD/s non-zonal L4).
 apiVersion: run.googleapis.com/v1
@@ -7,7 +7,7 @@ metadata:
   name: dream-l4-sleep-job
   labels:
     managed-by: project-dreamland
-    version: v19-1-0
+    version: v19-2-0
     work-package: wp4
     profile: gpu-l4
   annotations:
@@ -28,7 +28,7 @@ spec:
           nodeSelector:
             run.googleapis.com/accelerator: nvidia-l4
           containers:
-            - image: us-central1-docker.pkg.dev/goldrater-web/gra-ops-repo/dream-l4-sleep-job:v19.1.0
+            - image: us-central1-docker.pkg.dev/goldrater-web/gra-ops-repo/dream-l4-sleep-job:v19.2.0
               args:
                 - "--action"
                 - "run-tier2-burst"
@@ -50,6 +50,8 @@ spec:
                   value: "1"
                 - name: JAX_DEFAULT_MATMUL_PRECISION
                   value: "highest"
+                - name: JAX_COMPILATION_CACHE_DIR
+                  value: "/tmp/dreamland_xla_cache"
                 - name: MUJOCO_GL
                   value: "egl"
                 - name: DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF

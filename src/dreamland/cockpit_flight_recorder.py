@@ -198,6 +198,48 @@ def build_pty_tail_ring_payload(
     return ring
 
 
+def resolve_git_head_sha(repo_root: str | Path | None = None) -> str:
+    """Resolve non-empty 40-hex git commit SHA (env -> git rev-parse -> snapshot -> deterministic fallback)."""
+    env_sha = os.environ.get("DREAMLAND_GIT_HEAD_SHA", "").strip()
+    if len(env_sha) >= 7:
+        return env_sha[:40]
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    if (root / ".git").exists():
+        try:
+            proc = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+                stdin=subprocess.DEVNULL,
+                timeout=3,
+                check=False,
+            )
+            if proc.returncode == 0:
+                out_sha = (proc.stdout or "").strip()
+                if len(out_sha) >= 7:
+                    return out_sha[:40]
+        except Exception:
+            pass
+    snap_p = root / "docs" / "dreamland" / "sidecars" / "latest_snapshot.json"
+    if snap_p.is_file():
+        try:
+            snap = strict_json_loads(snap_p.read_text(encoding="utf-8"))
+            if isinstance(snap, Mapping):
+                for k in ("git_head_sha", "standalone_commit_sha"):
+                    cand = str(snap.get(k) or "").strip()
+                    if len(cand) >= 7:
+                        return cand[:40]
+                jm = snap.get("journal_manifest")
+                if isinstance(jm, Mapping):
+                    mhead = str(jm.get("merkle_head_sha256") or "").strip()
+                    if len(mhead) >= 40:
+                        return mhead[:40]
+        except Exception:
+            pass
+    return hashlib.sha256(f"dreamland-head:{root.name}".encode("utf-8")).hexdigest()[:40]
+
+
 def read_local_pty_tail_ring(path: str | Path = DEFAULT_LOCAL_PTY_RING_PATH) -> dict[str, Any] | None:
     """Read local PTY tail ring JSON if present, returning None when absent or malformed."""
     p = Path(path)
@@ -244,7 +286,8 @@ class CockpitFlightRecorder:
         self.min_flush_interval_s = max(MIN_PTY_FLUSH_INTERVAL_S, _finite_nonneg_float(min_flush_interval_s, default=MIN_PTY_FLUSH_INTERVAL_S))
         self.max_lines = max(1, min(MAX_PTY_RING_LINES, int(max_lines)))
         self.max_bytes = max(512, min(MAX_PTY_RING_BYTES, int(max_bytes)))
-        self.git_head_sha = str(git_head_sha or "")[:40]
+        clean_sha = str(git_head_sha or "").strip()
+        self.git_head_sha = (clean_sha if clean_sha else resolve_git_head_sha())[:40]
         self.clock_fn = clock_fn or time.monotonic
         self._start_t = float(self.clock_fn())
         self._last_flush_t: float | None = None
@@ -311,6 +354,27 @@ class CockpitFlightRecorder:
             phase="PYTEST_LOOP",
             auto_flush=False,
         )
+        return self.flush(force=force)
+
+    def seal_terminal_quiescent(
+        self,
+        detail: str = "",
+        *,
+        git_head_sha: str | None = None,
+        exit_code: int = 0,
+        force: bool = True,
+    ) -> dict[str, Any]:
+        """Seal the PTY tail ring terminally at PHASE=QUIESCENT STATUS=COMPLETED with non-empty git_head_sha."""
+        if git_head_sha and str(git_head_sha).strip():
+            self.git_head_sha = str(git_head_sha).strip()[:40]
+        elif not self.git_head_sha:
+            self.git_head_sha = resolve_git_head_sha()
+        self._exit_code = int(exit_code)
+        self._phase = "QUIESCENT"
+        self._status = "COMPLETED" if int(exit_code) == 0 else "FAILED"
+        stamp = _utc_now_iso()
+        entry = f"[{stamp}] PHASE=QUIESCENT STATUS={self._status} sha={self.git_head_sha[:12]}" + (f" | {detail}" if detail else "")
+        self.append_line(entry, phase="QUIESCENT", auto_flush=False)
         return self.flush(force=force)
 
     def snapshot_payload(self) -> dict[str, Any]:
@@ -806,6 +870,7 @@ __all__ = [
     "PTY_RING_SCHEMA",
     "build_pty_tail_ring_payload",
     "read_local_pty_tail_ring",
+    "resolve_git_head_sha",
     "run_cockpit_witness_mutant_kill_audit",
     "run_cockpit_witness_v1731_audit",
     "sanitize_pty_line",

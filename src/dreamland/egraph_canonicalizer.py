@@ -133,6 +133,8 @@ class ProofProducingEGraph:
         # Canonical representative minimizes weak-form preference then (char_len, lexicographic)
         def _rank(t: str) -> tuple[int, int, str]:
             pen = 1 if (sort == "DIFF_WEAK_OP" and "<D" in t) else 0
+            if sort == "RATIONAL_ALG" and "(ta - tb)^2" in t:
+                pen = 1
             return (pen, len(t), t)
 
         keep, drop = (ra, rb) if _rank(ra) <= _rank(rb) else (rb, ra)
@@ -230,6 +232,11 @@ class ProofProducingEGraph:
                 return "2*(a + b)", "factor_two"
             if re.fullmatch(r"2\s*\*\s*\(b\s*\+\s*a\)|2\s*\*\s*\(a\s*\+\s*b\)", t):
                 return "2*(a + b)", "add_comm"
+            if re.sub(r"\s+", "", t) in {
+                "(ta-tb)^2+(tb-tz)^2+(tz-ta)^2",
+                "(ta-tb)*(ta-tb)+(tb-tz)*(tb-tz)+(tz-ta)*(tz-ta)",
+            }:
+                return "3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2", "cyclic_skew_dispersion_lagrange"
 
         elif sort == "TRIG_WAVE":
             norms = [

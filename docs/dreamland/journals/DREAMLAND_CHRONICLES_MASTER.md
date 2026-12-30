@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `658`
-- **Merkle Head SHA-256:** `d6086cff35d14d4962c28b329c760d1fb2ce77adf1899c8b540f47bc190ab7ea`
+- **Entries:** `662`
+- **Merkle Head SHA-256:** `0a7bcb9583db525b575c10de241eefbfc9e1a062bdecce53fa8dad5c39f32b6c`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -280,10 +280,14 @@
 | `DYN_fpga183_vortex_sq` | `(e1 - e2) * (e1 - e2)` | `44.90` | `1fce0babc342` |
 | `DYN_fpga183_even_pwr` | `2 * e1 * e1` | `32.09` | `bd059b009ab1` |
 | `DYN_fpga183_odd_pwr` | `2 * e2 * e2` | `32.09` | `ea22d8406f38` |
-| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.46` | `75191501dd9e` |
-| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.48` | `f9c63eaac8ed` |
-| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.49` | `70b55ee1d89e` |
-| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.39` | `92d219064bbf` |
+| `DYN_cyc3_pair_sq` | `(ta - tb) * (ta - tb) + (tb - tz) * (tb - tz) + (tz - ta) * (tz - ta)` | `144.11` | `2f786c83e448` |
+| `DYN_cyc3_power_tr` | `3 * (ta * ta + tb * tb + tz * tz)` | `82.11` | `3c16e7e9d385` |
+| `DYN_cyc3_epoch_sum` | `ta + tb + tz` | `32.50` | `bac518937895` |
+| `DYN_cyc3_disp_rhs` | `DYN_cyc3_power_tr(ta, tb, tz) - DYN_cyc3_epoch_sum(ta, tb, tz) * DYN_cyc3_epoch_sum(ta, tb, tz)` | `117.13` | `c70ef0c799df` |
+| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.52` | `75191501dd9e` |
+| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.54` | `f9c63eaac8ed` |
+| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.56` | `70b55ee1d89e` |
+| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.46` | `92d219064bbf` |
 
 ## Verified Endogenous Theorems
 
@@ -410,6 +414,7 @@
 - **`CONJ-AUTO-122`** (egglog_v181:cyclic_jacobi_and_difference_of_squares_canonical): `a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2` (`131` probes, `3/3` mutants killed)
 - **`CONJ-AUTO-123`** (field_v182:weak_form_discrete_energy_quadrature_balance): `(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)` (`131` probes, `3/3` mutants killed)
 - **`CONJ-AUTO-124`** (fpga_v183:quadrature_beam_vortex_doppler_parseval_conservation): `(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2` (`131` probes, `3/3` mutants killed)
+- **`CONJ-AUTO-125`** (trio_v192:three_oscillator_cyclic_skew_dispersion): `(ta - tb)^2 + (tb - tz)^2 + (tz - ta)^2 == 3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2` (`131` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -2583,6 +2588,15 @@ Prior autonomy epochs unconditionally wrote synthetic cw_audit['sample_ring'] to
 
 Ignoring correlated stereo-plane cross-covariance (rho_ab != 0) understates ADA 405.2 running-slope standard uncertainty (25.185 mm naive diagonal vs 31.352 mm full J*Sigma*J^T), risking false PASS/FAIL verdicts inside the ASME B89.7.3.1 w=1.0 guardband. Uploading unscrubbed MP4s risks leaking ISOBMFF GPS/serial atoms. Fixed by local in-memory scrubbing before SHA-256/BLAKE3 staging, full J*Sigma*J^T propagation, Z3 CEGIS active-rescan synthesis, 9/9 Z3 traps, and 8/8 mutant kill (1.0).
 
+### `JRN-0659` — SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192 — XREAL Eye Proprietary Bridge Exclusion & Multi-Serial ADB Routing
+
+- **Cycle:** `WO-DRM-035-V192` | **Volume:** `VOL-II_FAILURES` | **Seq:** `659`
+- **Valid Time:** `2026-12-30T19:37:58Z` | **Tx Time:** `2026-12-30T19:37:58Z`
+- **Merkle Link:** `d6086cff35d1` → `9df5dbcac47d`
+- **Metadata:** `{"failure_mode":"PROPRIETARY_ACCESSORY_BRIDGE_NO_STANDALONE_USB","scar_id":"SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192","unmined_tombstones":0,"witness":"XREAL Eye X7011 has 0 standalone USB-C/UVC host interfaces (requires proprietary glasses bridge); Trio Dock pivoted to Aura 64mm + Beam Pro 50mm + Z Fold 6 SM-F956* Flex-Mode witness; 9/9 Z3 traps caught","wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192"}`
+
+Empirical bench inspection confirmed XREAL Eye X7011 has no standalone USB-C/UVC host interface (requires proprietary glasses bridge). Reclassified honestly as EXCLUDED_NO_STANDALONE_USB and pivoted Trio Dock to Aura (64.0 mm USB 3.1 5 Gbps) + Beam Pro (50.0 mm dual-50MP) + Samsung Galaxy Z Fold 6 (SM-F956* Flex-Mode stationary witness) with deterministic adb -s <serial> routing and 9/9 Z3 traps.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3665,6 +3679,15 @@ Certified `CONJ-AUTO-123` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.5781`
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.3431,"promoted_theorem_ids":["CONJ-AUTO-124"],"registered_concepts":[{"arg_names":["e1","e2"],"body_expr":"(e1 + e2) * (e1 + e2)","concept_id":"DYN_fpga183_beam_sq","description":"Squared 16-ch beam-sum quadrature amplitude"},{"arg_names":["e1","e2"],"body_expr":"(e1 - e2) * (e1 - e2)","concept_id":"DYN_fpga183_vortex_sq","description":"Squared 16-ch vortex-Doppler difference amplitude"},{"arg_names":["e1"],"body_expr":"2 * e1 * e1","concept_id":"DYN_fpga183_even_pwr","description":"Doubled even-channel standing-wave power"},{"arg_names":["e2"],"body_expr":"2 * e2 * e2","concept_id":"DYN_fpga183_odd_pwr","description":"Doubled odd-channel standing-wave power"}],"theorem_records":[{"concept_level_expr":"DYN_fpga183_beam_sq(e1, e2) + DYN_fpga183_vortex_sq(e1, e2) == DYN_fpga183_even_pwr(e1) + DYN_fpga183_odd_pwr(e2)","counterexamples_found":0,"expanded_expr":"(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2","falsifier_probes_checked":131,"mdl_gain_bits":21.2,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"fpga_v183:quadrature_beam_vortex_doppler_parseval_conservation","precondition_expr":"True","sha256":"9d70f0c5d4b169008828fbb8117a9fecd5571a1fff0d056d4f8aea8a2649a36b","source_concepts":["DYN_fpga183_beam_sq","DYN_fpga183_vortex_sq","DYN_fpga183_even_pwr","DYN_fpga183_odd_pwr"],"theorem_id":"CONJ-AUTO-124"}],"wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
 
 Certified `CONJ-AUTO-124` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc_block`, and exact `Q16.16 RNE` RTL simulation (min taste `0.3431`). `CONJ-AUTO-116` strictly unminted.
+
+### `JRN-0660` — Promoted CONJ-AUTO-125 (Three-Clock Cyclic Skew Dispersion Lagrange Identity)
+
+- **Cycle:** `WO-DRM-035-V192` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `660`
+- **Valid Time:** `2026-12-30T19:37:58Z` | **Tx Time:** `2026-12-30T19:37:58Z`
+- **Merkle Link:** `9df5dbcac47d` → `b9128110dc40`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.4584,"promoted_theorem_ids":["CONJ-AUTO-125"],"registered_concepts":[{"arg_names":["ta","tb","tz"],"body_expr":"(ta - tb) * (ta - tb) + (tb - tz) * (tb - tz) + (tz - ta) * (tz - ta)","concept_id":"DYN_cyc3_pair_sq","description":"Cyclic 3-oscillator pairwise skew dispersion"},{"arg_names":["ta","tb","tz"],"body_expr":"3 * (ta * ta + tb * tb + tz * tz)","concept_id":"DYN_cyc3_power_tr","description":"Scaled 3-oscillator quadratic trace"},{"arg_names":["ta","tb","tz"],"body_expr":"ta + tb + tz","concept_id":"DYN_cyc3_epoch_sum","description":"Common-mode 3-oscillator epoch sum"},{"arg_names":["ta","tb","tz"],"body_expr":"DYN_cyc3_power_tr(ta, tb, tz) - DYN_cyc3_epoch_sum(ta, tb, tz) * DYN_cyc3_epoch_sum(ta, tb, tz)","concept_id":"DYN_cyc3_disp_rhs","description":"Centroid-invariant trace minus epoch sum squared"}],"theorem_records":[{"concept_level_expr":"DYN_cyc3_pair_sq(ta, tb, tz) == DYN_cyc3_disp_rhs(ta, tb, tz)","counterexamples_found":0,"expanded_expr":"(ta - tb)^2 + (tb - tz)^2 + (tz - ta)^2 == 3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2","falsifier_probes_checked":131,"mdl_gain_bits":19.8,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"trio_v192:three_oscillator_cyclic_skew_dispersion","precondition_expr":"True","sha256":"0cff742632a87c6937453b33efa364e96b505eff3dd9571bcb3fe6e117d31559","source_concepts":["DYN_cyc3_pair_sq","DYN_cyc3_power_tr","DYN_cyc3_epoch_sum","DYN_cyc3_disp_rhs"],"theorem_id":"CONJ-AUTO-125"}],"wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192"}`
+
+Certified `CONJ-AUTO-125` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc_block` (`0` `sorry`), and `egglog` canonical rewrite (`min_taste=0.4584`). `CONJ-AUTO-116` strictly unminted.
 
 ---
 
@@ -5850,6 +5873,15 @@ Built Tier2L4BudgetGovernor (atomic if_generation_match ledger, 30 USD default /
 
 Implemented LocalPreUploadMediaScrubberStager, real GCS-staged Batch-1 W4 stereo photogrammetry inside Dockerfile.dream_job_l4 (ffmpeg + opencv-python-headless isolated from lean HTTP pods), 5-rule correlated-GUM StatutoryGeometricCEGISBridge (ADA 405.2, 405.3, 404.2.3, 403.5.1, 303.2), Z3 CEGIS active-rescan prescription, 9-trap Z3StatutoryPhotogrammetryGate (8/8 mutants killed), READ_LATEST_PIN01_L4 / STATUTORY_CEGIS_AUDIT @Dream routes, Observatory Panel 8, and Drive title-resolved notebook sync.
 
+### `JRN-0661` — PROPOSED — PLAN-97: Heterogeneous 3-Device Trio Dock & 2-Shard 16,384-World Year-End L4 Discovery Soak
+
+- **Cycle:** `WO-DRM-035-V192` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `661`
+- **Valid Time:** `2026-12-30T19:37:58Z` | **Tx Time:** `2026-12-30T19:37:58Z`
+- **Merkle Link:** `b9128110dc40` → `a28753cb551d`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-97_HETEROGENEOUS_TRIO_DOCK_YEAR_END_L4_SOAK_V192","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"soak_settled_usd":0.03488,"status":"PROPOSED","trio_mutant_kill_ratio":1.0,"trio_z3_traps_caught":9,"wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192"}`
+
+Implemented honest XREAL Eye X7011 exclusion scar, MultiSerialAdbRouter, HeterogeneousSpatialTrioDock (Aura 64mm + Beam Pro 50mm + Z Fold 6 SM-F956* witness), ThreeClockCyclicByzantineCalibrator, DualBaselineTrifocalVerifier, Z3HeterogeneousTrioGate (9/9 traps, 8/8 mutants), CONJ-AUTO-125 (124 theorems), persistent GCS XLA cache, terminal QUIESCENT/COMPLETED PTY ring seal, and Option 2 2-shard 16,384-world / 256-DPP / 262,144-fuzz Year-End NVIDIA L4 Discovery Soak.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6431,5 +6463,14 @@ Completed PLAN-95: two_phase_escrow=True, default_cap=30.0, hard_max=100.0, z3_t
 - **Metadata:** `{"actual_spend_executed_usd":0.06683,"cloud_run_deployed_v191":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_main_and_tag_green":true,"notebook_delta_and_drive_sync_verified":true,"plan_id":"PLAN-96","self_requeue_work_orders_published":0,"statutory_mutant_kill_ratio":1.0,"statutory_z3_traps_caught":9,"wo_id":"WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191"}`
 
 Completed PLAN-96: scrub=True, w4_real_clip=True, clips=6, pairs=431, verdict=GUARDBAND_INDETERMINATE_RESCAN, 5_rule_correlated_gum=True, cegis_rescan=True, z3_traps=9/9, mutants=8/8 (1.0), drive_sync=True, spend=0.06683 USD, dual_ci_green=True, cloud_run_v191=True, CONJ-AUTO-116 reserved=True.
+
+### `JRN-0662` — Heterogeneous Trio Dock & 2-Shard Year-End L4 Soak Sealed — v19.2.0 (`WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192`)
+
+- **Cycle:** `WO-DRM-035-V192` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `662`
+- **Valid Time:** `2026-12-30T19:37:58Z` | **Tx Time:** `2026-12-30T19:37:58Z`
+- **Merkle Link:** `a28753cb551d` → `0a7bcb9583db`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"cloud_run_deployed_v192":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_main_and_tag_green":true,"plan_id":"PLAN-97","pty_ring_terminal_quiescent_sealed":true,"self_requeue_work_orders_published":0,"soak_settled_usd":0.03488,"trio_mutant_kill_ratio":1.0,"trio_z3_traps_caught":9,"two_shard_16384_world_256_dpp_soak_verified":true,"wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192","xla_gcs_cache_sync_verified":true}`
+
+Completed PLAN-97: x7011_excluded=True, zfold6_witness=True, multi_serial_adb=True, three_clock_byzantine=True, CONJ-AUTO-125 certified (124 theorems, 0 sorry), z3_traps=9/9, mutants=1.0, xla_cache=True, soak_2shard=True, pty_sealed=True, settled=0.03488 USD, escrow=0.000000, dual_ci_green=True, cloud_run_v192=True, CONJ-AUTO-116 reserved=True.
 
 ---

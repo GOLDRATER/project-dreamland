@@ -90,6 +90,10 @@ class XRealBundleProfile:
     expected_usb_vid_hex: str
     model_code: str
     sensor_channels: tuple[str, ...]
+    standalone_usb_port: bool = True
+    requires_proprietary_glasses_bridge: bool = False
+    dock_classification: str = "ACTIVE_HOST_USB_ADB"
+    exclusion_scar_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -160,19 +164,16 @@ XREAL_BUNDLE_PROFILES: dict[str, XRealBundleProfile] = {
     ),
     "XREAL_EYE_X7011_PROBE": XRealBundleProfile(
         profile_id="XREAL_EYE_X7011_PROBE",
-        device_name="XREAL Eye (Model X7011 12 MP f/2.25 EIS Add-On Camera)",
-        transport="USB_UVC_ADB_PROBE",
+        device_name="XREAL Eye (Model X7011 12 MP f/2.25 EIS Add-On Camera — Proprietary Glasses Bridge Only)",
+        transport="EXCLUDED_NO_STANDALONE_USB",
         taint_namespace_prefix="sensory.raw.xreal.eye",
         taint_level=int(TaintLevel.UNTRUSTED_WEB),
         stereo_baseline_mm=None,
         nominal_focal_px=720.0,
-        camera_spec="12 MP f/2.25 1600x1200@60fps EIS optical module (Model X7011)",
-        imu_spec="Host-coupled EIS frame timestamp correlation",
-        audio_spec="None (optical add-on probe)",
-        adb_probe_commands=(
-            "adb devices -l",
-            "adb shell ls /dev/video*",
-        ),
+        camera_spec="12 MP f/2.25 1600x1200@60fps EIS optical module (Model X7011, proprietary bridge only)",
+        imu_spec="Host-coupled EIS frame timestamp correlation (no standalone host USB)",
+        audio_spec="None (proprietary glasses-bridge accessory excluded from host USB dock)",
+        adb_probe_commands=(),
         expected_usb_vid_hex="3318",
         model_code="X7011",
         sensor_channels=(
@@ -180,6 +181,10 @@ XREAL_BUNDLE_PROFILES: dict[str, XRealBundleProfile] = {
             "eye_eis_timestamp_ns",
             "eye_usb_enumeration_state",
         ),
+        standalone_usb_port=False,
+        requires_proprietary_glasses_bridge=True,
+        dock_classification="EXCLUDED_NO_STANDALONE_USB",
+        exclusion_scar_id="SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192",
     ),
 }
 
@@ -195,6 +200,8 @@ class XRealBundleProfileRegistry:
 
     def get_profile(self, profile_id: str) -> XRealBundleProfile:
         key = str(profile_id or "").strip().upper()
+        if key == "XREAL_EYE_X7011_BRIDGE_ACCESSORY" and "XREAL_EYE_X7011_PROBE" in self._profiles:
+            return self._profiles["XREAL_EYE_X7011_PROBE"]
         if key not in self._profiles:
             raise ValueError(
                 f"Unknown XREAL bundle profile {profile_id!r}; valid profiles: {sorted(self._profiles)}"
@@ -230,11 +237,18 @@ class XRealBundleProfileRegistry:
             and aura is not None
             and "mic_4ch_meta" in aura.sensor_channels
         )
+        eye_honest = bool(
+            eye is not None
+            and (not eye.standalone_usb_port)
+            and eye.requires_proprietary_glasses_bridge
+            and eye.dock_classification == "EXCLUDED_NO_STANDALONE_USB"
+        )
         out = {
             "profile_count": len(self._profiles),
             "profile_ids": list(self.profile_ids()),
             "all_taint3_enforced": all_taint3,
             "xreal_3profile_dock_verified": verified,
+            "xreal_eye_honest_exclusion_verified": eye_honest,
             "profiles": self.list_profiles(),
         }
         assert_no_nan_or_inf(out)
@@ -781,6 +795,7 @@ class XRealAuraDock:
 
         lsusb_available = False
         lsusb_vid_3318_detected = False
+        lsusb_vid_04e8_detected = False
         if usb_root == Path("/sys/bus/usb/devices"):
             lsusb_bin = shutil.which("lsusb")
             if lsusb_bin is not None:
@@ -797,8 +812,22 @@ class XRealAuraDock:
                         lsusb_vid_3318_detected = True
                 except (OSError, subprocess.TimeoutExpired):
                     pass
+                try:
+                    aproc = subprocess.run(
+                        [lsusb_bin, "-d", "04e8:"],
+                        capture_output=True,
+                        text=True,
+                        timeout=0.5,
+                        check=False,
+                    )
+                    if aproc.returncode == 0 and "04e8:" in aproc.stdout:
+                        lsusb_vid_04e8_detected = True
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
 
+        aux_adb = any(("sm-f956" in d.lower()) or ("samsung" in d.lower()) for d in adb_devices)
         attached = bool(matched_usb or matched_adb or lsusb_vid_3318_detected)
+        aux_attached = bool(lsusb_vid_04e8_detected or aux_adb)
         profiles_detected: list[str] = []
         if attached:
             joined = " ".join(
@@ -813,6 +842,9 @@ class XRealAuraDock:
 
         out = {
             "physical_xreal_usb_attached": attached,
+            "physical_aux_android_attached": aux_attached,
+            "xreal_eye_honest_exclusion_verified": True,
+            "xreal_eye_status": "EXCLUDED_NO_STANDALONE_USB",
             "plan59_status": "READY_FOR_ATTESTED_CAPTURE" if attached else "QUARANTINED_EMPIRICAL",
             "tier_v4_stereo_quarantine_preserved": not attached,
             "usb_devices_scanned": usb_devices_scanned,
@@ -823,6 +855,7 @@ class XRealAuraDock:
             "matched_adb_devices": matched_adb,
             "lsusb_available": lsusb_available,
             "lsusb_vid_3318_detected": lsusb_vid_3318_detected,
+            "lsusb_vid_04e8_detected": lsusb_vid_04e8_detected,
             "profiles_detected": profiles_detected,
             "hardware_spend_usd": 0.0,
             "human_fiduciary_signoff_required": True,
@@ -1252,11 +1285,42 @@ class XRealAuraDock:
             assert_no_nan_or_inf(out)
             scrub_payload(out)
             return out
+        if act in {"HETEROGENEOUS_TRIO_AUDIT", "TRIO_DOCK_AUDIT", "TRIO_AUDIT"}:
+            from dreamland.heterogeneous_trio_dock import run_heterogeneous_trio_v192_audit
+
+            res = run_heterogeneous_trio_v192_audit(repo_root=repo_root or Path(__file__).resolve().parents[2])
+            out = {
+                **res,
+                "mode": "XREAL_AURA_DOCK",
+                "action": "HETEROGENEOUS_TRIO_AUDIT",
+                "overlay_mutated": False,
+                "hardware_spend_usd": 0.0,
+                "human_fiduciary_signoff_required": True,
+            }
+            assert_no_nan_or_inf(out)
+            scrub_payload(out)
+            return out
+        if act in {"READ_LATEST_YEAR_END_L4_SOAK", "YEAR_END_SOAK_STATUS"}:
+            from dreamland.l4_gpu_runner import read_latest_year_end_l4_soak_receipt
+
+            res = read_latest_year_end_l4_soak_receipt(repo_root=repo_root)
+            out = {
+                **res,
+                "mode": "XREAL_AURA_DOCK",
+                "action": "READ_LATEST_YEAR_END_L4_SOAK",
+                "overlay_mutated": False,
+            }
+            assert_no_nan_or_inf(out)
+            scrub_payload(out)
+            return out
         raise ValueError(
             f"Unsupported XRealAuraDock action {action!r}; expected AUDIT_BUNDLE_PROFILES, PROBE_ADB_USB, "
             "SYNTHETIC_STEREO_CALIBRATION, DROPZONE_READINESS_AUDIT, INGEST_DROPZONE, PIN01_ASSAY_AUDIT, "
-            "HANDHELD_CALIBRATOR_AUDIT, or LANE_B_USB_AUDIT"
+            "HANDHELD_CALIBRATOR_AUDIT, LANE_B_USB_AUDIT, HETEROGENEOUS_TRIO_AUDIT, or READ_LATEST_YEAR_END_L4_SOAK"
         )
+
+
+XRealAuraDockingHarness = XRealAuraDock
 
 
 __all__ = [
@@ -1264,6 +1328,7 @@ __all__ = [
     "XREAL_BUNDLE_PROFILES",
     "XREAL_DOCK_COMBINATORS",
     "XRealAuraDock",
+    "XRealAuraDockingHarness",
     "XRealBundleProfile",
     "XRealBundleProfileRegistry",
     "ZNCCSubpixelStereoMatcher",

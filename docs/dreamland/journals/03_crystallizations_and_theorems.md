@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `117` · **Merkle Head:** `d6086cff35d14d49`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `118` · **Merkle Head:** `0a7bcb9583db525b`
 
 ---
 
@@ -1314,5 +1314,16 @@ Certified `CONJ-AUTO-123` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.5781`
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.3431,"promoted_theorem_ids":["CONJ-AUTO-124"],"registered_concepts":[{"arg_names":["e1","e2"],"body_expr":"(e1 + e2) * (e1 + e2)","concept_id":"DYN_fpga183_beam_sq","description":"Squared 16-ch beam-sum quadrature amplitude"},{"arg_names":["e1","e2"],"body_expr":"(e1 - e2) * (e1 - e2)","concept_id":"DYN_fpga183_vortex_sq","description":"Squared 16-ch vortex-Doppler difference amplitude"},{"arg_names":["e1"],"body_expr":"2 * e1 * e1","concept_id":"DYN_fpga183_even_pwr","description":"Doubled even-channel standing-wave power"},{"arg_names":["e2"],"body_expr":"2 * e2 * e2","concept_id":"DYN_fpga183_odd_pwr","description":"Doubled odd-channel standing-wave power"}],"theorem_records":[{"concept_level_expr":"DYN_fpga183_beam_sq(e1, e2) + DYN_fpga183_vortex_sq(e1, e2) == DYN_fpga183_even_pwr(e1) + DYN_fpga183_odd_pwr(e2)","counterexamples_found":0,"expanded_expr":"(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2","falsifier_probes_checked":131,"mdl_gain_bits":21.2,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"fpga_v183:quadrature_beam_vortex_doppler_parseval_conservation","precondition_expr":"True","sha256":"9d70f0c5d4b169008828fbb8117a9fecd5571a1fff0d056d4f8aea8a2649a36b","source_concepts":["DYN_fpga183_beam_sq","DYN_fpga183_vortex_sq","DYN_fpga183_even_pwr","DYN_fpga183_odd_pwr"],"theorem_id":"CONJ-AUTO-124"}],"wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
 
 Certified `CONJ-AUTO-124` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc_block`, and exact `Q16.16 RNE` RTL simulation (min taste `0.3431`). `CONJ-AUTO-116` strictly unminted.
+
+---
+
+### `JRN-0660` — Promoted CONJ-AUTO-125 (Three-Clock Cyclic Skew Dispersion Lagrange Identity)
+
+- **Cycle:** `WO-DRM-035-V192` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `660`
+- **Valid Time:** `2026-12-30T19:37:58Z` | **Tx Time:** `2026-12-30T19:37:58Z`
+- **Merkle Link:** `9df5dbcac47d` → `b9128110dc40`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.4584,"promoted_theorem_ids":["CONJ-AUTO-125"],"registered_concepts":[{"arg_names":["ta","tb","tz"],"body_expr":"(ta - tb) * (ta - tb) + (tb - tz) * (tb - tz) + (tz - ta) * (tz - ta)","concept_id":"DYN_cyc3_pair_sq","description":"Cyclic 3-oscillator pairwise skew dispersion"},{"arg_names":["ta","tb","tz"],"body_expr":"3 * (ta * ta + tb * tb + tz * tz)","concept_id":"DYN_cyc3_power_tr","description":"Scaled 3-oscillator quadratic trace"},{"arg_names":["ta","tb","tz"],"body_expr":"ta + tb + tz","concept_id":"DYN_cyc3_epoch_sum","description":"Common-mode 3-oscillator epoch sum"},{"arg_names":["ta","tb","tz"],"body_expr":"DYN_cyc3_power_tr(ta, tb, tz) - DYN_cyc3_epoch_sum(ta, tb, tz) * DYN_cyc3_epoch_sum(ta, tb, tz)","concept_id":"DYN_cyc3_disp_rhs","description":"Centroid-invariant trace minus epoch sum squared"}],"theorem_records":[{"concept_level_expr":"DYN_cyc3_pair_sq(ta, tb, tz) == DYN_cyc3_disp_rhs(ta, tb, tz)","counterexamples_found":0,"expanded_expr":"(ta - tb)^2 + (tb - tz)^2 + (tz - ta)^2 == 3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2","falsifier_probes_checked":131,"mdl_gain_bits":19.8,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"trio_v192:three_oscillator_cyclic_skew_dispersion","precondition_expr":"True","sha256":"0cff742632a87c6937453b33efa364e96b505eff3dd9571bcb3fe6e117d31559","source_concepts":["DYN_cyc3_pair_sq","DYN_cyc3_power_tr","DYN_cyc3_epoch_sum","DYN_cyc3_disp_rhs"],"theorem_id":"CONJ-AUTO-125"}],"wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192"}`
+
+Certified `CONJ-AUTO-125` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc_block` (`0` `sorry`), and `egglog` canonical rewrite (`min_taste=0.4584`). `CONJ-AUTO-116` strictly unminted.
 
 ---

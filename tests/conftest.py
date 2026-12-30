@@ -61,7 +61,7 @@ def dreamland_session_acceleration(
     ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
     if ledger_path.exists():
         st = ledger_path.stat()
-        marker = cache_dir / f".merkle_ckpt_prewarm_v191_{st.st_size}_{st.st_mtime_ns}.ok"
+        marker = cache_dir / f".merkle_ckpt_prewarm_v192_{st.st_size}_{st.st_mtime_ns}.ok"
         if not marker.is_file():
             with open(cache_dir / "session_silicon_prewarm.lock", "a+", encoding="utf-8") as _sw_lock:
                 fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_EX)
@@ -327,6 +327,17 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.l4_pin01_statutory_cegis", fromlist=["_L4_PIN01_V191_AUDIT_CACHE"])._L4_PIN01_V191_AUDIT_CACHE,
             lambda: __import__("dreamland.l4_pin01_statutory_cegis", fromlist=["run_l4_pin01_statutory_v191_audit"]).run_l4_pin01_statutory_v191_audit(REPO_ROOT, write_docs=False),
         ),
+        (
+            "trio_v192",
+            (
+                "src/dreamland/heterogeneous_trio_dock.py",
+                "src/dreamland/xreal_aura_dock.py",
+                "hardware/udev/51-xreal-dreamland.rules",
+                "scripts/onboard_xreal_lane_b_usb.sh",
+            ),
+            lambda: __import__("dreamland.heterogeneous_trio_dock", fromlist=["_TRIO_V192_AUDIT_CACHE"])._TRIO_V192_AUDIT_CACHE,
+            lambda: __import__("dreamland.heterogeneous_trio_dock", fromlist=["run_heterogeneous_trio_v192_audit"]).run_heterogeneous_trio_v192_audit(REPO_ROOT, write_docs=False),
+        ),
     )
 
     import fcntl
@@ -343,7 +354,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 sig_h.update(f"|{rel}:{st.st_mtime_ns}:{st.st_size}".encode("utf-8"))
             else:
                 sig_h.update(f"|{rel}:missing".encode("utf-8"))
-    bundle_path = cache_dir / f"audit_bundle_v191_{sig_h.hexdigest()[:24]}.json"
+    bundle_path = cache_dir / f"audit_bundle_v192_{sig_h.hexdigest()[:24]}.json"
     bundle_loaded = False
     if bundle_path.is_file():
         try:

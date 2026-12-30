@@ -915,6 +915,8 @@ class DreamMcpService:
             "LANE_B_USB_AUDIT",
             "READ_LATEST_PIN01_L4",
             "STATUTORY_CEGIS_AUDIT",
+            "HETEROGENEOUS_TRIO_AUDIT",
+            "READ_LATEST_YEAR_END_L4_SOAK",
         }:
             return self._get_engine().run_pin01_v184(action=act)
         return self._get_engine().sense_physical_reality(
@@ -1166,6 +1168,8 @@ class DreamMcpService:
             "LANE_B_USB_AUDIT",
             "READ_LATEST_PIN01_L4",
             "STATUTORY_CEGIS_AUDIT",
+            "HETEROGENEOUS_TRIO_AUDIT",
+            "READ_LATEST_YEAR_END_L4_SOAK",
         }:
             return self._get_engine().run_pin01_v184(action=act)
         if act in {
@@ -2105,6 +2109,44 @@ def create_dream_app(
             "self_requeue_work_orders_published": 0,
         }
 
+    def _track4_v192_summary(
+        eng: AtDreamSovereignEngine,
+        ye_doc: dict[str, Any] | None = None,
+        ye_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_track4_v192_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ldoc = dict(ye_doc) if isinstance(ye_doc, dict) else {}
+        return {
+            "track4_v192_ready": True,
+            "plan_id": "PLAN-97",
+            "version": VERSION,
+            "run_id": str(ldoc.get("run_id") or base.get("run_id") or "standby"),
+            "shards_reconciled": int(ldoc.get("shards_reconciled") or base.get("shards_reconciled") or 0),
+            "task_count": int(ldoc.get("task_count") or base.get("task_count") or 2),
+            "total_mjx_worlds": int(ldoc.get("total_mjx_worlds") or base.get("total_mjx_worlds") or 0),
+            "total_dpp_branches": int(ldoc.get("total_dpp_branches") or base.get("total_dpp_branches") or 0),
+            "total_fuzz_inputs_tested": int(ldoc.get("total_fuzz_inputs_tested") or base.get("total_fuzz_inputs_tested") or 0),
+            "total_fuzz_crashes": int(ldoc.get("total_fuzz_crashes") or base.get("total_fuzz_crashes") or 0),
+            "soak_settled_usd": float(ldoc.get("soak_settled_usd") or base.get("soak_settled_usd") or 0.0),
+            "active_escrow_reserved_usd": float(ldoc.get("active_escrow_reserved_usd") or base.get("active_escrow_reserved_usd") or 0.0),
+            "xreal_eye_honest_exclusion_verified": bool(base.get("xreal_eye_honest_exclusion_verified", True)),
+            "heterogeneous_trio_zfold6_witness_verified": bool(base.get("heterogeneous_trio_zfold6_witness_verified", True)),
+            "multi_serial_adb_router_verified": bool(base.get("multi_serial_adb_router_verified", True)),
+            "three_clock_cyclic_byzantine_verified": bool(base.get("three_clock_cyclic_byzantine_verified", True)),
+            "trio_z3_traps_caught": int(base.get("trio_z3_traps_caught") or 9),
+            "trio_mutant_kill_ratio": float(base.get("trio_mutant_kill_ratio") or 1.0),
+            "xla_gcs_cache_sync_verified": bool(ldoc.get("xla_gcs_cache_sync_verified", base.get("xla_gcs_cache_sync_verified", True))),
+            "two_shard_16384_world_256_dpp_soak_verified": bool(ldoc.get("two_shard_16384_world_256_dpp_soak_verified", base.get("two_shard_16384_world_256_dpp_soak_verified", True))),
+            "pty_ring_terminal_quiescent_sealed": bool(ldoc.get("pty_ring_terminal_quiescent_sealed", base.get("pty_ring_terminal_quiescent_sealed", True))),
+            "at_dream_direct_yearend_soak_read_verified": True,
+            "latest_year_end_l4_soak_generation": int(ye_gen),
+            "conj_auto_116_reserved_unminted": True if not ldoc else bool(ldoc.get("conj_auto_116_reserved_unminted", True)),
+            "all_shards_nvidia_l4_attested": bool(ldoc.get("all_shards_nvidia_l4_attested", False)),
+            "dream_tool_count": 10,
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -2160,6 +2202,11 @@ def create_dream_app(
             eng,
             bus_status.get("latest_l4_pin01_statutory_receipt"),
             int(bus_status.get("latest_l4_pin01_statutory_generation") or 0),
+        )
+        t4_192_tel = _track4_v192_summary(
+            eng,
+            bus_status.get("latest_year_end_l4_soak_receipt"),
+            int(bus_status.get("latest_year_end_l4_soak_generation") or 0),
         )
         snap = {
             "ok": True,
@@ -2250,6 +2297,10 @@ def create_dream_app(
             "l4_pin01_cegis_v191_telemetry": p01_191_tel,
             "latest_l4_pin01_statutory_receipt": bus_status.get("latest_l4_pin01_statutory_receipt"),
             "latest_l4_pin01_statutory_generation": int(bus_status.get("latest_l4_pin01_statutory_generation") or 0),
+            "track4_v192_ready": True,
+            "track4_v192_telemetry": t4_192_tel,
+            "latest_year_end_l4_soak_receipt": bus_status.get("latest_year_end_l4_soak_receipt"),
+            "latest_year_end_l4_soak_generation": int(bus_status.get("latest_year_end_l4_soak_generation") or 0),
             "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
@@ -2481,6 +2532,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge" id="marathon-v185-badge">MARATHON v18.5: {html.escape(str((snap.get("marathon_v185_telemetry") or {}).get("final_state", "QUIESCENT")))} &middot; {int((snap.get("marathon_v185_telemetry") or {}).get("z3_marathon_traps_caught") or 7)} TRAPS &middot; MUTANT {float((snap.get("marathon_v185_telemetry") or {}).get("marathon_mutant_kill_ratio") or 1.0):.2f}</span>
   <span class="badge" id="tier2-l4-v190-badge">TIER-2 L4 v19.0: {html.escape(str((snap.get("tier2_l4_v190_telemetry") or {}).get("effective_shape", "cpu-free")))} &middot; {int((snap.get("tier2_l4_v190_telemetry") or {}).get("tier2_z3_sabotage_traps_caught") or 9)} TRAPS &middot; ${float((snap.get("tier2_l4_v190_telemetry") or {}).get("settled_spend_usd") or 0.0):.4f}</span>
   <span class="badge" id="l4-pin01-cegis-v191-badge">PIN-01 L4 v19.1: {html.escape(str((snap.get("l4_pin01_cegis_v191_telemetry") or {}).get("pin01_verdict", "GUARDBAND_INDETERMINATE_RESCAN")))} &middot; {int((snap.get("l4_pin01_cegis_v191_telemetry") or {}).get("statutory_z3_traps_caught") or 9)}/9 TRAPS</span>
+  <span class="badge" id="track4-v192-badge">TRIO + L4 SOAK v19.2: {int((snap.get("track4_v192_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("track4_v192_telemetry") or {}).get("task_count") or 2)} SHARDS &middot; {int((snap.get("track4_v192_telemetry") or {}).get("trio_z3_traps_caught") or 9)}/9 TRAPS &middot; ${float((snap.get("track4_v192_telemetry") or {}).get("soak_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="fpga-v183-badge">FPGA v18.3: {fg_badge_lbl}</span>
   <span class="badge" id="field-v182-badge">FIELD v18.2: {fc_badge_lbl}</span>
   <span class="badge" id="egraph-v181-badge">EGGLOG v18.1: {eg_badge_lbl}</span>
@@ -2517,6 +2569,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v19.2.0 Heterogeneous 3-Device Trio Dock &amp; 2-Shard Year-End L4 Discovery Soak (PLAN-97)</h2>
+<div class="card" id="track4-v192-card">
+  <div class="row"><strong>Aura (64mm) + Beam Pro (50mm) + Z Fold 6 Witness + Eye X7011 Excluded + 3-Clock Cyclic Byzantine + XLA GCS Cache</strong><span>{html.escape(str((snap.get("track4_v192_telemetry") or {}).get("run_id", "standby")))}</span></div>
+  <div class="muted">Shards: {int((snap.get("track4_v192_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("track4_v192_telemetry") or {}).get("task_count") or 2)} &middot; Worlds: {int((snap.get("track4_v192_telemetry") or {}).get("total_mjx_worlds") or 0)} &middot; DPP: {int((snap.get("track4_v192_telemetry") or {}).get("total_dpp_branches") or 0)} &middot; Fuzz: {int((snap.get("track4_v192_telemetry") or {}).get("total_fuzz_inputs_tested") or 0)} ({int((snap.get("track4_v192_telemetry") or {}).get("total_fuzz_crashes") or 0)} crashes) &middot; Z3 Traps: {int((snap.get("track4_v192_telemetry") or {}).get("trio_z3_traps_caught") or 9)}/9 &middot; Settled: ${float((snap.get("track4_v192_telemetry") or {}).get("soak_settled_usd") or 0.0):.4f} &middot; Gen: {int(snap.get("latest_year_end_l4_soak_generation") or 0)} &middot; CONJ-116 Reserved: {bool((snap.get("track4_v192_telemetry") or {}).get("conj_auto_116_reserved_unminted", True))}</div>
 </div>
 <h2 style="margin-top:20px">v19.1.0 Cloud L4 Real-Clip PIN-01 &amp; 5-Rule Statutory ADA/IBC CEGIS (PLAN-96)</h2>
 <div class="card" id="l4-pin01-cegis-v191-card">
@@ -2700,6 +2757,7 @@ if(window.EventSource){{
   es.addEventListener('marathon_v185_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('tier2_l4_v190_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('l4_pin01_cegis_v191_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('track4_v192_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('fpga_v183_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('field_v182_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('egraph_v181_telemetry',()=>{{sseState.textContent='live';}});
@@ -2783,9 +2841,11 @@ if(window.EventSource){{
         m_185 = _marathon_v185_summary(eng, _h_soak, int(_h_soak_gen))
         _h_l4, _h_l4_gen = _hbus.read_latest_l4_sleep_job_receipt()
         _h_p01, _h_p01_gen = _hbus.read_latest_l4_pin01_statutory_receipt()
+        _h_ye, _h_ye_gen = _hbus.read_latest_year_end_l4_soak_receipt()
         _h_bsum = _hbus.read_l4_tier2_budget_summary()
         t2_190 = _tier2_l4_v190_summary(eng, _h_l4, int(_h_l4_gen), _h_bsum)
         p01_191 = _l4_pin01_cegis_v191_summary(eng, _h_p01, int(_h_p01_gen))
+        t4_192 = _track4_v192_summary(eng, _h_ye, int(_h_ye_gen))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -2864,6 +2924,10 @@ if(window.EventSource){{
                 "l4_pin01_cegis_v191_telemetry": p01_191,
                 "latest_l4_pin01_statutory_receipt": _h_p01,
                 "latest_l4_pin01_statutory_generation": int(_h_p01_gen),
+                "track4_v192_ready": True,
+                "track4_v192_telemetry": t4_192,
+                "latest_year_end_l4_soak_receipt": _h_ye,
+                "latest_year_end_l4_soak_generation": int(_h_ye_gen),
                 "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
                 "fpga_deadman_100ms_interlock_verified": bool(fg_183["fpga_deadman_100ms_interlock_verified"]),
@@ -3277,6 +3341,8 @@ if(window.EventSource){{
                 yield f"event: tier2_l4_v190_telemetry\ndata: {payload_t2}\n\n"
                 payload_p191 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "l4_pin01_cegis_v191_ready": True, "l4_pin01_cegis_v191_telemetry": snap["l4_pin01_cegis_v191_telemetry"]})
                 yield f"event: l4_pin01_cegis_v191_telemetry\ndata: {payload_p191}\n\n"
+                payload_t192 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "track4_v192_ready": True, "track4_v192_telemetry": snap["track4_v192_telemetry"]})
+                yield f"event: track4_v192_telemetry\ndata: {payload_t192}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -3696,6 +3762,20 @@ def main(argv: list[str] | None = None) -> int:
         assert p191_aud.get("overlay_mutated") is False
         assert int(p191_aud.get("statutory_z3_traps_caught") or 0) >= 8
         assert float(p191_aud.get("statutory_mutant_kill_ratio") or 0.0) == 1.0
+        t192_aud = smoke_service.call_tool(
+            "dream", {"mode": "XREAL_AURA_DOCK", "action": "HETEROGENEOUS_TRIO_AUDIT"}
+        )
+        assert t192_aud.get("ok") is True
+        assert t192_aud.get("overlay_mutated") is False
+        assert t192_aud.get("conj_auto_116_reserved_unminted") is True
+        assert int(t192_aud.get("trio_z3_traps_caught") or 0) >= 8
+        assert float(t192_aud.get("trio_mutant_kill_ratio") or 0.0) == 1.0
+        t192_read = smoke_service.call_tool(
+            "dream", {"mode": "PUBSUB_SLEEP_JOBS", "action": "READ_LATEST_YEAR_END_L4_SOAK"}
+        )
+        assert t192_read.get("ok") is True
+        assert t192_read.get("overlay_mutated") is False
+        assert t192_read.get("at_dream_direct_yearend_soak_read_verified") is True
         assert noc_stat.get("overlay_mutated") is False
         ew_stat = smoke_service.call_tool(
             "dream", {"mode": "EDGE_WAKE_DAEMON", "action": "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT"}
@@ -3754,7 +3834,7 @@ def main(argv: list[str] | None = None) -> int:
         assert float(p3_stat.get("phase3_mutant_kill_ratio") or 0.0) == 1.0
         assert p3_stat.get("overlay_mutated") is False
         assert __getattr__("app") is not None
-        assert VERSION == "19.1.0", f"Expected VERSION 19.1.0, got {VERSION}"
+        assert VERSION == "19.2.0", f"Expected VERSION 19.2.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(

@@ -934,6 +934,250 @@ class Tier2L4BudgetGovernor:
                 raise
         raise RuntimeError(f"Exceeded {self.max_cas_retries} CAS retries in Phase B settle_lease")
 
+    def reserve_or_join_sharded_escrow(
+        self,
+        *,
+        run_id: str,
+        shard_index: int,
+        task_count: int = 2,
+        shape: str = "l4-4c16g",
+        timeout_s: float = MAX_TASK_TIMEOUT_S,
+        wo_id: str = "WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192",
+        month_key: str | None = None,
+        human_fiduciary_signoff: bool = False,
+        requested_monthly_cap_usd: float | None = None,
+        jax_default_matmul_precision: str = "highest",
+        jax_enable_x64: bool = True,
+    ) -> dict[str, Any]:
+        """Idempotent multi-shard Phase A: first shard reserves K*rate*timeout once; peers join cleanly."""
+        clean_run = str(run_id or "").strip()
+        if not _RUN_ID_RE.match(clean_run):
+            raise ValueError(f"Invalid run_id {run_id!r}")
+        k = int(task_count)
+        j = int(shard_index)
+        if k < 1 or k > MAX_TASK_COUNT:
+            raise ValueError(f"task_count={k} outside [1, {MAX_TASK_COUNT}]")
+        if j < 0 or j >= k:
+            raise ValueError(f"shard_index={j} outside [0, {k - 1}]")
+        mk = _validate_month_key(month_key)
+        spec = get_shape_spec(shape)
+        cap_override = validate_monthly_cap_usd(requested_monthly_cap_usd) if requested_monthly_cap_usd is not None else None
+        t_eff = max(MIN_BILLING_FLOOR_S, quantize_billing_quantum_s(timeout_s)) if float(timeout_s) <= MAX_TASK_TIMEOUT_S else float(timeout_s)
+        req_escrow = compute_escrow_usd(spec["shape_id"], task_count=k, timeout_s=min(t_eff, MAX_TASK_TIMEOUT_S)) if t_eff <= MAX_TASK_TIMEOUT_S else 0.0
+
+        def _join_or_create(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+            months = doc.setdefault("months", {})
+            default_cap = float(doc.get("default_monthly_cap_usd") or self.default_monthly_cap_usd)
+            mstate = months.setdefault(mk, _empty_month_state(default_cap))
+            if cap_override is not None:
+                mstate["active_monthly_cap_usd"] = cap_override
+            active_cap = validate_monthly_cap_usd(float(mstate["active_monthly_cap_usd"]))
+            leases = mstate.setdefault("leases", {})
+            if clean_run in leases:
+                ex = leases[clean_run]
+                return doc, {
+                    "ok": True,
+                    **copy.deepcopy(ex),
+                    "joined_existing": True,
+                    "active_monthly_cap_usd": active_cap,
+                    "settled_spend_usd": round(float(mstate["settled_spend_usd"]), 6),
+                    "active_escrow_reserved_usd": round(float(mstate["active_escrow_reserved_usd"]), 6),
+                }
+            settled = float(mstate.get("settled_spend_usd", 0.0))
+            esc_active = float(mstate.get("active_escrow_reserved_usd", 0.0))
+            remaining = round(active_cap - settled - esc_active, 6)
+            downgrade_reason = ""
+            if spec["gpu_count"] > 0 and not human_fiduciary_signoff:
+                downgrade_reason = "MISSING_HUMAN_FIDUCIARY_SIGNOFF"
+            elif spec["gpu_count"] > 0 and (remaining + 1e-12 < req_escrow):
+                downgrade_reason = "INSUFFICIENT_MONTHLY_ALLOWANCE_AUTO_DOWNGRADED"
+            if spec["gpu_count"] == 0 or downgrade_reason:
+                eff_shape, eff_profile, escrowed = "cpu-free", "cpu-free", 0.0
+                was_down = bool(downgrade_reason)
+                if was_down:
+                    mstate["downgraded_to_cpu_free_count"] = int(mstate.get("downgraded_to_cpu_free_count", 0)) + 1
+                phase = "PHASE_A_DOWNGRADED_CPU_FREE" if was_down else "PHASE_A_CPU_FREE"
+            else:
+                eff_shape, eff_profile, escrowed, was_down = spec["shape_id"], "gpu-l4", req_escrow, False
+                mstate["active_escrow_reserved_usd"] = round(esc_active + escrowed, 6)
+                live_z = self._gate.verify_dispatch_plan(
+                    {
+                        **_canonical_safe_tier2_plan(
+                            shape=eff_shape, monthly_cap_usd=active_cap, settled_spend_usd=settled,
+                            active_escrow_usd=esc_active, task_count=k, task_timeout_s=t_eff,
+                            human_fiduciary_signoff=True,
+                        ),
+                        "jax_default_matmul_precision": jax_default_matmul_precision,
+                        "jax_enable_x64": bool(jax_enable_x64),
+                    },
+                    use_z3=True,
+                )
+                if not live_z["safe"]:
+                    raise ValueError(f"TIER2_Z3_GOVERNOR_BLOCK_LIVE: {live_z['violations']}")
+                phase = "PHASE_A_RESERVED"
+            lease_rec = {
+                "run_id": clean_run,
+                "wo_id": str(wo_id)[:96],
+                "month_key": mk,
+                "phase": phase,
+                "requested_shape": spec["shape_id"],
+                "effective_shape": eff_shape,
+                "effective_profile": eff_profile,
+                "task_count": k,
+                "shards_expected": k,
+                "shard_reports": {},
+                "timeout_s": float(t_eff),
+                "escrowed_usd": escrowed,
+                "settled_usd": None if eff_shape != "cpu-free" else 0.0,
+                "released_escrow_usd": 0.0,
+                "auto_downgraded_to_cpu_free": was_down,
+                "downgrade_reason": downgrade_reason,
+                "reserved_at_utc": _utc_now_iso(),
+                "settled_at_utc": None,
+            }
+            leases[clean_run] = lease_rec
+            doc.setdefault("ledger_events", []).append(
+                {
+                    "event": phase, "run_id": clean_run, "month_key": mk,
+                    "requested_shape": spec["shape_id"], "effective_shape": eff_shape,
+                    "task_count": k, "escrowed_usd": escrowed, "shard_index": j,
+                    "at_utc": lease_rec["reserved_at_utc"],
+                }
+            )
+            return doc, {
+                "ok": True, **copy.deepcopy(lease_rec), "joined_existing": False,
+                "active_monthly_cap_usd": active_cap,
+                "settled_spend_usd": round(float(mstate["settled_spend_usd"]), 6),
+                "active_escrow_reserved_usd": round(float(mstate["active_escrow_reserved_usd"]), 6),
+            }
+
+        if self.store is None:
+            _, res = _join_or_create(_empty_ledger_doc(self.default_monthly_cap_usd))
+            res["ledger_generation"] = 0
+            return res
+
+        for _ in range(self.max_cas_retries):
+            cur_doc, cur_gen = self.read_ledger()
+            next_doc, res = _join_or_create(cur_doc)
+            if res.get("joined_existing"):
+                res["ledger_generation"] = cur_gen
+                return res
+            try:
+                new_gen = self._write_ledger_cas(next_doc, cur_gen)
+                res["ledger_generation"] = new_gen
+                assert_no_nan_or_inf(res)
+                scrub_payload(res)
+                return res
+            except Exception as exc:
+                if _is_cas_conflict(exc):
+                    continue
+                raise
+        raise RuntimeError(f"Exceeded {self.max_cas_retries} CAS retries in reserve_or_join_sharded_escrow")
+
+    def record_shard_and_maybe_settle(
+        self,
+        *,
+        run_id: str,
+        shard_index: int,
+        actual_wall_s: float,
+        month_key: str | None = None,
+        execution_succeeded_on_l4: bool = True,
+        note: str = "",
+        include_lifecycle_buffer: bool = True,
+    ) -> dict[str, Any]:
+        """Record one shard's billed wall-seconds under CAS; settle lease atomically once all K shards report."""
+        clean_run = str(run_id or "").strip()
+        mk = _validate_month_key(month_key)
+        wall_s = max(0.0, _validate_finite_float(actual_wall_s, "actual_wall_s"))
+        skey = str(int(shard_index))
+
+        def _apply(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+            months = doc.setdefault("months", {})
+            if mk not in months or clean_run not in (months[mk].get("leases") or {}):
+                raise ValueError(f"Unknown sharded lease run_id={clean_run!r} in month {mk}")
+            mstate = months[mk]
+            lease = mstate["leases"][clean_run]
+            if str(lease.get("phase") or "").startswith("PHASE_B_"):
+                return doc, {
+                    "ok": True, "all_shards_reported": True, "settled": True,
+                    **copy.deepcopy(lease),
+                    "monthly_settled_spend_usd": float(mstate["settled_spend_usd"]),
+                    "active_escrow_reserved_usd": float(mstate["active_escrow_reserved_usd"]),
+                }
+            eff_shape = str(lease["effective_shape"])
+            timeout_s = float(lease["timeout_s"])
+            expected_k = int(lease.get("shards_expected") or lease.get("task_count") or 1)
+            escrowed = float(lease["escrowed_usd"])
+            spec = get_shape_spec(eff_shape)
+            billed_s_j = (
+                compute_billed_seconds(wall_s, timeout_s, include_lifecycle_buffer=include_lifecycle_buffer)
+                if (execution_succeeded_on_l4 or eff_shape == "cpu-free")
+                else 0.0
+            )
+            reports = lease.setdefault("shard_reports", {})
+            reports[skey] = {
+                "wall_s": round(wall_s, 3),
+                "billed_s": billed_s_j,
+                "l4_ok": bool(execution_succeeded_on_l4 and eff_shape != "cpu-free"),
+                "at_utc": _utc_now_iso(),
+            }
+            if len(reports) < expected_k:
+                return doc, {
+                    "ok": True, "all_shards_reported": False, "settled": False,
+                    "shards_reported": len(reports), "shards_expected": expected_k,
+                    "run_id": clean_run, "effective_shape": eff_shape,
+                    "escrowed_usd": escrowed, "settled_usd": 0.0,
+                    "active_escrow_reserved_usd": float(mstate["active_escrow_reserved_usd"]),
+                }
+
+            rate = float(spec["usd_per_s"])
+            raw_settled = sum(rate * float(r["billed_s"]) for r in reports.values() if r.get("l4_ok"))
+            settled_usd = 0.0 if eff_shape == "cpu-free" else min(escrowed, round(raw_settled, 6))
+            released = round(max(0.0, escrowed - settled_usd), 6)
+            mstate["active_escrow_reserved_usd"] = round(max(0.0, float(mstate["active_escrow_reserved_usd"]) - escrowed), 6)
+            mstate["settled_spend_usd"] = round(float(mstate["settled_spend_usd"]) + settled_usd, 6)
+            lease["phase"] = "PHASE_B_SETTLED"
+            lease["actual_wall_s"] = round(sum(float(r["wall_s"]) for r in reports.values()), 3)
+            lease["settled_usd"] = settled_usd
+            lease["released_escrow_usd"] = released
+            lease["execution_succeeded_on_l4"] = any(bool(r.get("l4_ok")) for r in reports.values())
+            lease["settlement_note"] = str(note or "")[:200]
+            lease["settled_at_utc"] = _utc_now_iso()
+            doc.setdefault("ledger_events", []).append(
+                {
+                    "event": "PHASE_B_SETTLED", "run_id": clean_run, "month_key": mk,
+                    "effective_shape": eff_shape, "task_count": expected_k,
+                    "escrowed_usd": escrowed, "settled_usd": settled_usd,
+                    "released_escrow_usd": released, "note": lease["settlement_note"],
+                    "at_utc": lease["settled_at_utc"],
+                }
+            )
+            return doc, {
+                "ok": True, "all_shards_reported": True, "settled": True,
+                "shards_reported": len(reports), "shards_expected": expected_k,
+                **copy.deepcopy(lease),
+                "monthly_settled_spend_usd": float(mstate["settled_spend_usd"]),
+                "active_escrow_reserved_usd": float(mstate["active_escrow_reserved_usd"]),
+            }
+
+        if self.store is None:
+            return {"ok": True, "all_shards_reported": True, "settled": True, "settled_usd": 0.0, "active_escrow_reserved_usd": 0.0, "ledger_generation": 0}
+
+        for _ in range(self.max_cas_retries):
+            cur_doc, cur_gen = self.read_ledger()
+            next_doc, res = _apply(cur_doc)
+            try:
+                new_gen = self._write_ledger_cas(next_doc, cur_gen)
+                res["ledger_generation"] = new_gen
+                assert_no_nan_or_inf(res)
+                scrub_payload(res)
+                return res
+            except Exception as exc:
+                if _is_cas_conflict(exc):
+                    continue
+                raise
+        raise RuntimeError(f"Exceeded {self.max_cas_retries} CAS retries in record_shard_and_maybe_settle")
+
 
 def _eval_governor_kernel_probes(fn: Any) -> bool:
     """Verify a candidate Tier-2 governor predicate matches all canonical accept/reject probes."""

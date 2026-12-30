@@ -17,8 +17,14 @@ SUBSYSTEM=="usb", ATTR{idVendor}=="3318", MODE="0660", GROUP="plugdev", TAG+="ua
 # 2. HIDRAW interfaces (MCU / IMU telemetry streams under VID 0x3318)
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3318", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{ID_DREAMLAND_HW01}="1"
 
-# 3. Video4Linux2 capture interfaces (XREAL Eye X7011 / UVC tracking cameras under VID 0x3318)
+# 3. Video4Linux2 capture interfaces (UVC tracking cameras under VID 0x3318)
+#    NOTE (SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192):
+#    XREAL Eye (Model X7011) connects strictly through the proprietary glasses bridge
+#    and is EXCLUDED_NO_STANDALONE_USB from standalone host USB/UVC enumeration.
 SUBSYSTEM=="video4linux", ATTRS{idVendor}=="3318", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{ID_DREAMLAND_HW01}="1"
 
 # 4. USB tty/ACM diagnostic ports under VID 0x3318 (if exposed by compute puck)
 SUBSYSTEM=="tty", ATTRS{idVendor}=="3318", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{ID_DREAMLAND_HW01}="1"
+
+# 5. Samsung / Android Auxiliary Fiducial Witness (e.g., Galaxy Z Fold 6 SM-F956* Flex-Mode 90-120 deg)
+SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{ID_DREAMLAND_HW01_AUX}="1", ENV{ID_MM_DEVICE_IGNORE}="1"

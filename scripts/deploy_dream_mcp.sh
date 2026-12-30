@@ -279,20 +279,52 @@ images:
   - "${IMAGE_TAG}"
 YAML
 
-echo "==> Submitting Cloud Build for ${IMAGE_TAG}"
-if ! gcloud builds submit . \
-  --project="${PROJECT_ID}" \
-  "${BILLING_ARGS[@]}" \
-  --region="${REGION}" \
-  --default-buckets-behavior=regional-user-owned-bucket \
-  --config="${CLOUD_BUILD_YAML}" \
-  --quiet; then
-  echo "==> Regional Cloud Build failed; retrying via global Cloud Build pool" >&2
-  gcloud builds submit . \
+echo "==> Submitting async Cloud Build for ${IMAGE_TAG}"
+submit_and_wait_cb() {
+  local extra_region_flags=("$@")
+  local build_id
+  build_id="$(gcloud builds submit . \
     --project="${PROJECT_ID}" \
     "${BILLING_ARGS[@]}" \
+    "${extra_region_flags[@]}" \
     --config="${CLOUD_BUILD_YAML}" \
-    --quiet
+    --async \
+    --format="value(id)" \
+    --quiet)"
+  if [[ -z "${build_id}" ]]; then
+    echo "ERROR: Cloud Build submit returned empty build id." >&2
+    return 1
+  fi
+  local desc_flags=()
+  if [[ $# -gt 0 ]]; then
+    desc_flags=("$1")
+  fi
+  echo "==> Waiting for Cloud Build ${build_id}"
+  local st=""
+  for _i in $(seq 1 40); do
+    st="$(gcloud builds describe "${build_id}" \
+      --project="${PROJECT_ID}" \
+      "${BILLING_ARGS[@]}" \
+      "${desc_flags[@]}" \
+      --format="value(status)" \
+      --quiet)"
+    if [[ "${st}" == "SUCCESS" ]]; then
+      echo "==> Cloud Build ${build_id}: SUCCESS"
+      return 0
+    fi
+    if [[ "${st}" == "FAILURE" || "${st}" == "INTERNAL_ERROR" || "${st}" == "TIMEOUT" || "${st}" == "CANCELLED" ]]; then
+      echo "ERROR: Cloud Build ${build_id} ended with status=${st}" >&2
+      return 1
+    fi
+    sleep 15
+  done
+  echo "ERROR: Cloud Build ${build_id} timed out waiting (last status=${st})" >&2
+  return 1
+}
+
+if ! submit_and_wait_cb --region="${REGION}" --default-buckets-behavior=regional-user-owned-bucket; then
+  echo "==> Regional Cloud Build failed; retrying via global Cloud Build pool" >&2
+  submit_and_wait_cb
 fi
 
 IMAGE_DIGEST="$(gcloud artifacts docker images describe "${IMAGE_TAG}" \
@@ -324,7 +356,7 @@ gcloud run deploy "${SERVICE_NAME}" \
   --set-env-vars="GRA_STATE_BUCKET=${STATE_BUCKET},DREAMLAND_GCS_BUCKET=${STATE_BUCKET}" \
   --set-secrets="GRA_MCP_MASTER_KEY=GRA_MCP_MASTER_KEY:latest,GRA_MCP_OWNER_PASSCODE=GRA_MCP_OWNER_PASSCODE:latest" \
   "${ALLOW_UNAUTHENTICATED_FLAG}" \
-  --labels="managed-by=project-dreamland,version=v19-0-0,work-package=wp4" \
+  --labels="managed-by=project-dreamland,version=v19-2-0,work-package=wp4" \
   --quiet
 
 SERVICE_URL="$(gcloud run services describe "${SERVICE_NAME}" \

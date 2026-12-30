@@ -76,8 +76,10 @@ fi
 
 # Non-blocking USB VID 0x3318 scan via sysfs + lsusb
 SYSFS_HITS=0
+AUX_SYSFS_HITS=0
 LSUSB_AVAILABLE="false"
 LSUSB_HIT="false"
+AUX_LSUSB_HIT="false"
 DETECTED_SPEED_MBPS="0"
 LANE_CLASS="UNPLUGGED_STANDBY"
 ADUM4160_BYPASS_OK="true"
@@ -92,6 +94,8 @@ if [[ -d /sys/bus/usb/devices ]]; then
           spd="$(tr -d '[:space:]' < "${dev_dir}/speed" 2>/dev/null || echo "0")"
           DETECTED_SPEED_MBPS="${spd:-0}"
         fi
+      elif [[ "${vid}" == "04e8" ]]; then
+        AUX_SYSFS_HITS=$((AUX_SYSFS_HITS + 1))
       fi
     fi
   done
@@ -102,6 +106,11 @@ if command -v lsusb >/dev/null 2>&1; then
   if lsusb -d 3318: >/dev/null 2>&1; then
     if lsusb -d 3318: 2>/dev/null | grep -q "3318:"; then
       LSUSB_HIT="true"
+    fi
+  fi
+  if lsusb -d 04e8: >/dev/null 2>&1; then
+    if lsusb -d 04e8: 2>/dev/null | grep -q "04e8:"; then
+      AUX_LSUSB_HIT="true"
     fi
   fi
 fi
@@ -126,6 +135,11 @@ if [[ "${SYSFS_HITS}" -gt 0 || "${LSUSB_HIT}" == "true" ]]; then
   esac
 fi
 
+AUX_ATTACHED="false"
+if [[ "${AUX_SYSFS_HITS}" -gt 0 || "${AUX_LSUSB_HIT}" == "true" ]]; then
+  AUX_ATTACHED="true"
+fi
+
 PY_BIN="${REPO_ROOT}/.venv/bin/python"
 if [[ ! -x "${PY_BIN}" ]]; then
   PY_BIN="python3"
@@ -143,21 +157,22 @@ if [[ "${MODE}" == "start-daemon" ]]; then
 fi
 
 if [[ "${JSON_OUT}" == "1" ]]; then
-  printf '{"ok":%s,"mode":"check","schema":"dreamland.lane_b_usb_onboard.v184","udev_template_ok":%s,"udev_installed":%s,"lsusb_available":%s,"lsusb_vid_3318_detected":%s,"sysfs_vid_3318_hits":%d,"physical_xreal_usb_attached":%s,"detected_speed_mbps":"%s","lane_class":"%s","adum4160_hazard03_bypass_ok":%s,"supported_cable_lanes":["480Mbps_USB2_Anker_DataCharge_ADB_MTP_IMU","5Gbps_USB31_Gen1_Braided_DP_Alt_Mode"],"actual_spend_executed_usd":0.0,"inbound_ports_opened":0}\n' \
+  printf '{"ok":%s,"mode":"check","schema":"dreamland.lane_b_usb_onboard.v192","udev_template_ok":%s,"udev_installed":%s,"lsusb_available":%s,"lsusb_vid_3318_detected":%s,"sysfs_vid_3318_hits":%d,"physical_xreal_usb_attached":%s,"physical_aux_android_attached":%s,"xreal_eye_honest_exclusion_verified":true,"xreal_eye_status":"EXCLUDED_NO_STANDALONE_USB","detected_speed_mbps":"%s","lane_class":"%s","adum4160_hazard03_bypass_ok":%s,"supported_cable_lanes":["480Mbps_USB2_Anker_DataCharge_ADB_MTP_IMU","5Gbps_USB31_Gen1_Braided_DP_Alt_Mode"],"actual_spend_executed_usd":0.0,"inbound_ports_opened":0}\n' \
     "${UDEV_OK}" "${UDEV_OK}" "${UDEV_INSTALLED}" "${LSUSB_AVAILABLE}" "${LSUSB_HIT}" \
-    "${SYSFS_HITS}" "${ATTACHED}" "${DETECTED_SPEED_MBPS}" "${LANE_CLASS}" "${ADUM4160_BYPASS_OK}"
+    "${SYSFS_HITS}" "${ATTACHED}" "${AUX_ATTACHED}" "${DETECTED_SPEED_MBPS}" "${LANE_CLASS}" "${ADUM4160_BYPASS_OK}"
   exit 0
 fi
 
 echo "================================================================================"
-echo " Project Dreamland v18.4.0 — Lane-B Laptop USB-C Onboarding Check (\$0.00 Spend)"
+echo " Project Dreamland v19.2.0 — Lane-B Laptop USB-C Onboarding Check (\$0.00 Spend)"
 echo "================================================================================"
 echo "[UDEV] Template 51-xreal-dreamland.rules ok=${UDEV_OK} installed=${UDEV_INSTALLED}"
 if [[ "${UDEV_INSTALLED}" == "false" ]]; then
   echo "       Install (operator step): sudo cp \"${UDEV_SRC}\" \"${UDEV_DST}\" && sudo udevadm control --reload-rules && sudo udevadm trigger"
 fi
 echo "[USB]  lsusb_available=${LSUSB_AVAILABLE} lsusb_vid_3318_detected=${LSUSB_HIT} sysfs_hits=${SYSFS_HITS}"
-echo "[USB]  physical_xreal_usb_attached=${ATTACHED} speed_mbps=${DETECTED_SPEED_MBPS} lane=${LANE_CLASS}"
+echo "[USB]  physical_xreal_usb_attached=${ATTACHED} physical_aux_android_attached=${AUX_ATTACHED} speed_mbps=${DETECTED_SPEED_MBPS} lane=${LANE_CLASS}"
+echo "[EYE]  XREAL Eye X7011: EXCLUDED_NO_STANDALONE_USB (SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192)"
 echo "[SAFE] ADuM4160 (HAZARD-03 12 Mbps Full-Speed clamp) bypass_ok=${ADUM4160_BYPASS_OK}"
 echo "[LANE] Cable A: 480 Mbps Anker USB 2.0 data/charge -> ADB / MTP / IMU sync"
 echo "[LANE] Cable B: 5 Gbps USB 3.1 Gen 1 braided DP-Alt-Mode -> stereo / X1S high-BW"

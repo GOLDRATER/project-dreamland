@@ -29,8 +29,8 @@ from typing import Any, Callable, Mapping
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
 PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V191_WAVE2_AND_L4.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V191_WAVE2_AND_L4.md"),
-    ("NOTEBOOK_V9_TO_V191_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V191_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V192_WAVE2_AND_L4.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V192_WAVE2_AND_L4.md"),
+    ("NOTEBOOK_V9_TO_V192_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V192_OMNIBUS.md"),
 )
 
 
@@ -94,7 +94,7 @@ def _default_version(repo_root: Path) -> str:
 
         return str(VERSION)
     except Exception:
-        return "19.1.0"
+        return "19.2.0"
 
 
 def build_cockpit_feed_markdown(
@@ -107,6 +107,7 @@ def build_cockpit_feed_markdown(
     l4_receipt: Mapping[str, Any] | None = None,
     l4_budget_summary: Mapping[str, Any] | None = None,
     l4_pin01_receipt: Mapping[str, Any] | None = None,
+    yearend_soak_receipt: Mapping[str, Any] | None = None,
     pty_ring_override: Mapping[str, Any] | None = None,
     version: str | None = None,
 ) -> str:
@@ -148,6 +149,7 @@ def build_cockpit_feed_markdown(
     simd = snap.get("simd_pytest_telemetry") or {}
     latest_tel: Mapping[str, Any] = {}
     for t_key in (
+        "track4_v192_telemetry",
         "l4_pin01_cegis_v191_telemetry",
         "tier2_l4_v190_telemetry",
         "marathon_v185_telemetry",
@@ -217,6 +219,16 @@ def build_cockpit_feed_markdown(
     if not pin01_doc and isinstance(snap.get("latest_l4_pin01_statutory_receipt"), Mapping):
         pin01_doc = dict(snap["latest_l4_pin01_statutory_receipt"])
 
+    ye_doc: Mapping[str, Any] = {}
+    if isinstance(yearend_soak_receipt, Mapping) and yearend_soak_receipt:
+        ye_doc = dict(yearend_soak_receipt)
+    else:
+        default_ye = Path("/tmp/dreamland_latest_year_end_l4_soak_receipt.json")
+        if default_ye.is_file():
+            ye_doc = _load_json_if_file(default_ye)
+    if not ye_doc and isinstance(snap.get("latest_year_end_l4_soak_receipt"), Mapping):
+        ye_doc = dict(snap["latest_year_end_l4_soak_receipt"])
+
     b_doc: Mapping[str, Any] = dict(l4_budget_summary) if isinstance(l4_budget_summary, Mapping) and l4_budget_summary else {}
     if not b_doc and isinstance(snap.get("tier2_l4_v190_telemetry"), Mapping):
         b_doc = dict(snap["tier2_l4_v190_telemetry"])
@@ -248,6 +260,17 @@ def build_cockpit_feed_markdown(
     p01_verdict = str(pin01_doc.get("pin01_verdict") or "GUARDBAND_INDETERMINATE_RESCAN")
     p01_z3 = int(pin01_doc.get("statutory_z3_traps_caught") or 9)
 
+    ye_run = str(ye_doc.get("run_id") or "standby")
+    ye_shards = int(ye_doc.get("shards_reconciled") or 0)
+    ye_tasks = int(ye_doc.get("task_count") or 2)
+    ye_worlds = int(ye_doc.get("total_mjx_worlds") or 0)
+    ye_dpp = int(ye_doc.get("total_dpp_branches") or 0)
+    ye_fuzz = int(ye_doc.get("total_fuzz_inputs_tested") or 0)
+    ye_crash = int(ye_doc.get("total_fuzz_crashes") or 0)
+    ye_settled = float(ye_doc.get("soak_settled_usd") or 0.0)
+    ye_xla = bool(ye_doc.get("xla_gcs_cache_sync_verified", False))
+    ye_l4_all = bool(ye_doc.get("all_shards_nvidia_l4_attested", False))
+
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
         "",
@@ -261,6 +284,13 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
         f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Heterogeneous Trio Dock & 2-Shard Year-End L4 Discovery Soak (`v19.2.0`)",
+        f"- Soak Run ID: `{ye_run}` | Shards: `{ye_shards}/{ye_tasks}` | All-L4 Attested: `{ye_l4_all}`",
+        f"- MJX Worlds: `{ye_worlds}` | Fermionic k-DPP Branches: `{ye_dpp}` | Fuzz Inputs: `{ye_fuzz}` (`{ye_crash}` crashes)",
+        f"- XLA GCS Cache Sync: `{ye_xla}` | Settled Run Spend: `${ye_settled:.5f}` | Escrow Reserved: `${l4_escrow:.5f}`",
+        "- Trio: Aura (`64.0 mm`), Beam Pro (`50.0 mm`), Z Fold 6 Aux Witness (`SM-F956*`), XREAL Eye `X7011` (`EXCLUDED_NO_STANDALONE_USB`).",
+        "- `CONJ-AUTO-125`: cyclic 3-clock dispersion certified (`0` `sorry`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
         "",
         "## Latest Cloud L4 Real-Clip PIN-01 & Statutory ADA/IBC CEGIS (`v19.1.0`)",
         f"- Batch ID: `{p01_batch}` | Clips Ingested: `{p01_clips}` | Valid Stereo Pairs: `{p01_pairs}`",
@@ -508,6 +538,7 @@ def sync_cockpit_drive_feed(
     eff_l4: dict[str, Any] | None = None
     eff_budget: dict[str, Any] | None = None
     eff_pin01: dict[str, Any] | None = None
+    eff_ye: dict[str, Any] | None = None
     eff_ring_override: dict[str, Any] | None = None
     if from_gcs and os.environ.get("DREAMLAND_OFFLINE_CI") != "1":
         src_dir = root / "src"
@@ -532,6 +563,9 @@ def sync_cockpit_drive_feed(
             g_p01, _ = bus.read_latest_l4_pin01_statutory_receipt(local_fallback_path=None)
             if isinstance(g_p01, dict):
                 eff_pin01 = g_p01
+            g_ye, _ = bus.read_latest_year_end_l4_soak_receipt(local_fallback_path=None)
+            if isinstance(g_ye, dict):
+                eff_ye = g_ye
             g_ring, _ = bus.read_pty_tail_ring()
             if isinstance(g_ring, dict):
                 eff_ring_override = g_ring
@@ -546,6 +580,7 @@ def sync_cockpit_drive_feed(
         l4_receipt=eff_l4,
         l4_budget_summary=eff_budget,
         l4_pin01_receipt=eff_pin01,
+        yearend_soak_receipt=eff_ye,
         pty_ring_override=eff_ring_override,
     )
     if os.environ.get("DREAMLAND_DISABLE_DRIVE_SYNC") == "1" and not token_override:
@@ -613,7 +648,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ring-path", type=str, default=None)
     parser.add_argument("--marathon-receipt-path", type=str, default=None)
     parser.add_argument("--from-gcs", action="store_true", help="Pull latest receipts and PTY ring from GCS")
-    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v19.1.0 delta & omnibus Markdown docs by title")
+    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v19.2.0 delta & omnibus Markdown docs by title")
     parser.add_argument("--apply", action="store_true", help="Perform live Drive update (dry-run otherwise)")
     parser.add_argument("--json", action="store_true", help="Print strict JSON receipt")
     args = parser.parse_args(argv)

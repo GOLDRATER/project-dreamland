@@ -771,6 +771,45 @@ class Lean4ConstructiveKernel:
             "sorry_axioms_admitted": audit["sorry_axioms_admitted"],
         }
 
+    def prove_three_clock_cyclic_dispersion_conj125(self) -> dict[str, Any]:
+        """Constructively prove CONJ-AUTO-125 (3-oscillator cyclic pairwise skew dispersion)."""
+        ta, tb, tz = PolyQ.var("ta"), PolyQ.var("tb"), PolyQ.var("tz")
+        lhs = (ta - tb) ** 2 + (tb - tz) ** 2 + (tz - ta) ** 2
+        rhs = PolyQ.const(3) * (ta**2 + tb**2 + tz**2) - (ta + tb + tz) ** 2
+        diff = lhs - rhs
+        zero_ok = diff.is_zero()
+        lean_src = (
+            "theorem conj_auto_125_three_clock_cyclic_dispersion (ta tb tz : Int) :\n"
+            "    (ta - tb) ^ 2 + (tb - tz) ^ 2 + (tz - ta) ^ 2 =\n"
+            "      3 * (ta ^ 2 + tb ^ 2 + tz ^ 2) - (ta + tb + tz) ^ 2 := by\n"
+            "  calc\n"
+            "    (ta - tb) ^ 2 + (tb - tz) ^ 2 + (tz - ta) ^ 2\n"
+            "        = 2 * (ta ^ 2 + tb ^ 2 + tz ^ 2) - 2 * (ta * tb + tb * tz + tz * ta) := by ring\n"
+            "    _ = 3 * (ta ^ 2 + tb ^ 2 + tz ^ 2) - (ta + tb + tz) ^ 2 := by ring\n"
+        )
+        audit = self.auditor.audit_lean_source(lean_src, taint_level=0, inductive_step_proved=zero_ok, require_arbitrary_dim=False)
+        calc_rep = self.verify_calc_block(
+            [
+                CalcStep("(ta - tb)^2 + (tb - tz)^2 + (tz - ta)^2", "2*(ta^2 + tb^2 + tz^2) - 2*(ta*tb + tb*tz + tz*ta)", "expand_pairwise_sq"),
+                CalcStep("2*(ta^2 + tb^2 + tz^2) - 2*(ta*tb + tb*tz + tz*ta)", "3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2", "factor_common_mode_sum_sq"),
+            ],
+            theorem_name="conj_auto_125_three_clock_cyclic_dispersion",
+            params=("ta", "tb", "tz"),
+            taint_level=0,
+        )
+        ok = bool(zero_ok and audit["ok"] and calc_rep["ok"])
+        return {
+            "ok": ok,
+            "theorem_id": "CONJ-AUTO-125",
+            "title": "Three-Oscillator Cyclic Pairwise Skew-Dispersion & Centroid Invariance Law",
+            "poly_residual_zero": zero_ok,
+            "zero_sorry_audit": audit,
+            "calc_report": calc_rep,
+            "lean4_source": lean_src,
+            "sorry_axioms_admitted": audit["sorry_axioms_admitted"],
+            "certificate_sha256": _sha256_text(lean_src + f"|poly_zero={zero_ok}"),
+        }
+
 
 # ==============================================================================
 # 4. Concept Registration, PIN-05 Theorem Promotion & Finite-d Mirage Refutations
