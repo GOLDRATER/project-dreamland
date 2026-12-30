@@ -1,9 +1,9 @@
-# Project Dreamland v19.2.0 Autonomy Scorecard (`WO-DRM-035-V192`)
+# Project Dreamland v19.3.0 Autonomy Scorecard (`WO-DRM-036-V193`)
 
-- **Merkle Head:** `0a7bcb9583db525b575c10de241eefbfc9e1a062bdecce53fa8dad5c39f32b6c` (`662` entries)
-- **Heterogeneous Trio Dock & 2-Shard Year-End L4 Soak (`PLAN-97`):** `theorems=124` (`CONJ-AUTO-125` certified, `CONJ-AUTO-116` reserved=`True`), `z3_traps=9/9`, `mutants=1.0`, `xla_cache=True`, `soak_2shard=True`, `pty_sealed=True`, `settled=0.03488 USD`, `escrow=0.000000`, `dual_ci_green=True`, `cloud_run_v192=True`
+- **Merkle Head:** `98727844b979d9ee0318ce22f5217d41b680f817c46aab62b16b9d0fcf0eb03e` (`666` entries)
+- **Tile 5.1 Exogenous Deep-Astronomy 2-Shard L4 Flight (`PLAN-98`):** `laws=5/5`, `decoys_shattered=5`, `theorems=126` (`CONJ-AUTO-126..127` certified, `0` `sorry`, `CONJ-AUTO-116` reserved=`True`), `z3_traps=9/9`, `mutants=1.0`, `yoshida4_32k=True`, `xla_cache=True`, `flight_2shard=True`, `pty_sealed=True`, `settled=0.03488 USD`, `escrow=0.000000`, `dual_ci_green=True`, `cloud_run_v193=True`
 
-<!-- DREAMLAND_V192_HEADER_END -->
+<!-- DREAMLAND_V193_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -322,6 +322,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

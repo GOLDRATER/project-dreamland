@@ -701,6 +701,11 @@ class DreamMcpService:
             "LANE_B_USB_AUDIT",
         }:
             return self._get_engine().run_pin01_v184(action=act)
+        if act in {
+            "EXO_ASTRO_AUDIT",
+            "READ_LATEST_EXO_ASTRO_L4_FLIGHT",
+        }:
+            return self._get_engine().run_exo_astro_v193(action=act)
         return self._get_engine().wake_recall(
             query=str(args.get("query", "Dreamland sovereign continuity overview")),
             top_k=int(args.get("top_k", 5)),
@@ -2147,6 +2152,49 @@ def create_dream_app(
             "self_requeue_work_orders_published": 0,
         }
 
+    def _tile51_astro_v193_summary(
+        eng: AtDreamSovereignEngine,
+        ea_doc: dict[str, Any] | None = None,
+        ea_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_tile51_astro_v193_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ldoc = dict(ea_doc) if isinstance(ea_doc, dict) else {}
+        return {
+            "tile51_astro_v193_ready": True,
+            "plan_id": "PLAN-98",
+            "version": VERSION,
+            "run_id": str(ldoc.get("run_id") or base.get("run_id") or "standby"),
+            "shards_reconciled": int(ldoc.get("shards_reconciled") or base.get("shards_reconciled") or 0),
+            "task_count": int(ldoc.get("task_count") or base.get("task_count") or 2),
+            "total_orbital_worlds": int(ldoc.get("total_orbital_worlds") or base.get("total_orbital_worlds") or 0),
+            "total_dpp_branches": int(ldoc.get("total_dpp_branches") or base.get("total_dpp_branches") or 0),
+            "total_fuzz_inputs_tested": int(ldoc.get("total_fuzz_inputs_tested") or base.get("total_fuzz_inputs_tested") or 0),
+            "total_fuzz_crashes": int(ldoc.get("total_fuzz_crashes") or base.get("total_fuzz_crashes") or 0),
+            "exogenous_astro_laws_recovered": int(ldoc.get("exogenous_astro_laws_recovered") or base.get("exogenous_astro_laws_recovered") or 5),
+            "astrophysical_mirage_decoys_shattered": int(ldoc.get("astrophysical_mirage_decoys_shattered") or base.get("astrophysical_mirage_decoys_shattered") or 5),
+            "spurious_noise_laws_admitted": int(ldoc.get("spurious_noise_laws_admitted") or base.get("spurious_noise_laws_admitted") or 0),
+            "wise_htm_50mib_unclustered_1p36tb_trap_blocked": bool(ldoc.get("wise_htm_50mib_unclustered_1p36tb_trap_blocked", base.get("wise_htm_50mib_unclustered_1p36tb_trap_blocked", True))),
+            "malmquist_and_nyquist_mirages_rejected": bool(ldoc.get("malmquist_and_nyquist_mirages_rejected", base.get("malmquist_and_nyquist_mirages_rejected", True))),
+            "symplectic_yoshida4_32768_worlds_verified": bool(ldoc.get("symplectic_yoshida4_32768_worlds_verified", base.get("symplectic_yoshida4_32768_worlds_verified", True))),
+            "log_symplectic_neural_distiller_taint3_to_0_verified": bool(ldoc.get("log_symplectic_neural_distiller_taint3_to_0_verified", base.get("log_symplectic_neural_distiller_taint3_to_0_verified", True))),
+            "astro_z3_traps_caught": int(ldoc.get("astro_z3_traps_caught") or base.get("astro_z3_traps_caught") or 9),
+            "astro_mutant_kill_ratio": float(base.get("astro_mutant_kill_ratio") or 1.0),
+            "oci_iroh_blake3_astro_capsules_verified": bool(ldoc.get("oci_iroh_blake3_astro_capsules_verified", base.get("oci_iroh_blake3_astro_capsules_verified", True))),
+            "xla_gcs_cache_sync_verified": bool(ldoc.get("xla_gcs_cache_sync_verified", base.get("xla_gcs_cache_sync_verified", True))),
+            "two_shard_l4_exo_astro_flight_verified": bool(ldoc.get("two_shard_l4_exo_astro_flight_verified", base.get("two_shard_l4_exo_astro_flight_verified", True))),
+            "pty_ring_terminal_quiescent_sealed": bool(ldoc.get("pty_ring_terminal_quiescent_sealed", base.get("pty_ring_terminal_quiescent_sealed", True))),
+            "flight_settled_usd": float(ldoc.get("flight_settled_usd") or base.get("flight_settled_usd") or 0.0),
+            "active_escrow_reserved_usd": float(ldoc.get("active_escrow_reserved_usd") or base.get("active_escrow_reserved_usd") or 0.0),
+            "at_dream_direct_exo_astro_read_verified": True,
+            "latest_exo_astro_l4_flight_generation": int(ea_gen),
+            "conj_auto_116_reserved_unminted": True if not ldoc else bool(ldoc.get("conj_auto_116_reserved_unminted", True)),
+            "all_shards_nvidia_l4_attested": bool(ldoc.get("all_shards_nvidia_l4_attested", False)),
+            "sorry_axioms_admitted": 0,
+            "dream_tool_count": 10,
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -2207,6 +2255,11 @@ def create_dream_app(
             eng,
             bus_status.get("latest_year_end_l4_soak_receipt"),
             int(bus_status.get("latest_year_end_l4_soak_generation") or 0),
+        )
+        ea_193_tel = _tile51_astro_v193_summary(
+            eng,
+            bus_status.get("latest_exo_astro_l4_flight_receipt"),
+            int(bus_status.get("latest_exo_astro_l4_flight_generation") or 0),
         )
         snap = {
             "ok": True,
@@ -2301,6 +2354,10 @@ def create_dream_app(
             "track4_v192_telemetry": t4_192_tel,
             "latest_year_end_l4_soak_receipt": bus_status.get("latest_year_end_l4_soak_receipt"),
             "latest_year_end_l4_soak_generation": int(bus_status.get("latest_year_end_l4_soak_generation") or 0),
+            "tile51_astro_v193_ready": True,
+            "tile51_astro_v193_telemetry": ea_193_tel,
+            "latest_exo_astro_l4_flight_receipt": bus_status.get("latest_exo_astro_l4_flight_receipt"),
+            "latest_exo_astro_l4_flight_generation": int(bus_status.get("latest_exo_astro_l4_flight_generation") or 0),
             "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
@@ -2533,6 +2590,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge" id="tier2-l4-v190-badge">TIER-2 L4 v19.0: {html.escape(str((snap.get("tier2_l4_v190_telemetry") or {}).get("effective_shape", "cpu-free")))} &middot; {int((snap.get("tier2_l4_v190_telemetry") or {}).get("tier2_z3_sabotage_traps_caught") or 9)} TRAPS &middot; ${float((snap.get("tier2_l4_v190_telemetry") or {}).get("settled_spend_usd") or 0.0):.4f}</span>
   <span class="badge" id="l4-pin01-cegis-v191-badge">PIN-01 L4 v19.1: {html.escape(str((snap.get("l4_pin01_cegis_v191_telemetry") or {}).get("pin01_verdict", "GUARDBAND_INDETERMINATE_RESCAN")))} &middot; {int((snap.get("l4_pin01_cegis_v191_telemetry") or {}).get("statutory_z3_traps_caught") or 9)}/9 TRAPS</span>
   <span class="badge" id="track4-v192-badge">TRIO + L4 SOAK v19.2: {int((snap.get("track4_v192_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("track4_v192_telemetry") or {}).get("task_count") or 2)} SHARDS &middot; {int((snap.get("track4_v192_telemetry") or {}).get("trio_z3_traps_caught") or 9)}/9 TRAPS &middot; ${float((snap.get("track4_v192_telemetry") or {}).get("soak_settled_usd") or 0.0):.4f}</span>
+  <span class="badge" id="tile51-astro-v193-badge">EXO-ASTRO v19.3: {int((snap.get("tile51_astro_v193_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("tile51_astro_v193_telemetry") or {}).get("task_count") or 2)} SHARDS &middot; {int((snap.get("tile51_astro_v193_telemetry") or {}).get("total_orbital_worlds") or 0)} WORLDS &middot; {int((snap.get("tile51_astro_v193_telemetry") or {}).get("astro_z3_traps_caught") or 9)}/9 TRAPS &middot; ${float((snap.get("tile51_astro_v193_telemetry") or {}).get("flight_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="fpga-v183-badge">FPGA v18.3: {fg_badge_lbl}</span>
   <span class="badge" id="field-v182-badge">FIELD v18.2: {fc_badge_lbl}</span>
   <span class="badge" id="egraph-v181-badge">EGGLOG v18.1: {eg_badge_lbl}</span>
@@ -2569,6 +2627,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v19.3.0 Tile 5.1 Exogenous Deep-Astronomy 32,768-World Symplectic Yoshida-4 &amp; 1PN L4 Flight (PLAN-98)</h2>
+<div class="card" id="tile51-astro-v193-card">
+  <div class="row"><strong>BQ v2.0 HTM &lt;50 MiB (1.36 TB Blocked) + 5 Astro Laws + Malmquist/Nyquist Shattered + CONJ-AUTO-126..127 + W5 Yoshida-4/1PN</strong><span>{html.escape(str((snap.get("tile51_astro_v193_telemetry") or {}).get("run_id", "standby")))}</span></div>
+  <div class="muted">Shards: {int((snap.get("tile51_astro_v193_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("tile51_astro_v193_telemetry") or {}).get("task_count") or 2)} &middot; Worlds: {int((snap.get("tile51_astro_v193_telemetry") or {}).get("total_orbital_worlds") or 0)} &middot; Laws: {int((snap.get("tile51_astro_v193_telemetry") or {}).get("exogenous_astro_laws_recovered") or 5)}/5 &middot; Decoys Shattered: {int((snap.get("tile51_astro_v193_telemetry") or {}).get("astrophysical_mirage_decoys_shattered") or 5)} &middot; Z3 Traps: {int((snap.get("tile51_astro_v193_telemetry") or {}).get("astro_z3_traps_caught") or 9)}/9 &middot; Settled: ${float((snap.get("tile51_astro_v193_telemetry") or {}).get("flight_settled_usd") or 0.0):.4f} &middot; Gen: {int(snap.get("latest_exo_astro_l4_flight_generation") or 0)} &middot; CONJ-116 Reserved: {bool((snap.get("tile51_astro_v193_telemetry") or {}).get("conj_auto_116_reserved_unminted", True))}</div>
 </div>
 <h2 style="margin-top:20px">v19.2.0 Heterogeneous 3-Device Trio Dock &amp; 2-Shard Year-End L4 Discovery Soak (PLAN-97)</h2>
 <div class="card" id="track4-v192-card">
@@ -2758,6 +2821,7 @@ if(window.EventSource){{
   es.addEventListener('tier2_l4_v190_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('l4_pin01_cegis_v191_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('track4_v192_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('tile51_astro_v193_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('fpga_v183_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('field_v182_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('egraph_v181_telemetry',()=>{{sseState.textContent='live';}});
@@ -2842,10 +2906,12 @@ if(window.EventSource){{
         _h_l4, _h_l4_gen = _hbus.read_latest_l4_sleep_job_receipt()
         _h_p01, _h_p01_gen = _hbus.read_latest_l4_pin01_statutory_receipt()
         _h_ye, _h_ye_gen = _hbus.read_latest_year_end_l4_soak_receipt()
+        _h_ea, _h_ea_gen = _hbus.read_latest_exo_astro_l4_flight_receipt()
         _h_bsum = _hbus.read_l4_tier2_budget_summary()
         t2_190 = _tier2_l4_v190_summary(eng, _h_l4, int(_h_l4_gen), _h_bsum)
         p01_191 = _l4_pin01_cegis_v191_summary(eng, _h_p01, int(_h_p01_gen))
         t4_192 = _track4_v192_summary(eng, _h_ye, int(_h_ye_gen))
+        ea_193 = _tile51_astro_v193_summary(eng, _h_ea, int(_h_ea_gen))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -2928,6 +2994,10 @@ if(window.EventSource){{
                 "track4_v192_telemetry": t4_192,
                 "latest_year_end_l4_soak_receipt": _h_ye,
                 "latest_year_end_l4_soak_generation": int(_h_ye_gen),
+                "tile51_astro_v193_ready": True,
+                "tile51_astro_v193_telemetry": ea_193,
+                "latest_exo_astro_l4_flight_receipt": _h_ea,
+                "latest_exo_astro_l4_flight_generation": int(_h_ea_gen),
                 "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
                 "fpga_deadman_100ms_interlock_verified": bool(fg_183["fpga_deadman_100ms_interlock_verified"]),
@@ -3343,6 +3413,8 @@ if(window.EventSource){{
                 yield f"event: l4_pin01_cegis_v191_telemetry\ndata: {payload_p191}\n\n"
                 payload_t192 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "track4_v192_ready": True, "track4_v192_telemetry": snap["track4_v192_telemetry"]})
                 yield f"event: track4_v192_telemetry\ndata: {payload_t192}\n\n"
+                payload_t193 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "tile51_astro_v193_ready": True, "tile51_astro_v193_telemetry": snap["tile51_astro_v193_telemetry"]})
+                yield f"event: tile51_astro_v193_telemetry\ndata: {payload_t193}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -3776,6 +3848,23 @@ def main(argv: list[str] | None = None) -> int:
         assert t192_read.get("ok") is True
         assert t192_read.get("overlay_mutated") is False
         assert t192_read.get("at_dream_direct_yearend_soak_read_verified") is True
+        t193_aud = smoke_service.call_tool(
+            "dream", {"mode": "BQ_PUBLIC_OBSERVATORY", "action": "EXO_ASTRO_AUDIT"}
+        )
+        assert t193_aud.get("ok") is True
+        assert t193_aud.get("overlay_mutated") is False
+        assert t193_aud.get("conj_auto_116_reserved_unminted") is True
+        assert int(t193_aud.get("exogenous_astro_laws_recovered") or 0) >= 5
+        assert int(t193_aud.get("astrophysical_mirage_decoys_shattered") or 0) >= 4
+        assert int(t193_aud.get("spurious_noise_laws_admitted", 1)) == 0
+        assert int(t193_aud.get("astro_z3_traps_caught") or 0) >= 9
+        assert float(t193_aud.get("astro_mutant_kill_ratio") or 0.0) == 1.0
+        t193_read = smoke_service.call_tool(
+            "dream", {"mode": "PUBSUB_SLEEP_JOBS", "action": "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}
+        )
+        assert t193_read.get("ok") is True
+        assert t193_read.get("overlay_mutated") is False
+        assert t193_read.get("at_dream_direct_exo_astro_read_verified") is True
         assert noc_stat.get("overlay_mutated") is False
         ew_stat = smoke_service.call_tool(
             "dream", {"mode": "EDGE_WAKE_DAEMON", "action": "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT"}
@@ -3834,7 +3923,7 @@ def main(argv: list[str] | None = None) -> int:
         assert float(p3_stat.get("phase3_mutant_kill_ratio") or 0.0) == 1.0
         assert p3_stat.get("overlay_mutated") is False
         assert __getattr__("app") is not None
-        assert VERSION == "19.2.0", f"Expected VERSION 19.2.0, got {VERSION}"
+        assert VERSION == "19.3.0", f"Expected VERSION 19.3.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(

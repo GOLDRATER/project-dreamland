@@ -2316,6 +2316,7 @@ class AtDreamSovereignEngine:
         v190_doc = svd_doc.get("tier2_l4_v190_telemetry") or capsule_doc.get("tier2_l4_v190_telemetry")
         v191_doc = svd_doc.get("l4_pin01_cegis_v191_telemetry") or capsule_doc.get("l4_pin01_cegis_v191_telemetry")
         v192_doc = svd_doc.get("track4_v192_telemetry") or capsule_doc.get("track4_v192_telemetry")
+        v193_doc = svd_doc.get("tile51_astro_v193_telemetry") or capsule_doc.get("tile51_astro_v193_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2338,6 +2339,7 @@ class AtDreamSovereignEngine:
         v185_thm_n = int(v185_doc.get("total_theorems_indexed") or 0) if isinstance(v185_doc, dict) else 0
         v190_thm_n = int(v190_doc.get("total_theorems_indexed") or 0) if isinstance(v190_doc, dict) else 0
         v192_thm_n = int(v192_doc.get("total_theorems_indexed") or 0) if isinstance(v192_doc, dict) else 0
+        v193_thm_n = int(v193_doc.get("total_theorems_indexed") or 0) if isinstance(v193_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2362,6 +2364,7 @@ class AtDreamSovereignEngine:
             v185_thm_n,
             v190_thm_n,
             v192_thm_n,
+            v193_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2418,6 +2421,8 @@ class AtDreamSovereignEngine:
             self._last_l4_pin01_cegis_v191_telemetry = dict(v191_doc)
         if isinstance(v192_doc, dict):
             self._last_track4_v192_telemetry = dict(v192_doc)
+        if isinstance(v193_doc, dict):
+            self._last_tile51_astro_v193_telemetry = dict(v193_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3516,6 +3521,8 @@ class AtDreamSovereignEngine:
             "STATUTORY_CEGIS_AUDIT",
             "HETEROGENEOUS_TRIO_AUDIT",
             "READ_LATEST_YEAR_END_L4_SOAK",
+            "EXO_ASTRO_AUDIT",
+            "READ_LATEST_EXO_ASTRO_L4_FLIGHT",
         }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
@@ -4723,6 +4730,54 @@ class AtDreamSovereignEngine:
         return out_fg
 
 
+    def run_exo_astro_v193(
+        self,
+        *,
+        action: str = "EXO_ASTRO_AUDIT",
+        repo_root: Optional[str] = None,
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v19.3.0 Tile 5.1 Exogenous Deep-Astronomy audit or direct L4 flight receipt read."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.l4_gpu_runner import read_latest_exo_astro_l4_flight_receipt
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "EXO_ASTRO_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "READ_LATEST_EXO_ASTRO_L4_FLIGHT":
+            res_ea = read_latest_exo_astro_l4_flight_receipt(store=self.store, repo_root=root)
+            res_ea["mode"] = "BQ_PUBLIC_OBSERVATORY"
+            res_ea["plan_id"] = "PLAN-98"
+            res_ea["dream_tool_count"] = 10
+            res_ea["overlay_mutated"] = False
+            self._last_tile51_astro_v193_telemetry = {
+                **dict(getattr(self, "_last_tile51_astro_v193_telemetry", None) or {}),
+                "latest_exo_astro_l4_flight_generation": int(res_ea.get("receipt_generation") or 0),
+                "at_dream_direct_exo_astro_read_verified": True,
+            }
+            assert_no_nan_or_inf(res_ea)
+            scrub_payload(res_ea)
+            return res_ea
+        from dreamland.exo_astronomy_l4_collider import run_exo_astronomy_v193_audit
+
+        aud_ea = run_exo_astronomy_v193_audit(root, write_docs=bool(write_docs))
+        live_ea = read_latest_exo_astro_l4_flight_receipt(store=self.store, repo_root=root)
+        aud_ea["mode"] = "BQ_PUBLIC_OBSERVATORY"
+        aud_ea["action"] = act
+        aud_ea["dream_tool_count"] = 10
+        aud_ea["overlay_mutated"] = False
+        aud_ea["at_dream_direct_exo_astro_read_verified"] = True
+        aud_ea["latest_exo_astro_l4_flight_receipt"] = live_ea.get("latest_exo_astro_l4_flight_receipt")
+        aud_ea["latest_exo_astro_l4_flight_generation"] = int(live_ea.get("receipt_generation") or 0)
+        self._last_tile51_astro_v193_telemetry = {
+            k: v for k, v in aud_ea.items() if k not in {"latest_exo_astro_l4_flight_receipt", "harvester", "capsules"}
+        }
+        assert_no_nan_or_inf(aud_ea)
+        scrub_payload(aud_ea)
+        return aud_ea
+
     def run_pin01_v184(
         self,
         *,
@@ -4732,7 +4787,7 @@ class AtDreamSovereignEngine:
         write_docs: bool = False,
         **_: Any,
     ) -> Dict[str, Any]:
-        """Run zero-refresh v18.4.0 PIN-01 assay or v19.1.0 Cloud L4 PIN-01 / Statutory CEGIS routes."""
+        """Run zero-refresh v18.4.0 PIN-01 assay or v19.1.0–v19.3.0 routes."""
         from dream_mcp.json_strict import assert_no_nan_or_inf
         from dream_mcp.scrubber import scrub_payload
         from dreamland.xreal_aura_dock import XRealAuraDock
@@ -4741,6 +4796,8 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PIN01_ASSAY_AUDIT").strip().upper()
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act in {"EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
+            return self.run_exo_astro_v193(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK"}:
             if act == "READ_LATEST_YEAR_END_L4_SOAK":
                 from dreamland.l4_gpu_runner import read_latest_year_end_l4_soak_receipt
@@ -5164,7 +5221,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         raw_act = str(action or "PMEL_GUM_AUDIT").strip().upper().replace("-", "_")
-        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK"):
+        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"):
             res_pm = self.run_pin01_v184(action=raw_act, write_docs=bool(write_docs))
             res_pm["mode"] = "PMEL_METROLOGY"
             return res_pm
@@ -5628,7 +5685,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PUBSUB_L4_JOB_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "PUBSUB_SLEEP_JOBS"
             return res_p01
@@ -5735,6 +5792,8 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "BQ_PUBLIC_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act in {"EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
+            return self.run_exo_astro_v193(action=act, repo_root=str(root), write_docs=bool(write_docs))
         cache_key = f"{act}:{preset_id}:{bool(write_docs)}" if sql is None else ""
         cached = _BQ_WEBGPU_V171_CACHE.get(cache_key) if cache_key else None
         if cached is None or write_docs:
@@ -5902,7 +5961,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "NOCTURNAL_ODYSSEY"
             return res_p01
@@ -6076,7 +6135,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act_pre = str(action or "").strip().upper()
-        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK"}:
+        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
             return self.run_pin01_v184(action=act_pre, repo_root=repo_root)
         eff_root = repo_root if repo_root is not None else (str(self.repo_root) if getattr(self, "repo_root", None) else None)
         res = XRealAuraDock().dispatch(
@@ -6281,7 +6340,7 @@ class AtDreamSovereignEngine:
             columns = public_preset_meta["columns"]
             safe_ds_id = str(public_preset_meta["slug"])
             discovery_mode = "PARETO_NOISY"
-        elif columns is None and rows is None and raw_ds_low.startswith("bq_public:"):
+        elif columns is None and rows is None and (raw_ds_low.startswith("bq_public:") or raw_ds_low.startswith("exo_astro:")):
             from dreamland.bq_public_observatory import load_bq_public_snapshot_anonymized
 
             bq_preset_meta = load_bq_public_snapshot_anonymized(raw_ds_str)

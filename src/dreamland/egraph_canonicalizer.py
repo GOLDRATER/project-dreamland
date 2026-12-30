@@ -135,6 +135,8 @@ class ProofProducingEGraph:
             pen = 1 if (sort == "DIFF_WEAK_OP" and "<D" in t) else 0
             if sort == "RATIONAL_ALG" and "(ta - tb)^2" in t:
                 pen = 1
+            if sort == "TRIG_WAVE" and "2 - 2*sin(d1)*sin(d2)" in t:
+                pen = 1
             return (pen, len(t), t)
 
         keep, drop = (ra, rb) if _rank(ra) <= _rank(rb) else (rb, ra)
@@ -237,6 +239,16 @@ class ProofProducingEGraph:
                 "(ta-tb)*(ta-tb)+(tb-tz)*(tb-tz)+(tz-ta)*(tz-ta)",
             }:
                 return "3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2", "cyclic_skew_dispersion_lagrange"
+            if re.sub(r"\s+", "", t) in {
+                "||Delta*R_cayley(w)*(u-v)||^2",
+                "((1-||w||^2)*d+2*(wxd)+2*(w.d)*w)^2",
+            }:
+                return "Delta^2*||u - v||^2", "cayley_so3_chord_invariance"
+            if re.sub(r"\s+", "", t) in {
+                "(r*(vxL)-mu*r).L",
+                "A_tilde.L",
+            }:
+                return "0", "lrl_angular_momentum_orthogonality"
 
         elif sort == "TRIG_WAVE":
             norms = [
@@ -248,6 +260,11 @@ class ProofProducingEGraph:
                 ("cos(x)^2 - sin(x)^2", "cos(2*x)", "double_angle_cos"),
                 ("sin(-x)", "-sin(x)", "sin_odd"),
                 ("cos(-x)", "cos(x)", "cos_even"),
+                (
+                    "2 - 2*sin(d1)*sin(d2) - 2*cos(d1)*cos(d2)*cos(dra)",
+                    "2*(1 - (sin(d1)*sin(d2) + cos(d1)*cos(d2)*cos(dra)))",
+                    "celestial_s2_chord_factor",
+                ),
             ]
             compact = re.sub(r"\s+", "", t)
             for pat_s, repl, rule in norms:
@@ -270,6 +287,8 @@ class ProofProducingEGraph:
                 return "0", "lie_antisymmetry"
             if compact == "[A,[B,C]]+[B,[C,A]]+[C,[A,B]]":
                 return "0", "lie_jacobi_identity"
+            if compact in {"(r*(vxL)-mu*r).L", "A_tilde.L"}:
+                return "0", "lrl_so3_orthogonality"
 
         return t, None
 

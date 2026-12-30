@@ -60,7 +60,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v171_version_and_frozen_physics_invariants() -> None:
-    assert VERSION == "19.2.0"
+    assert VERSION == "19.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     cap_path = REPO_ROOT / "docs" / "dreamland" / "sidecars" / "latest_capsule.json"
@@ -379,7 +379,7 @@ def test_http_observatory_health_console_and_sse_endpoints() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "19.2.0"
+    assert hd["version"] == "19.3.0"
     assert hd["tool_count"] == 10
     assert hd["bq_webgpu_v171_ready"] is True
     assert hd["bq_dry_run_50mib_guard_verified"] is True

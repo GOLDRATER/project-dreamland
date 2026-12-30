@@ -969,6 +969,19 @@ def run_deep_latent_distillation_audit(
     return out
 
 
+def get_astro_log_symplectic_distiller() -> type[Any]:
+    """Lazily return AstroLogSymplecticDistiller for Tile 5.1 Taint 3->0 log-SVD distillation."""
+    from dreamland.exo_astronomy_l4_collider import AstroLogSymplecticDistiller
+
+    return AstroLogSymplecticDistiller
+
+
+def __getattr__(name: str) -> Any:
+    if name == "AstroLogSymplecticDistiller":
+        return get_astro_log_symplectic_distiller()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 __all__ = [
     "DEFAULT_OMEGA0_SQ",
     "DEFAULT_SHEAR_CS",
@@ -977,6 +990,7 @@ __all__ = [
     "SymbolicLatentDistiller",
     "generate_nonconservative_decoy_stream",
     "generate_warped_hamiltonian_stream",
+    "get_astro_log_symplectic_distiller",
     "run_deep_latent_distillation_audit",
     "verify_jax_numpy_grad_parity",
 ]

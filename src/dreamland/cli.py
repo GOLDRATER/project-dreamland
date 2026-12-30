@@ -41,6 +41,7 @@ _V2_SUBCOMMANDS = frozenset(
         "pin01-l4",
         "trio-dock",
         "l4-year-end-soak",
+        "exo-astro-flight",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2063,7 +2064,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight"],
         default="audit",
         help="Sleep job action to execute",
     )
@@ -2158,6 +2159,30 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_ye.add_argument("--repo-root", type=str, default=None)
     p_ye.add_argument("--out", type=str, default=None)
     p_ye.add_argument("--json", action="store_true")
+
+    p_ea = subs.add_parser(
+        "exo-astro-flight",
+        help="Tile 5.1 Exogenous Deep-Astronomy 32,768-world Yoshida-4 / 1PN 2-Shard L4 Flight v19.3 CLI",
+    )
+    p_ea.add_argument(
+        "--action",
+        choices=["audit", "flight", "read-latest", "harvester", "z3-traps", "mutant-kill"],
+        default="audit",
+    )
+    p_ea.add_argument("--shape", choices=["cpu-free", "l4-4c16g", "l4-8c32g"], default="cpu-free")
+    p_ea.add_argument("--scale", choices=["smoke", "production"], default="smoke")
+    p_ea.add_argument("--task-index", type=int, default=None)
+    p_ea.add_argument("--task-count", type=int, default=2)
+    p_ea.add_argument("--timeout-s", type=float, default=900.0)
+    p_ea.add_argument("--simulate-all-shards", action="store_true")
+    p_ea.add_argument("--human-fiduciary-signoff", action="store_true")
+    p_ea.add_argument("--persist-gcs", action="store_true")
+    p_ea.add_argument("--use-jax-mjx", action="store_true")
+    p_ea.add_argument("--write-docs", action="store_true")
+    p_ea.add_argument("--run-id", type=str, default=None)
+    p_ea.add_argument("--repo-root", type=str, default=None)
+    p_ea.add_argument("--out", type=str, default=None)
+    p_ea.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -4173,7 +4198,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "tier2-audit"
             res_sj["profile"] = profile
-        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak"}:
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight"}:
             import shutil
 
             def _resolve_tier2_store(persist_gcs: bool) -> Any:
@@ -4212,6 +4237,37 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
                 res_sj = read_latest_year_end_l4_soak_receipt(store=eff_store, repo_root=root)
                 res_sj["action"] = "read-latest-year-end-soak"
+            elif sj_act == "read-latest-exo-astro-flight":
+                from dreamland.l4_gpu_runner import read_latest_exo_astro_l4_flight_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_exo_astro_l4_flight_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-exo-astro-flight"
+            elif sj_act == "run-exo-astro-flight":
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_exo_astro_sharded_l4_flight(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count) if args.task_count else None,
+                    simulate_all_shards_locally=not bool(args.persist_gcs),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    use_jax_mjx=bool(args.use_jax_mjx),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                )
+                res_sj["action"] = "run-exo-astro-flight"
             elif sj_act == "run-year-end-soak":
                 from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
                 from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
@@ -4367,6 +4423,79 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print(f"DREAMLAND L4-YEAR-END-SOAK v19.2 | action={ye_act} | ok={res_ye.get('ok')}")
         return 0 if res_ye.get("ok") else 1
+
+    if args.command == "exo-astro-flight":
+        import os
+        import shutil
+
+        from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+        from dreamland.exo_astronomy_l4_collider import (
+            ExoAstronomyCatalogHarvester,
+            Z3ExoAstronomySaboteurGate,
+            run_exo_astronomy_mutant_kill_audit,
+            run_exo_astronomy_v193_audit,
+        )
+        from dreamland.l4_gpu_runner import L4ServerlessSleepRunner, read_latest_exo_astro_l4_flight_receipt
+        from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+        root_ea = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        ea_act = str(args.action or "audit").strip().lower()
+
+        def _resolve_ea_store(persist_gcs: bool) -> Any:
+            if not persist_gcs:
+                return DreamScopedStore(InMemoryGcsStore())
+            bucket = os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip() or "goldrater-aurora-artifacts"
+            if shutil.which("gcloud") and (
+                os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+            ):
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket))
+            return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+        if ea_act == "read-latest":
+            eff_store = _resolve_ea_store(True) if args.persist_gcs else None
+            res_ea = read_latest_exo_astro_l4_flight_receipt(store=eff_store, repo_root=root_ea)
+        elif ea_act == "harvester":
+            res_ea = ExoAstronomyCatalogHarvester(repo_root=root_ea).run_ten_dataset_discovery_sweep()
+        elif ea_act == "z3-traps":
+            res_ea = Z3ExoAstronomySaboteurGate().run_sabotage_trap_suite()
+        elif ea_act == "mutant-kill":
+            res_ea = run_exo_astronomy_mutant_kill_audit()
+        elif ea_act == "flight":
+            allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+            eff_store = _resolve_ea_store(bool(args.persist_gcs))
+            runner = L4ServerlessSleepRunner(repo_root=root_ea, store=eff_store, governor=Tier2L4BudgetGovernor(store=eff_store))
+            res_ea = runner.run_exo_astro_sharded_l4_flight(
+                run_id=args.run_id,
+                shape=str(args.shape or "cpu-free"),
+                scale=str(args.scale or "smoke"),
+                timeout_s=float(args.timeout_s),
+                task_index=args.task_index,
+                task_count=int(args.task_count),
+                simulate_all_shards_locally=bool(args.simulate_all_shards or not args.persist_gcs),
+                human_fiduciary_signoff=bool(
+                    args.human_fiduciary_signoff
+                    or allow_l4
+                    or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                ),
+                use_jax_mjx=bool(args.use_jax_mjx),
+                persist_gcs=bool(args.persist_gcs),
+                is_self_check=not bool(args.persist_gcs),
+            )
+        else:
+            res_ea = run_exo_astronomy_v193_audit(root_ea, write_docs=bool(args.write_docs))
+        res_ea["action"] = ea_act
+        rendered_ea = json.dumps(res_ea, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_ea, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_ea)
+        else:
+            print(f"DREAMLAND EXO-ASTRO-FLIGHT v19.3 | action={ea_act} | ok={res_ea.get('ok')}")
+        return 0 if res_ea.get("ok") else 1
 
     if args.command == "pin01-l4":
         import os

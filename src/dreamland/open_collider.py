@@ -1130,7 +1130,8 @@ class CompositionalMCTSDiscoverer:
             raise ValueError(f"Unsupported discovery_mode: {discovery_mode!r}")
 
         bq_preset_meta: dict[str, Any] | None = None
-        if columns is None and rows is None and str(dataset_id or "").strip().lower().startswith("bq_public:"):
+        ds_low = str(dataset_id or "").strip().lower()
+        if columns is None and rows is None and (ds_low.startswith("bq_public:") or ds_low.startswith("exo_astro:")):
             from dreamland.bq_public_observatory import load_bq_public_snapshot_anonymized
 
             bq_preset_meta = load_bq_public_snapshot_anonymized(str(dataset_id))

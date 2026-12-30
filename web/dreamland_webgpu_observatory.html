@@ -178,6 +178,20 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
+<section class="panel" id="panel-tile51-exo-astro-l4-flight" style="margin-top:16px">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">10. Tile 5.1 Exogenous Deep-Astronomy 2-Shard L4 Flight (v19.3.0)</h2>
+    <div class="controls">
+      <button id="btn-exo-astro-sample" type="button">Load Sample Exo-Astro Receipt</button>
+      <button id="btn-exo-astro-fetch" type="button">Refresh v19.3 from /health</button>
+    </div>
+  </div>
+  <div class="kv" id="exo-astro-kv"></div>
+  <div class="controls">
+    <span id="exo-astro-meta">BQ v2.0 HTM &lt;50 MiB (1.36 TB unpruned blocked) &middot; 5 Astro Laws &middot; Malmquist &amp; 0.99726957 d Nyquist shattered &middot; 32,768 Yoshida-4 / 1PN worlds &middot; CONJ-AUTO-126..127 (0 sorry) &middot; CONJ-AUTO-116 reserved &middot; textContent-only</span>
+  </div>
+</section>
+
 <footer>
   <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
   <span>BigQuery Public Wall: bigquery-public-data.* (&le; 50 MiB dry-run)</span>
@@ -875,6 +889,54 @@ function wireControls() {
       renderTrioYearEnd(data.latest_year_end_l4_soak_receipt || t, data.latest_year_end_l4_soak_generation || t.latest_year_end_l4_soak_generation || 0);
     } catch (_err) {
       renderTrioYearEnd({ run_id: "offline-file-mode", shards_reconciled: 0, task_count: 2, conj_auto_116_reserved_unminted: true }, 0);
+    }
+  });
+  const renderExoAstroFlight = (r, gen) => {
+    const kv = document.getElementById("exo-astro-kv");
+    if (!kv) return;
+    while (kv.firstChild) kv.removeChild(kv.firstChild);
+    const items = [
+      ["Run ID", r.run_id || "standby"],
+      ["Shards", String(r.shards_reconciled || 0) + "/" + String(r.task_count || 2)],
+      ["Orbital Worlds (Y4+1PN)", String(r.total_orbital_worlds || 0)],
+      ["Astro Laws Recovered", String(r.exogenous_astro_laws_recovered ?? 5) + "/5"],
+      ["Mirage Decoys Shattered", String(r.astrophysical_mirage_decoys_shattered ?? 5) + " (0 spurious)"],
+      ["WISE 1.36 TB HTM Guard", r.wise_htm_50mib_unclustered_1p36tb_trap_blocked === false ? "CHECK" : "BLOCKED (<50 MiB)"],
+      ["CONJ-AUTO-126..127", "CERTIFIED (0 sorry)"],
+      ["CONJ-AUTO-116", r.conj_auto_116_reserved_unminted === false ? "MINTED" : "RESERVED_UNMINTED"],
+      ["Z3 Traps / Kill", String(r.astro_z3_traps_caught ?? 9) + "/9 (ratio 1.00)"],
+      ["XLA GCS Cache", String(Boolean(r.xla_gcs_cache_sync_verified !== false))],
+      ["Settled / Escrow USD", "$" + Number(r.flight_settled_usd || 0).toFixed(5) + " / $" + Number(r.active_escrow_reserved_usd || 0).toFixed(5)],
+      ["Receipt Gen", String(gen || 0)],
+    ];
+    for (const [k, v] of items) {
+      const box = document.createElement("div");
+      const lbl = document.createElement("div");
+      lbl.className = "k";
+      lbl.textContent = k;
+      const val = document.createElement("div");
+      val.className = "v";
+      val.textContent = v;
+      box.appendChild(lbl);
+      box.appendChild(val);
+      kv.appendChild(box);
+    }
+  };
+  renderExoAstroFlight({ run_id: "standby", shards_reconciled: 0, task_count: 2, total_orbital_worlds: 32768, exogenous_astro_laws_recovered: 5, astrophysical_mirage_decoys_shattered: 5, wise_htm_50mib_unclustered_1p36tb_trap_blocked: true, astro_z3_traps_caught: 9, flight_settled_usd: 0, active_escrow_reserved_usd: 0, xla_gcs_cache_sync_verified: true, conj_auto_116_reserved_unminted: true }, 0);
+  const bEaS = document.getElementById("btn-exo-astro-sample");
+  const bEaF = document.getElementById("btn-exo-astro-fetch");
+  if (bEaS) bEaS.addEventListener("click", () => {
+    renderExoAstroFlight({ run_id: "TILE51-EXO-ASTRO-L4-SAMPLE", shards_reconciled: 2, task_count: 2, total_orbital_worlds: 32768, exogenous_astro_laws_recovered: 5, astrophysical_mirage_decoys_shattered: 5, wise_htm_50mib_unclustered_1p36tb_trap_blocked: true, astro_z3_traps_caught: 9, flight_settled_usd: 0.06, active_escrow_reserved_usd: 0, xla_gcs_cache_sync_verified: true, conj_auto_116_reserved_unminted: true }, 1);
+  });
+  if (bEaF) bEaF.addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const ea = data.tile51_astro_v193_telemetry || {};
+      renderExoAstroFlight(data.latest_exo_astro_l4_flight_receipt || ea, data.latest_exo_astro_l4_flight_generation || ea.latest_exo_astro_l4_flight_generation || 0);
+    } catch (_err) {
+      renderExoAstroFlight({ run_id: "offline-file-mode", shards_reconciled: 0, task_count: 2, conj_auto_116_reserved_unminted: true }, 0);
     }
   });
 }

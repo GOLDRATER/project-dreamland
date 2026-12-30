@@ -2,65 +2,11 @@
   "allowed_bigquery_project": "bigquery-public-data",
   "files": [
     {
-      "domain": "atmospheric_thermodynamics",
-      "filename": "noaa_gsod_gas_density.csv",
-      "include_cross": true,
-      "include_degree1": true,
-      "kind": "scientific_law",
-      "license": "Public Domain (US NOAA NCEI GSOD)",
-      "max_support_size": 4,
-      "preset_id": "bq_public:noaa_gsod_gas_density",
-      "row_count": 48,
-      "select_cols": [
-        "pressure_kpa",
-        "rho_r_dry_kpa_per_k",
-        "temp_k"
-      ],
-      "sha256": "53a7e694f60bf3bc1ff65225b6bf699a59a9930acb4306d0dddc19f7bdf2f563",
-      "source_sql": "SELECT stn, stp, temp FROM `bigquery-public-data.noaa_gsod.gsod2023` WHERE stp < 9999.9 AND temp < 9999.9 LIMIT 48",
-      "source_table": "bigquery-public-data.noaa_gsod.gsod2023"
-    },
-    {
-      "domain": "celestial_mechanics",
-      "filename": "nasa_exoplanet_kepler3.csv",
-      "include_cross": false,
-      "include_degree1": true,
-      "kind": "scientific_law",
-      "license": "Public Domain (NASA Exoplanet Archive / WISE All-Sky)",
-      "max_support_size": 4,
-      "preset_id": "bq_public:nasa_exoplanet_kepler3",
-      "row_count": 44,
-      "select_cols": [
-        "semi_major_norm_au",
-        "period_sq_yr2"
-      ],
-      "sha256": "f9c85fc80d3e9e1c5cdcab8ec9013318b20ccc7f24f928fc5e08a176c24bfccf",
-      "source_sql": "SELECT designation, w1mpro, w2mpro FROM `bigquery-public-data.wise_all_sky_data_release.main_wise` WHERE w1mpro IS NOT NULL LIMIT 44",
-      "source_table": "bigquery-public-data.wise_all_sky_data_release.main_wise"
-    },
-    {
-      "domain": "ocean_fluid_dynamics",
-      "filename": "noaa_buoy_deep_wave.csv",
-      "include_cross": false,
-      "include_degree1": false,
-      "kind": "scientific_law",
-      "license": "Public Domain (US NOAA NDBC / ICOADS)",
-      "max_support_size": 4,
-      "preset_id": "bq_public:noaa_buoy_deep_wave",
-      "row_count": 48,
-      "select_cols": [
-        "phase_speed_m_s",
-        "group_speed_m_s"
-      ],
-      "sha256": "64c888f19182e85e5e641a3ff358217459c93e35e495e173f6b4a370b9240040",
-      "source_sql": "SELECT latitude, longitude, wave_period FROM `bigquery-public-data.noaa_icoads.icoads_core_2017` WHERE wave_period BETWEEN 4 AND 16 LIMIT 48",
-      "source_table": "bigquery-public-data.noaa_icoads.icoads_core_2017"
-    },
-    {
       "domain": "decoy_nonstationary",
       "filename": "decoy_atmo_nonstat_walk.csv",
       "include_cross": true,
       "include_degree1": false,
+      "iroh_blake3": "c9065ae4598771b93214ea56ecf26f85d6e16d36fc58345310ddca9cd67817de",
       "kind": "noise_decoy",
       "license": "CC0-1.0 (Synthetic Atmospheric Drift Null Control)",
       "max_support_size": 6,
@@ -82,6 +28,7 @@
       "filename": "decoy_geomag_levy_drift.csv",
       "include_cross": true,
       "include_degree1": false,
+      "iroh_blake3": "31106f182c5ff60ab55ec747194e825bd2f538f01117dd1cf8ed9a541d3944b8",
       "kind": "noise_decoy",
       "license": "CC0-1.0 (Synthetic Heavy-Tail ARMA Null Control)",
       "max_support_size": 6,
@@ -97,10 +44,229 @@
       "sha256": "b0550a35244babdddd22e91ad115b8df4b398101b04e0c9f8be28ac10a9f4f50",
       "source_sql": "SELECT latitude, longitude, sea_level_pressure, air_temperature, wind_speed FROM `bigquery-public-data.noaa_icoads.icoads_core_2017` LIMIT 48",
       "source_table": "bigquery-public-data.noaa_icoads.icoads_core_2017"
+    },
+    {
+      "domain": "celestial_mechanics",
+      "filename": "nasa_exoplanet_kepler3.csv",
+      "include_cross": false,
+      "include_degree1": true,
+      "iroh_blake3": "4116a7e2892c32633e19f71d323beb10d3d91de8e842eef205599e1d891875f2",
+      "kind": "scientific_law",
+      "license": "Public Domain (NASA Exoplanet Archive / WISE All-Sky)",
+      "max_support_size": 4,
+      "preset_id": "bq_public:nasa_exoplanet_kepler3",
+      "row_count": 44,
+      "select_cols": [
+        "semi_major_norm_au",
+        "period_sq_yr2"
+      ],
+      "sha256": "f9c85fc80d3e9e1c5cdcab8ec9013318b20ccc7f24f928fc5e08a176c24bfccf",
+      "source_sql": "SELECT designation, w1mpro, w2mpro FROM `bigquery-public-data.wise_all_sky_data_release.main_wise` WHERE w1mpro IS NOT NULL LIMIT 44",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.main_wise"
+    },
+    {
+      "domain": "ocean_fluid_dynamics",
+      "filename": "noaa_buoy_deep_wave.csv",
+      "include_cross": false,
+      "include_degree1": false,
+      "iroh_blake3": "42ea816d7641c20c2eae93d7ba4d3e851d9a9a80b8b2c1787f63bba08b45ceec",
+      "kind": "scientific_law",
+      "license": "Public Domain (US NOAA NDBC / ICOADS)",
+      "max_support_size": 4,
+      "preset_id": "bq_public:noaa_buoy_deep_wave",
+      "row_count": 48,
+      "select_cols": [
+        "phase_speed_m_s",
+        "group_speed_m_s"
+      ],
+      "sha256": "64c888f19182e85e5e641a3ff358217459c93e35e495e173f6b4a370b9240040",
+      "source_sql": "SELECT latitude, longitude, wave_period FROM `bigquery-public-data.noaa_icoads.icoads_core_2017` WHERE wave_period BETWEEN 4 AND 16 LIMIT 48",
+      "source_table": "bigquery-public-data.noaa_icoads.icoads_core_2017"
+    },
+    {
+      "domain": "atmospheric_thermodynamics",
+      "filename": "noaa_gsod_gas_density.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "iroh_blake3": "85ee4fb3dedc78265b1d25941ec0fd5b84573ca4d0dc7086c7d3a0ffdfae04ee",
+      "kind": "scientific_law",
+      "license": "Public Domain (US NOAA NCEI GSOD)",
+      "max_support_size": 4,
+      "preset_id": "bq_public:noaa_gsod_gas_density",
+      "row_count": 48,
+      "select_cols": [
+        "pressure_kpa",
+        "rho_r_dry_kpa_per_k",
+        "temp_k"
+      ],
+      "sha256": "53a7e694f60bf3bc1ff65225b6bf699a59a9930acb4306d0dddc19f7bdf2f563",
+      "source_sql": "SELECT stn, stp, temp FROM `bigquery-public-data.noaa_gsod.gsod2023` WHERE stp < 9999.9 AND temp < 9999.9 LIMIT 48",
+      "source_table": "bigquery-public-data.noaa_gsod.gsod2023"
+    },
+    {
+      "domain": "celestial_mechanics",
+      "filename": "exo_astro_nasa_exoplanet_generalized_kepler3.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "iroh_blake3": "f46ad41e51b32a44817b1ff2536126d8ac65d8c7ce9bcba3bf2db6ff7d76ee2a",
+      "kind": "scientific_law",
+      "license": "Public Domain (NASA Exoplanet Archive pscomppars)",
+      "max_support_size": 4,
+      "preset_id": "exo_astro:nasa_exoplanet_generalized_kepler3",
+      "row_count": 52,
+      "select_cols": [
+        "a_au",
+        "m_star_solar",
+        "p_yr"
+      ],
+      "sha256": "f8dfdb51a0d25f3e371a68b5aefce8255217ec73c21055b80d18cf19a0791e05",
+      "source_sql": "SELECT designation, w1mpro, w2mpro FROM `bigquery-public-data.wise_all_sky_data_release.main_wise` WHERE w1mpro IS NOT NULL LIMIT 52",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.main_wise",
+      "taint_namespace": "sensory.raw.exo_astro.nasa_exoplanet_generalized_kepler3"
+    },
+    {
+      "domain": "exoplanet_transit_astrophysics",
+      "filename": "exo_astro_nasa_exoplanet_transit_stellar_density.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "iroh_blake3": "7f2c12bef67e28cfad58f37e9bdfa51a2b5190bb97d91ba907efe5da8ba0ca2f",
+      "kind": "scientific_law",
+      "license": "Public Domain (NASA Exoplanet Archive pscomppars)",
+      "max_support_size": 4,
+      "preset_id": "exo_astro:nasa_exoplanet_transit_stellar_density",
+      "row_count": 48,
+      "select_cols": [
+        "rho_star_kg_m3",
+        "p_sec",
+        "a_over_rstar"
+      ],
+      "sha256": "299ebbc4dfe099e1264b2088b4c4febc67186b98398aed924c4a896627f327ad",
+      "source_sql": "SELECT designation, w1mpro, w2mpro FROM `bigquery-public-data.wise_all_sky_data_release.main_wise` WHERE w2mpro IS NOT NULL LIMIT 48",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.main_wise",
+      "taint_namespace": "sensory.raw.exo_astro.nasa_exoplanet_transit_stellar_density"
+    },
+    {
+      "domain": "cr3bp_small_body_dynamics",
+      "filename": "exo_astro_jpl_sbdb_tisserand_jupiter.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "iroh_blake3": "e18dbb9409045b63aa19c91006b8cda7992692b3b2e0fd071a13608cb662af45",
+      "kind": "scientific_law",
+      "license": "Public Domain (NASA JPL Small-Body Database)",
+      "max_support_size": 5,
+      "preset_id": "exo_astro:jpl_sbdb_tisserand_jupiter",
+      "row_count": 52,
+      "select_cols": [
+        "a_au",
+        "e_ecc",
+        "cos_i",
+        "t_jup",
+        "a_jup_au"
+      ],
+      "sha256": "2221413f433e89d3279df246cf45b2b725cbb69101f3e9f16c8a26e6bcb23cb2",
+      "source_sql": "SELECT designation, ra, dec FROM `bigquery-public-data.wise_all_sky_data_release.main_wise` WHERE dec BETWEEN -45 AND 45 LIMIT 52",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.main_wise",
+      "taint_namespace": "sensory.raw.exo_astro.jpl_sbdb_tisserand_jupiter"
+    },
+    {
+      "domain": "spherical_astrometry_so3",
+      "filename": "exo_astro_wise_htm_celestial_chord_so3.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "iroh_blake3": "22a5de0d999602e9e17f62bf6ce6712670e040810fb8c7a10c61543794194351",
+      "kind": "scientific_law",
+      "license": "Public Domain (NASA/IPAC WISE All-Sky HTM-7)",
+      "max_support_size": 6,
+      "preset_id": "exo_astro:wise_htm_celestial_chord_so3",
+      "row_count": 52,
+      "select_cols": [
+        "u_chord_sq",
+        "sin_d1",
+        "sin_d2",
+        "cos_d1",
+        "cos_d2",
+        "cos_dra",
+        "ra1_deg",
+        "ra2_deg",
+        "dec1_deg",
+        "dec2_deg"
+      ],
+      "sha256": "86e8735debd9101d973fab90ee7a7a1c8abc4ed017f361cb66c2864b793c9284",
+      "source_sql": "SELECT htmid, ra, dec, w1mpro_ep FROM `bigquery-public-data.wise_all_sky_data_release.mep_wise` WHERE htmid BETWEEN 140737488355328 AND 140737488363520 LIMIT 52",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.mep_wise",
+      "taint_namespace": "sensory.raw.exo_astro.wise_htm_celestial_chord_so3"
+    },
+    {
+      "domain": "relativistic_1pn_orbital_mechanics",
+      "filename": "exo_astro_gr_1pn_apsidal_precession.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "iroh_blake3": "b21bce7f68d8c9518a30a7ad3df7caa78cf230853a121312e623de59c65163c3",
+      "kind": "scientific_law",
+      "license": "Public Domain (NASA JPL Ephemeris / 1PN Schwarzschild)",
+      "max_support_size": 4,
+      "preset_id": "exo_astro:gr_1pn_apsidal_precession",
+      "row_count": 48,
+      "select_cols": [
+        "d_varpi_rad",
+        "a_m",
+        "e_ecc",
+        "gm_m3_s2"
+      ],
+      "sha256": "025dafdb30e196227553363479a0375b6a830f0329f8472cfb3db508cb4e0348",
+      "source_sql": "SELECT designation, ra, dec FROM `bigquery-public-data.wise_all_sky_data_release.main_wise` WHERE ra BETWEEN 10 AND 20 LIMIT 48",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.main_wise",
+      "taint_namespace": "sensory.raw.exo_astro.gr_1pn_apsidal_precession"
+    },
+    {
+      "domain": "decoy_malmquist_selection_bias",
+      "filename": "decoy_malmquist_flux_truncation.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "iroh_blake3": "f44b6023c00cae7c867f9f19db3878daf304607727fc311f8447ecd2408f9fdc",
+      "kind": "noise_decoy",
+      "license": "CC0-1.0 (Structured Malmquist Magnitude-Truncation Decoy)",
+      "max_support_size": 4,
+      "preset_id": "exo_astro:decoy_malmquist_flux_truncation",
+      "row_count": 56,
+      "select_cols": [
+        "dist_pc",
+        "lum_solar",
+        "flux_obs",
+        "flux_lim"
+      ],
+      "sha256": "f8a4a4679173318c32ec64800cd21437bb09836b6fee4cdda1395b0394b3136d",
+      "source_sql": "SELECT w1mpro, w2mpro FROM `bigquery-public-data.wise_all_sky_data_release.main_wise` WHERE w1mpro < 15.0 LIMIT 56",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.main_wise",
+      "taint_namespace": "sensory.raw.exo_astro.decoy_malmquist_flux_truncation"
+    },
+    {
+      "domain": "decoy_nyquist_sidereal_alias",
+      "filename": "decoy_nyquist_sidereal_alias.csv",
+      "include_cross": true,
+      "include_degree1": true,
+      "iroh_blake3": "112d42a67dccd89398025ebe837f92276b29f58f8cd752e05c1b4ecb1fcb6ecb",
+      "kind": "noise_decoy",
+      "license": "CC0-1.0 (1-Sidereal-Day Strobe & ARMA(2,1) Red-Noise Decoy)",
+      "max_support_size": 5,
+      "preset_id": "exo_astro:decoy_nyquist_sidereal_alias",
+      "row_count": 56,
+      "select_cols": [
+        "t_day",
+        "rv_obs_m_s",
+        "sin_sidereal",
+        "cos_sidereal",
+        "window_id"
+      ],
+      "sha256": "e79afb17f5bf9cc267bcc4e56eaa26750d8dc0fb59c7286769e4457235a19e76",
+      "source_sql": "SELECT htmid, mjd, w1mpro_ep FROM `bigquery-public-data.wise_all_sky_data_release.mep_wise` WHERE htmid BETWEEN 140737488355328 AND 140737488363520 LIMIT 56",
+      "source_table": "bigquery-public-data.wise_all_sky_data_release.mep_wise",
+      "taint_namespace": "sensory.raw.exo_astro.decoy_nyquist_sidereal_alias"
     }
   ],
   "max_query_bytes_billed": 52428800,
   "monthly_budget_cap_bytes": 10737418240,
-  "schema": "dreamland.bq_public_provenance_manifest.v171",
-  "version": "17.1.0"
+  "observatory_version": "2.0.0",
+  "schema": "dreamland.bq_public_provenance_manifest.v193",
+  "version": "19.3.0"
 }

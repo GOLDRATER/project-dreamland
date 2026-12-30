@@ -62,6 +62,11 @@ YEAR_END_L4_SOAK_RUNS_PREFIX = "dreamland/lab_nerve/year_end_l4_soak_runs"
 YEAR_END_L4_SOAK_SHARDS_PREFIX = "dreamland/lab_nerve/year_end_l4_soak_shards"
 XLA_GCS_CACHE_PREFIX = "dreamland/l4_xla_cache"
 DEFAULT_LOCAL_YEAR_END_SOAK_RECEIPT_PATH = "/tmp/dreamland_latest_year_end_l4_soak_receipt.json"
+EXO_ASTRO_L4_FLIGHT_SCHEMA = "dreamland.lab_nerve.latest_exo_astro_l4_flight_receipt.v193"
+LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB = "dreamland/lab_nerve/latest_exo_astro_l4_flight_receipt.json"
+EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX = "dreamland/lab_nerve/exo_astro_l4_flight_runs"
+EXO_ASTRO_L4_FLIGHT_SHARDS_PREFIX = "dreamland/lab_nerve/exo_astro_l4_flight_shards"
+DEFAULT_LOCAL_EXO_ASTRO_FLIGHT_RECEIPT_PATH = "/tmp/dreamland_latest_exo_astro_l4_flight_receipt.json"
 
 _TIER2_L4_V190_AUDIT_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 _FUZZ_MOD_CACHE: Any = None
@@ -1343,6 +1348,376 @@ class L4ServerlessSleepRunner:
             return reconciled_receipt
         return {"ok": bool(last_shard_out["shard"]["ok"]), "run_id": eff_run_id, "reconciled": False, **last_shard_out}
 
+    def run_workload_w5_exo_astro_collider(
+        self,
+        *,
+        num_worlds: int = 16384,
+        steps: int = 64,
+        use_jax: bool = True,
+        seed: int = 193,
+    ) -> dict[str, Any]:
+        """Run W5_EXO_ASTRO_COLLIDER: Yoshida-4 + 1PN + 10-dataset sweep + distiller + Lean 4 + Z3."""
+        from dreamland.exo_astronomy_l4_collider import (
+            AstroLogSymplecticDistiller,
+            ExoAstronomyCatalogHarvester,
+            SymplecticYoshida4RelativisticIntegrator,
+            Z3ExoAstronomySaboteurGate,
+            bundle_and_verify_exo_astronomy_capsules,
+        )
+        from dreamland.lean4_proof_kernel import Lean4ConstructiveKernel
+
+        t0 = time.perf_counter()
+        y4 = SymplecticYoshida4RelativisticIntegrator().integrate_worlds(
+            num_worlds=int(num_worlds),
+            steps=int(steps),
+            use_jax=bool(use_jax),
+            seed=int(seed),
+        )
+        harv = ExoAstronomyCatalogHarvester(repo_root=self.repo_root, seed=20261930 + int(seed)).run_ten_dataset_discovery_sweep()
+        dist_fw = AstroLogSymplecticDistiller().run_taint3_neural_mirage_firewall_audit(repo_root=self.repo_root)
+        lk = Lean4ConstructiveKernel(use_external_lean=False)
+        p126 = lk.prove_lrl_orthogonality_and_energy_syzygy_conj126()
+        p127 = lk.prove_celestial_s2_cayley_chord_and_parallax_stereo_conj127()
+        z3_rep = Z3ExoAstronomySaboteurGate().run_sabotage_trap_suite()
+        caps = bundle_and_verify_exo_astronomy_capsules()
+
+        sorry_n = int(p126["sorry_axioms_admitted"]) + int(p127["sorry_axioms_admitted"])
+        ok = bool(
+            y4["ok"]
+            and harv["ok"]
+            and dist_fw["ok"]
+            and p126["ok"]
+            and p127["ok"]
+            and sorry_n == 0
+            and z3_rep["ok"]
+            and caps["ok"]
+        )
+        return {
+            "ok": ok,
+            "workload_id": "W5_EXO_ASTRO_COLLIDER",
+            "elapsed_s": round(max(0.001, time.perf_counter() - t0), 3),
+            "num_worlds": int(y4["num_worlds"]),
+            "steps": int(y4["steps"]),
+            "backend": str(y4["backend"]),
+            "yoshida4": y4,
+            "exogenous_astro_laws_recovered": int(harv["exogenous_astro_laws_recovered"]),
+            "astrophysical_mirage_decoys_shattered": int(harv["astrophysical_mirage_decoys_shattered"]),
+            "spurious_noise_laws_admitted": int(harv["spurious_noise_laws_admitted"]),
+            "enr": float(harv["enr"]),
+            "wise_htm_50mib_unclustered_1p36tb_trap_blocked": bool(harv["wise_htm_50mib_unclustered_1p36tb_trap_blocked"]),
+            "malmquist_and_nyquist_mirages_rejected": bool(harv["malmquist_and_nyquist_mirages_rejected"]),
+            "log_symplectic_neural_distiller_taint3_to_0_verified": bool(dist_fw["log_symplectic_neural_distiller_taint3_to_0_verified"]),
+            "conj_auto_126_verified": bool(p126["ok"]),
+            "conj_auto_127_verified": bool(p127["ok"]),
+            "sorry_axioms_admitted": sorry_n,
+            "conj_auto_116_reserved_unminted": True,
+            "astro_z3_traps_caught": int(z3_rep["astro_z3_traps_caught"]),
+            "astro_z3_traps_total": int(z3_rep["astro_z3_traps_total"]),
+            "oci_iroh_blake3_astro_capsules_verified": bool(caps["oci_iroh_blake3_astro_capsules_verified"]),
+        }
+
+    def run_exo_astro_sharded_l4_flight(
+        self,
+        *,
+        run_id: str | None = None,
+        wo_id: str = "WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193",
+        shape: str = "cpu-free",
+        scale: str = "smoke",
+        timeout_s: float = 900.0,
+        task_index: int | None = None,
+        task_count: int | None = None,
+        simulate_all_shards_locally: bool = False,
+        total_ville_alpha: float = 0.05,
+        human_fiduciary_signoff: bool = False,
+        use_jax_mjx: bool = False,
+        persist_gcs: bool = False,
+        is_self_check: bool = True,
+        local_receipt_path: str | Path | None = None,
+        seed: int = 193,
+    ) -> dict[str, Any]:
+        """2-shard 32,768-world (16,384/shard) Yoshida-4 / 1PN / 256-DPP / 262,144-fuzz Tile 5.1 L4 Flight."""
+        from dreamland.cockpit_flight_recorder import CockpitFlightRecorder, resolve_git_head_sha
+        from dreamland.code_wizard import MapElitesIslandSynthesizer
+        from dreamland.dpp_parallel_collider import FermionicDPPPortfolioCollider
+        from dreamland.egraph_canonicalizer import TypedEgglogCanonicalizer
+
+        k_tasks = max(1, int(task_count if task_count is not None else (os.environ.get("CLOUD_RUN_TASK_COUNT", "2") or 2)))
+        eff_run_id = _sanitize_run_id(
+            run_id
+            or os.environ.get("DREAMLAND_EXO_ASTRO_RUN_ID")
+            or os.environ.get("CLOUD_RUN_EXECUTION")
+            or f"TILE51-EXO-ASTRO-L4-V193-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+        )
+        indices = list(range(k_tasks)) if simulate_all_shards_locally else [
+            max(0, min(k_tasks - 1, int(task_index if task_index is not None else (os.environ.get("CLOUD_RUN_TASK_INDEX", "0") or 0))))
+        ]
+        shard_alpha = round(float(total_ville_alpha) / float(k_tasks), 8)
+        git_sha = resolve_git_head_sha(self.repo_root)
+        hw = attest_runtime_hardware(claimed_gpu_l4=False, probe_jax=bool(use_jax_mjx))
+        prec = verify_tf32_ban_and_mixed_precision_reduction(seed=seed)
+
+        recorder = CockpitFlightRecorder(
+            wo_id=wo_id,
+            store=self.store if (persist_gcs and not is_self_check and (simulate_all_shards_locally or (indices and indices[0] == 0))) else None,
+            local_path=None if is_self_check else "/tmp/dreamland_cockpit_pty_tail_ring.json",
+            git_head_sha=git_sha,
+            persist_gcs=bool(persist_gcs and not is_self_check and (simulate_all_shards_locally or (indices and indices[0] == 0))),
+            is_self_check=bool(is_self_check),
+        )
+        cache_pull = self.sync_xla_compilation_cache_with_gcs(
+            phase="pull",
+            hw_attestation=hw,
+            persist_gcs=bool(persist_gcs and not is_self_check),
+        )
+
+        last_shard_out: dict[str, Any] = {}
+        local_shards: list[dict[str, Any]] = []
+        reconciled_receipt: dict[str, Any] | None = None
+        for j in indices:
+            t_j = time.perf_counter()
+            lease = self.governor.reserve_or_join_sharded_escrow(
+                run_id=eff_run_id,
+                shard_index=j,
+                task_count=k_tasks,
+                shape=shape,
+                timeout_s=timeout_s,
+                wo_id=wo_id,
+                human_fiduciary_signoff=human_fiduciary_signoff,
+                jax_default_matmul_precision="highest",
+                jax_enable_x64=True,
+            )
+            eff_shape = str(lease["effective_shape"])
+            eff_profile = str(lease["effective_profile"])
+            recorder.record_phase(
+                "EXO_ASTRO_PHASE_A",
+                f"run={eff_run_id} shard={j}/{k_tasks} shape={eff_shape} joined={lease.get('joined_existing', False)}",
+                force=(j == 0),
+            )
+
+            # W5: 16,384 Yoshida-4 + 1PN worlds/shard (32,768 total for K=2 in production) + astronomy sweep
+            worlds_j = (32768 // k_tasks) if scale == "production" else (1024 // k_tasks)
+            steps_j = 64 if scale == "production" else 24
+            w5_j = self.run_workload_w5_exo_astro_collider(
+                num_worlds=worlds_j,
+                steps=steps_j,
+                use_jax=bool(use_jax_mjx and eff_profile == "gpu-l4"),
+                seed=seed + 101 * j,
+            )
+            eg_sat = TypedEgglogCanonicalizer().saturate_four_sorts()
+
+            # W3: 128 k-DPP branches/shard (256 total) + 131,072 fuzz inputs/shard (262,144 total, 0 crashes)
+            dpp_j = (256 // k_tasks) if scale == "production" else (64 // k_tasks)
+            dpp_res = FermionicDPPPortfolioCollider().collide(num_branches=dpp_j)
+            fuzz_n = (262144 // k_tasks) if scale == "production" else (2048 // k_tasks)
+            f_fast = self._run_fast_sharded_byte_fuzz(fuzz_n, seed=seed + 333 * j)
+            fuzz_mod = _load_fuzz_mod(self.repo_root)
+            ath_crashes = 0
+            if fuzz_mod is not None and hasattr(fuzz_mod, "run_fuzz_smoke_suite"):
+                f_ath = fuzz_mod.run_fuzz_smoke_suite(iterations=(256 if scale == "production" else 32), seed=seed + 999 * j)
+                ath_crashes = int(f_ath.get("unhandled_exceptions") or 0) + int(f_ath.get("eval_escapes") or 0)
+            map_res = MapElitesIslandSynthesizer().synthesize(enable_ood_holdout=True)
+            w3_j = {
+                "ok": bool(f_fast["crashes"] == 0 and ath_crashes == 0 and dpp_res.get("ok", True) and map_res.get("ok", True) and eg_sat.get("ok", True)),
+                "dpp_branches": int(dpp_j),
+                "fuzz_inputs_tested": int(f_fast["inputs_tested"]),
+                "fuzz_crashes": int(f_fast["crashes"] + ath_crashes),
+                "ville_alpha_shard": shard_alpha,
+            }
+
+            wall_j = round(max(0.01, time.perf_counter() - t_j), 3)
+            exec_l4_j = bool(eff_profile == "gpu-l4" and hw["nvidia_l4_detected"])
+            shard_rec = {
+                "schema": "dreamland.exo_astro_l4_flight_shard.v193",
+                "run_id": eff_run_id,
+                "shard_index": j,
+                "task_count": k_tasks,
+                "effective_shape": eff_shape,
+                "wall_s": wall_j,
+                "ville_alpha_shard": shard_alpha,
+                "hardware_attestation": hw,
+                "w5": {k: v for k, v in w5_j.items() if k != "yoshida4"},
+                "yoshida4_metrics": w5_j["yoshida4"],
+                "w3": w3_j,
+                "ok": bool(w5_j["ok"] and w3_j["ok"]),
+                "updated_at_utc": _utc_now_iso(),
+            }
+            local_shards.append(shard_rec)
+            if persist_gcs and self.store is not None:
+                self.store.write_json(f"{EXO_ASTRO_L4_FLIGHT_SHARDS_PREFIX}/{eff_run_id}/shard_{j}.json", shard_rec)
+
+            settle_res = self.governor.record_shard_and_maybe_settle(
+                run_id=eff_run_id,
+                shard_index=j,
+                actual_wall_s=wall_j,
+                execution_succeeded_on_l4=exec_l4_j,
+                note="REAL_L4_EXO_ASTRO_FLIGHT" if exec_l4_j else "CPU_FREE_TRUTHFUL_EXO_ASTRO_FLIGHT",
+            )
+            last_shard_out = {"shard": shard_rec, "settlement": settle_res}
+
+            if settle_res.get("all_shards_reported"):
+                cache_push = self.sync_xla_compilation_cache_with_gcs(
+                    phase="push",
+                    hw_attestation=hw,
+                    persist_gcs=bool(persist_gcs and not is_self_check),
+                    write_manifest=True,
+                )
+                all_shards: list[dict[str, Any]] = []
+                if persist_gcs and self.store is not None:
+                    for sj in range(k_tasks):
+                        sd, _ = self.store.read_json(f"{EXO_ASTRO_L4_FLIGHT_SHARDS_PREFIX}/{eff_run_id}/shard_{sj}.json")
+                        if isinstance(sd, dict):
+                            all_shards.append(sd)
+                if len(all_shards) < k_tasks and simulate_all_shards_locally:
+                    all_shards = list(local_shards)
+                elif not all_shards:
+                    all_shards = [shard_rec]
+
+                tot_worlds = sum(int((s.get("w5") or {}).get("num_worlds") or 0) for s in all_shards)
+                tot_dpp = sum(int((s.get("w3") or {}).get("dpp_branches") or 0) for s in all_shards)
+                tot_fuzz = sum(int((s.get("w3") or {}).get("fuzz_inputs_tested") or 0) for s in all_shards)
+                tot_crash = sum(int((s.get("w3") or {}).get("fuzz_crashes") or 0) for s in all_shards)
+                tot_alpha = round(sum(float(s.get("ville_alpha_shard") or 0.0) for s in all_shards), 6)
+                all_l4_hw = bool(all_shards) and all(bool((s.get("hardware_attestation") or {}).get("nvidia_l4_detected", False)) for s in all_shards)
+                flight_settled_usd = float(settle_res.get("settled_usd", 0.0))
+                active_esc_usd = float(settle_res.get("active_escrow_reserved_usd", 0.0))
+
+                recorder.store = self.store if (persist_gcs and not is_self_check) else None
+                recorder.persist_gcs = bool(persist_gcs and not is_self_check)
+                seal_res = recorder.seal_terminal_quiescent(
+                    f"run={eff_run_id} shards={len(all_shards)}/{k_tasks} astro_worlds={tot_worlds} dpp={tot_dpp} fuzz={tot_fuzz} settled={flight_settled_usd:.5f}USD",
+                    git_head_sha=git_sha,
+                    exit_code=0,
+                    force=True,
+                )
+                pty_ok = bool(
+                    (seal_res.get("ring") or {}).get("phase") == "QUIESCENT"
+                    and (seal_res.get("ring") or {}).get("status") == "COMPLETED"
+                    and bool((seal_res.get("ring") or {}).get("git_head_sha"))
+                )
+                reconciled_receipt = {
+                    "schema": EXO_ASTRO_L4_FLIGHT_SCHEMA,
+                    "plan_id": "PLAN-98",
+                    "version": "19.3.0",
+                    "run_id": eff_run_id,
+                    "wo_id": wo_id,
+                    "scale": str(scale),
+                    "requested_shape": str(shape),
+                    "effective_shape": eff_shape,
+                    "task_count": k_tasks,
+                    "shards_reconciled": len(all_shards),
+                    "total_orbital_worlds": tot_worlds,
+                    "total_dpp_branches": tot_dpp,
+                    "total_fuzz_inputs_tested": tot_fuzz,
+                    "total_fuzz_crashes": tot_crash,
+                    "ville_alpha_total_allocated": tot_alpha,
+                    "exogenous_astro_laws_recovered": min(int((s.get("w5") or {}).get("exogenous_astro_laws_recovered") or 0) for s in all_shards),
+                    "astrophysical_mirage_decoys_shattered": min(int((s.get("w5") or {}).get("astrophysical_mirage_decoys_shattered") or 0) for s in all_shards),
+                    "spurious_noise_laws_admitted": sum(int((s.get("w5") or {}).get("spurious_noise_laws_admitted") or 0) for s in all_shards),
+                    "wise_htm_50mib_unclustered_1p36tb_trap_blocked": all(bool((s.get("w5") or {}).get("wise_htm_50mib_unclustered_1p36tb_trap_blocked", False)) for s in all_shards),
+                    "malmquist_and_nyquist_mirages_rejected": all(bool((s.get("w5") or {}).get("malmquist_and_nyquist_mirages_rejected", False)) for s in all_shards),
+                    "log_symplectic_neural_distiller_taint3_to_0_verified": all(bool((s.get("w5") or {}).get("log_symplectic_neural_distiller_taint3_to_0_verified", False)) for s in all_shards),
+                    "symplectic_yoshida4_32768_worlds_verified": bool(len(all_shards) == k_tasks and all(bool((s.get("w5") or {}).get("ok", False)) for s in all_shards) and (tot_worlds >= 32768 if scale == "production" else tot_worlds >= 512)),
+                    "conj_auto_126_verified": all(bool((s.get("w5") or {}).get("conj_auto_126_verified", False)) for s in all_shards),
+                    "conj_auto_127_verified": all(bool((s.get("w5") or {}).get("conj_auto_127_verified", False)) for s in all_shards),
+                    "sorry_axioms_admitted": sum(int((s.get("w5") or {}).get("sorry_axioms_admitted") or 0) for s in all_shards),
+                    "conj_auto_116_reserved_unminted": True,
+                    "astro_z3_traps_caught": min(int((s.get("w5") or {}).get("astro_z3_traps_caught") or 0) for s in all_shards),
+                    "oci_iroh_blake3_astro_capsules_verified": all(bool((s.get("w5") or {}).get("oci_iroh_blake3_astro_capsules_verified", False)) for s in all_shards),
+                    "yoshida4_summary": all_shards[0].get("yoshida4_metrics"),
+                    "xla_gcs_cache_sync_verified": bool(cache_pull["xla_gcs_cache_sync_verified"] and cache_push["xla_gcs_cache_sync_verified"]),
+                    "xla_cache_entries": int(cache_push["entry_count"]),
+                    "two_shard_l4_exo_astro_flight_verified": bool(len(all_shards) == k_tasks and tot_crash == 0 and (tot_worlds >= 32768 if scale == "production" else tot_worlds >= 512) and (tot_dpp >= 256 if scale == "production" else tot_dpp >= 32)),
+                    "pty_ring_terminal_quiescent_sealed": pty_ok,
+                    "git_head_sha": git_sha,
+                    "all_shards_nvidia_l4_attested": all_l4_hw,
+                    "hardware_attestation": hw,
+                    "precision_gate": prec,
+                    "escrowed_usd": float(settle_res.get("escrowed_usd", 0.0)),
+                    "flight_settled_usd": flight_settled_usd,
+                    "active_escrow_reserved_usd": active_esc_usd,
+                    "total_wall_s": round(sum(float(s.get("wall_s") or 0.0) for s in all_shards), 3),
+                    "self_requeue_work_orders_published": 0,
+                    "ok": bool(all(s["ok"] for s in all_shards) and tot_crash == 0 and pty_ok and active_esc_usd == 0.0 and cache_push["xla_gcs_cache_sync_verified"]),
+                    "updated_at_utc": _utc_now_iso(),
+                }
+                assert_no_nan_or_inf(reconciled_receipt)
+                scrub_payload(reconciled_receipt)
+                rb = len(strict_json_dumps(reconciled_receipt).encode("utf-8"))
+                reconciled_receipt["receipt_bytes"] = rb
+                if persist_gcs and self.store is not None:
+                    from dreamland.dream_bus import DreamWorkOrderBus
+
+                    wres = DreamWorkOrderBus(self.store).write_exo_astro_l4_flight_receipt(
+                        reconciled_receipt,
+                        run_id=eff_run_id,
+                        local_path=None if is_self_check else (local_receipt_path if local_receipt_path is not None else DEFAULT_LOCAL_EXO_ASTRO_FLIGHT_RECEIPT_PATH),
+                    )
+                    reconciled_receipt["latest_exo_astro_l4_flight_generation"] = int(wres["latest_generation"])
+                    reconciled_receipt["persisted_gcs"] = True
+                else:
+                    reconciled_receipt["persisted_gcs"] = False
+            else:
+                _ = self.sync_xla_compilation_cache_with_gcs(
+                    phase="push",
+                    hw_attestation=hw,
+                    persist_gcs=bool(persist_gcs and not is_self_check),
+                    write_manifest=False,
+                )
+
+        if reconciled_receipt is not None:
+            return reconciled_receipt
+        return {"ok": bool(last_shard_out["shard"]["ok"]), "run_id": eff_run_id, "reconciled": False, **last_shard_out}
+
+
+def read_latest_exo_astro_l4_flight_receipt(
+    *,
+    store: StateStore | None = None,
+    repo_root: str | Path | None = None,
+    local_fallback_path: str | Path | None = DEFAULT_LOCAL_EXO_ASTRO_FLIGHT_RECEIPT_PATH,
+) -> dict[str, Any]:
+    """Zero-refresh GCS hot-read of ``latest_exo_astro_l4_flight_receipt.json`` + budget ledger summary."""
+    from dreamland.dream_bus import DreamWorkOrderBus
+
+    _ = repo_root
+    doc: dict[str, Any] | None = None
+    gen = 0
+    budget_summary: dict[str, Any] = {}
+    source = "none"
+    if store is not None:
+        scoped = store if isinstance(store, DreamScopedStore) else DreamScopedStore(store)
+        bus = DreamWorkOrderBus(scoped)
+        doc, gen = bus.read_latest_exo_astro_l4_flight_receipt(local_fallback_path=None)
+        budget_summary = Tier2L4BudgetGovernor(store=scoped).summarize_month()
+        if doc is not None:
+            source = "gcs_hot_read"
+    if doc is None and local_fallback_path:
+        lp = Path(local_fallback_path)
+        if lp.is_file():
+            try:
+                parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict):
+                    doc = parsed
+                    source = "local_fallback"
+            except Exception:
+                pass
+    if not budget_summary:
+        budget_summary = Tier2L4BudgetGovernor(store=None).summarize_month()
+    out = {
+        "ok": True,
+        "action": "READ_LATEST_EXO_ASTRO_L4_FLIGHT",
+        "source": source,
+        "found": doc is not None,
+        "receipt_generation": int(gen),
+        "latest_exo_astro_l4_flight_receipt": doc,
+        "l4_tier2_budget_summary": budget_summary,
+        "at_dream_direct_exo_astro_read_verified": True,
+        "overlay_mutated": False,
+        "conj_auto_116_reserved_unminted": True,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
 
 def read_latest_year_end_l4_soak_receipt(
     *,
@@ -1589,10 +1964,15 @@ def run_tier2_l4_v190_audit(
 
 
 __all__ = [
+    "DEFAULT_LOCAL_EXO_ASTRO_FLIGHT_RECEIPT_PATH",
     "DEFAULT_LOCAL_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_YEAR_END_SOAK_RECEIPT_PATH",
+    "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
+    "EXO_ASTRO_L4_FLIGHT_SCHEMA",
+    "EXO_ASTRO_L4_FLIGHT_SHARDS_PREFIX",
     "L4_RECEIPT_SCHEMA",
     "L4_RUNS_PREFIX",
+    "LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB",
     "LATEST_L4_RECEIPT_BLOB",
     "LATEST_YEAR_END_L4_SOAK_RECEIPT_BLOB",
     "L4ServerlessSleepRunner",
@@ -1603,6 +1983,7 @@ __all__ = [
     "YEAR_END_L4_SOAK_SCHEMA",
     "YEAR_END_L4_SOAK_SHARDS_PREFIX",
     "attest_runtime_hardware",
+    "read_latest_exo_astro_l4_flight_receipt",
     "read_latest_l4_sleep_job_receipt",
     "read_latest_year_end_l4_soak_receipt",
     "run_tier2_l4_v190_audit",

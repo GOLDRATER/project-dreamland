@@ -871,7 +871,8 @@ case "${1:-} ${2:-} ${3:-}" in
   "secrets add-iam-policy-binding "*) exit 0 ;;
   "artifacts repositories describe") exit 0 ;;
   "artifacts repositories set-cleanup-policies") exit 0 ;;
-  "builds submit "*) exit 0 ;;
+  "builds submit "*) printf 'cb-mock-build-123\\n'; exit 0 ;;
+  "builds describe "*) printf 'SUCCESS\\n'; exit 0 ;;
   "artifacts docker images")
     printf 'sha256:%s\\n' "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     exit 0 ;;

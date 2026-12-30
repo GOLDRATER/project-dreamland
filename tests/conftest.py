@@ -61,7 +61,7 @@ def dreamland_session_acceleration(
     ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
     if ledger_path.exists():
         st = ledger_path.stat()
-        marker = cache_dir / f".merkle_ckpt_prewarm_v192_{st.st_size}_{st.st_mtime_ns}.ok"
+        marker = cache_dir / f".merkle_ckpt_prewarm_v193_{st.st_size}_{st.st_mtime_ns}.ok"
         if not marker.is_file():
             with open(cache_dir / "session_silicon_prewarm.lock", "a+", encoding="utf-8") as _sw_lock:
                 fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_EX)
@@ -338,6 +338,16 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.heterogeneous_trio_dock", fromlist=["_TRIO_V192_AUDIT_CACHE"])._TRIO_V192_AUDIT_CACHE,
             lambda: __import__("dreamland.heterogeneous_trio_dock", fromlist=["run_heterogeneous_trio_v192_audit"]).run_heterogeneous_trio_v192_audit(REPO_ROOT, write_docs=False),
         ),
+        (
+            "exo_astro_v193",
+            (
+                "src/dreamland/exo_astronomy_l4_collider.py",
+                "src/dreamland/bq_public_observatory.py",
+                "data/public_benchmarks/bq_snapshots/manifest.json",
+            ),
+            lambda: __import__("dreamland.exo_astronomy_l4_collider", fromlist=["_EXO_ASTRO_V193_AUDIT_CACHE"])._EXO_ASTRO_V193_AUDIT_CACHE,
+            lambda: __import__("dreamland.exo_astronomy_l4_collider", fromlist=["run_exo_astronomy_v193_audit"]).run_exo_astronomy_v193_audit(REPO_ROOT, write_docs=False),
+        ),
     )
 
     import fcntl
@@ -354,7 +364,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 sig_h.update(f"|{rel}:{st.st_mtime_ns}:{st.st_size}".encode("utf-8"))
             else:
                 sig_h.update(f"|{rel}:missing".encode("utf-8"))
-    bundle_path = cache_dir / f"audit_bundle_v192_{sig_h.hexdigest()[:24]}.json"
+    bundle_path = cache_dir / f"audit_bundle_v193_{sig_h.hexdigest()[:24]}.json"
     bundle_loaded = False
     if bundle_path.is_file():
         try:

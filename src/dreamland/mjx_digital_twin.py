@@ -544,10 +544,16 @@ def _run_live_jax_mjx_vmap(
     dt_f = float(mx.opt.timestep)
     u_cap = float(_U_MAX_PWM_CEILING)
 
+    qpos_dt = dx0.qpos.dtype
+    qvel_dt = dx0.qvel.dtype
+    ctrl_dt = dx0.ctrl.dtype
+    qfrc_dt = dx0.qfrc_applied.dtype
+    step_dt = qpos_dt
+
     def _rollout_one(q_i, w_i, u_a, u_f, u_p, dv, dc, cd):
         d_init = dx0.replace(
-            qpos=jnp.array([q_i], dtype=jnp.float32),
-            qvel=jnp.array([w_i], dtype=jnp.float32),
+            qpos=jnp.array([q_i], dtype=qpos_dt),
+            qvel=jnp.array([w_i], dtype=qvel_dt),
         )
 
         def _body_fn(carry, step_i):
@@ -556,13 +562,13 @@ def _run_live_jax_mjx_vmap(
             w_cur = carry.qvel[0]
             tau_extra = -(dv * w_cur + dc * jnp.tanh(w_cur / 0.05) + cd * w_cur * jnp.abs(w_cur))
             cur = carry.replace(
-                ctrl=jnp.array([u_cmd], dtype=jnp.float32),
-                qfrc_applied=jnp.array([tau_extra], dtype=jnp.float32),
+                ctrl=jnp.array([u_cmd], dtype=ctrl_dt),
+                qfrc_applied=jnp.array([tau_extra], dtype=qfrc_dt),
             )
             nxt = mjx.step(mx, cur)
             return nxt, (nxt.qpos[0], nxt.qvel[0], u_cmd)
 
-        _, (qs, ws, us) = jax.lax.scan(_body_fn, d_init, jnp.arange(steps, dtype=jnp.float32))
+        _, (qs, ws, us) = jax.lax.scan(_body_fn, d_init, jnp.arange(steps, dtype=step_dt))
         return qs, ws, us
 
     batched_fn = jax.jit(jax.vmap(_rollout_one))

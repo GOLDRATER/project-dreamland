@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `185` · **Merkle Head:** `0a7bcb9583db525b`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `186` · **Merkle Head:** `98727844b979d9ee`
 
 ---
 
@@ -2074,5 +2074,16 @@ Ignoring correlated stereo-plane cross-covariance (rho_ab != 0) understates ADA 
 - **Metadata:** `{"failure_mode":"PROPRIETARY_ACCESSORY_BRIDGE_NO_STANDALONE_USB","scar_id":"SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192","unmined_tombstones":0,"witness":"XREAL Eye X7011 has 0 standalone USB-C/UVC host interfaces (requires proprietary glasses bridge); Trio Dock pivoted to Aura 64mm + Beam Pro 50mm + Z Fold 6 SM-F956* Flex-Mode witness; 9/9 Z3 traps caught","wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192"}`
 
 Empirical bench inspection confirmed XREAL Eye X7011 has no standalone USB-C/UVC host interface (requires proprietary glasses bridge). Reclassified honestly as EXCLUDED_NO_STANDALONE_USB and pivoted Trio Dock to Aura (64.0 mm USB 3.1 5 Gbps) + Beam Pro (50.0 mm dual-50MP) + Samsung Galaxy Z Fold 6 (SM-F956* Flex-Mode stationary witness) with deterministic adb -s <serial> routing and 9/9 Z3 traps.
+
+---
+
+### `JRN-0663` — SCAR-ASTRO-MALMQUIST-AND-SIDEREAL-NYQUIST-MIRAGES-V193 — Malmquist Flux Truncation, Sidereal Nyquist Alias & 1.36 TB WISE Guard
+
+- **Cycle:** `WO-DRM-036-V193` | **Volume:** `VOL-II_FAILURES` | **Seq:** `663`
+- **Valid Time:** `2026-12-30T22:27:55Z` | **Tx Time:** `2026-12-30T22:27:55Z`
+- **Merkle Link:** `0a7bcb9583db` → `6cf06ee99d46`
+- **Metadata:** `{"failure_mode":"MALMQUIST_FLUX_TRUNCATION_AND_SIDEREAL_NYQUIST_MIRAGES","scar_id":"SCAR-ASTRO-MALMQUIST-AND-SIDEREAL-NYQUIST-MIRAGES-V193","unmined_tombstones":0,"witness":"Malmquist flux-truncated naive_r2=0.9200 collapses to volume-complete box_r2=0.0003 (<=80 pc); 1-sidereal-day (0.99726957 d) Nyquist strobe collapses on out-of-window phase holdout; unpruned 1.36 TB wise_all_sky_data_release.mep_wise scan blocked (>50 MiB); 9/9 Z3 traps caught","wo_id":"WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193"}`
+
+Exogenous astronomical discovery exposed three high-leverage mirages: Malmquist flux-truncated catalogs (naive_r2=0.9200 collapsing to volume-complete box_r2=0.0003 for d<=80 pc), 1-sidereal-day (0.99726957 d) Nyquist stroboscopic aliasing collapsing on cross-window phase holdout, and unpruned 1.36 TB wise_all_sky_data_release.mep_wise scans blocked by BigQueryPublicObservatory v2.0 HTM <50 MiB guard.
 
 ---

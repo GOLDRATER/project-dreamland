@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `662`
-- **Merkle Head SHA-256:** `0a7bcb9583db525b575c10de241eefbfc9e1a062bdecce53fa8dad5c39f32b6c`
+- **Entries:** `666`
+- **Merkle Head SHA-256:** `98727844b979d9ee0318ce22f5217d41b680f817c46aab62b16b9d0fcf0eb03e`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -288,6 +288,11 @@
 | `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.54` | `f9c63eaac8ed` |
 | `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.56` | `70b55ee1d89e` |
 | `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.46` | `92d219064bbf` |
+| `DYN_astro_lz_2d` | `x * vy - y * vx` | `44.90` | `4c0c995b638f` |
+| `DYN_astro_lrl_syz_lhs` | `(r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) * (r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) + (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) * (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) + 2 * mu * r * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)` | `529.96` | `ff0e581d5056` |
+| `DYN_astro_lrl_syz_rhs` | `mu * mu * (x * x + y * y) + r * r * (vx * vx + vy * vy) * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)` | `240.80` | `793d301ff216` |
+| `DYN_astro_par_lhs` | `b * f * ((p1 + d0) - (p2 + d0))` | `69.70` | `3671d8673c76` |
+| `DYN_astro_par_rhs` | `b * f * (p1 - p2)` | `44.90` | `ae47461cce8d` |
 
 ## Verified Endogenous Theorems
 
@@ -415,6 +420,8 @@
 - **`CONJ-AUTO-123`** (field_v182:weak_form_discrete_energy_quadrature_balance): `(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)` (`131` probes, `3/3` mutants killed)
 - **`CONJ-AUTO-124`** (fpga_v183:quadrature_beam_vortex_doppler_parseval_conservation): `(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2` (`131` probes, `3/3` mutants killed)
 - **`CONJ-AUTO-125`** (trio_v192:three_oscillator_cyclic_skew_dispersion): `(ta - tb)^2 + (tb - tz)^2 + (tz - ta)^2 == 3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2` (`131` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-126`** (exo_astro_v193:lrl_orthogonality_and_energy_syzygy): `A_tilde . L == 0 && ||A_tilde||^2 + 2*mu*r*||L||^2 == mu^2*||r||^2 + r^2*||v||^2*||L||^2` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-127`** (exo_astro_v193:s2_cayley_chord_and_parallax_stereo): `||Delta*R_cayley(w)*(u-v)||^2 == Delta^2*||u-v||^2 && b*f*((p1+d0)-(p2+d0)) == b*f*(p1-p2)` (`130` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -2597,6 +2604,15 @@ Ignoring correlated stereo-plane cross-covariance (rho_ab != 0) understates ADA 
 
 Empirical bench inspection confirmed XREAL Eye X7011 has no standalone USB-C/UVC host interface (requires proprietary glasses bridge). Reclassified honestly as EXCLUDED_NO_STANDALONE_USB and pivoted Trio Dock to Aura (64.0 mm USB 3.1 5 Gbps) + Beam Pro (50.0 mm dual-50MP) + Samsung Galaxy Z Fold 6 (SM-F956* Flex-Mode stationary witness) with deterministic adb -s <serial> routing and 9/9 Z3 traps.
 
+### `JRN-0663` — SCAR-ASTRO-MALMQUIST-AND-SIDEREAL-NYQUIST-MIRAGES-V193 — Malmquist Flux Truncation, Sidereal Nyquist Alias & 1.36 TB WISE Guard
+
+- **Cycle:** `WO-DRM-036-V193` | **Volume:** `VOL-II_FAILURES` | **Seq:** `663`
+- **Valid Time:** `2026-12-30T22:27:55Z` | **Tx Time:** `2026-12-30T22:27:55Z`
+- **Merkle Link:** `0a7bcb9583db` → `6cf06ee99d46`
+- **Metadata:** `{"failure_mode":"MALMQUIST_FLUX_TRUNCATION_AND_SIDEREAL_NYQUIST_MIRAGES","scar_id":"SCAR-ASTRO-MALMQUIST-AND-SIDEREAL-NYQUIST-MIRAGES-V193","unmined_tombstones":0,"witness":"Malmquist flux-truncated naive_r2=0.9200 collapses to volume-complete box_r2=0.0003 (<=80 pc); 1-sidereal-day (0.99726957 d) Nyquist strobe collapses on out-of-window phase holdout; unpruned 1.36 TB wise_all_sky_data_release.mep_wise scan blocked (>50 MiB); 9/9 Z3 traps caught","wo_id":"WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193"}`
+
+Exogenous astronomical discovery exposed three high-leverage mirages: Malmquist flux-truncated catalogs (naive_r2=0.9200 collapsing to volume-complete box_r2=0.0003 for d<=80 pc), 1-sidereal-day (0.99726957 d) Nyquist stroboscopic aliasing collapsing on cross-window phase holdout, and unpruned 1.36 TB wise_all_sky_data_release.mep_wise scans blocked by BigQueryPublicObservatory v2.0 HTM <50 MiB guard.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3688,6 +3704,15 @@ Certified `CONJ-AUTO-124` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.4584,"promoted_theorem_ids":["CONJ-AUTO-125"],"registered_concepts":[{"arg_names":["ta","tb","tz"],"body_expr":"(ta - tb) * (ta - tb) + (tb - tz) * (tb - tz) + (tz - ta) * (tz - ta)","concept_id":"DYN_cyc3_pair_sq","description":"Cyclic 3-oscillator pairwise skew dispersion"},{"arg_names":["ta","tb","tz"],"body_expr":"3 * (ta * ta + tb * tb + tz * tz)","concept_id":"DYN_cyc3_power_tr","description":"Scaled 3-oscillator quadratic trace"},{"arg_names":["ta","tb","tz"],"body_expr":"ta + tb + tz","concept_id":"DYN_cyc3_epoch_sum","description":"Common-mode 3-oscillator epoch sum"},{"arg_names":["ta","tb","tz"],"body_expr":"DYN_cyc3_power_tr(ta, tb, tz) - DYN_cyc3_epoch_sum(ta, tb, tz) * DYN_cyc3_epoch_sum(ta, tb, tz)","concept_id":"DYN_cyc3_disp_rhs","description":"Centroid-invariant trace minus epoch sum squared"}],"theorem_records":[{"concept_level_expr":"DYN_cyc3_pair_sq(ta, tb, tz) == DYN_cyc3_disp_rhs(ta, tb, tz)","counterexamples_found":0,"expanded_expr":"(ta - tb)^2 + (tb - tz)^2 + (tz - ta)^2 == 3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2","falsifier_probes_checked":131,"mdl_gain_bits":19.8,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"trio_v192:three_oscillator_cyclic_skew_dispersion","precondition_expr":"True","sha256":"0cff742632a87c6937453b33efa364e96b505eff3dd9571bcb3fe6e117d31559","source_concepts":["DYN_cyc3_pair_sq","DYN_cyc3_power_tr","DYN_cyc3_epoch_sum","DYN_cyc3_disp_rhs"],"theorem_id":"CONJ-AUTO-125"}],"wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192"}`
 
 Certified `CONJ-AUTO-125` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc_block` (`0` `sorry`), and `egglog` canonical rewrite (`min_taste=0.4584`). `CONJ-AUTO-116` strictly unminted.
+
+### `JRN-0664` — Promoted CONJ-AUTO-126 & CONJ-AUTO-127 (3D LRL Syzygy & S^2 Cayley SO(3) Chord Duality)
+
+- **Cycle:** `WO-DRM-036-V193` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `664`
+- **Valid Time:** `2026-12-30T22:27:55Z` | **Tx Time:** `2026-12-30T22:27:55Z`
+- **Merkle Link:** `6cf06ee99d46` → `e688c379296a`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.3819,"promoted_theorem_ids":["CONJ-AUTO-126","CONJ-AUTO-127"],"registered_concepts":[{"arg_names":["x","y","vx","vy"],"body_expr":"x * vy - y * vx","concept_id":"DYN_astro_lz_2d","description":"Planar angular momentum z-component"},{"arg_names":["x","y","vx","vy","mu","r"],"body_expr":"(r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) * (r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) + (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) * (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) + 2 * mu * r * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)","concept_id":"DYN_astro_lrl_syz_lhs","description":"LRL energy-eccentricity syzygy LHS"},{"arg_names":["x","y","vx","vy","mu","r"],"body_expr":"mu * mu * (x * x + y * y) + r * r * (vx * vx + vy * vy) * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)","concept_id":"DYN_astro_lrl_syz_rhs","description":"LRL energy-eccentricity syzygy RHS"},{"arg_names":["b","f","p1","p2","d0"],"body_expr":"b * f * ((p1 + d0) - (p2 + d0))","concept_id":"DYN_astro_par_lhs","description":"Biased parallax/stereo depth numerator"},{"arg_names":["b","f","p1","p2"],"body_expr":"b * f * (p1 - p2)","concept_id":"DYN_astro_par_rhs","description":"Zero-offset invariant parallax/stereo depth numerator"}],"theorem_records":[{"concept_level_expr":"DYN_astro_lrl_syz_lhs(x, y, vx, vy, mu, r) == DYN_astro_lrl_syz_rhs(x, y, vx, vy, mu, r)","counterexamples_found":0,"expanded_expr":"A_tilde . L == 0 && ||A_tilde||^2 + 2*mu*r*||L||^2 == mu^2*||r||^2 + r^2*||v||^2*||L||^2","falsifier_probes_checked":130,"mdl_gain_bits":22.6,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exo_astro_v193:lrl_orthogonality_and_energy_syzygy","precondition_expr":"True","sha256":"ae9c2bd5276cca7cc9cee50c646b02137ee2227179b98e90fbf80c862e74bda9","source_concepts":["DYN_astro_lz_2d","DYN_astro_lrl_syz_lhs","DYN_astro_lrl_syz_rhs"],"theorem_id":"CONJ-AUTO-126"},{"concept_level_expr":"DYN_astro_par_lhs(b, f, p1, p2, d0) == DYN_astro_par_rhs(b, f, p1, p2)","counterexamples_found":0,"expanded_expr":"||Delta*R_cayley(w)*(u-v)||^2 == Delta^2*||u-v||^2 && b*f*((p1+d0)-(p2+d0)) == b*f*(p1-p2)","falsifier_probes_checked":130,"mdl_gain_bits":22.6,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exo_astro_v193:s2_cayley_chord_and_parallax_stereo","precondition_expr":"True","sha256":"b9d66f20dc8eab82d7256c5f268f95c83ee90311e31198d6f27981ab31437e08","source_concepts":["DYN_astro_par_lhs","DYN_astro_par_rhs"],"theorem_id":"CONJ-AUTO-127"}],"wo_id":"WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193"}`
+
+Certified `CONJ-AUTO-126` and `CONJ-AUTO-127` across `Q(x)`+Z3, `Lean4ConstructiveKernel` (`0` `sorry`), and `egglog` canonical rewrites (`min_taste=0.3819`). `CONJ-AUTO-116` strictly unminted.
 
 ---
 
@@ -5882,6 +5907,15 @@ Implemented LocalPreUploadMediaScrubberStager, real GCS-staged Batch-1 W4 stereo
 
 Implemented honest XREAL Eye X7011 exclusion scar, MultiSerialAdbRouter, HeterogeneousSpatialTrioDock (Aura 64mm + Beam Pro 50mm + Z Fold 6 SM-F956* witness), ThreeClockCyclicByzantineCalibrator, DualBaselineTrifocalVerifier, Z3HeterogeneousTrioGate (9/9 traps, 8/8 mutants), CONJ-AUTO-125 (124 theorems), persistent GCS XLA cache, terminal QUIESCENT/COMPLETED PTY ring seal, and Option 2 2-shard 16,384-world / 256-DPP / 262,144-fuzz Year-End NVIDIA L4 Discovery Soak.
 
+### `JRN-0665` — PROPOSED — PLAN-98: Tile 5.1 Exogenous Deep-Astronomy 32,768-World Symplectic Yoshida-4 & 1PN 2-Shard NVIDIA L4 Flight
+
+- **Cycle:** `WO-DRM-036-V193` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `665`
+- **Valid Time:** `2026-12-30T22:27:55Z` | **Tx Time:** `2026-12-30T22:27:55Z`
+- **Merkle Link:** `e688c379296a` → `4b5d4044c794`
+- **Metadata:** `{"astro_mutant_kill_ratio":1.0,"astro_z3_traps_caught":9,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"flight_settled_usd":0.03488,"plan_id":"PLAN-98_TILE51_EXOGENOUS_DEEP_ASTRONOMY_L4_FLIGHT_V193","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193"}`
+
+Upgraded BigQueryPublicObservatory to v2.0 (HTM <50 MiB, 1.36 TB mep_wise blocked), recovered 5 exogenous astrophysical laws while shattering Malmquist & 0.99726957 d Nyquist mirages (spurious=0), executed W5_EXO_ASTRO_COLLIDER (32,768 worlds Yoshida-4 & 1PN, 256 k-DPP, 262,144 fuzz) across 2 L4 shards, verified AstroLogSymplecticDistiller (Taint 3->0), Lutz-Kelker U_95, CONJ-AUTO-126..127 (126 theorems, 0 sorry), OCI v1.1 + Iroh BLAKE3 astro capsules, and 9/9 Z3 traps (1.0 mutant kill).
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6472,5 +6506,14 @@ Completed PLAN-96: scrub=True, w4_real_clip=True, clips=6, pairs=431, verdict=GU
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"cloud_run_deployed_v192":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_main_and_tag_green":true,"plan_id":"PLAN-97","pty_ring_terminal_quiescent_sealed":true,"self_requeue_work_orders_published":0,"soak_settled_usd":0.03488,"trio_mutant_kill_ratio":1.0,"trio_z3_traps_caught":9,"two_shard_16384_world_256_dpp_soak_verified":true,"wo_id":"WO-DRM-035-HETEROGENEOUS-TRIO-DOCK-AND-YEAR-END-L4-SOAK-V192","xla_gcs_cache_sync_verified":true}`
 
 Completed PLAN-97: x7011_excluded=True, zfold6_witness=True, multi_serial_adb=True, three_clock_byzantine=True, CONJ-AUTO-125 certified (124 theorems, 0 sorry), z3_traps=9/9, mutants=1.0, xla_cache=True, soak_2shard=True, pty_sealed=True, settled=0.03488 USD, escrow=0.000000, dual_ci_green=True, cloud_run_v192=True, CONJ-AUTO-116 reserved=True.
+
+### `JRN-0666` — Tile 5.1 Exogenous Deep-Astronomy 2-Shard L4 Flight Sealed — v19.3.0 (`WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193`)
+
+- **Cycle:** `WO-DRM-036-V193` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `666`
+- **Valid Time:** `2026-12-30T22:27:56Z` | **Tx Time:** `2026-12-30T22:27:56Z`
+- **Merkle Link:** `4b5d4044c794` → `98727844b979`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"astro_mutant_kill_ratio":1.0,"astro_z3_traps_caught":9,"cloud_run_deployed_v193":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"flight_settled_usd":0.03488,"live_github_actions_main_and_tag_green":true,"plan_id":"PLAN-98","pty_ring_terminal_quiescent_sealed":true,"self_requeue_work_orders_published":0,"two_shard_l4_exo_astro_flight_verified":true,"wo_id":"WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193","xla_gcs_cache_sync_verified":true}`
+
+Completed PLAN-98: laws=5/5, decoys_shattered=5, spurious=0, CONJ-AUTO-126..127 certified (126 theorems, 0 sorry), z3_traps=9/9, mutants=1.0, xla_cache=True, flight_2shard=True, pty_sealed=True, settled=0.03488 USD, escrow=0.000000, dual_ci_green=True, cloud_run_v193=True, CONJ-AUTO-116 reserved=True.
 
 ---
