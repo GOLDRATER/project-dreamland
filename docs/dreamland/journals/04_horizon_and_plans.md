@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `238` · **Merkle Head:** `ca315af1c0a5107e`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `239` · **Merkle Head:** `8298f3a4b1436870`
 
 ---
 
@@ -2621,5 +2621,16 @@ Implemented `firmware/fpga/{deadman_cdc_interlock.v,tetra_wavefront_16ch.v,tetra
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"pin01_verdict":"GUARDBAND_INDETERMINATE_RESCAN","plan_id":"PLAN-92_PIN01_REAL_PHOTON_ASSAY_V184","plan_status":"PROPOSED","real_sv_mp4_clips_discovered_count":6,"self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
 
 Synced & scrubbed 6 real Beam Pro `SV_20261229_*.mp4` clips (`858` valid `9x6` stereo pairs, verdict=`GUARDBAND_INDETERMINATE_RESCAN`, `CONJ-AUTO-116` reserved=True, `physical_xreal_usb_attached=False`), implemented `HandheldCoMovingStereoCalibrator` (`8/8` mutants) and `scripts/onboard_xreal_lane_b_usb.sh` ($0.00 spend).
+
+---
+
+### `JRN-0648` — PROPOSED — PLAN-93: Clean-Room GitHub Actions CI & Exact-Pinned OSV Lockfile Parity
+
+- **Cycle:** `WO-DRM-031-V1841` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `648`
+- **Valid Time:** `2026-12-30T05:25:44Z` | **Tx Time:** `2026-12-30T05:25:44Z`
+- **Merkle Link:** `b1c4ad33b6e7` → `aee400acdc51`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"osv_packages_scanned_count":53,"osv_vulnerabilities_found_count":0,"plan_id":"PLAN-93_CLEAN_ROOM_GITHUB_ACTIONS_CI_V1841","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
+
+Synchronized exact-pinned requirements.txt (14 packages, 0 OSV vulns), hardened .github/workflows/dreamland_ci.yml (workflow_dispatch, concurrency, cache-dependency-path, ffmpeg, --no-build-isolation -e ., lockfile parity, osv-scanner-action@v2.2.2), and verified clean-room /tmp CI rehearsal.
 
 ---

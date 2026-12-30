@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `180` · **Merkle Head:** `ca315af1c0a5107e`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `181` · **Merkle Head:** `8298f3a4b1436870`
 
 ---
 
@@ -2019,5 +2019,16 @@ Logged v18.3.0 RTL scar catching single-FF metastable CDC, inferred combo latche
 - **Metadata:** `{"failure_mode":"HANDHELD_STATIONARY_VARIANCE_AND_ZERO_OFFSET_MIRAGE","scar_id":"SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184","unmined_tombstones":0,"witness":"d_inf=2.37097px omitted -> 2.44712px vs 0.20283px rectified; verdict=GUARDBAND_INDETERMINATE_RESCAN","wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
 
 Refuted naive tripod-variance averaging and zero-offset disparity (`d_inf=0`) on real handheld XREAL Beam Pro `#MG62781` Full-SBS `SV_20261229_*.mp4` frames: `rmse_disp_mirage_oof_px=2.44712` vs `rmse_disp_rect_oof_px=0.20283` (`d_inf=2.37097 px`, `8/8` mutants killed). Honest real-photon verdict: `GUARDBAND_INDETERMINATE_RESCAN` (`CONJ-AUTO-116` reserved=True).
+
+---
+
+### `JRN-0647` — SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841 — Unpinned requirements.txt OSV Advisories & --no-deps Missing pytest
+
+- **Cycle:** `WO-DRM-031-V1841` | **Volume:** `VOL-II_FAILURES` | **Seq:** `647`
+- **Valid Time:** `2026-12-30T05:25:44Z` | **Tx Time:** `2026-12-30T05:25:44Z`
+- **Merkle Link:** `ca315af1c0a5` → `b1c4ad33b6e7`
+- **Metadata:** `{"failure_mode":"UNPINNED_LOCKFILE_AND_OMITTED_DEV_CI_DEPS","scar_id":"SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841","unmined_tombstones":0,"witness":"v18.4.0 CI: pytest exit 127 (--no-deps) + osv-scanner exit 1 (unpinned >= & pytest 8.4.2 GHSA-6w46-j5rx-g56g)","wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
+
+Live v18.4.0 GitHub Actions run failed because requirements.txt omitted pytest/hypothesis/cryptography/python-multipart while installing -e . with --no-deps (exit 127), and used unpinned >= ranges tripping osv-scanner (plus pytest 8.4.2 GHSA-6w46-j5rx-g56g). Fixed via exact-pinned 14-package lockfile parity, pytest 9.2.0, egg-info audit filtering, warmed import latency checks, and osv-scanner-action@v2.2.2.
 
 ---

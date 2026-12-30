@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `646`
-- **Merkle Head SHA-256:** `ca315af1c0a5107e854ca861565339aafdfccc38884e229b89d865a6cca88443`
+- **Entries:** `649`
+- **Merkle Head SHA-256:** `8298f3a4b14368709a4effa8dbc247ec2d08d771dc49f0de4b33b7fdc49135c0`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -2546,6 +2546,15 @@ Logged v18.3.0 RTL scar catching single-FF metastable CDC, inferred combo latche
 - **Metadata:** `{"failure_mode":"HANDHELD_STATIONARY_VARIANCE_AND_ZERO_OFFSET_MIRAGE","scar_id":"SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184","unmined_tombstones":0,"witness":"d_inf=2.37097px omitted -> 2.44712px vs 0.20283px rectified; verdict=GUARDBAND_INDETERMINATE_RESCAN","wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
 
 Refuted naive tripod-variance averaging and zero-offset disparity (`d_inf=0`) on real handheld XREAL Beam Pro `#MG62781` Full-SBS `SV_20261229_*.mp4` frames: `rmse_disp_mirage_oof_px=2.44712` vs `rmse_disp_rect_oof_px=0.20283` (`d_inf=2.37097 px`, `8/8` mutants killed). Honest real-photon verdict: `GUARDBAND_INDETERMINATE_RESCAN` (`CONJ-AUTO-116` reserved=True).
+
+### `JRN-0647` — SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841 — Unpinned requirements.txt OSV Advisories & --no-deps Missing pytest
+
+- **Cycle:** `WO-DRM-031-V1841` | **Volume:** `VOL-II_FAILURES` | **Seq:** `647`
+- **Valid Time:** `2026-12-30T05:25:44Z` | **Tx Time:** `2026-12-30T05:25:44Z`
+- **Merkle Link:** `ca315af1c0a5` → `b1c4ad33b6e7`
+- **Metadata:** `{"failure_mode":"UNPINNED_LOCKFILE_AND_OMITTED_DEV_CI_DEPS","scar_id":"SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841","unmined_tombstones":0,"witness":"v18.4.0 CI: pytest exit 127 (--no-deps) + osv-scanner exit 1 (unpinned >= & pytest 8.4.2 GHSA-6w46-j5rx-g56g)","wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
+
+Live v18.4.0 GitHub Actions run failed because requirements.txt omitted pytest/hypothesis/cryptography/python-multipart while installing -e . with --no-deps (exit 127), and used unpinned >= ranges tripping osv-scanner (plus pytest 8.4.2 GHSA-6w46-j5rx-g56g). Fixed via exact-pinned 14-package lockfile parity, pytest 9.2.0, egg-info audit filtering, warmed import latency checks, and osv-scanner-action@v2.2.2.
 
 ---
 
@@ -5778,6 +5787,15 @@ Implemented `firmware/fpga/{deadman_cdc_interlock.v,tetra_wavefront_16ch.v,tetra
 
 Synced & scrubbed 6 real Beam Pro `SV_20261229_*.mp4` clips (`858` valid `9x6` stereo pairs, verdict=`GUARDBAND_INDETERMINATE_RESCAN`, `CONJ-AUTO-116` reserved=True, `physical_xreal_usb_attached=False`), implemented `HandheldCoMovingStereoCalibrator` (`8/8` mutants) and `scripts/onboard_xreal_lane_b_usb.sh` ($0.00 spend).
 
+### `JRN-0648` — PROPOSED — PLAN-93: Clean-Room GitHub Actions CI & Exact-Pinned OSV Lockfile Parity
+
+- **Cycle:** `WO-DRM-031-V1841` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `648`
+- **Valid Time:** `2026-12-30T05:25:44Z` | **Tx Time:** `2026-12-30T05:25:44Z`
+- **Merkle Link:** `b1c4ad33b6e7` → `aee400acdc51`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"osv_packages_scanned_count":53,"osv_vulnerabilities_found_count":0,"plan_id":"PLAN-93_CLEAN_ROOM_GITHUB_ACTIONS_CI_V1841","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
+
+Synchronized exact-pinned requirements.txt (14 packages, 0 OSV vulns), hardened .github/workflows/dreamland_ci.yml (workflow_dispatch, concurrency, cache-dependency-path, ffmpeg, --no-build-isolation -e ., lockfile parity, osv-scanner-action@v2.2.2), and verified clean-room /tmp CI rehearsal.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6323,5 +6341,14 @@ Completed Wave II Phases I..IV (PLAN-88..91): 160 MHz (6.25 ns, 2.145 um) 16-ch 
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"pin01_verdict":"GUARDBAND_INDETERMINATE_RESCAN","plan_id":"PLAN-92","self_requeue_work_orders_published":0,"total_theorems_indexed":123,"wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
 
 Completed PLAN-92: 6 real clips ingested & scrubbed in memory, 858 valid `9x6` pairs, zero-synthetic-fallback verdict `GUARDBAND_INDETERMINATE_RESCAN` (`CONJ-AUTO-116` reserved=True, `USB=False`), `8/8` mutants killed, `$0.00` spend.
+
+### `JRN-0649` — CI Hotfix Sealed — v18.4.1 Exact-Pinned OSV Lockfile & Live Green Actions (`WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841`)
+
+- **Cycle:** `WO-DRM-031-V1841` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `649`
+- **Valid Time:** `2026-12-30T05:25:44Z` | **Tx Time:** `2026-12-30T05:25:44Z`
+- **Merkle Link:** `aee400acdc51` → `8298f3a4b143`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_all_jobs_green":true,"osv_packages_scanned_count":53,"osv_vulnerabilities_found_count":0,"plan_id":"PLAN-93","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841"}`
+
+Completed PLAN-93: 14 exact-pinned packages synced 1-to-1 with pyproject.toml, osv_packages_scanned_count=53, osv_vulnerabilities_found_count=0, clean_room_tmp_ci_rehearsal_passed=True, live_github_actions_all_jobs_green=True (run_id=52686358322), CONJ-AUTO-116 reserved=True, $0.00 spend.
 
 ---

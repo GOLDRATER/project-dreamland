@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v18.1.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.1.0`, journal span `JRN-0459..JRN-0646` (`188` Merkle-chained entries; total ledger `646`, head `ca315af1c0a5107e`), theorem catalog `CONJ-AUTO-86..115` (`38` cataloged here; `123` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..89`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.1.0`, journal span `JRN-0459..JRN-0649` (`191` Merkle-chained entries; total ledger `649`, head `8298f3a4b1436870`), theorem catalog `CONJ-AUTO-86..115` (`38` cataloged here; `123` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..89`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v18.1.0`)
 
@@ -90,7 +90,7 @@
 | `CONJ-AUTO-123` | `field_v182:weak_form_discrete_energy_quadrature_balance` | `(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)` |
 | `CONJ-AUTO-124` | `fpga_v183:quadrature_beam_vortex_doppler_parseval_conservati` | `(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0646`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0649`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -282,6 +282,9 @@
 | `JRN-0644` | `VOL-II_FAILURES` | `WO-DRM-030-V184` | `2026-12-30T03:24:17Z` | SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184 — Handheld Sway Variance Mirage & Zero-Offset Disparity Bias | `31613898aa48` |
 | `JRN-0645` | `VOL-IV_HORIZON` | `WO-DRM-030-V184` | `2026-12-30T03:24:17Z` | PROPOSED — PLAN-92: PIN-01 Real-Photon Beam Pro Assay & Lane-B Laptop USB-C Onboarding | `a0bc9e4e26c5` |
 | `JRN-0646` | `VOL-V_MEDITATIONS` | `WO-DRM-030-V184` | `2026-12-30T03:24:18Z` | PIN-01 Assay Sealed — v18.4.0 Real Beam Pro SV_20261229_*.mp4 & Lane-B USB-C (`WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184`) | `ca315af1c0a5` |
+| `JRN-0647` | `VOL-II_FAILURES` | `WO-DRM-031-V1841` | `2026-12-30T05:25:44Z` | SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841 — Unpinned requirements.txt OSV Advisories & --no-deps Missing pytest | `b1c4ad33b6e7` |
+| `JRN-0648` | `VOL-IV_HORIZON` | `WO-DRM-031-V1841` | `2026-12-30T05:25:44Z` | PROPOSED — PLAN-93: Clean-Room GitHub Actions CI & Exact-Pinned OSV Lockfile Parity | `aee400acdc51` |
+| `JRN-0649` | `VOL-V_MEDITATIONS` | `WO-DRM-031-V1841` | `2026-12-30T05:25:44Z` | CI Hotfix Sealed — v18.4.1 Exact-Pinned OSV Lockfile & Live Green Actions (`WO-DRM-031-GITHUB-ACTIONS-CI-GREEN-V1841`) | `8298f3a4b143` |
 
 ## Wave II Phase III — Weak-Form PySINDy, `U_95` Interval SMT & Active Tie-Breaker (`v18.2.0`, `PLAN-90`)
 
@@ -304,3 +307,9 @@
 - **Handheld Co-Moving Photogrammetric Calibrator:** `HandheldCoMovingStereoCalibrator` verifies `(d_raw,t - d_inf) * W_board == b * w_rect,t` out-of-fold across handheld sway (`W_board = 200.00 mm`, `25.00 mm` `9x6` inner corners), logs `SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184`, and kills `8/8` mutants (`1.0`).
 - **Honest Zero-Synthetic-Fallback `CONJ-AUTO-116` Gate:** Strictly evaluated on real decoded photons (zero synthetic substitution); exact per-clip diagnostics written in `docs/dreamland/pmel/PIN01_REAL_PHOTON_CALIBRATION_REPORT.md` & `PIN01_REAL_PHOTON_ASSAY_RECEIPT.json`.
 - **Lane-B Laptop USB-C Kit:** `scripts/onboard_xreal_lane_b_usb.sh` checks `51-xreal-dreamland.rules`, `ADuM4160` (`HAZARD-03`) bypass, `480 Mbps` Anker USB 2.0 vs `5 Gbps` USB 3.1 Gen 1 braided DP-Alt-Mode lanes, and bounded outbound `$0.00` `edge_wake_daemon.py` loop mode.
+
+## Clean-Room GitHub Actions CI & Exact-Pinned OSV Lockfile (`v18.4.1`, `PLAN-93`)
+
+- **Exact-Pinned CVE-Free Lockfile:** Synchronized `requirements.txt` 1-to-1 with `pyproject.toml` core + `dev` dependencies (`pytest==9.2.0`, `hypothesis==6.179.0`, `httpx==0.29.0`, `cryptography==50.0.2`, `fastapi==0.163.2`, etc.), closing `pytest` `GHSA-6w46-j5rx-g56g` and eliminating `--no-deps` omissions (`0` OSV advisories across `14` packages).
+- **Hardened Workflow & Shared-Runner Hermeticity:** Updated `.github/workflows/dreamland_ci.yml` with `workflow_dispatch`, `concurrency` cancellation, `cache-dependency-path`, headless `ffmpeg` check, `pip install --no-build-isolation -e .`, `compileall`, lockfile parity check, `DREAMLAND_OFFLINE_CI=1`, and `google/osv-scanner-action/osv-scanner-action@v2.2.2`.
+- **Artifact Filtering & Warm Import Timing:** Excluded `*.egg-info/`, `build/`, `dist/`, and `.pytest_cache/` in `audit_public_github_release_readiness` / `audit_hw_docs_pii_and_firewall`, and added one un-timed OS page-cache warmup pass before timed `< 250 ms` import checks.
