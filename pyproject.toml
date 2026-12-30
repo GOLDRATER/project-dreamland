@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "17.4.1"
+version = "18.0.0"
 description = "Project Dreamland v17.3.1 — Autonomous Sovereign Cognitive Engine, XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest & Blind OOF Vergence Calibration, Saboteur-Hardened Edge-Wake Daemon & Idempotent Cloud Run Cortex, Nocturnal Odyssey, BigQuery Public Scientific Datasets Taint-3 Observatory, OCI v1.1 + Iroh BLAKE3 Epistemic Capsules, Zero-Server Browser WebGPU Observatory, DeepMind MuJoCo XLA (MJX + JAX) CAD Digital Twin, Outbound Cloud Pub/Sub & L4 Sleep Jobs, Fractal CLS Memory Pyramid (M0..M3), PMEL ISO GUM & Z3 Interlock, Quartermaster v1.1 & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
@@ -32,6 +32,9 @@ mjx = [
     "jaxlib>=0.4.30",
     "mujoco>=3.2.0",
     "mujoco-mjx>=3.2.0",
+]
+lean4 = [
+    "lean-interact>=0.8.0",
 ]
 
 [project.scripts]

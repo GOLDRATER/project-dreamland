@@ -241,6 +241,7 @@ def test_opt_in_pytest_loop_heartbeat_under_1kb(
     opt_in_out = tmp_path / "opt_in_hb.json"
     monkeypatch.setenv("DREAMLAND_ACTIVE_WO_ID", "WO-GRA-DRM-027-OPTIN")
     monkeypatch.setenv("DREAMLAND_PYTEST_HEARTBEAT_PATH", str(opt_in_out))
+    monkeypatch.setenv("DREAMLAND_PTY_RING_PATH", str(tmp_path / "opt_in_pty_ring.json"))
     monkeypatch.delenv("DREAMLAND_PYTEST_HEARTBEAT_GCS", raising=False)
     tests_conftest.pytest_terminal_summary(_FakeTR(), 0, object())
     assert opt_in_out.exists()

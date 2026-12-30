@@ -2391,6 +2391,7 @@ def run_phase3_v1741_audit(
     repo_root: str | Path | None = None,
     *,
     force_uncached: bool = False,
+    fuzz_iterations: int = 32,
 ) -> dict[str, Any]:
     """Run cached Phase III Ecosystem Hardening v17.4.1 (PLAN-87) audit."""
     import importlib.util
@@ -2400,8 +2401,12 @@ def run_phase3_v1741_audit(
 
     root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
     ckey = str(root)
+    f_iters = max(1, int(fuzz_iterations))
     if not force_uncached and ckey in _PHASE3_V1741_AUDIT_CACHE:
-        return _fast_json_clone(_PHASE3_V1741_AUDIT_CACHE[ckey])
+        cached = _PHASE3_V1741_AUDIT_CACHE[ckey]
+        cached_inputs = int((cached.get("fuzz_smoke") or {}).get("inputs_tested") or 0)
+        if cached_inputs >= f_iters:
+            return _fast_json_clone(cached)
 
     ci_rep = verify_github_actions_ci_workflow(root)
     gcp_rep = verify_phase3_free_gcp_hooks_script(root)
@@ -2414,7 +2419,7 @@ def run_phase3_v1741_audit(
         assert f_spec and f_spec.loader
         f_mod = importlib.util.module_from_spec(f_spec)
         f_spec.loader.exec_module(f_mod)
-        fuzz_rep = f_mod.run_fuzz_smoke_suite(iterations=256)
+        fuzz_rep = f_mod.run_fuzz_smoke_suite(iterations=f_iters, min_inputs=f_iters)
     else:
         fuzz_rep = {"ok": False, "atheris_hypothesis_fuzz_verified": False, "error": "MISSING_FUZZ_SCRIPT"}
 

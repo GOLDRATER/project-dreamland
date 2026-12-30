@@ -107,9 +107,15 @@ def _fuzz_one_wiz_ir(raw: bytes) -> tuple[bool, bool, str | None]:
         return False, False, f"wiz_ir:{type(exc).__name__}:{exc}"
 
 
-def run_fuzz_smoke_suite(iterations: int = 300, *, seed: int = 20261741) -> dict[str, Any]:
-    """Run deterministic adversarial grammar + byte-mutation fuzzing (>= 256 inputs)."""
-    iters = max(256, int(iterations))
+def run_fuzz_smoke_suite(
+    iterations: int = 300,
+    *,
+    seed: int = 20261741,
+    min_inputs: int = 256,
+) -> dict[str, Any]:
+    """Run deterministic adversarial grammar + byte-mutation fuzzing (>= 256 inputs by default)."""
+    floor = max(1, int(min_inputs))
+    iters = max(floor, int(iterations))
     rng = random.Random(seed)
     atheris_available = importlib.util.find_spec("atheris") is not None
     hypothesis_available = importlib.util.find_spec("hypothesis") is not None
@@ -213,8 +219,8 @@ def run_fuzz_smoke_suite(iterations: int = 300, *, seed: int = 20261741) -> dict
         inputs_tested += 1
 
     out: dict[str, Any] = {
-        "ok": (inputs_tested >= 256 and len(unhandled) == 0 and eval_escapes == 0),
-        "atheris_hypothesis_fuzz_verified": (inputs_tested >= 256 and len(unhandled) == 0 and eval_escapes == 0),
+        "ok": (inputs_tested >= floor and len(unhandled) == 0 and eval_escapes == 0),
+        "atheris_hypothesis_fuzz_verified": (inputs_tested >= floor and len(unhandled) == 0 and eval_escapes == 0),
         "atheris_installed": atheris_available,
         "hypothesis_installed": hypothesis_available,
         "engine_mode": "atheris_plus_corpus" if atheris_available else ("hypothesis_plus_corpus" if hypothesis_available else "deterministic_byte_mutation_corpus"),

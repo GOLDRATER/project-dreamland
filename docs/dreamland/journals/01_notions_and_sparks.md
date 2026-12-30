@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `51` · **Merkle Head:** `d2a1a449e6c06f9d`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `51` · **Merkle Head:** `14bfcfe88bdbc863`
 
 ---
 

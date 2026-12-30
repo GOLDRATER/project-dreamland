@@ -1,11 +1,11 @@
-# Project Dreamland v17.4.1 Autonomy Scorecard (`CYCLE-V17.4.1-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE`)
+# Project Dreamland v18.0.0 Autonomy Scorecard (`CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL`)
 
-- **Merkle Head:** `d2a1a449e6c06f9d4b749850d6396976e4a49b955f9b7570bb39141654ee8c91` (`627` entries, verified=`True`)
-- **Score:** `A_dreamland=0.9931`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8500`, `WADR=0.9900`, `PSC=39.18 bits`
-- **Phase III (`PLAN-87`):** `ci=True`, `fuzz=True`, `gcp_hooks=True`, `a2a=True`, `kaggle=True`, `mutants=8/8`, `dream_tool_count=10`
-- **Two-Tier Pytest:** fast `604` passed (`12.67s <= 12.8s`), deep `132` passed (`71.97s <= 120.0s`)
+- **Merkle Head:** `14bfcfe88bdbc86350f73c512d80d27a500a8568076b950e9c690946c196726a` (`631` entries, verified=`True`)
+- **Score:** `A_dreamland=0.9936`, `ENR=1.0000`, `SAR=1.0000`, `OGSI=1.0000`, `CPRR=0.8600`, `WADR=0.9900`, `PSC=40.42 bits`
+- **Wave II Phase I (`PLAN-88`, `PIN-05`):** `sorry=0`, `traps=7/7`, `theorems=120` (`CONJ-AUTO-120..121`, `CONJ-AUTO-116` reserved), `mutants=8/8`, `import_ms=6.2`
+- **Two-Tier Pytest:** fast `617` passed (`12.46s <= 14.5s`), deep `140` passed (`78.50s <= 120.0s`)
 
-<!-- DREAMLAND_V1741_HEADER_END -->
+<!-- DREAMLAND_V180_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -324,6 +324,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `175` · **Merkle Head:** `d2a1a449e6c06f9d`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `176` · **Merkle Head:** `14bfcfe88bdbc863`
 
 ---
 
@@ -1964,5 +1964,16 @@ Logged v17.4.0 polyglot translation scar `SCAR-C99-FLOOR-SHIFT-DC-DRIFT-AND-SWAR
 - **Metadata:** `{"failure_mode":"ZERO_LEN_JPEG_LOOP_ISOBMFF_DEPTH_AND_A2A_TAINT0_SPOOF","phase3_mutant_kill_ratio":1.0,"scar_id":"SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741","unmined_tombstones":0,"witness":"jpeg=FFD8FFE10000FFD9 => ValueError(seg_len<2); a2a_claimed_taint=0,expr='eval(a)' => verified_taint=3","wo_id":"WO-DRM-025B-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE-V1741"}`
 
 Logged v17.4.1 fuzz & A2A hardening scar `SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741`: (1) Zero-length JPEG markers (`seg_len < 2`) could stall header loops; fixed via strict `seg_len < 2 or pos + seg_len > n` bounds in `xreal_dropzone_ingestor.py`. (2) Deeply nested ISO-BMFF boxes and oversized dimensions/sample tables risked recursion or OOM; capped at `_depth <= 16`, `width/height <= 16384`, `sample_count <= 65536`. (3) Peer A2A capsules claiming `claimed_taint_level=0` without valid BLAKE3 digest or Z3 proof must remain quarantined at `TaintLevel=3` (`ZERO_TRUST_A2A_TAINT0_SPOOF_BLOCKED`, `8/8` Phase III mutants killed).
+
+---
+
+### `JRN-0628` — SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180 — Finite-Dimension Prefix Mirages & Comment-Disguised Sorry Spoofs
+
+- **Cycle:** `CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL` | **Volume:** `VOL-II_FAILURES` | **Seq:** `628`
+- **Valid Time:** `2026-12-30T00:21:07Z` | **Tx Time:** `2026-12-30T00:21:07Z`
+- **Merkle Link:** `d2a1a449e6c0` → `c86b5ffd45f4`
+- **Metadata:** `{"failure_mode":"FINITE_DIM_PREFIX_MIRAGE_AND_SORRY_AXIOM_SPOOF","scar_id":"SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180","sorry_axioms_admitted":0,"unmined_tombstones":0,"witness":"d=4 => (d-1)*(d-2)*(d-3)=6 != 0; d=1,n=1 => sum=3 != 4; so/-x-/rry blocked (7/7 traps, 0 sorry)","wo_id":"WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180","zero_sorry_sabotage_traps_caught":7}`
+
+Logged v18.0.0 Lean 4 constructive kernel scar `SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180`: (1) `(d-1)*(d-2)*(d-3)==0` holds on `d in {1,2,3}` but fails at `d=4` (`val=6 != 0`). (2) Unscaled Hockey-Stick sum holds at `d=0` but fails at `d=1, n=1` (`sum=3 != 4`). (3) `ZeroSorryAxiomAuditor` blocked `7/7` traps including comment-disguised `so/-x-/rry`, `admit`, custom `axiom`, `unsafeCoerce`, `@[extern]`, finite-dim match tables, and `TaintLevel=3` bypasses.
 
 ---

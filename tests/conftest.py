@@ -17,8 +17,17 @@ from dreamland.journals import CognitiveJournalEngine
 from dreamland.maturation import EndogenousSiliconProbe
 from dreamland.world_model import LiveSiliconTrajectorySampler
 
+import time as _conftest_time
+
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 JOURNALS_DIR = REPO_ROOT / "docs" / "dreamland" / "journals"
+_CONFTEST_SESSION_START_MONO: float = _conftest_time.monotonic()
+
+
+def pytest_sessionstart(session: object) -> None:
+    _ = session
+    global _CONFTEST_SESSION_START_MONO
+    _CONFTEST_SESSION_START_MONO = _conftest_time.monotonic()
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -68,6 +77,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
     import dreamland.epistemic_capsules as ec_mod
     import dreamland.fractal_cls_memory as fc_mod
     import dreamland.guardrail_cartographer as gc_mod
+    import dreamland.lean4_proof_kernel as l4_mod
     import dreamland.mjx_digital_twin as mjx_mod
     import dreamland.pmel_metrology as pmel_mod
     import dreamland.pubsub_sleep_jobs as ps_mod
@@ -140,6 +150,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "src/dreamland/guardrail_cartographer.py",
                 "docs/dreamland/journals/chronicles_ledger.jsonl",
                 "docs/dreamland/sidecars/latest_capsule.json",
+                "src/dream_mcp/__init__.py",
             ),
             lambda: gc_mod._NOCTURNAL_AUDIT_CACHE,
             lambda: gc_mod.run_nocturnal_odyssey_v172_audit(REPO_ROOT, write_docs=False),
@@ -200,6 +211,15 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: wiz_mod._PHASE3_V1741_AUDIT_CACHE,
             lambda: wiz_mod.run_phase3_v1741_audit(REPO_ROOT, force_uncached=False),
+        ),
+        (
+            "lean4_v180",
+            (
+                "src/dreamland/lean4_proof_kernel.py",
+                "src/dreamland/guardrail_cartographer.py",
+            ),
+            lambda: l4_mod._LEAN4_V180_AUDIT_CACHE,
+            lambda: l4_mod.run_lean4_v180_audit(REPO_ROOT, write_docs=False, force_uncached=False),
         ),
     )
 
@@ -1428,6 +1448,16 @@ def readonly_phase3_v1741_audit(dreamland_session_acceleration: pathlib.Path) ->
     return _fast_json_clone(run_phase3_v1741_audit(REPO_ROOT))
 
 
+@pytest.fixture(scope="session")
+def readonly_lean4_v180_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v18.0.0 Lean 4 constructive kernel & PIN-05 audit."""
+    from dreamland.journals import _fast_json_clone
+    from dreamland.lean4_proof_kernel import run_lean4_v180_audit
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_lean4_v180_audit(REPO_ROOT, write_docs=False))
+
+
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:
     """Opt-in <1 KB PYTEST_LOOP heartbeat & scrubbed PTY ring emitter when DREAMLAND_ACTIVE_WO_ID is set."""
     _ = (exitstatus, config)
@@ -1443,7 +1473,12 @@ def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: o
     passed = len(stats.get("passed", ()))
     failed = len(stats.get("failed", ())) + len(stats.get("error", ()))
     start_ts = getattr(terminalreporter, "_sessionstarttime", None)
-    duration_s = max(0.0, _time.time() - float(start_ts)) if start_ts is not None else 0.0
+    if start_ts is not None and float(start_ts) > 1_000_000_000.0:
+        duration_s = max(0.0, _time.time() - float(start_ts))
+    else:
+        duration_s = max(0.0, _time.monotonic() - _CONFTEST_SESSION_START_MONO)
+    if duration_s >= 864_000.0:
+        duration_s = max(0.0, _time.monotonic() - _CONFTEST_SESSION_START_MONO)
     call_reports: list[tuple[float, str]] = []
     for bucket in ("passed", "failed", "xfailed", "xpassed"):
         for rep in stats.get(bucket, ()):
@@ -1463,23 +1498,24 @@ def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: o
             )
         except Exception:
             gcs_store = None
-    try:
-        from dream_mcp.store import DreamScopedStore
-        from dreamland.cockpit_flight_recorder import CockpitFlightRecorder, DEFAULT_LOCAL_PTY_RING_PATH
+    if ring_path_env or not os.environ.get("PYTEST_CURRENT_TEST"):
+        try:
+            from dream_mcp.store import DreamScopedStore
+            from dreamland.cockpit_flight_recorder import CockpitFlightRecorder, DEFAULT_LOCAL_PTY_RING_PATH
 
-        CockpitFlightRecorder(
-            wo_id=wo_id or "INTERACTIVE",
-            store=DreamScopedStore(gcs_store) if gcs_store is not None else None,
-            local_path=ring_path_env or DEFAULT_LOCAL_PTY_RING_PATH,
-        ).record_pytest_summary(
-            passed=passed,
-            failed=failed,
-            duration_s=duration_s,
-            tier="deep" if os.environ.get("DREAMLAND_PYTEST_TIER") == "deep" else "fast",
-            force=True,
-        )
-    except Exception:
-        pass
+            CockpitFlightRecorder(
+                wo_id=wo_id or "INTERACTIVE",
+                store=DreamScopedStore(gcs_store) if gcs_store is not None else None,
+                local_path=ring_path_env or DEFAULT_LOCAL_PTY_RING_PATH,
+            ).record_pytest_summary(
+                passed=passed,
+                failed=failed,
+                duration_s=duration_s,
+                tier="deep" if os.environ.get("DREAMLAND_PYTEST_TIER") == "deep" else "fast",
+                force=True,
+            )
+        except Exception:
+            pass
     if not wo_id:
         return
     try:

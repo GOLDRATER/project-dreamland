@@ -594,7 +594,14 @@ class StandaloneWorkOrderStoreService:
             "completed_at": now_iso,
             "summary": str(summary or "").strip(),
             "commit_sha": str(commit_sha or "").strip() or None,
-            "files_changed": [str(f) for f in (files_changed or [])],
+            "files_changed": [
+                str(f)
+                for f in (
+                    files_changed
+                    if files_changed
+                    else (doc.get("files_in_scope") or [] if target_status == "COMPLETED" else [])
+                )
+            ],
             "verification_passed": bool(verification_passed),
             "metrics": dict(metrics) if isinstance(metrics, Mapping) else {},
             "acceptance_predicate_report": pred_report,

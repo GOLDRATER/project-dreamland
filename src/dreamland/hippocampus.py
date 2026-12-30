@@ -140,11 +140,23 @@ def is_placeholder_witness(value: Any) -> bool:
     return norm in _PLACEHOLDER_WITNESS_VALUES
 
 
+def _truncate_word_boundary(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    budget = max(8, limit - 3)
+    cut = text[:budget]
+    for sep in ("; ", ", ", " — ", ". ", " "):
+        idx = cut.rfind(sep)
+        if idx >= max(16, budget // 2):
+            return cut[:idx].rstrip(" ,;:-—") + "..."
+    return cut.rstrip() + "..."
+
+
 def _clean_witness_text(raw: str, max_chars: int = 180) -> str:
     text = _RE_CTRL_CHARS.sub(" ", str(raw or "")).strip()
     text = re.sub(r"\s+", " ", text).strip()
     if len(text) > max_chars:
-        text = text[: max_chars - 3].rstrip() + "..."
+        text = _truncate_word_boundary(text, max_chars)
     if text:
         try:
             scrub_text(text, "vol2_scar_witness")
@@ -235,7 +247,7 @@ def extract_concrete_vol2_witness(entry_or_mapping: Any) -> str:
                 extra = ""
                 if body:
                     first_ln = body.strip().splitlines()[0].replace("`", "")
-                    extra = f" — {first_ln[:100]}"
+                    extra = f" — {_truncate_word_boundary(first_ln, 100)}"
                 return _clean_witness_text(f"{list_key}=[{joined}]{extra}")
     fmode = str(meta.get("failure_mode") or "").strip()
     if fmode:

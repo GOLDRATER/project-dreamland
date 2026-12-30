@@ -53,13 +53,26 @@ def _scrub_feed_text(text: str, repo_root: Path) -> str:
     return text
 
 
+def _default_version(repo_root: Path) -> str:
+    src_dir = repo_root / "src"
+    if str(src_dir) not in sys.path:
+        sys.path.insert(0, str(src_dir))
+    try:
+        from dream_mcp import VERSION
+
+        return str(VERSION)
+    except Exception:
+        return "18.0.0"
+
+
 def build_cockpit_feed_markdown(
     repo_root: Path,
     *,
     pty_ring_path: str | Path | None = None,
-    version: str = "17.4.1",
+    version: str | None = None,
 ) -> str:
     """Assemble sanitized Markdown cockpit telemetry summary from local sidecars and git HEAD."""
+    resolved_version = str(version or _default_version(repo_root))
     sidecars = repo_root / "docs" / "dreamland" / "sidecars"
     cap = _load_json_if_file(sidecars / "latest_capsule.json")
     svd = _load_json_if_file(sidecars / "latest_svd_core.json")
@@ -94,27 +107,48 @@ def build_cockpit_feed_markdown(
         if isinstance(s, Mapping) and str(s.get("witness") or "").strip().lower() in {"", "recorded", "none"}
     )
     simd = snap.get("simd_pytest_telemetry") or {}
-    cw = snap.get("cockpit_witness_v1731_telemetry") or {}
-    dz = snap.get("xreal_dropzone_v173_telemetry") or {}
+    latest_tel: Mapping[str, Any] = {}
+    for t_key in (
+        "fpga_v183_telemetry",
+        "field_v182_telemetry",
+        "egraph_v181_telemetry",
+        "lean4_v180_telemetry",
+        "phase3_v1741_telemetry",
+        "code_wizard_v174_telemetry",
+        "cockpit_witness_v1731_telemetry",
+        "xreal_dropzone_v173_telemetry",
+    ):
+        cand_tel = snap.get(t_key)
+        if isinstance(cand_tel, Mapping) and cand_tel:
+            latest_tel = cand_tel
+            break
     ring_doc = _load_json_if_file(Path(pty_ring_path)) if pty_ring_path else {}
     if not ring_doc:
         default_rp = Path("/tmp/dreamland_cockpit_pty_tail_ring.json")
         if default_rp.is_file():
-            ring_doc = _load_json_if_file(default_rp)
+            cand_ring = _load_json_if_file(default_rp)
+            r_wo = str(cand_ring.get("wo_id") or "")
+            r_el = cand_ring.get("elapsed_s", 0.0)
+            try:
+                r_el_f = float(r_el)
+            except (TypeError, ValueError):
+                r_el_f = 0.0
+            if not (r_wo.endswith("-OPTIN") or r_wo.endswith("-TEST") or r_el_f >= 864_000.0):
+                ring_doc = cand_ring
     ring_lines = list((ring_doc.get("lines") or []))[-16:]
 
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
         "",
         f"- Updated (UTC): `{_utc_now_iso()}`",
-        f"- Version: `v{version}` | Commit: `{git_sha[:12] or 'unknown'}`",
+        f"- Version: `v{resolved_version}` | Commit: `{git_sha[:12] or 'unknown'}`",
         f"- Merkle Head: `{merkle_head[:16] or 'unknown'}`",
         f"- Theorems Indexed: `{len(thms)}` (`CONJ-AUTO-116` reserved unminted)",
         f"- Unique Meta-Operators: `{unique_ops}/{len(ops)}` (deduplicated by `operator_id`)",
         f"- Placeholder Vol-II Witnesses (`recorded`): `{placeholder_w}`",
         f"- Fast Pytest: `{simd.get('passed', 'n/a')}` passed / `{simd.get('failed', 'n/a')}` failed (`{simd.get('full_suite_duration_s', 'n/a')}s`)",
-        f"- Deep Pytest: `{cw.get('deep_tier_pytest_passed', dz.get('deep_tier_pytest_passed', 'n/a'))}` passed (`{cw.get('deep_tier_duration_s', dz.get('deep_tier_duration_s', 'n/a'))}s`)",
-        f"- Cloud Run Revision: `{cw.get('cloud_run_revision', dz.get('cloud_run_revision', 'local'))}` | Spend: `$0.00`",
+        f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
+        f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
         "",
         "## Recent Scrubbed PTY Ring Tail",

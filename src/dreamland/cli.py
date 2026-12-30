@@ -44,6 +44,7 @@ _V2_SUBCOMMANDS = frozenset(
         "edge-wake",
         "cockpit-wrap",
         "code-wizard",
+        "lean4-kernel",
     }
 )
 
@@ -2188,6 +2189,22 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_wiz.add_argument("--write-docs", action="store_true", help="Write CODEBASE_STANDARDS_AND_TRANSLATION_MATRIX.md")
     p_wiz.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_wiz.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_l4 = subs.add_parser(
+        "lean4-kernel",
+        help="Run Lean 4 Constructive Proof Kernel & PIN-05 audit/proofs (v18.0.0, PLAN-88)",
+    )
+    p_l4.add_argument(
+        "--action",
+        type=str,
+        default="audit",
+        choices=["audit", "prove-pin05"],
+        help="Lean 4 kernel action to execute",
+    )
+    p_l4.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_l4.add_argument("--write-docs", action="store_true", help="Write LEAN4_PIN05_CONSTRUCTIVE_PROOFS.md")
+    p_l4.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_l4.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -4304,6 +4321,32 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             print(f"DREAMLAND CODE-WIZARD v{VERSION} | action={act_w} | ok={res_w.get('ok')}")
             print("=" * 96)
         return 0 if res_w.get("ok") else 1
+
+    if args.command == "lean4-kernel":
+        from dream_mcp import VERSION
+        from dreamland.lean4_proof_kernel import promote_pin05_v180_theorems, run_lean4_v180_audit
+
+        root = Path(args.repo_root).resolve() if args.repo_root else Path(__file__).resolve().parents[2]
+        act_l4 = str(args.action or "audit")
+        if act_l4 == "prove-pin05":
+            res_l4 = promote_pin05_v180_theorems()
+            res_l4["new_theorems"] = [t.to_dict() for t in res_l4.get("new_theorems") or []]
+        else:
+            res_l4 = run_lean4_v180_audit(
+                repo_root=root, write_docs=bool(args.write_docs), force_uncached=bool(args.write_docs)
+            )
+        res_l4["action"] = act_l4
+        rendered_l4 = json.dumps(res_l4, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_l4, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_l4)
+        else:
+            print("=" * 96)
+            print(f"DREAMLAND LEAN4-KERNEL v{VERSION} | action={act_l4} | ok={res_l4.get('ok')}")
+            print("=" * 96)
+        return 0 if res_l4.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

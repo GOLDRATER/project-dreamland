@@ -289,7 +289,10 @@ class CockpitFlightRecorder:
         force: bool = True,
     ) -> dict[str, Any]:
         """Record a compact pytest summary event without mutating work-order generations."""
-        safe_dur = round(_finite_nonneg_float(duration_s), 2)
+        raw_dur = _finite_nonneg_float(duration_s)
+        if raw_dur >= 1_000_000_000.0:
+            raw_dur = max(0.0, float(self.clock_fn()) - self._start_t)
+        safe_dur = round(raw_dur, 2)
         self._phase = "PYTEST_LOOP"
         self._status = "COMPLETED" if int(failed) == 0 else "FAILED"
         stamp = _utc_now_iso()

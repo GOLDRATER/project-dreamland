@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v17.4.1 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v17.4.1`, journal span `JRN-0459..JRN-0627` (`169` Merkle-chained entries; total ledger `627`, head `d2a1a449e6c06f9d`), theorem catalog `CONJ-AUTO-86..115` (`33` cataloged here; `118` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..87`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v17.4.1`, journal span `JRN-0459..JRN-0631` (`173` Merkle-chained entries; total ledger `631`, head `14bfcfe88bdbc863`), theorem catalog `CONJ-AUTO-86..115` (`35` cataloged here; `120` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..87`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v17.4.1`)
 
@@ -84,8 +84,10 @@
 | `CONJ-AUTO-117` | `nocturnal_v172:order2_ville_telescoping_reserve_conservation` | `n * n * (3 + n) - (n - 1) * (2 + n) * (2 + n) == 4` |
 | `CONJ-AUTO-118` | `nocturnal_v172:koopman_symplectic_polynomial_shear_invariant` | `((q + 1 * p * p) - 1 * p * p) ** 2 + 2 * p * p == q * q + 2 * p * p` |
 | `CONJ-AUTO-119` | `nocturnal_v172:dpp_rank1_schur_and_floored_variance_duality` | `((a * c - b * b) * (u_a * u_a + u_s * u_s)) / (u_a * u_a + u_s * u_s) == a * c - b * b` |
+| `CONJ-AUTO-120` | `lean4_pin05:simplicial_hockey_stick_inductive_law` | `(d + 1) * sum_{k=0}^n binom(k + d, d) == (n + d + 1) * binom(n + d, d)` |
+| `CONJ-AUTO-121` | `lean4_pin05:arbitrary_dim_centroid_polarization_cancellation` | `sum_{i=0}^d (//s - p_i//^2 - //p_i//^2) == (d + 1) * //s//^2` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0627`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0631`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -258,3 +260,7 @@
 | `JRN-0625` | `VOL-II_FAILURES` | `CYCLE-V17.4.1-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE` | `2026-12-29T22:17:23Z` | SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741 — Zero-Length JPEG Segment Spin, Deep ISOBMFF Recursion & A2A Taint-0 Spoof | `bf628c71af9a` |
 | `JRN-0626` | `VOL-IV_HORIZON` | `CYCLE-V17.4.1-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE` | `2026-12-29T22:17:23Z` | PROPOSED — PLAN-87: Phase III Ecosystem Hardening (CI, Fuzz, A2A Handshake, Kaggle Taint-3 & Free GCP Hooks) | `795d2fde0e14` |
 | `JRN-0627` | `VOL-V_MEDITATIONS` | `CYCLE-V17.4.1-PHASE3-CI-FUZZ-AND-GCP-SLEEP-NERVE` | `2026-12-29T22:17:23Z` | Dreamland v17.4.1 Phase III Ecosystem Hardening Seal — 118 Theorems / PLAN-87 | `d2a1a449e6c0` |
+| `JRN-0628` | `VOL-II_FAILURES` | `CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL` | `2026-12-30T00:21:07Z` | SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180 — Finite-Dimension Prefix Mirages & Comment-Disguised Sorry Spoofs | `c86b5ffd45f4` |
+| `JRN-0629` | `VOL-III_THEOREMS` | `CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL` | `2026-12-30T00:21:07Z` | Promoted CONJ-AUTO-120..121 (PIN-05 Arbitrary-d Hockey-Stick & Centroid Polarization) | `01e0b77ddabd` |
+| `JRN-0630` | `VOL-IV_HORIZON` | `CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL` | `2026-12-30T00:21:07Z` | PROPOSED — PLAN-88: Wave II Phase I Lean 4 / Mathlib 4 Constructive Proof Kernel (PIN-05) | `f698213f89e4` |
+| `JRN-0631` | `VOL-V_MEDITATIONS` | `CYCLE-V18.0.0-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL` | `2026-12-30T00:21:07Z` | Dreamland v18.0.0 Lean 4 Constructive Proof Kernel Seal — 120 Theorems / PLAN-88 | `14bfcfe88bdb` |
