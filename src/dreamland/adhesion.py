@@ -22,6 +22,7 @@ import functools
 import hashlib
 import json
 import math
+import os
 import re
 import time
 from pathlib import Path
@@ -225,7 +226,7 @@ class VibrationTolerantPFO:
                 _FAST_VIB_STREAM_CACHE[vib_mem_key] = payload_stream
             if cache_file is not None:
                 cache_file.parent.mkdir(parents=True, exist_ok=True)
-                tmp_f = cache_file.with_suffix(".tmp")
+                tmp_f = cache_file.with_suffix(f".{os.getpid()}.tmp")
                 tmp_f.write_text(
                     json.dumps(payload_stream, sort_keys=True),
                     encoding="utf-8",

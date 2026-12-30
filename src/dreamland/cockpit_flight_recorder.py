@@ -345,7 +345,7 @@ class CockpitFlightRecorder:
         encoded = strict_json_dumps(payload) + "\n"
         if self.local_path is not None:
             self.local_path.parent.mkdir(parents=True, exist_ok=True)
-            tmp_p = self.local_path.with_suffix(".tmp")
+            tmp_p = self.local_path.with_suffix(f".{os.getpid()}.tmp")
             tmp_p.write_text(encoded, encoding="utf-8")
             os.replace(tmp_p, self.local_path)
 

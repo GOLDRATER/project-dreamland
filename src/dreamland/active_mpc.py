@@ -653,7 +653,7 @@ class ActiveFisherMPCController:
         _ACTIVE_MPC_CACHE[mem_key] = traj
         if cache_file is not None:
             cache_file.parent.mkdir(parents=True, exist_ok=True)
-            tmp_f = cache_file.with_suffix(".tmp")
+            tmp_f = cache_file.with_suffix(f".{os.getpid()}.tmp")
             tmp_f.write_text(strict_json_dumps(traj), encoding="utf-8")
             tmp_f.replace(cache_file)
         return dict(traj)

@@ -17,6 +17,7 @@ import datetime as dt
 import hashlib
 import itertools
 import math
+import os
 import re
 from dataclasses import asdict, dataclass
 from fractions import Fraction
@@ -2766,7 +2767,7 @@ class RetroactiveRegistryCertifier:
 
         if cache_dirty and cache_file is not None:
             try:
-                tmp_cf = cache_file.with_suffix(".tmp")
+                tmp_cf = cache_file.with_suffix(f".{os.getpid()}.tmp")
                 tmp_cf.write_text(
                     _json.dumps(
                         {"\x1f".join(k): v.to_dict() for k, v in _CERT_BY_THEOREM_SHA_CACHE.items()},

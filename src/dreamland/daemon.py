@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -995,7 +996,7 @@ class IncubationDaemon:
                 _COLLIDER_BASE_SNAPSHOTS[c_key] = snap_json
                 if disk_base_path is not None:
                     disk_base_path.parent.mkdir(parents=True, exist_ok=True)
-                    tmp_path = disk_base_path.with_suffix(".tmp")
+                    tmp_path = disk_base_path.with_suffix(f".{os.getpid()}.tmp")
                     tmp_path.write_text(snap_json, encoding="utf-8")
                     tmp_path.replace(disk_base_path)
 

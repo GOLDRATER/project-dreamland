@@ -7,6 +7,7 @@ import collections
 import functools
 import json
 import math
+import os
 import re
 import time
 from dataclasses import asdict, dataclass
@@ -421,7 +422,7 @@ class EndogenousSiliconProbe:
             _FAST_SILICON_MEM_CACHE[ws_key] = dict(result)
         if cache_file is not None:
             cache_file.parent.mkdir(parents=True, exist_ok=True)
-            tmp_f = cache_file.with_suffix(".tmp")
+            tmp_f = cache_file.with_suffix(f".{os.getpid()}.tmp")
             tmp_f.write_text(json.dumps(result, sort_keys=True), encoding="utf-8")
             tmp_f.replace(cache_file)
         return result
@@ -638,7 +639,7 @@ class EndogenousSiliconProbe:
             _FAST_SILICON_BR_CACHE[tbl_key] = dict(report)
         if cache_file is not None:
             cache_file.parent.mkdir(parents=True, exist_ok=True)
-            tmp_f = cache_file.with_suffix(".tmp")
+            tmp_f = cache_file.with_suffix(f".{os.getpid()}.tmp")
             tmp_f.write_text(json.dumps(report, sort_keys=True), encoding="utf-8")
             tmp_f.replace(cache_file)
         return report

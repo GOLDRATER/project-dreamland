@@ -820,7 +820,7 @@ class ContrastiveNullSpaceEncoder:
             )
             if disk_npz is not None and disk_json is not None:
                 try:
-                    tmp_npz = disk_npz.with_suffix(".tmp.npz")
+                    tmp_npz = disk_npz.with_suffix(f".{os.getpid()}.tmp.npz")
                     np.savez(
                         tmp_npz,
                         w_lin=self.w_lin,
@@ -830,7 +830,7 @@ class ContrastiveNullSpaceEncoder:
                     )
                     tmp_npz.replace(disk_npz)
                     scalar_rep = {k: v for k, v in rep_out.items() if k != "contrastive_lift_perp"}
-                    tmp_js = disk_json.with_suffix(".tmp.json")
+                    tmp_js = disk_json.with_suffix(f".{os.getpid()}.tmp.json")
                     tmp_js.write_text(json.dumps(scalar_rep, allow_nan=False), encoding="utf-8")
                     tmp_js.replace(disk_json)
                 except Exception:
@@ -1087,7 +1087,7 @@ class LiveSiliconTrajectorySampler:
         assert_no_nan_or_inf(traj)
         if cache_file is not None:
             cache_file.parent.mkdir(parents=True, exist_ok=True)
-            tmp = cache_file.with_suffix(".tmp")
+            tmp = cache_file.with_suffix(f".{os.getpid()}.tmp")
             tmp.write_text(strict_json_dumps(traj), encoding="utf-8")
             tmp.replace(cache_file)
         return traj

@@ -47,19 +47,26 @@ def dreamland_session_acceleration(
     _ = tmp_path_factory
     os.environ["DREAMLAND_FAST_MICROBURST"] = "1"
 
-    # Pre-warm high-SNR live hardware micro-bursts once for the session and all CLI subprocesses
-    probe = EndogenousSiliconProbe()
-    probe.measure_memory_hierarchy_ns(seed=42)
-    probe.measure_branch_predictor_entropy_ns(seed=42)
-    vib = VibrationTolerantPFO()
-    vib.sample_vibrating_silicon_stream(sweeps=8, ops_per_unit=384, seed=42)
-    vib.sample_vibrating_silicon_stream(scales=(1, 2, 4, 8, 12, 16), sweeps=2, ops_per_unit=256, seed=42)
-    LiveSiliconTrajectorySampler().sample_trajectory(seed=42)
+    import fcntl
 
-    ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
-    if ledger_path.exists():
-        IncubationDaemon.boot_from_journals(JOURNALS_DIR, seed=42)
-        _prewarm_prefix_prototypes(JOURNALS_DIR, seed=42)
+    # Pre-warm high-SNR live hardware micro-bursts once for the session and all CLI subprocesses
+    with open(cache_dir / "session_silicon_prewarm.lock", "a+", encoding="utf-8") as _sw_lock:
+        fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_EX)
+        try:
+            probe = EndogenousSiliconProbe()
+            probe.measure_memory_hierarchy_ns(seed=42)
+            probe.measure_branch_predictor_entropy_ns(seed=42)
+            vib = VibrationTolerantPFO()
+            vib.sample_vibrating_silicon_stream(sweeps=8, ops_per_unit=384, seed=42)
+            vib.sample_vibrating_silicon_stream(scales=(1, 2, 4, 8, 12, 16), sweeps=2, ops_per_unit=256, seed=42)
+            LiveSiliconTrajectorySampler().sample_trajectory(seed=42)
+
+            ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
+            if ledger_path.exists():
+                IncubationDaemon.boot_from_journals(JOURNALS_DIR, seed=42)
+                _prewarm_prefix_prototypes(JOURNALS_DIR, seed=42)
+        finally:
+            fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_UN)
     _prewarm_immutable_audit_caches(cache_dir)
     return cache_dir
 

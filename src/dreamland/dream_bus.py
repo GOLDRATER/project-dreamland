@@ -960,7 +960,7 @@ class DreamWorkOrderBus:
         if local_path is not None:
             lp = Path(local_path)
             lp.parent.mkdir(parents=True, exist_ok=True)
-            tmp_p = lp.with_suffix(".tmp")
+            tmp_p = lp.with_suffix(f".{os.getpid()}.tmp")
             tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
             os.replace(tmp_p, lp)
 
@@ -1065,7 +1065,7 @@ class DreamWorkOrderBus:
         if local_path is not None:
             lp = Path(local_path)
             lp.parent.mkdir(parents=True, exist_ok=True)
-            tmp_p = lp.with_suffix(".tmp")
+            tmp_p = lp.with_suffix(f".{os.getpid()}.tmp")
             tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
             os.replace(tmp_p, lp)
 
