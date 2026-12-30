@@ -1907,7 +1907,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_xreal.add_argument(
         "--action",
-        choices=("audit", "probe", "selftest", "dropzone-audit", "ingest-dropzone"),
+        choices=("audit", "probe", "selftest", "dropzone-audit", "ingest-dropzone", "pin01-audit", "handheld-audit", "lane-b-audit"),
         default="selftest",
         help="Docking action: audit, probe, selftest, dropzone-audit, or ingest-dropzone",
     )
@@ -2150,10 +2150,12 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_ew.add_argument(
         "--action",
-        choices=["audit", "saboteur-suite", "mutant-kill"],
+        choices=["audit", "saboteur-suite", "mutant-kill", "lane-b-loop"],
         default="audit",
         help="Edge-wake hardening action to execute",
     )
+    p_ew.add_argument("--max-ticks", type=int, default=16, help="Bounded tick count for lane-b-loop")
+    p_ew.add_argument("--interval-ms", type=int, default=25, help="Sleep interval in ms for lane-b-loop")
     p_ew.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_ew.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_ew.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
@@ -3564,6 +3566,9 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             "selftest": "SYNTHETIC_STEREO_CALIBRATION",
             "dropzone-audit": "DROPZONE_READINESS_AUDIT",
             "ingest-dropzone": "INGEST_DROPZONE",
+            "pin01-audit": "PIN01_ASSAY_AUDIT",
+            "handheld-audit": "HANDHELD_CALIBRATOR_AUDIT",
+            "lane-b-audit": "LANE_B_USB_AUDIT",
         }
         chosen_action = str(args.action)
         if args.ingest_dropzone and chosen_action == "selftest":
@@ -4252,6 +4257,13 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_ew = run_edge_mutant_kill_audit()
             res_ew["ok"] = bool(res_ew.get("edge_mutant_kill_ratio") == 1.0)
             res_ew["action"] = "mutant-kill"
+        elif ew_act == "lane-b-loop":
+            from dreamland.edge_wake_daemon import run_lane_b_outbound_loop
+
+            res_ew = run_lane_b_outbound_loop(
+                max_ticks=int(args.max_ticks),
+                interval_ms=int(args.interval_ms),
+            )
         else:
             res_ew = run_edge_wake_saboteur_hardening_audit(repo_root=root, force_uncached=True)
             res_ew["action"] = "audit"

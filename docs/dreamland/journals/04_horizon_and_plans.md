@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `237` · **Merkle Head:** `2c36460d2f52ad07`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `238` · **Merkle Head:** `ca315af1c0a5107e`
 
 ---
 
@@ -2610,5 +2610,16 @@ Implemented `src/dreamland/transcendental_field_collider.py` (C^4 bump weak-form
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"dream_tool_count":10,"enr_zero_leakage_verified":true,"formal_bmc_kinduction_verified":true,"fpga_160mhz_16ch_rtl_verified":true,"fpga_deadman_100ms_interlock_verified":true,"plan_id":"PLAN-91_YOWASP_FPGA_WAVEFRONT_V183","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
 
 Implemented `firmware/fpga/{deadman_cdc_interlock.v,tetra_wavefront_16ch.v,tetra_wavefront.sby}` and `src/dreamland/fpga_wavefront_compiler.py` (160 MHz, 6.25 ns, 2.145 um, 2-FF CDC, 16M-tick deadman, Z3 QF_BV BMC/k-induction, lazy YoWASP yowasp-yosys, 7/7 traps, 8/8 mutants, $0.00 spend).
+
+---
+
+### `JRN-0645` — PROPOSED — PLAN-92: PIN-01 Real-Photon Beam Pro Assay & Lane-B Laptop USB-C Onboarding
+
+- **Cycle:** `WO-DRM-030-V184` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `645`
+- **Valid Time:** `2026-12-30T03:24:17Z` | **Tx Time:** `2026-12-30T03:24:17Z`
+- **Merkle Link:** `31613898aa48` → `a0bc9e4e26c5`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"pin01_verdict":"GUARDBAND_INDETERMINATE_RESCAN","plan_id":"PLAN-92_PIN01_REAL_PHOTON_ASSAY_V184","plan_status":"PROPOSED","real_sv_mp4_clips_discovered_count":6,"self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
+
+Synced & scrubbed 6 real Beam Pro `SV_20261229_*.mp4` clips (`858` valid `9x6` stereo pairs, verdict=`GUARDBAND_INDETERMINATE_RESCAN`, `CONJ-AUTO-116` reserved=True, `physical_xreal_usb_attached=False`), implemented `HandheldCoMovingStereoCalibrator` (`8/8` mutants) and `scripts/onboard_xreal_lane_b_usb.sh` ($0.00 spend).
 
 ---

@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `643`
-- **Merkle Head SHA-256:** `2c36460d2f52ad07fc566e19aad90aea77ceb879439f1c6b9c55e2dba440ac10`
+- **Entries:** `646`
+- **Merkle Head SHA-256:** `ca315af1c0a5107e854ca861565339aafdfccc38884e229b89d865a6cca88443`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -276,14 +276,14 @@
 | `DYN_wf182_pe_diff` | `k * (q1 * q1 - q0 * q0)` | `57.30` | `b3e1a79338fe` |
 | `DYN_wf182_ke_work` | `(p1 + p0) * (p1 - p0)` | `44.90` | `524f92a0f2b0` |
 | `DYN_wf182_pe_work` | `k * (q1 + q0) * (q1 - q0)` | `57.30` | `acaba03588c1` |
-| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.40` | `75191501dd9e` |
-| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.41` | `f9c63eaac8ed` |
-| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.43` | `70b55ee1d89e` |
-| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.33` | `92d219064bbf` |
 | `DYN_fpga183_beam_sq` | `(e1 + e2) * (e1 + e2)` | `44.90` | `adde8870f58c` |
 | `DYN_fpga183_vortex_sq` | `(e1 - e2) * (e1 - e2)` | `44.90` | `1fce0babc342` |
 | `DYN_fpga183_even_pwr` | `2 * e1 * e1` | `32.09` | `bd059b009ab1` |
 | `DYN_fpga183_odd_pwr` | `2 * e2 * e2` | `32.09` | `ea22d8406f38` |
+| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.46` | `75191501dd9e` |
+| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.48` | `f9c63eaac8ed` |
+| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.49` | `70b55ee1d89e` |
+| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.39` | `92d219064bbf` |
 
 ## Verified Endogenous Theorems
 
@@ -2537,6 +2537,15 @@ Logged v18.2.0 scar refuting naive finite-difference blowup (omega_rel_err > 50x
 - **Metadata:** `{"failure_mode":"FPGA_RTL_CDC_AND_DEADMAN_SAFETY","scar_id":"SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183","unmined_tombstones":0,"witness":"unwrapped 24-bit cnt wraps to 0 at 2^24; 32-bit sum overflows; direct async CDC blocked; TaintLevel=3 rejected","wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
 
 Logged v18.3.0 RTL scar catching single-FF metastable CDC, inferred combo latches, narrow signed 32-bit 16-ch overflow, 24-bit deadman wraparound past 16,000,000 ticks, tx_enable bypass, comb feedback loops, and TaintLevel=3 bitstream lowering (7/7 traps, 8/8 mutants).
+
+### `JRN-0644` — SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184 — Handheld Sway Variance Mirage & Zero-Offset Disparity Bias
+
+- **Cycle:** `WO-DRM-030-V184` | **Volume:** `VOL-II_FAILURES` | **Seq:** `644`
+- **Valid Time:** `2026-12-30T03:24:17Z` | **Tx Time:** `2026-12-30T03:24:17Z`
+- **Merkle Link:** `2c36460d2f52` → `31613898aa48`
+- **Metadata:** `{"failure_mode":"HANDHELD_STATIONARY_VARIANCE_AND_ZERO_OFFSET_MIRAGE","scar_id":"SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184","unmined_tombstones":0,"witness":"d_inf=2.37097px omitted -> 2.44712px vs 0.20283px rectified; verdict=GUARDBAND_INDETERMINATE_RESCAN","wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
+
+Refuted naive tripod-variance averaging and zero-offset disparity (`d_inf=0`) on real handheld XREAL Beam Pro `#MG62781` Full-SBS `SV_20261229_*.mp4` frames: `rmse_disp_mirage_oof_px=2.44712` vs `rmse_disp_rect_oof_px=0.20283` (`d_inf=2.37097 px`, `8/8` mutants killed). Honest real-photon verdict: `GUARDBAND_INDETERMINATE_RESCAN` (`CONJ-AUTO-116` reserved=True).
 
 ---
 
@@ -5760,6 +5769,15 @@ Implemented `src/dreamland/transcendental_field_collider.py` (C^4 bump weak-form
 
 Implemented `firmware/fpga/{deadman_cdc_interlock.v,tetra_wavefront_16ch.v,tetra_wavefront.sby}` and `src/dreamland/fpga_wavefront_compiler.py` (160 MHz, 6.25 ns, 2.145 um, 2-FF CDC, 16M-tick deadman, Z3 QF_BV BMC/k-induction, lazy YoWASP yowasp-yosys, 7/7 traps, 8/8 mutants, $0.00 spend).
 
+### `JRN-0645` — PROPOSED — PLAN-92: PIN-01 Real-Photon Beam Pro Assay & Lane-B Laptop USB-C Onboarding
+
+- **Cycle:** `WO-DRM-030-V184` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `645`
+- **Valid Time:** `2026-12-30T03:24:17Z` | **Tx Time:** `2026-12-30T03:24:17Z`
+- **Merkle Link:** `31613898aa48` → `a0bc9e4e26c5`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"pin01_verdict":"GUARDBAND_INDETERMINATE_RESCAN","plan_id":"PLAN-92_PIN01_REAL_PHOTON_ASSAY_V184","plan_status":"PROPOSED","real_sv_mp4_clips_discovered_count":6,"self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
+
+Synced & scrubbed 6 real Beam Pro `SV_20261229_*.mp4` clips (`858` valid `9x6` stereo pairs, verdict=`GUARDBAND_INDETERMINATE_RESCAN`, `CONJ-AUTO-116` reserved=True, `physical_xreal_usb_attached=False`), implemented `HandheldCoMovingStereoCalibrator` (`8/8` mutants) and `scripts/onboard_xreal_lane_b_usb.sh` ($0.00 spend).
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6296,5 +6314,14 @@ Completed PLAN-90 weak-form ODE/PDE collider, outward-rounded interval SMT locke
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"plan_id":"PLAN-91","self_requeue_work_orders_published":0,"total_theorems_indexed":123,"wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
 
 Completed Wave II Phases I..IV (PLAN-88..91): 160 MHz (6.25 ns, 2.145 um) 16-ch Verilog-2005 RTL, 2-FF CDC, saturating 16M-tick deadman, Z3 QF_BV BMC/k-induction, lazy YoWASP yowasp-yosys, 7/7 traps, 8/8 mutants, 123 theorems (CONJ-AUTO-116 reserved), $0.00 spend.
+
+### `JRN-0646` — PIN-01 Assay Sealed — v18.4.0 Real Beam Pro SV_20261229_*.mp4 & Lane-B USB-C (`WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184`)
+
+- **Cycle:** `WO-DRM-030-V184` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `646`
+- **Valid Time:** `2026-12-30T03:24:18Z` | **Tx Time:** `2026-12-30T03:24:18Z`
+- **Merkle Link:** `a0bc9e4e26c5` → `ca315af1c0a5`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"pin01_verdict":"GUARDBAND_INDETERMINATE_RESCAN","plan_id":"PLAN-92","self_requeue_work_orders_published":0,"total_theorems_indexed":123,"wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
+
+Completed PLAN-92: 6 real clips ingested & scrubbed in memory, 858 valid `9x6` pairs, zero-synthetic-fallback verdict `GUARDBAND_INDETERMINATE_RESCAN` (`CONJ-AUTO-116` reserved=True, `USB=False`), `8/8` mutants killed, `$0.00` spend.
 
 ---

@@ -1775,6 +1775,49 @@ def run_edge_wake_saboteur_hardening_audit(
     return out
 
 
+
+def run_lane_b_outbound_loop(
+    *,
+    max_ticks: int = 16,
+    interval_ms: int = 25,
+    stream_id: str = "lane_b_usb_edge_wake",
+) -> dict[str, Any]:
+    """Bounded zero-spend outbound USB-C Lane-B edge-wake loop using HardenedEdgeQuantileVilleDetector (zero inbound ports)."""
+    import time as _time
+
+    from dreamland.xreal_aura_dock import XRealAuraDock
+
+    n_ticks = max(1, min(10000, int(max_ticks)))
+    sleep_s = max(0.0, min(5.0, float(interval_ms) / 1000.0))
+    usb_probe = XRealAuraDock().probe_adb_and_usb()
+    det = HardenedEdgeQuantileVilleDetector()
+    wakes = 0
+    t0 = _time.monotonic_ns()
+    for i in range(n_ticks):
+        ts_ns = t0 + (i + 1) * max(1_000_000, int(sleep_s * 1e9))
+        # Quiet baseline heartbeat residual when hardware is unplugged (no fabricated physical photons)
+        res = det.observe(0.0, timestamp_ns=ts_ns)
+        if res.get("wake_triggered"):
+            wakes += 1
+        if sleep_s > 0.0 and i + 1 < n_ticks:
+            _time.sleep(sleep_s)
+    out = {
+        "ok": True,
+        "action": "lane-b-loop",
+        "stream_id": stream_id,
+        "ticks_processed": n_ticks,
+        "interval_ms": int(interval_ms),
+        "wakes_emitted": wakes,
+        "physical_xreal_usb_attached": bool(usb_probe["physical_xreal_usb_attached"]),
+        "plan59_status": str(usb_probe["plan59_status"]),
+        "inbound_ports_opened": 0,
+        "actual_spend_executed_usd": 0.0,
+        "taint_level": 3,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
 __all__ = [
     "AGENDA_ORIGIN_SURPRISE_WAKE",
     "EDGE_HARDENING_V1721_SCHEMA",
@@ -1791,4 +1834,5 @@ __all__ = [
     "run_edge_mutant_kill_audit",
     "run_edge_wake_assay",
     "run_edge_wake_saboteur_hardening_audit",
+    "run_lane_b_outbound_loop",
 ]

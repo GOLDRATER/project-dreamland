@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Project Dreamland v17.3.0 — Non-destructive Taint-3 XREAL Beam Pro Dropzone Sync & Ingest Helper
+# Project Dreamland v18.4.0 — Non-destructive Taint-3 XREAL Beam Pro Dropzone Sync & Ingest Helper
 # Supports: --source <local_dir_or_file | gs://<state-bucket>/dreamland/xreal_dropzone | gdrive>
+#           --dest-dir <path> (optional persistent untracked destination when syncing from gdrive)
 # Never hardcodes or prints raw Google Drive IDs, URLs, credentials, or PII.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,6 +14,8 @@ if [[ ! -x "${PYTHON_BIN}" ]]; then
 fi
 
 SOURCE=""
+DEST_DIR=""
+SYNC_ONLY=0
 AUDIT_MODE=0
 JSON_OUT=0
 CAPSULE_OUT=""
@@ -25,6 +28,8 @@ Usage: scripts/ingest_xreal_dropzone.sh [OPTIONS]
 
 Options:
   --source <uri|path|gdrive>  Local path, GCS URI (gs://<state-bucket>/dreamland/xreal_dropzone), or 'gdrive'
+  --dest-dir <path>           Optional untracked destination directory for synced gdrive media
+  --sync-only                 Only download/sync files into --dest-dir without invoking CLI ingest
   --audit                     Run zero-refresh DROPZONE_READINESS_AUDIT (no media required)
   --capsule-out <dir>         Optional output directory for OCI v1.1 + BLAKE3 epistemic capsule
   --json                      Emit strict JSON output
@@ -37,6 +42,14 @@ while [[ $# -gt 0 ]]; do
     --source)
       SOURCE="${2:-}"
       shift 2
+      ;;
+    --dest-dir)
+      DEST_DIR="${2:-}"
+      shift 2
+      ;;
+    --sync-only)
+      SYNC_ONLY=1
+      shift
       ;;
     --audit)
       AUDIT_MODE=1
@@ -87,7 +100,13 @@ fi
 INGEST_TARGET="${SOURCE}"
 
 if [[ "${SOURCE}" == gs://* ]]; then
-  TMP_STAGE="$(mktemp -d)"
+  if [[ -n "${DEST_DIR}" ]]; then
+    mkdir -p "${DEST_DIR}"
+    STAGE_DIR="${DEST_DIR}"
+  else
+    TMP_STAGE="$(mktemp -d)"
+    STAGE_DIR="${TMP_STAGE}"
+  fi
   GCP_ARGS=("--quiet")
   if [[ -n "${PROJECT_ID}" ]]; then
     GCP_ARGS+=("--project=${PROJECT_ID}")
@@ -104,21 +123,45 @@ if [[ "${SOURCE}" == gs://* ]]; then
     fi
     exit 0
   fi
-  gcloud storage cp "${SOURCE%/}/**" "${TMP_STAGE}/" "${GCP_ARGS[@]}" >/dev/null
-  INGEST_TARGET="${TMP_STAGE}"
+  gcloud storage cp "${SOURCE%/}/**" "${STAGE_DIR}/" "${GCP_ARGS[@]}" >/dev/null
+  INGEST_TARGET="${STAGE_DIR}"
 elif [[ "${SOURCE}" == "gdrive" ]]; then
   if ! command -v gdrive >/dev/null 2>&1; then
     echo "ERROR: gdrive CLI not found on PATH; pass a local directory or ${DEFAULT_GCS_HINT}" >&2
     exit 1
   fi
-  TMP_STAGE="$(mktemp -d)"
-  FOLDER_JSON="$(gdrive readonly search --name-contains 'XREAL_Dropzone' --json 2>/dev/null || echo '[]')"
-  MEDIA_COUNT="$(FOLDER_JSON="${FOLDER_JSON}" TMP_STAGE="${TMP_STAGE}" "${PYTHON_BIN}" - <<'PY'
-import json, os, subprocess, sys
-raw = os.environ.get("FOLDER_JSON", "[]")
-stage = os.environ["TMP_STAGE"]
+  if [[ -n "${DEST_DIR}" ]]; then
+    mkdir -p "${DEST_DIR}"
+    STAGE_DIR="${DEST_DIR}"
+  else
+    TMP_STAGE="$(mktemp -d)"
+    STAGE_DIR="${TMP_STAGE}"
+  fi
+  MEDIA_COUNT="$(STAGE_DIR="${STAGE_DIR}" "${PYTHON_BIN}" - <<'PY'
+import json, os, subprocess, sys, time
+
+stage = os.environ["STAGE_DIR"]
+
+def run_gdrive(cmd, *, binary=False):
+    delay = 2.0
+    for attempt in range(6):
+        proc = subprocess.run(cmd, capture_output=True, text=(not binary), check=False)
+        if proc.returncode == 0:
+            return proc
+        err_s = (proc.stderr.decode("latin-1", "ignore") if binary else (proc.stderr or ""))
+        if ("403" in err_s or "rateLimitExceeded" in err_s or "RATE_LIMIT_EXCEEDED" in err_s or "Quota" in err_s) and attempt < 5:
+            time.sleep(min(30.0, delay))
+            delay *= 2.0
+            continue
+        return proc
+    return proc
+
+sr = run_gdrive(["gdrive", "readonly", "search", "--name-exact", "XREAL_Dropzone", "--json"])
+if sr.returncode != 0:
+    print(0)
+    sys.exit(0)
 try:
-    data = json.loads(raw)
+    data = json.loads(sr.stdout or "[]")
 except Exception:
     data = []
 files = data.get("files", data) if isinstance(data, dict) else (data if isinstance(data, list) else [])
@@ -130,35 +173,40 @@ for item in files:
 if not folder_id:
     print(0)
     sys.exit(0)
-proc = subprocess.run(
-    ["gdrive", "readonly", "ls", folder_id, "--json"],
-    capture_output=True, text=True, check=False,
-)
-if proc.returncode != 0:
+lr = run_gdrive(["gdrive", "readonly", "ls", folder_id, "--max", "50", "--json"])
+if lr.returncode != 0:
     print(0)
     sys.exit(0)
 try:
-    listing = json.loads(proc.stdout or "[]")
+    listing = json.loads(lr.stdout or "[]")
 except Exception:
     listing = []
 entries = listing.get("files", listing) if isinstance(listing, dict) else (listing if isinstance(listing, list) else [])
 exts = (".mp4", ".mov", ".jpg", ".jpeg", ".png", ".ppm", ".csv")
 downloaded = 0
-for ent in entries:
+for ent in sorted(entries, key=lambda x: str(x.get("name", "")) if isinstance(x, dict) else ""):
     if not isinstance(ent, dict):
         continue
     name = str(ent.get("name") or "")
     fid = str(ent.get("id") or "")
+    exp_size = int(ent.get("size") or 0) if str(ent.get("size") or "").isdigit() else 0
     if not fid or not name.lower().endswith(exts):
         continue
     safe_name = os.path.basename(name)
     out_path = os.path.join(stage, safe_name)
-    dl = subprocess.run(
-        ["gdrive", "readonly", "download", fid, "-o", out_path],
-        capture_output=True, text=True, check=False,
-    )
-    if dl.returncode == 0 and os.path.isfile(out_path):
+    if os.path.isfile(out_path) and exp_size > 0 and os.path.getsize(out_path) == exp_size:
         downloaded += 1
+        continue
+    tmp_path = out_path + ".part"
+    dl = run_gdrive(["gdrive", "readonly", "download", fid, "--out", tmp_path])
+    if dl.returncode == 0 and os.path.isfile(tmp_path) and (exp_size == 0 or os.path.getsize(tmp_path) == exp_size):
+        os.replace(tmp_path, out_path)
+        downloaded += 1
+    elif os.path.isfile(tmp_path):
+        try:
+            os.remove(tmp_path)
+        except OSError:
+            pass
 print(downloaded)
 PY
 )"
@@ -170,7 +218,16 @@ PY
     fi
     exit 0
   fi
-  INGEST_TARGET="${TMP_STAGE}"
+  INGEST_TARGET="${STAGE_DIR}"
+fi
+
+if [[ "${SYNC_ONLY}" -eq 1 ]]; then
+  if [[ "${JSON_OUT}" -eq 1 ]]; then
+    printf '{"ok":true,"action":"SYNC_DROPZONE","dest_dir":"%s","media_files_synced":%s,"actual_spend_executed_usd":0.0}\n' "${INGEST_TARGET}" "${MEDIA_COUNT:-0}"
+  else
+    echo "SYNC_OK dest=${INGEST_TARGET} media_files=${MEDIA_COUNT:-0} cost=0.00 USD"
+  fi
+  exit 0
 fi
 
 CLI_ARGS+=("--action" "ingest-dropzone" "--ingest-dropzone" "${INGEST_TARGET}")

@@ -2311,6 +2311,7 @@ class AtDreamSovereignEngine:
         v181_doc = svd_doc.get("egraph_v181_telemetry") or capsule_doc.get("egraph_v181_telemetry")
         v182_doc = svd_doc.get("field_v182_telemetry") or capsule_doc.get("field_v182_telemetry")
         v183_doc = svd_doc.get("fpga_v183_telemetry") or capsule_doc.get("fpga_v183_telemetry")
+        v184_doc = svd_doc.get("pin01_v184_telemetry") or capsule_doc.get("pin01_v184_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2397,6 +2398,8 @@ class AtDreamSovereignEngine:
             self._last_field_v182_telemetry = dict(v182_doc)
         if isinstance(v183_doc, dict):
             self._last_fpga_v183_telemetry = dict(v183_doc)
+        if isinstance(v184_doc, dict):
+            self._last_pin01_v184_telemetry = dict(v184_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3483,6 +3486,12 @@ class AtDreamSovereignEngine:
             "WAVE2_OMNIBUS_AUDIT",
             "FPGA_AUDIT",
         }
+        pin01_actions = {
+            "PIN01_ASSAY_AUDIT",
+            "PIN01_AUDIT",
+            "HANDHELD_CALIBRATOR_AUDIT",
+            "LANE_B_USB_AUDIT",
+        }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
             if wk_act in fractal_cls_actions:
@@ -3508,6 +3517,9 @@ class AtDreamSovereignEngine:
             if wk_act in fpga_actions:
                 wk_fg_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_fpga_v183(action=wk_act, **wk_fg_kw)
+            if wk_act in pin01_actions:
+                wk_p01_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_pin01_v184(action=wk_act, **wk_p01_kw)
             if wk_act in phase3_actions:
                 wk_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=wk_act, **wk_p3_kw)
@@ -3629,6 +3641,9 @@ class AtDreamSovereignEngine:
             if r_act in fpga_actions:
                 r_fg_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_fpga_v183(action=r_act, **r_fg_kw)
+            if r_act in pin01_actions:
+                r_p01_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_pin01_v184(action=r_act, **r_p01_kw)
             if r_act in phase3_actions:
                 r_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=r_act, **r_p3_kw)
@@ -3689,6 +3704,9 @@ class AtDreamSovereignEngine:
             if hz_act in fpga_actions:
                 hz_fg_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_fpga_v183(action=hz_act, **hz_fg_kw)
+            if hz_act in pin01_actions:
+                hz_p01_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_pin01_v184(action=hz_act, **hz_p01_kw)
             if hz_act in phase3_actions:
                 hz_p3_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_phase3_v1741(action=hz_act, **hz_p3_kw)
@@ -3781,7 +3799,7 @@ class AtDreamSovereignEngine:
                 "AUDIT_BUNDLE_PROFILES",
                 "SYNTHETIC_STEREO_CALIBRATION",
                 "PROBE_ADB_USB",
-            ) or dock_act in xreal_dropzone_actions:
+            ) or dock_act in xreal_dropzone_actions or dock_act in pin01_actions:
                 return self.run_xreal_aura_dock(**kwargs)
             from dreamland.causal_replay import PhysicalTransducerDock
 
@@ -4678,6 +4696,40 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(out_fg)
         scrub_payload(out_fg)
         return out_fg
+
+
+    def run_pin01_v184(
+        self,
+        *,
+        action: str = "PIN01_ASSAY_AUDIT",
+        repo_root: Optional[str] = None,
+        force_uncached: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v18.4.0 PIN-01 real-photon assay, handheld calibrator, or Lane-B USB audit (PLAN-92)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.xreal_aura_dock import XRealAuraDock
+        from dreamland.xreal_dropzone_ingestor import run_pin01_v184_audit
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "PIN01_ASSAY_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "LANE_B_USB_AUDIT":
+            res = XRealAuraDock().dispatch(action="LANE_B_USB_AUDIT", repo_root=str(root))
+        else:
+            res = run_pin01_v184_audit(repo_root=root, force_uncached=bool(force_uncached))
+        out_p01: Dict[str, Any] = {
+            **res,
+            "mode": "XREAL_AURA_DOCK",
+            "action": act,
+            "dream_tool_count": 10,
+            "overlay_mutated": False,
+        }
+        self._last_pin01_v184_telemetry = dict(out_p01)
+        assert_no_nan_or_inf(out_p01)
+        scrub_payload(out_p01)
+        return out_p01
 
     def run_fab_drc_audit(
         self,
@@ -5804,7 +5856,7 @@ class AtDreamSovereignEngine:
             repo_root=eff_root,
         )
         act_u = str(action or "").strip().upper()
-        if act_u in {"DROPZONE_READINESS_AUDIT", "DROPZONE_AUDIT", "INGEST_DROPZONE", "DROPZONE_INGEST"}:
+        if act_u in {"DROPZONE_READINESS_AUDIT", "DROPZONE_AUDIT", "INGEST_DROPZONE", "DROPZONE_INGEST", "PIN01_ASSAY_AUDIT", "PIN01_AUDIT", "HANDHELD_CALIBRATOR_AUDIT", "LANE_B_USB_AUDIT"}:
             prev_dz = dict(getattr(self, "_last_xreal_dropzone_v173_telemetry", None) or {})
             prev_dz.update(
                 {

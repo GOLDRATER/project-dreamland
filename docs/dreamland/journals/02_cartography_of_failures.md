@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `179` · **Merkle Head:** `2c36460d2f52ad07`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `180` · **Merkle Head:** `ca315af1c0a5107e`
 
 ---
 
@@ -2008,5 +2008,16 @@ Logged v18.2.0 scar refuting naive finite-difference blowup (omega_rel_err > 50x
 - **Metadata:** `{"failure_mode":"FPGA_RTL_CDC_AND_DEADMAN_SAFETY","scar_id":"SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183","unmined_tombstones":0,"witness":"unwrapped 24-bit cnt wraps to 0 at 2^24; 32-bit sum overflows; direct async CDC blocked; TaintLevel=3 rejected","wo_id":"WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183"}`
 
 Logged v18.3.0 RTL scar catching single-FF metastable CDC, inferred combo latches, narrow signed 32-bit 16-ch overflow, 24-bit deadman wraparound past 16,000,000 ticks, tx_enable bypass, comb feedback loops, and TaintLevel=3 bitstream lowering (7/7 traps, 8/8 mutants).
+
+---
+
+### `JRN-0644` — SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184 — Handheld Sway Variance Mirage & Zero-Offset Disparity Bias
+
+- **Cycle:** `WO-DRM-030-V184` | **Volume:** `VOL-II_FAILURES` | **Seq:** `644`
+- **Valid Time:** `2026-12-30T03:24:17Z` | **Tx Time:** `2026-12-30T03:24:17Z`
+- **Merkle Link:** `2c36460d2f52` → `31613898aa48`
+- **Metadata:** `{"failure_mode":"HANDHELD_STATIONARY_VARIANCE_AND_ZERO_OFFSET_MIRAGE","scar_id":"SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184","unmined_tombstones":0,"witness":"d_inf=2.37097px omitted -> 2.44712px vs 0.20283px rectified; verdict=GUARDBAND_INDETERMINATE_RESCAN","wo_id":"WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184"}`
+
+Refuted naive tripod-variance averaging and zero-offset disparity (`d_inf=0`) on real handheld XREAL Beam Pro `#MG62781` Full-SBS `SV_20261229_*.mp4` frames: `rmse_disp_mirage_oof_px=2.44712` vs `rmse_disp_rect_oof_px=0.20283` (`d_inf=2.37097 px`, `8/8` mutants killed). Honest real-photon verdict: `GUARDBAND_INDETERMINATE_RESCAN` (`CONJ-AUTO-116` reserved=True).
 
 ---

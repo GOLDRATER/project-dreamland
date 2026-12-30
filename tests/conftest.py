@@ -243,6 +243,16 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: tfc_mod.run_field_v182_audit(REPO_ROOT, write_docs=False, force_uncached=False),
         ),
         (
+            "pin01_v184",
+            (
+                "src/dreamland/xreal_dropzone_ingestor.py",
+                "docs/dreamland/pmel/PIN01_REAL_PHOTON_ASSAY_RECEIPT.json",
+                "scripts/onboard_xreal_lane_b_usb.sh",
+            ),
+            lambda: dz_mod._PIN01_V184_AUDIT_CACHE,
+            lambda: dz_mod.run_pin01_v184_audit(REPO_ROOT, force_uncached=False),
+        ),
+        (
             "fpga_v183",
             (
                 "src/dreamland/fpga_wavefront_compiler.py",
@@ -1518,6 +1528,16 @@ def readonly_fpga_v183_audit(dreamland_session_acceleration: pathlib.Path) -> di
 
     _ = dreamland_session_acceleration
     return _fast_json_clone(run_fpga_v183_audit(REPO_ROOT, write_docs=False))
+
+
+@pytest.fixture(scope="session")
+def readonly_pin01_v184_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v18.4.0 PIN-01 real-photon assay & handheld calibrator audit."""
+    from dreamland.journals import _fast_json_clone
+    from dreamland.xreal_dropzone_ingestor import run_pin01_v184_audit
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_pin01_v184_audit(REPO_ROOT))
 
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:

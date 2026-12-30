@@ -1,7 +1,7 @@
-# Morning Adventure Postcard — Project Dreamland v18.3.0 (Nocturnal Odyssey)
+# Morning Adventure Postcard — Project Dreamland v18.4.0 (Nocturnal Odyssey)
 
-- **Generated (UTC):** `2026-12-30T00:47:42Z`
-- **Merkle Head Anchor:** `2c36460d2f52ad07fc566e19aad90aea77ceb879439f1c6b9c55e2dba440ac10`
+- **Generated (UTC):** `2026-12-30T03:24:17Z`
+- **Merkle Head Anchor:** `ca315af1c0a5107e854ca861565339aafdfccc38884e229b89d865a6cca88443`
 - **Plan / Execution Profile:** `PLAN-82` (`cpu-free` local batch, `$0.00` executed cloud spend, `ENR = 1.0000`)
 - **Theorem Restraint vs Unfreeze:** `CONJ-AUTO-116` **STRICTLY UNMINTED & RESERVED** for physical XREAL `#MG62781` (`PLAN-59` `QUARANTINED_EMPIRICAL`); promoted `CONJ-AUTO-117, CONJ-AUTO-118, CONJ-AUTO-119` (`total_theorems_indexed = 123`)
 
@@ -24,7 +24,7 @@
 
 ## Act IV — Second-Order Meta-Scars & OCI v1.1 + BLAKE3 Capsule Check
 
-- **Meta-Scar Equivalence Classes:** `3` classes discovered across `179` Volume II entries
+- **Meta-Scar Equivalence Classes:** `3` classes discovered across `180` Volume II entries
 - **OCI v1.1 + Iroh BLAKE3 Capsule:** `CAP-V172-CONJ-AUTO-117-VILLE-ORDER2` (`roundtrip=True`, `peer_status=LOCAL_VERIFIER_FAST_PATH`)
 
 ## Fiduciary & Hardware Standby

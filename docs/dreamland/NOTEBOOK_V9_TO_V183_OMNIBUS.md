@@ -1,6 +1,6 @@
 # Project Dreamland — v9.0.0 through v18.1.0 Chronological Notebook Omnibus
 
-> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.1.0`, journal span `JRN-0459..JRN-0643` (`185` Merkle-chained entries; total ledger `643`, head `2c36460d2f52ad07`), theorem catalog `CONJ-AUTO-86..115` (`38` cataloged here; `123` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..89`.
+> **One-Paste Archival Snapshot** covering standalone Project Dreamland milestones `v9.0.0` through `v18.1.0`, journal span `JRN-0459..JRN-0646` (`188` Merkle-chained entries; total ledger `646`, head `ca315af1c0a5107e`), theorem catalog `CONJ-AUTO-86..115` (`38` cataloged here; `123` total indexed), operator macros `MOP_01..89`, and horizon plans `PLAN-01..89`.
 
 ## 1. Epoch Progression Summary (`v9.0.0` -> `v18.1.0`)
 
@@ -90,7 +90,7 @@
 | `CONJ-AUTO-123` | `field_v182:weak_form_discrete_energy_quadrature_balance` | `(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)` |
 | `CONJ-AUTO-124` | `fpga_v183:quadrature_beam_vortex_doppler_parseval_conservati` | `(e1 + e2)^2 + (e1 - e2)^2 == 2*e1^2 + 2*e2^2` |
 
-## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0643`)
+## 4. Chronological Merkle Ledger Extract (`JRN-0459` .. `JRN-0646`)
 
 | Entry | Volume | Cycle | Timestamp (UTC) | Title | SHA-12 |
 |---|---|---|---|---|---|
@@ -279,6 +279,9 @@
 | `JRN-0641` | `VOL-III_THEOREMS` | `WO-DRM-029-V183` | `2026-12-30T01:00:53Z` | Promoted CONJ-AUTO-124 (Quadrature Beam-Sum & Vortex-Doppler Parseval Conservation) | `edfe14cd7f8c` |
 | `JRN-0642` | `VOL-IV_HORIZON` | `WO-DRM-029-V183` | `2026-12-30T01:00:53Z` | PROPOSED — PLAN-91: Wave II Phase IV Finale 160 MHz 16-Ch YoWASP FPGA Wavefront | `2efad78fe62c` |
 | `JRN-0643` | `VOL-V_MEDITATIONS` | `WO-DRM-029-V183` | `2026-12-30T01:00:53Z` | Wave II Finale Sealed — v18.3.0 160 MHz 16-Ch YoWASP FPGA Wavefront & CONJ-AUTO-124 (`WO-DRM-029-YOWASP-FPGA-NANOSECOND-WAVEFRONT-V183`) | `2c36460d2f52` |
+| `JRN-0644` | `VOL-II_FAILURES` | `WO-DRM-030-V184` | `2026-12-30T03:24:17Z` | SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184 — Handheld Sway Variance Mirage & Zero-Offset Disparity Bias | `31613898aa48` |
+| `JRN-0645` | `VOL-IV_HORIZON` | `WO-DRM-030-V184` | `2026-12-30T03:24:17Z` | PROPOSED — PLAN-92: PIN-01 Real-Photon Beam Pro Assay & Lane-B Laptop USB-C Onboarding | `a0bc9e4e26c5` |
+| `JRN-0646` | `VOL-V_MEDITATIONS` | `WO-DRM-030-V184` | `2026-12-30T03:24:18Z` | PIN-01 Assay Sealed — v18.4.0 Real Beam Pro SV_20261229_*.mp4 & Lane-B USB-C (`WO-DRM-030-XREAL-MG62781-SV-HANDHELD-INGEST-PIN01-V184`) | `ca315af1c0a5` |
 
 ## Wave II Phase III — Weak-Form PySINDy, `U_95` Interval SMT & Active Tie-Breaker (`v18.2.0`, `PLAN-90`)
 

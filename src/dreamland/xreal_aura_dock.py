@@ -779,7 +779,26 @@ class XRealAuraDock:
             except (OSError, subprocess.TimeoutExpired):
                 adb_probe_status = "ADB_TIMEOUT_OR_OSERROR"
 
-        attached = bool(matched_usb or matched_adb)
+        lsusb_available = False
+        lsusb_vid_3318_detected = False
+        if usb_root == Path("/sys/bus/usb/devices"):
+            lsusb_bin = shutil.which("lsusb")
+            if lsusb_bin is not None:
+                lsusb_available = True
+                try:
+                    lproc = subprocess.run(
+                        [lsusb_bin, "-d", "3318:"],
+                        capture_output=True,
+                        text=True,
+                        timeout=0.5,
+                        check=False,
+                    )
+                    if lproc.returncode == 0 and "3318:" in lproc.stdout:
+                        lsusb_vid_3318_detected = True
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+
+        attached = bool(matched_usb or matched_adb or lsusb_vid_3318_detected)
         profiles_detected: list[str] = []
         if attached:
             joined = " ".join(
@@ -802,6 +821,8 @@ class XRealAuraDock:
             "adb_probe_status": adb_probe_status,
             "adb_devices_count": len(adb_devices),
             "matched_adb_devices": matched_adb,
+            "lsusb_available": lsusb_available,
+            "lsusb_vid_3318_detected": lsusb_vid_3318_detected,
             "profiles_detected": profiles_detected,
             "hardware_spend_usd": 0.0,
             "human_fiduciary_signoff_required": True,
@@ -1193,9 +1214,48 @@ class XRealAuraDock:
             assert_no_nan_or_inf(out)
             scrub_payload(out)
             return out
+        if act in {"PIN01_ASSAY_AUDIT", "PIN01_AUDIT", "HANDHELD_CALIBRATOR_AUDIT"}:
+            from dreamland.xreal_dropzone_ingestor import run_pin01_v184_audit
+
+            res = run_pin01_v184_audit(repo_root=repo_root)
+            probe = self.probe_adb_and_usb()
+            out = {
+                **res,
+                "mode": "XREAL_AURA_DOCK",
+                "action": act,
+                "overlay_mutated": False,
+                "physical_xreal_usb_attached": bool(probe["physical_xreal_usb_attached"]),
+                "hardware_spend_usd": 0.0,
+                "human_fiduciary_signoff_required": True,
+            }
+            assert_no_nan_or_inf(out)
+            scrub_payload(out)
+            return out
+        if act in {"LANE_B_USB_AUDIT", "LANE_B_AUDIT"}:
+            root_p = Path(repo_root).resolve() if repo_root else Path(__file__).resolve().parents[2]
+            onb = root_p / "scripts" / "onboard_xreal_lane_b_usb.sh"
+            udev = root_p / "hardware" / "udev" / "51-xreal-dreamland.rules"
+            probe = self.probe_adb_and_usb()
+            out = {
+                "ok": bool(onb.is_file() and udev.is_file()),
+                "mode": "XREAL_AURA_DOCK",
+                "action": "LANE_B_USB_AUDIT",
+                "overlay_mutated": False,
+                "lane_b_usb_onboard_script_verified": bool(onb.is_file() and os.access(onb, os.X_OK)) if onb.exists() else False,
+                "udev_rules_present": bool(udev.is_file()),
+                "physical_xreal_usb_attached": bool(probe["physical_xreal_usb_attached"]),
+                "lsusb_available": bool(probe.get("lsusb_available", False)),
+                "lsusb_vid_3318_detected": bool(probe.get("lsusb_vid_3318_detected", False)),
+                "hardware_spend_usd": 0.0,
+                "human_fiduciary_signoff_required": True,
+            }
+            assert_no_nan_or_inf(out)
+            scrub_payload(out)
+            return out
         raise ValueError(
             f"Unsupported XRealAuraDock action {action!r}; expected AUDIT_BUNDLE_PROFILES, PROBE_ADB_USB, "
-            "SYNTHETIC_STEREO_CALIBRATION, DROPZONE_READINESS_AUDIT, or INGEST_DROPZONE"
+            "SYNTHETIC_STEREO_CALIBRATION, DROPZONE_READINESS_AUDIT, INGEST_DROPZONE, PIN01_ASSAY_AUDIT, "
+            "HANDHELD_CALIBRATOR_AUDIT, or LANE_B_USB_AUDIT"
         )
 
 

@@ -71,7 +71,7 @@ def _v180_client_bundle():
 
 
 def test_version_and_exact_10_sorted_tools_v180() -> None:
-    assert VERSION == "18.3.0"
+    assert VERSION == "18.4.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -203,7 +203,7 @@ def test_zero_refresh_lean4_routing_health_console_and_sse(_v180_client_bundle) 
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "18.3.0"
+    assert hd["version"] == "18.4.0"
     assert hd["tool_count"] == 10
     assert hd["lean4_v180_ready"] is True
     assert hd["lean4_constructive_kernel_verified"] is True
