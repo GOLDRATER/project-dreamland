@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `635`
-- **Merkle Head SHA-256:** `67bf84e17289ccbb7b2b390666478cb9c52f865587a9958a18e7de03fa8d9916`
+- **Entries:** `639`
+- **Merkle Head SHA-256:** `07c459bf9618ab07f319b0a986420406c8ae0e527ea8ec49a39713f3151dff50`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -266,16 +266,20 @@
 | `DYN_pin05_apex_pol` | `rp + (sp - DYN_pin05_dp1(d) * h) * (sp - DYN_pin05_dp1(d) * h) - (DYN_pin05_dp1(d) * h) * (DYN_pin05_dp1(d) * h)` | `182.51` | `6c138060f5f9` |
 | `DYN_pin05_polar_tot` | `DYN_pin05_base_pol(d, rp, sp, h) + DYN_pin05_apex_pol(d, rp, sp, h)` | `91.72` | `d581d77a280b` |
 | `DYN_pin05_polar_tgt` | `(d + 2) * (rp + sp * sp)` | `56.89` | `c8e6100addcd` |
-| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.23` | `75191501dd9e` |
-| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.25` | `f9c63eaac8ed` |
-| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.27` | `70b55ee1d89e` |
-| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.17` | `92d219064bbf` |
 | `DYN_eg181_sq_diff` | `a * a - b * b` | `44.90` | `1d47f0e5b67f` |
 | `DYN_eg181_fac_prod` | `(a - b) * (a + b)` | `44.90` | `f463192e00aa` |
 | `DYN_eg181_jac_ab` | `a * (b - c)` | `32.50` | `fc6dbd337514` |
 | `DYN_eg181_jac_bc` | `b * (c - a)` | `32.50` | `e0be21cb6e59` |
 | `DYN_eg181_jac_ca` | `c * (a - b)` | `32.50` | `4144aeb6bf41` |
-| `DYN_eg181_eg_sum` | `DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c)` | `117.00` | `eacb9eaf7cb5` |
+| `DYN_eg181_eg_sum` | `DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c)` | `116.94` | `eacb9eaf7cb5` |
+| `DYN_wf182_ke_diff` | `p1 * p1 - p0 * p0` | `44.90` | `94be9b7c6871` |
+| `DYN_wf182_pe_diff` | `k * (q1 * q1 - q0 * q0)` | `57.30` | `b3e1a79338fe` |
+| `DYN_wf182_ke_work` | `(p1 + p0) * (p1 - p0)` | `44.90` | `524f92a0f2b0` |
+| `DYN_wf182_pe_work` | `k * (q1 + q0) * (q1 - q0)` | `57.30` | `acaba03588c1` |
+| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.40` | `75191501dd9e` |
+| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.41` | `f9c63eaac8ed` |
+| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.43` | `70b55ee1d89e` |
+| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.33` | `92d219064bbf` |
 
 ## Verified Endogenous Theorems
 
@@ -400,6 +404,7 @@
 - **`CONJ-AUTO-120`** (lean4_pin05:simplicial_hockey_stick_inductive_law): `(d + 1) * sum_{k=0}^n binom(k + d, d) == (n + d + 1) * binom(n + d, d)` (`131` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-121`** (lean4_pin05:arbitrary_dim_centroid_polarization_cancellation): `sum_{i=0}^d (||s - p_i||^2 - ||p_i||^2) == (d + 1) * ||s||^2` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-122`** (egglog_v181:cyclic_jacobi_and_difference_of_squares_canonical): `a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2` (`131` probes, `3/3` mutants killed)
+- **`CONJ-AUTO-123`** (field_v182:weak_form_discrete_energy_quadrature_balance): `(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)` (`131` probes, `3/3` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -2510,6 +2515,15 @@ Logged v18.0.0 Lean 4 constructive kernel scar `SCAR-FINITE-DIM-PREFIX-MIRAGES-A
 
 Logged v18.1.0 e-graph scar blocking `a/b -> a`, `TRIG_WAVE`->`LIE_SO3_SE3` cross-sort union, `>2048` enode blowup, missing pole guards, `py_eval` escapes, and `TaintLevel=3` direct promotions (`7/7` traps, `8/8` mutants).
 
+### `JRN-0636` — SCAR-FINITE-DIFF-NOISE-AND-SMALL-ANGLE-MIRAGE-V182 — Weak-Form & U_95 Interval Guards
+
+- **Cycle:** `WO-DRM-028-V182` | **Volume:** `VOL-II_FAILURES` | **Seq:** `636`
+- **Valid Time:** `2026-12-30T00:47:25Z` | **Tx Time:** `2026-12-30T00:47:25Z`
+- **Merkle Link:** `67bf84e17289` → `fa8531488315`
+- **Metadata:** `{"failure_mode":"FINITE_DIFF_NOISE_AND_INTERVAL_UNSOUNDNESS","scar_id":"SCAR-FINITE-DIFF-NOISE-AND-SMALL-ANGLE-MIRAGE-V182","unmined_tombstones":0,"witness":"naive FD omega_rel_error>0.35; small-angle |sin(theta)-theta|>U_95 witness box emitted; delta==0 rejected","wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
+
+Logged v18.2.0 scar refuting naive finite-difference blowup (omega_rel_err > 50x) and small-angle sin(theta) approx theta mirage via C^4 weak-form bump integration and outward-rounded interval counterexample boxes (7/7 traps, 8/8 mutants).
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3574,6 +3588,15 @@ Promoted constructive arbitrary-dimension (`forall d in Nat`) theorems `CONJ-AUT
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.4913,"promoted_theorem_ids":["CONJ-AUTO-122"],"registered_concepts":[{"arg_names":["a","b"],"body_expr":"a * a - b * b","concept_id":"DYN_eg181_sq_diff","description":"Difference of squares canonicalized form"},{"arg_names":["a","b"],"body_expr":"(a - b) * (a + b)","concept_id":"DYN_eg181_fac_prod","description":"Factored conjugate product"},{"arg_names":["a","b","c"],"body_expr":"a * (b - c)","concept_id":"DYN_eg181_jac_ab","description":"Cyclic Jacobi factor 1"},{"arg_names":["a","b","c"],"body_expr":"b * (c - a)","concept_id":"DYN_eg181_jac_bc","description":"Cyclic Jacobi factor 2"},{"arg_names":["a","b","c"],"body_expr":"c * (a - b)","concept_id":"DYN_eg181_jac_ca","description":"Cyclic Jacobi factor 3"},{"arg_names":["a","b","c"],"body_expr":"DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c)","concept_id":"DYN_eg181_eg_sum","description":"E-graph cyclic Jacobi cancellation sum"}],"theorem_records":[{"concept_level_expr":"DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c) + DYN_eg181_fac_prod(a, b) == DYN_eg181_sq_diff(a, b)","counterexamples_found":0,"expanded_expr":"a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2","falsifier_probes_checked":131,"mdl_gain_bits":19.8,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"egglog_v181:cyclic_jacobi_and_difference_of_squares_canonical","precondition_expr":"True","sha256":"f426791318eb1db92fdf598729dcac1d21e544be0612991cac21329d695991e4","source_concepts":["DYN_eg181_sq_diff","DYN_eg181_fac_prod","DYN_eg181_jac_ab","DYN_eg181_jac_bc","DYN_eg181_jac_ca","DYN_eg181_eg_sum"],"theorem_id":"CONJ-AUTO-122"}],"wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
 
 Certified `CONJ-AUTO-122` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.4913`). `CONJ-AUTO-116` strictly unminted.
+
+### `JRN-0637` — Promoted CONJ-AUTO-123 (Weak-Form Discrete Energy-Quadrature Balance Law)
+
+- **Cycle:** `WO-DRM-028-V182` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `637`
+- **Valid Time:** `2026-12-30T00:47:25Z` | **Tx Time:** `2026-12-30T00:47:25Z`
+- **Merkle Link:** `fa8531488315` → `80f8c8ccd926`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.5781,"promoted_theorem_ids":["CONJ-AUTO-123"],"registered_concepts":[{"arg_names":["p0","p1"],"body_expr":"p1 * p1 - p0 * p0","concept_id":"DYN_wf182_ke_diff","description":"Kinetic energy jump across weak-form step"},{"arg_names":["k","q0","q1"],"body_expr":"k * (q1 * q1 - q0 * q0)","concept_id":"DYN_wf182_pe_diff","description":"Potential energy jump across weak-form step"},{"arg_names":["p0","p1"],"body_expr":"(p1 + p0) * (p1 - p0)","concept_id":"DYN_wf182_ke_work","description":"Midpoint kinetic work pairing"},{"arg_names":["k","q0","q1"],"body_expr":"k * (q1 + q0) * (q1 - q0)","concept_id":"DYN_wf182_pe_work","description":"Midpoint potential work pairing"}],"theorem_records":[{"concept_level_expr":"DYN_wf182_ke_diff(p0, p1) + DYN_wf182_pe_diff(k, q0, q1) == DYN_wf182_ke_work(p0, p1) + DYN_wf182_pe_work(k, q0, q1)","counterexamples_found":0,"expanded_expr":"(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)","falsifier_probes_checked":131,"mdl_gain_bits":20.4,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"field_v182:weak_form_discrete_energy_quadrature_balance","precondition_expr":"True","sha256":"3aeff3d2bc4d7aa998649e9daa042abe514fec5d21b4ee942e0fc8ad1cb4c12a","source_concepts":["DYN_wf182_ke_diff","DYN_wf182_pe_diff","DYN_wf182_ke_work","DYN_wf182_pe_work"],"theorem_id":"CONJ-AUTO-123"}],"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
+
+Certified `CONJ-AUTO-123` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.5781`). `CONJ-AUTO-116` strictly unminted.
 
 ---
 
@@ -5696,6 +5719,15 @@ Implemented `src/dreamland/lean4_proof_kernel.py` (`Lean4ConstructiveKernel`, `P
 
 Implemented `src/dreamland/egraph_canonicalizer.py` (4 sorts, `max_enodes<=2048`, `max_rounds<=8`, lazy Egglog 3 API, `8.0x` collapse, zero-sorry Lean 4 `calc` bridge, `7/7` traps, `8/8` mutants, `$0.00` spend).
 
+### `JRN-0638` — PROPOSED — PLAN-90: Wave II Phase III Weak-Form PySINDy & U_95 Interval SMT
+
+- **Cycle:** `WO-DRM-028-V182` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `638`
+- **Valid Time:** `2026-12-30T00:47:25Z` | **Tx Time:** `2026-12-30T00:47:25Z`
+- **Merkle Link:** `80f8c8ccd926` → `00073e4122a4`
+- **Metadata:** `{"active_tiebreaker_j_gt_1_verified":true,"actual_spend_executed_usd":0.0,"delta_locked_to_pmel_u95_verified":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-90_DREAL_WEAK_PYSINDY_FIELD_V182","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","weak_form_nl_recovery_verified":true,"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
+
+Implemented `src/dreamland/transcendental_field_collider.py` (C^4 bump weak-form ODE/PDE collider, outward-rounded interval SMT locked to PMEL U_95, 1,024-world active tie-breaker J(u*)>1, 7/7 traps, 8/8 mutants, $0.00 spend).
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6214,5 +6246,14 @@ Completed `WO-DRM-026-LEAN4-MATHLIB4-CONSTRUCTIVE-KERNEL-V180` (`CYCLE-V18.0.0-L
 - **Metadata:** `{"egraph_v181_telemetry":{"actual_spend_executed_usd":0.0,"auto_checkout_permitted":false,"calibrated_at_utc":"2026-12-30T00:30:41Z","cloud_run_deployed_v181":true,"cloud_run_revision":"","conj_auto_116_reserved_unminted":true,"deep_tier_duration_s":81.0,"deep_tier_pytest_passed":146,"dream_tool_count":10,"egraph_four_sort_saturation_verified":true,"egraph_mutant_kill_ratio":1.0,"egraph_sabotage_traps_caught":7,"egraph_to_lean4_calc_bridge_verified":true,"enr_zero_leakage_verified":true,"human_fiduciary_signoff_required":true,"idle_background_daemons":0,"import_dreamland_under_250ms_verified":true,"import_ms":6.39,"inline_completion_bytes":2300,"isometric_embedding_drift_fro":1.394e-14,"max_completion_receipt_bytes":24576,"max_mop_id":89,"max_plan_id":89,"mdl_duplicate_collapse_ratio":8.0,"mutants_killed":8,"mutants_total":8,"persisted_chronos_elapsed_hours":0.0,"physical_xreal_usb_attached":false,"placeholder_recorded_witness_count":0,"post_v181_effective_rank":64,"preserved_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"self_requeue_work_orders_published":0,"tool_names":["dream","dream_bicameral_crucible","dream_chronicle_meditate","dream_cognitive_microkernel","dream_incubate_spark","dream_open_collider","dream_reality_transducer","dream_sovereign_horizon","dream_wake_recall","dream_work_order_bus"],"total_theorems_indexed":121,"unique_meta_operators_exported":true},"human_fiduciary_signoff_required":true,"wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
 
 Completed `WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181` (`CYCLE-V18.1.0-EGGLOG-EQUALITY-SATURATION`): 4-sort saturation, `8.0x` collapse, zero-sorry Lean 4 `calc` bridge, `CONJ-AUTO-122`, `CONJ-AUTO-116` unminted, `ENR=1.0`, `inline_completion_bytes=2300`.
+
+### `JRN-0639` — Wave II Phase III Sealed — v18.2.0 Weak-Form PySINDy, U_95 Interval SMT & CONJ-AUTO-123 (`WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182`)
+
+- **Cycle:** `WO-DRM-028-V182` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `639`
+- **Valid Time:** `2026-12-30T00:47:26Z` | **Tx Time:** `2026-12-30T00:47:26Z`
+- **Merkle Link:** `00073e4122a4` → `07c459bf9618`
+- **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"plan_id":"PLAN-90","self_requeue_work_orders_published":0,"total_theorems_indexed":122,"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
+
+Completed PLAN-90 weak-form ODE/PDE collider, outward-rounded interval SMT locked to PMEL U_95, 1,024-world active tie-breaker (`J(u*)=1.0529`), `7/7` traps, `8/8` mutants, `122` theorems (`CONJ-AUTO-116` reserved), `$0.00` spend.
 
 ---

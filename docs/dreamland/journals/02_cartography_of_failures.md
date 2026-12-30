@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `177` · **Merkle Head:** `67bf84e17289ccbb`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `178` · **Merkle Head:** `07c459bf9618ab07`
 
 ---
 
@@ -1986,5 +1986,16 @@ Logged v18.0.0 Lean 4 constructive kernel scar `SCAR-FINITE-DIM-PREFIX-MIRAGES-A
 - **Metadata:** `{"failure_mode":"EGRAPH_SOUNDNESS_AND_BLOWUP","scar_id":"SCAR-EGRAPH-UNSOUND-CANCEL-AND-SORT-CONFUSION-V181","unmined_tombstones":0,"witness":"a/b->a rejected; TRIG_WAVE->LIE_SO3_SE3 blocked; enodes=4096>2048 capped; py_eval blocked","wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
 
 Logged v18.1.0 e-graph scar blocking `a/b -> a`, `TRIG_WAVE`->`LIE_SO3_SE3` cross-sort union, `>2048` enode blowup, missing pole guards, `py_eval` escapes, and `TaintLevel=3` direct promotions (`7/7` traps, `8/8` mutants).
+
+---
+
+### `JRN-0636` — SCAR-FINITE-DIFF-NOISE-AND-SMALL-ANGLE-MIRAGE-V182 — Weak-Form & U_95 Interval Guards
+
+- **Cycle:** `WO-DRM-028-V182` | **Volume:** `VOL-II_FAILURES` | **Seq:** `636`
+- **Valid Time:** `2026-12-30T00:47:25Z` | **Tx Time:** `2026-12-30T00:47:25Z`
+- **Merkle Link:** `67bf84e17289` → `fa8531488315`
+- **Metadata:** `{"failure_mode":"FINITE_DIFF_NOISE_AND_INTERVAL_UNSOUNDNESS","scar_id":"SCAR-FINITE-DIFF-NOISE-AND-SMALL-ANGLE-MIRAGE-V182","unmined_tombstones":0,"witness":"naive FD omega_rel_error>0.35; small-angle |sin(theta)-theta|>U_95 witness box emitted; delta==0 rejected","wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
+
+Logged v18.2.0 scar refuting naive finite-difference blowup (omega_rel_err > 50x) and small-angle sin(theta) approx theta mirage via C^4 weak-form bump integration and outward-rounded interval counterexample boxes (7/7 traps, 8/8 mutants).
 
 ---

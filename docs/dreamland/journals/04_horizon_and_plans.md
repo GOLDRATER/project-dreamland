@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `235` · **Merkle Head:** `67bf84e17289ccbb`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `236` · **Merkle Head:** `07c459bf9618ab07`
 
 ---
 
@@ -2588,5 +2588,16 @@ Implemented `src/dreamland/lean4_proof_kernel.py` (`Lean4ConstructiveKernel`, `P
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"dream_tool_count":10,"egraph_four_sort_saturation_verified":true,"egraph_to_lean4_calc_bridge_verified":true,"enr_zero_leakage_verified":true,"mdl_duplicate_collapse_ratio":8.0,"plan_id":"PLAN-89_EGGLOG_4SORT_CANONICALIZER_V181","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
 
 Implemented `src/dreamland/egraph_canonicalizer.py` (4 sorts, `max_enodes<=2048`, `max_rounds<=8`, lazy Egglog 3 API, `8.0x` collapse, zero-sorry Lean 4 `calc` bridge, `7/7` traps, `8/8` mutants, `$0.00` spend).
+
+---
+
+### `JRN-0638` — PROPOSED — PLAN-90: Wave II Phase III Weak-Form PySINDy & U_95 Interval SMT
+
+- **Cycle:** `WO-DRM-028-V182` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `638`
+- **Valid Time:** `2026-12-30T00:47:25Z` | **Tx Time:** `2026-12-30T00:47:25Z`
+- **Merkle Link:** `80f8c8ccd926` → `00073e4122a4`
+- **Metadata:** `{"active_tiebreaker_j_gt_1_verified":true,"actual_spend_executed_usd":0.0,"delta_locked_to_pmel_u95_verified":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-90_DREAL_WEAK_PYSINDY_FIELD_V182","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","weak_form_nl_recovery_verified":true,"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
+
+Implemented `src/dreamland/transcendental_field_collider.py` (C^4 bump weak-form ODE/PDE collider, outward-rounded interval SMT locked to PMEL U_95, 1,024-world active tie-breaker J(u*)>1, 7/7 traps, 8/8 mutants, $0.00 spend).
 
 ---

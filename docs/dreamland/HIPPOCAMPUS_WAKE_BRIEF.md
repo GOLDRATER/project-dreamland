@@ -1,36 +1,36 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `PLAN-89 v18.1.0 egglog 4-sort equality saturation canonicalizer CONJ-AUTO-122 Lean 4 calc`
-- **Journal Merkle Head:** `67bf84e17289ccbb`
-- **Capsule SHA-256:** `610dd5438e6b738b` (prev `fdfe3015ce9d`)
+- **Query:** `PLAN-90 v18.2.0 weak-form PySINDy U_95 interval SMT active tie-breaker CONJ-AUTO-123`
+- **Journal Merkle Head:** `07c459bf9618ab07`
+- **Capsule SHA-256:** `7eeb5f3b031de96e` (prev `610dd5438e6b`)
 - **Elapsed Silence Since Calibration:** `0.00` hr
-- **SVD Null-Space Core:** `d_in=512`, `797` writes → rank `64` (`-92.7%`, energy `100.0000%`, `core_drift=1.39e-14`, `leak=2.39e-16`)
+- **SVD Null-Space Core:** `d_in=512`, `805` writes → rank `64` (`-92.8%`, energy `100.0000%`, `core_drift=1.60e-14`, `leak=2.26e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
 | Theorem | Wake Score | Taste `T(phi)` | `Delta_r_SVD` | Expression |
 | :--- | ---: | ---: | ---: | :--- |
-| **`CONJ-AUTO-99`** | `0.8543` | `0.8026` | `2.8508` | `DYN_rotary_energy(q1,w1,J,k) == DYN_rotary_energy(q0,w0,J,k) + 2*u*(q1-q0)` |
-| **`CONJ-AUTO-95`** | `0.8448` | `0.7950` | `2.8505` | `DYN_rotary_energy(q1, w1, J, k) == DYN_rotary_energy(q0, w0, J, k) + 2 * u * (q1 - q0)` |
-| **`CONJ-AUTO-115`** | `0.8436` | `0.7707` | `2.8625` | `DYN_hil_standoff_num(f_px, b_mm, disp_px, z_ac, d_standoff) / (disp_px * DYN_hil_sbs_parallax(f_px, b_mm)) == z_ac + d_standoff` |
-| **`CONJ-AUTO-113`** | `0.8379` | `0.8635` | `3.5117` | `DYN_hil_coulomb_visc_num(tau_c, b_visc, omega, r_sh, r_lead, v_gnd) / r_sh == tau_c + (b_visc * omega)` |
-| **`CONJ-AUTO-93`** | `0.8379` | `0.8020` | `2.6408` | `DYN_cayley_spin_norm_sq(next_lx, next_ly, next_lz) == DYN_cayley_spin_norm_sq(lx, ly, lz)` |
+| **`CONJ-AUTO-94`** | `0.8748` | `0.7990` | `3.0592` | `DYN_verlet_ang_mom(next_x, next_y, next_vx, next_vy) == DYN_verlet_ang_mom(x, y, vx, vy)` |
+| **`CONJ-AUTO-109`** | `0.8350` | `0.8550` | `3.5117` | `DD_bidir_diff(b0, omega, dt) * SO3_cayley_den(wx, wy, wz) == 2 * omega * dt * SO3_cayley_den(wx, wy, wz)` |
+| **`CONJ-AUTO-117`** | `0.8189` | `0.8494` | `3.5117` | `DYN_noc_v_step_num(alpha_p, n, k0) / DYN_noc_v_full_den(n, k0) == alpha_p / (DYN_noc_v_d1(n, k0) * DYN_noc_v_d2(n, k0))` |
+| **`CONJ-AUTO-108`** | `0.7932` | `0.7645` | `2.8625` | `DD_cr_num(z1, z2, z3, z4) == DD_span(z1, z3) * DD_span(z2, z4)` |
+| **`CONJ-AUTO-102`** | `0.7800` | `0.7614` | `3.5000` | `((ay*bz - az*by)**2 + (az*bx - ax*bz)**2 + (ax*by - ay*bx)**2) + (ax*bx + ay*by + az*bz)**2 == (ax*ax + ay*ay + az*az) * (bx*bx + by*by + bz*bz)` |
 
 ## 2. Applicable Callable Meta-Operators
 
-- **`MOP_81_DC_MACRO_828631`** (`gen=28`, res=`0.9416`): `DC_macro_828631(_v0)`
-- **`MOP_69_DC_MACRO_F46DB7`** (`gen=23`, res=`0.9294`): `DC_macro_f46db7(_v0, _v1)`
-- **`MOP_71_ACTIVE_FISHER_WORK_ENERGY_BRIDGE`** (`gen=24`, res=`0.9150`): `DYN_rotary_energy(q, w, J, k)`
-- **`MOP_72_DC_MACRO_8514BB`** (`gen=25`, res=`0.9032`): `DC_macro_8514bb(_v0, _v1, _v2, _v3, _v4, _v5)`
-- **`MOP_68_DC_MACRO_5CCF7F`** (`gen=23`, res=`0.8957`): `DC_macro_5ccf7f(_v0, _v1, _v2)`
+- **`MOP_86_KELVIN_4WIRE_DIFF_SHUNT`** (`gen=30`, res=`0.9664`): `M_MOP_86_KELVIN_4WIRE_DIFF_SHUNT(i_load, r_shunt, r_lead_n, v_gnd)`
+- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.9050`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
+- **`MOP_76_DC_MACRO_ADF15D`** (`gen=26`, res=`0.8886`): `DC_macro_adf15d(_v0)`
+- **`MOP_80_DC_MACRO_60F35F`** (`gen=28`, res=`0.8117`): `DC_macro_60f35f(_v0, _v1)`
+- **`MOP_70_DC_MACRO_58425F`** (`gen=23`, res=`0.8035`): `DC_macro_58425f(_v0)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 
-- **`RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT`** (sim=`0.9578`): RES-V164-DREAMSTEM-6TRAP-HABITUATION-AND-CAUSAL-RING-AUDIT — Fixed-Sigma Heteroscedastic False Alarms, 10-Sigma EMI Spikes & 7-Trap Habituation Downlink Sabotage Defenses — witness `Across a 4x stereo range excursion (0.50m -> 2`
-- **`RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT`** (sim=`0.9321`): RES-V165-UNFLOORED-HAAR-QUANTIZATION-AND-CLS-6TRAP-AUDIT — Unfloored 1/sqrt(N) Multi-Scale Quantization False-Wakes & 7-Trap Fractal CLS Safety Gate Defenses — witness `Across 20480 ticks (17.07h) of stationary sub-floor quantizati`
-- **`RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION`** (sim=`0.9053`): RES-V163-INTEGER-PIXEL-GUARDBAND-AND-MICROBURST-CALIBRATION — Integer-Pixel Stereo Guardband Abstention (Z=1.8m 31.5mm / P(flip)=0.1602) & Fast-Tier Microburst/Sidecar Caching — witness `At Z=1.8m (b=50`
-- **`SCAR-EDGE-SABOTEUR-V1721`** (sim=`0.8976`): SCAR-EDGE-SABOTEUR-V1721 — Zero-IQR ADC, Year-2255 Clock Poison, Plateau Storm & Non-Idempotent Audit Scars — witness `zero_iqr_crashes=0, year2255_clock_poison_defeated=True, mutant_kill=1.0`
-- **`JRN-0004`** (sim=`0.8751`): Euler's Forty-Step Prime Illusion — witness `n=40`
+- **`SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741`** (sim=`0.8662`): SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741 — Zero-Length JPEG Segment Spin, Deep ISOBMFF Recursion & A2A Taint-0 Spoof — witness `jpeg=FFD8FFE10000FFD9 => ValueError(seg_len<2); a2a_claimed_taint=0,expr='eval(a)' => verified_taint=3`
+- **`TASTE_PRUNE_EP2_FIXED_D2_SLICE`** (sim=`0.8393`): Ep 2 Taste-Pruned — TASTE_PRUNE_EP2_FIXED_D2_SLICE — witness `FIXED_SLICE_OF_HIGHER_VARIATE_LAW`
+- **`JRN-0054`** (sim=`0.8365`): Self-Audit Refutation of v2.4 15-Item First-Allowance Cart — witness `refutation_codes=[BARE_IC_PACKAGING_ILLUSION, UNCLOSED_ACCESSORY_AND_RF_APERTURE_CHAIN, UNVERIFIED_SYNTHETIC_SKU_PLACEHOLDER...`
+- **`JRN-0004`** (sim=`0.7292`): Euler's Forty-Step Prime Illusion — witness `n=40`
+- **`JRN-0588`** (sim=`0.7266`): JRN-0054 Quartermaster Z3 SMT Hardware Closure Sabotage Audit (6/6 Traps Caught) — witness `1.8V overdrive on raw 3`
 
 ## 4. Chronos Proper-Time Belief-Decay Uncertainty Intervals
 

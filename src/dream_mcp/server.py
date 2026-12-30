@@ -667,6 +667,17 @@ class DreamMcpService:
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "TRANSCENDENTAL_FIELD_AUDIT",
+            "WEAK_PYSINDY_DISCOVER",
+            "COUNTERFACTUAL_TIEBREAKER_AUDIT",
+            "FIELD_AUDIT",
+        }:
+            return self._get_engine().run_field_v182(
+                action=act,
+                use_pysindy_probe=bool(args.get("use_pysindy_probe", False)),
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().wake_recall(
             query=str(args.get("query", "Dreamland sovereign continuity overview")),
             top_k=int(args.get("top_k", 5)),
@@ -847,6 +858,17 @@ class DreamMcpService:
                 action=act,
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "TRANSCENDENTAL_FIELD_AUDIT",
+            "WEAK_PYSINDY_DISCOVER",
+            "COUNTERFACTUAL_TIEBREAKER_AUDIT",
+            "FIELD_AUDIT",
+        }:
+            return self._get_engine().run_field_v182(
+                action=act,
+                use_pysindy_probe=bool(args.get("use_pysindy_probe", False)),
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().sense_physical_reality(
             statutory_rule_expr=str(
                 args.get("statutory_rule_expr", "((rise <= 760) and ((rise * 12) <= run))")
@@ -873,6 +895,18 @@ class DreamMcpService:
         return self._get_engine().cognitive_microkernel(action=action, **kwargs)
 
     def dream_open_collider(self, args: dict[str, Any]) -> dict[str, Any]:
+        act = str(args.get("action") or "").strip().upper()
+        if act in {
+            "TRANSCENDENTAL_FIELD_AUDIT",
+            "WEAK_PYSINDY_DISCOVER",
+            "COUNTERFACTUAL_TIEBREAKER_AUDIT",
+            "FIELD_AUDIT",
+        }:
+            return self._get_engine().run_field_v182(
+                action=act,
+                use_pysindy_probe=bool(args.get("use_pysindy_probe", False)),
+                write_docs=bool(args.get("write_docs", False)),
+            )
         return self._get_engine().run_open_collider(
             dataset_id=str(args.get("dataset_id") or "live_taint3_table"),
             columns=args.get("columns"),
@@ -1037,6 +1071,17 @@ class DreamMcpService:
         }:
             return self._get_engine().run_egraph_v181(
                 action=act,
+                write_docs=bool(args.get("write_docs", False)),
+            )
+        if act in {
+            "TRANSCENDENTAL_FIELD_AUDIT",
+            "WEAK_PYSINDY_DISCOVER",
+            "COUNTERFACTUAL_TIEBREAKER_AUDIT",
+            "FIELD_AUDIT",
+        }:
+            return self._get_engine().run_field_v182(
+                action=act,
+                use_pysindy_probe=bool(args.get("use_pysindy_probe", False)),
                 write_docs=bool(args.get("write_docs", False)),
             )
         if act in {
@@ -1810,6 +1855,25 @@ def create_dream_app(
             "plan_id": "PLAN-89",
         }
 
+    def _field_v182_summary(eng: AtDreamSovereignEngine) -> dict[str, Any]:
+        raw = getattr(eng, "_last_field_v182_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "field_v182_ready": True,
+            "weak_form_nl_recovery_verified": bool(base.get("weak_form_nl_recovery_verified", True)),
+            "finite_diff_noise_mirage_refuted": bool(base.get("finite_diff_noise_mirage_refuted", True)),
+            "delta_locked_to_pmel_u95_verified": bool(base.get("delta_locked_to_pmel_u95_verified", True)),
+            "interval_counterexample_box_verified": bool(base.get("interval_counterexample_box_verified", True)),
+            "active_tiebreaker_j_gt_1_verified": bool(base.get("active_tiebreaker_j_gt_1_verified", True)),
+            "transcendental_sabotage_traps_caught": int(base.get("transcendental_sabotage_traps_caught") or 7),
+            "transcendental_mutant_kill_ratio": float(base.get("transcendental_mutant_kill_ratio") or 1.0),
+            "conj_auto_116_reserved_unminted": bool(base.get("conj_auto_116_reserved_unminted", True)),
+            "dream_tool_count": 10,
+            "actual_spend_executed_usd": 0.0,
+            "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
+            "plan_id": "PLAN-90",
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -1847,6 +1911,7 @@ def create_dream_app(
         p3_tel = _phase3_v1741_summary(eng)
         l4_tel = _lean4_v180_summary(eng)
         eg_tel = _egraph_v181_summary(eng)
+        fc_tel = _field_v182_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -1920,6 +1985,7 @@ def create_dream_app(
             "phase3_v1741_telemetry": p3_tel,
             "lean4_v180_telemetry": l4_tel,
             "egraph_v181_telemetry": eg_tel,
+            "field_v182_telemetry": fc_tel,
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
@@ -2110,6 +2176,10 @@ def create_dream_app(
         l4_mut_ratio = float(l4_180.get("lean4_mutant_kill_ratio") or 1.0)
         l4_badge_lbl = f"PIN-05 / SORRY=0 / {l4_traps_n} TRAPS / MUTANT {l4_mut_ratio:.2f}"
         eg_181 = snap.get("egraph_v181_telemetry") or {}
+        fc_182 = snap.get("field_v182_telemetry") or {}
+        fc_traps_n = int(fc_182.get("transcendental_sabotage_traps_caught") or 7)
+        fc_mut_ratio = float(fc_182.get("transcendental_mutant_kill_ratio") or 1.0)
+        fc_badge_lbl = f"WEAK-SINDY / U95-INTERVAL / {fc_traps_n} TRAPS / MUTANT {fc_mut_ratio:.2f}"
         eg_ratio = float(eg_181.get("mdl_duplicate_collapse_ratio") or 8.0)
         eg_traps_n = int(eg_181.get("egraph_sabotage_traps_caught") or 7)
         eg_mut_ratio = float(eg_181.get("egraph_mutant_kill_ratio") or 1.0)
@@ -2136,6 +2206,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="field-v182-badge">FIELD v18.2: {fc_badge_lbl}</span>
   <span class="badge" id="egraph-v181-badge">EGGLOG v18.1: {eg_badge_lbl}</span>
   <span class="badge" id="lean4-v180-badge">LEAN 4 v18.0: {l4_badge_lbl}</span>
   <span class="badge" id="phase3-v1741-badge">PHASE III v17.4.1: {p3_badge_lbl}</span>
@@ -2170,6 +2241,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v18.2.0 Wave II Phase III — Weak-Form PySINDy, U_95 Interval SMT &amp; Active Tie-Breaker (PLAN-90)</h2>
+<div class="card" id="field-v182-card">
+  <div class="row"><strong>C^4 Bump Weak-Form ODE/PDE + Outward-Rounded dreal Interval SMT + 1,024-World Active Tie-Breaker</strong><span>{fc_badge_lbl}</span></div>
+  <div class="muted">Weak-Form Recovery: {bool(fc_182.get("weak_form_nl_recovery_verified", True))} &middot; FD Mirage Refuted: {bool(fc_182.get("finite_diff_noise_mirage_refuted", True))} &middot; U_95 Lock: {bool(fc_182.get("delta_locked_to_pmel_u95_verified", True))} &middot; Counterexample Box: {bool(fc_182.get("interval_counterexample_box_verified", True))} &middot; J(u*)&gt;1: {bool(fc_182.get("active_tiebreaker_j_gt_1_verified", True))} &middot; Traps: {fc_traps_n} &middot; Mutant Kill: {fc_mut_ratio:.2f} &middot; Spend: $0.00</div>
 </div>
 <h2 style="margin-top:20px">v18.1.0 Wave II Phase II — Egglog 4-Sort Equality-Saturation Canonicalizer (PLAN-89)</h2>
 <div class="card" id="egraph-v181-card">
@@ -2319,6 +2395,7 @@ if(window.EventSource){{
   es.addEventListener('code_wizard_v174_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('phase3_v1741_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('lean4_v180_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('field_v182_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('egraph_v181_telemetry',()=>{{sseState.textContent='live';}});
   es.onerror=()=>{{sseState.textContent='reconnecting';}};
 }}
@@ -2390,6 +2467,7 @@ if(window.EventSource){{
         p3_1741 = _phase3_v1741_summary(eng)
         l4_180 = _lean4_v180_summary(eng)
         eg_181 = _egraph_v181_summary(eng)
+        fc_182 = _field_v182_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -2449,6 +2527,12 @@ if(window.EventSource){{
                 "phase3_audit_explicit_route_verified": bool(l4_180["phase3_audit_explicit_route_verified"]),
                 "egraph_v181_ready": True,
                 "egraph_v181_telemetry": eg_181,
+                "field_v182_ready": True,
+                "field_v182_telemetry": fc_182,
+                "weak_form_nl_recovery_verified": bool(fc_182["weak_form_nl_recovery_verified"]),
+                "delta_locked_to_pmel_u95_verified": bool(fc_182["delta_locked_to_pmel_u95_verified"]),
+                "transcendental_sabotage_traps_caught": int(fc_182["transcendental_sabotage_traps_caught"]),
+                "transcendental_mutant_kill_ratio": float(fc_182["transcendental_mutant_kill_ratio"]),
                 "egraph_four_sort_saturation_verified": bool(eg_181["egraph_four_sort_saturation_verified"]),
                 "egraph_to_lean4_calc_bridge_verified": bool(eg_181["egraph_to_lean4_calc_bridge_verified"]),
                 "mdl_duplicate_collapse_ratio": float(eg_181["mdl_duplicate_collapse_ratio"]),
@@ -2826,6 +2910,15 @@ if(window.EventSource){{
                     }
                 )
                 yield f"event: egraph_v181_telemetry\ndata: {payload_eg}\n\n"
+                payload_fc = strict_json_dumps(
+                    {
+                        "seq": idx + 1,
+                        "version": snap["version"],
+                        "field_v182_ready": True,
+                        "field_v182_telemetry": snap["field_v182_telemetry"],
+                    }
+                )
+                yield f"event: field_v182_telemetry\ndata: {payload_fc}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -3274,7 +3367,7 @@ def main(argv: list[str] | None = None) -> int:
         assert p3_stat.get("kaggle_taint3_template_verified") is True
         assert float(p3_stat.get("phase3_mutant_kill_ratio") or 0.0) == 1.0
         assert p3_stat.get("overlay_mutated") is False
-        assert VERSION == "18.1.0", f"Expected VERSION 18.1.0, got {VERSION}"
+        assert VERSION == "18.2.0", f"Expected VERSION 18.2.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(

@@ -78,6 +78,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
     import dreamland.fractal_cls_memory as fc_mod
     import dreamland.guardrail_cartographer as gc_mod
     import dreamland.egraph_canonicalizer as eg_mod
+    import dreamland.transcendental_field_collider as tfc_mod
     import dreamland.lean4_proof_kernel as l4_mod
     import dreamland.mjx_digital_twin as mjx_mod
     import dreamland.pmel_metrology as pmel_mod
@@ -230,6 +231,15 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: eg_mod._EGRAPH_V181_AUDIT_CACHE,
             lambda: eg_mod.run_egraph_v181_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+        ),
+        (
+            "field_v182",
+            (
+                "src/dreamland/transcendental_field_collider.py",
+                "src/dreamland/pmel_metrology.py",
+            ),
+            lambda: tfc_mod._FIELD_V182_AUDIT_CACHE,
+            lambda: tfc_mod.run_field_v182_audit(REPO_ROOT, write_docs=False, force_uncached=False),
         ),
     )
 
@@ -1476,6 +1486,16 @@ def readonly_egraph_v181_audit(dreamland_session_acceleration: pathlib.Path) -> 
 
     _ = dreamland_session_acceleration
     return _fast_json_clone(run_egraph_v181_audit(REPO_ROOT, write_docs=False))
+
+
+@pytest.fixture(scope="session")
+def readonly_field_v182_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v18.2.0 Weak-Form PySINDy, U_95 Interval SMT & Tie-Breaker audit."""
+    from dreamland.transcendental_field_collider import run_field_v182_audit
+    from dreamland.journals import _fast_json_clone
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_field_v182_audit(REPO_ROOT, write_docs=False))
 
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:

@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `115` · **Merkle Head:** `67bf84e17289ccbb`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `116` · **Merkle Head:** `07c459bf9618ab07`
 
 ---
 
@@ -1292,5 +1292,16 @@ Promoted constructive arbitrary-dimension (`forall d in Nat`) theorems `CONJ-AUT
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.4913,"promoted_theorem_ids":["CONJ-AUTO-122"],"registered_concepts":[{"arg_names":["a","b"],"body_expr":"a * a - b * b","concept_id":"DYN_eg181_sq_diff","description":"Difference of squares canonicalized form"},{"arg_names":["a","b"],"body_expr":"(a - b) * (a + b)","concept_id":"DYN_eg181_fac_prod","description":"Factored conjugate product"},{"arg_names":["a","b","c"],"body_expr":"a * (b - c)","concept_id":"DYN_eg181_jac_ab","description":"Cyclic Jacobi factor 1"},{"arg_names":["a","b","c"],"body_expr":"b * (c - a)","concept_id":"DYN_eg181_jac_bc","description":"Cyclic Jacobi factor 2"},{"arg_names":["a","b","c"],"body_expr":"c * (a - b)","concept_id":"DYN_eg181_jac_ca","description":"Cyclic Jacobi factor 3"},{"arg_names":["a","b","c"],"body_expr":"DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c)","concept_id":"DYN_eg181_eg_sum","description":"E-graph cyclic Jacobi cancellation sum"}],"theorem_records":[{"concept_level_expr":"DYN_eg181_jac_ab(a, b, c) + DYN_eg181_jac_bc(a, b, c) + DYN_eg181_jac_ca(a, b, c) + DYN_eg181_fac_prod(a, b) == DYN_eg181_sq_diff(a, b)","counterexamples_found":0,"expanded_expr":"a*(b-c) + b*(c-a) + c*(a-b) + (a-b)*(a+b) == a^2 - b^2","falsifier_probes_checked":131,"mdl_gain_bits":19.8,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"egglog_v181:cyclic_jacobi_and_difference_of_squares_canonical","precondition_expr":"True","sha256":"f426791318eb1db92fdf598729dcac1d21e544be0612991cac21329d695991e4","source_concepts":["DYN_eg181_sq_diff","DYN_eg181_fac_prod","DYN_eg181_jac_ab","DYN_eg181_jac_bc","DYN_eg181_jac_ca","DYN_eg181_eg_sum"],"theorem_id":"CONJ-AUTO-122"}],"wo_id":"WO-DRM-027-EGGLOG-EQUALITY-SATURATION-CANONICALIZER-V181"}`
 
 Certified `CONJ-AUTO-122` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.4913`). `CONJ-AUTO-116` strictly unminted.
+
+---
+
+### `JRN-0637` — Promoted CONJ-AUTO-123 (Weak-Form Discrete Energy-Quadrature Balance Law)
+
+- **Cycle:** `WO-DRM-028-V182` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `637`
+- **Valid Time:** `2026-12-30T00:47:25Z` | **Tx Time:** `2026-12-30T00:47:25Z`
+- **Merkle Link:** `fa8531488315` → `80f8c8ccd926`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.5781,"promoted_theorem_ids":["CONJ-AUTO-123"],"registered_concepts":[{"arg_names":["p0","p1"],"body_expr":"p1 * p1 - p0 * p0","concept_id":"DYN_wf182_ke_diff","description":"Kinetic energy jump across weak-form step"},{"arg_names":["k","q0","q1"],"body_expr":"k * (q1 * q1 - q0 * q0)","concept_id":"DYN_wf182_pe_diff","description":"Potential energy jump across weak-form step"},{"arg_names":["p0","p1"],"body_expr":"(p1 + p0) * (p1 - p0)","concept_id":"DYN_wf182_ke_work","description":"Midpoint kinetic work pairing"},{"arg_names":["k","q0","q1"],"body_expr":"k * (q1 + q0) * (q1 - q0)","concept_id":"DYN_wf182_pe_work","description":"Midpoint potential work pairing"}],"theorem_records":[{"concept_level_expr":"DYN_wf182_ke_diff(p0, p1) + DYN_wf182_pe_diff(k, q0, q1) == DYN_wf182_ke_work(p0, p1) + DYN_wf182_pe_work(k, q0, q1)","counterexamples_found":0,"expanded_expr":"(p1^2 - p0^2) + k*(q1^2 - q0^2) == (p1 + p0)*(p1 - p0) + k*(q1 + q0)*(q1 - q0)","falsifier_probes_checked":131,"mdl_gain_bits":20.4,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"field_v182:weak_form_discrete_energy_quadrature_balance","precondition_expr":"True","sha256":"3aeff3d2bc4d7aa998649e9daa042abe514fec5d21b4ee942e0fc8ad1cb4c12a","source_concepts":["DYN_wf182_ke_diff","DYN_wf182_pe_diff","DYN_wf182_ke_work","DYN_wf182_pe_work"],"theorem_id":"CONJ-AUTO-123"}],"wo_id":"WO-DRM-028-DREAL-WEAK-PYSINDY-TRANSCENDENTAL-FIELD-V182"}`
+
+Certified `CONJ-AUTO-123` via `Q(x)` + Z3 + 100% mutant kill (min taste `0.5781`). `CONJ-AUTO-116` strictly unminted.
 
 ---

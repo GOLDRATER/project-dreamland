@@ -46,7 +46,7 @@ OWNER_PASSCODE = "dreamland-test-passcode-v12"
 
 
 def test_version_120_and_tool_count() -> None:
-    assert VERSION == "18.1.0"
+    assert VERSION == "18.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -217,7 +217,7 @@ def test_healthz_and_console_expose_pareto_and_hot_reload_fields() -> None:
     hz = client.get("/healthz")
     assert hz.status_code == 200
     hd = hz.json()
-    assert hd["version"] == "18.1.0"
+    assert hd["version"] == "18.2.0"
     assert hd["pareto_collider_ready"] is True
     assert "total_theorems_indexed" in hd
     assert "capsule_generation" in hd

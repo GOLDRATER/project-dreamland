@@ -46,6 +46,7 @@ _V2_SUBCOMMANDS = frozenset(
         "code-wizard",
         "lean4-kernel",
         "egraph",
+        "field-collider",
     }
 )
 
@@ -2224,6 +2225,23 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_eg.add_argument("--write-docs", action="store_true", help="Write EGGLOG_CANONICALIZER_AND_CALC_PROOFS.md")
     p_eg.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_eg.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_fc = subs.add_parser(
+        "field-collider",
+        help="Run Weak-Form PySINDy, U_95 Interval SMT & Active Tie-Breaker (v18.2.0, PLAN-90)",
+    )
+    p_fc.add_argument(
+        "--action",
+        type=str,
+        default="audit",
+        choices=["audit", "discover-weak", "verify-dreal", "tie-break"],
+        help="Field collider action to execute",
+    )
+    p_fc.add_argument("--use-pysindy", action="store_true", help="Also run optional lazy PySINDy WeakPDELibrary probe")
+    p_fc.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
+    p_fc.add_argument("--write-docs", action="store_true", help="Write DREAL_WEAK_PYSINDY_FIELD_PHYSICS.md")
+    p_fc.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
+    p_fc.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
     return parser
 
 
@@ -4407,6 +4425,46 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             print(f"DREAMLAND EGRAPH v{VERSION} | action={act_e} | ok={res_e.get('ok')}")
             print("=" * 96)
         return 0 if res_e.get("ok") else 1
+
+    if args.command == "field-collider":
+        from dream_mcp import VERSION
+        from dreamland.transcendental_field_collider import (
+            CounterfactualActiveTieBreaker,
+            DeltaCompleteIntervalSMT,
+            WeakFormSpatiotemporalCollider,
+            run_field_v182_audit,
+        )
+
+        root_f = Path(args.repo_root).resolve() if args.repo_root else Path(__file__).resolve().parents[2]
+        act_f = str(args.action or "audit")
+        if act_f == "discover-weak":
+            res_f = WeakFormSpatiotemporalCollider().run_all(use_pysindy_probe=bool(args.use_pysindy))
+        elif act_f == "verify-dreal":
+            smt_f = DeltaCompleteIntervalSMT()
+            ly_f = smt_f.certify_lyapunov_dissipation()
+            ce_f = smt_f.refute_small_angle_with_counterexample_box()
+            res_f = {"ok": bool(ly_f["ok"] and ce_f["ok"]), "lyapunov": ly_f, "counterexample": ce_f}
+        elif act_f == "tie-break":
+            res_f = CounterfactualActiveTieBreaker().select_optimal_intervention(n_worlds=1024)
+        else:
+            res_f = run_field_v182_audit(
+                repo_root=root_f,
+                write_docs=bool(args.write_docs),
+                force_uncached=bool(args.write_docs or args.use_pysindy),
+                use_pysindy_probe=bool(args.use_pysindy),
+            )
+        res_f["action"] = act_f
+        rendered_f = json.dumps(res_f, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_f, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_f)
+        else:
+            print("=" * 96)
+            print(f"DREAMLAND FIELD-COLLIDER v{VERSION} | action={act_f} | ok={res_f.get('ok')}")
+            print("=" * 96)
+        return 0 if res_f.get("ok") else 1
 
     from dreamland.bus_relay import DRPBusMultiplexer, GcloudWorkOrderBusStore
 

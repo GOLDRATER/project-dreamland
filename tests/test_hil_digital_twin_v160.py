@@ -53,7 +53,7 @@ def _v160_shared_runtime():
 
 
 def test_v160_version_and_10_sorted_tools() -> None:
-    assert VERSION == "18.1.0"
+    assert VERSION == "18.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -176,7 +176,7 @@ def test_dream_mcp_hil_digital_twin_status_mode_and_cli_help(_v160_shared_runtim
 def test_server_health_and_console_expose_hil_v160_telemetry(_v160_shared_runtime) -> None:
     _store, _svc, client = _v160_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "18.1.0"
+    assert hd["version"] == "18.2.0"
     assert hd["tool_count"] == 10
     assert hd["hil_v160_ready"] is True
     assert hd["anti_runaway_circuit_breaker_verified"] is True

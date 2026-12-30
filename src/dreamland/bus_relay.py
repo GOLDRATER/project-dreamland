@@ -2663,8 +2663,12 @@ def build_repo_api_manifest(
                 def _added_cost(mk: str) -> int:
                     base = orig_snapshot[mk]
                     cur = modules[mk]
-                    extra = base["c"][len(cur["c"]):2] + base["f"][len(cur["f"]):2]
-                    return sum(len(s) + 3 for s in extra)
+                    opts: list[int] = []
+                    if len(cur["c"]) <= 1 and len(base["c"]) > 1:
+                        opts.append(len(base["c"][1]) + 4)
+                    if len(cur["f"]) <= 1 and len(base["f"]) > 1:
+                        opts.append(len(base["f"][1]) + 4)
+                    return min(opts) if opts else 9999
 
                 cands = [
                     mk
@@ -2678,8 +2682,14 @@ def build_repo_api_manifest(
                         break
                     base = orig_snapshot[mk]
                     prev_c, prev_f = list(modules[mk]["c"]), list(modules[mk]["f"])
-                    modules[mk]["c"] = base["c"][:2]
-                    modules[mk]["f"] = base["f"][:2]
+                    c_opt = len(base["c"][1]) if len(prev_c) <= 1 and len(base["c"]) > 1 else 9999
+                    f_opt = len(base["f"][1]) if len(prev_f) <= 1 and len(base["f"]) > 1 else 9999
+                    if c_opt <= f_opt and c_opt < 9999:
+                        modules[mk]["c"] = base["c"][:2]
+                    elif f_opt < 9999:
+                        modules[mk]["f"] = base["f"][:2]
+                    else:
+                        continue
                     if _encoded_max_len(manifest) <= MAX_REPO_API_MANIFEST_BYTES:
                         multi_n += 1
                     else:
