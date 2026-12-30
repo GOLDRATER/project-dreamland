@@ -77,14 +77,40 @@ def test_standalone_gemini_md_constitution_line_bounds() -> None:
 def test_standalone_pyproject_and_dockerfile_spec() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'name = "project-dreamland"' in pp
-    assert 'version = "18.4.0"' in pp
+    assert 'version = "18.4.1"' in pp
     assert "deep:" in pp
-    assert VERSION == "18.4.0"
+    assert VERSION == "18.4.1"
 
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "USER dreamuser" in df
     assert "python3 -m dream_mcp.server --smoke" in df
     assert "len(DREAM_TOOL_NAMES) == 10" in df
+
+
+def test_egg_info_artifacts_ignored_by_public_release_audit_v1841(tmp_path: pathlib.Path) -> None:
+    from dreamland.embodied_io import audit_public_github_release_readiness
+
+    (tmp_path / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text("# Project Dreamland\n", encoding="utf-8")
+    (tmp_path / "src" / "dreamland").mkdir(parents=True)
+    (tmp_path / "src" / "dreamland" / "ok.py").write_text("VALUE = 1\n", encoding="utf-8")
+    egg_dir = tmp_path / "src" / "project_dreamland.egg-info"
+    egg_dir.mkdir(parents=True)
+    fake_email = "someone" + "@" + "private-example.org"
+    (egg_dir / "PKG-INFO").write_text(f"Name: project-dreamland\nAuthor-Email: {fake_email}\n", encoding="utf-8")
+    cache_dir = tmp_path / ".pytest_cache"
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "README.md").write_text("cache\n", encoding="utf-8")
+
+    rep = audit_public_github_release_readiness(tmp_path)
+    assert rep["ok"] is True, rep
+    assert rep["violations"] == []
+    assert rep["tracked_files_scanned"] == 3
+
+    (tmp_path / "src" / "dreamland" / "leak.py").write_text(f"LEAK = {fake_email!r}\n", encoding="utf-8")
+    rep_neg = audit_public_github_release_readiness(tmp_path)
+    assert rep_neg["ok"] is False
+    assert any(v["category"] == "PERSONAL_EMAIL" for v in rep_neg["violations"]), rep_neg
 
 
 def test_provenance_spinout_manifest_integrity() -> None:

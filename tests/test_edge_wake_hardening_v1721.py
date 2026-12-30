@@ -97,9 +97,9 @@ def test_v1721_version_ten_sorted_tools_and_conj_auto_116_unminted(
     readonly_repo_capsule: dict,
 ) -> None:
     assert "jax" not in sys.modules
-    assert VERSION == "18.4.0"
+    assert VERSION == "18.4.1"
     pyproject_text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "18.4.0"' in pyproject_text
+    assert 'version = "18.4.1"' in pyproject_text
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     taste = readonly_repo_capsule.get("theorem_taste_index") or {}
@@ -456,7 +456,8 @@ def test_v1721_unfrozen_flag_alignment_and_git_head_refresh(_v1721_shared_runtim
         assert int(res["total_theorems_indexed"]) >= 118
 
     head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(REPO_ROOT), text=True).strip()
-    parent_sha = subprocess.check_output(["git", "rev-parse", "HEAD~1"], cwd=str(REPO_ROOT), text=True).strip()
+    p_parent = subprocess.run(["git", "rev-parse", "HEAD~1"], cwd=str(REPO_ROOT), capture_output=True, text=True, check=False)
+    parent_sha = p_parent.stdout.strip() if p_parent.returncode == 0 else "0" * 40
     refreshed = refresh_workstation_git_head({"git_head_sha": parent_sha}, repo_root=REPO_ROOT)
     assert refreshed["git_head_sha"] == head_sha
     assert len(refreshed["git_head_sha"]) == 40
@@ -496,7 +497,7 @@ def test_v1721_dream_zero_refresh_routes_health_console_and_sse(
     assert store.get_generation("dreamland/live_overlay/overlay_state.json") == before_gen
 
     hd = client.get("/health").json()
-    assert hd["version"] == "18.4.0"
+    assert hd["version"] == "18.4.1"
     assert hd["tool_count"] == 10
     assert hd["edge_hardening_v1721_ready"] is True
     assert hd["zero_iqr_quantized_crashes"] == 0
@@ -654,7 +655,7 @@ def test_v1721_deep_cli_edge_wake_and_mcp_server_smoke() -> None:
         timeout=60,
     )
     assert smoke.returncode == 0, smoke.stderr
-    assert "SMOKE_OK Dream 2025-11-25 10 version=18.4.0" in smoke.stdout
+    assert "SMOKE_OK Dream 2025-11-25 10 version=18.4.1" in smoke.stdout
 
 
 @pytest.mark.deep

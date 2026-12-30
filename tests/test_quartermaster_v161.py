@@ -62,7 +62,7 @@ def _v161_shared_runtime():
 
 
 def test_v161_version_sorted_tools_and_gemini_line_bounds() -> None:
-    assert VERSION == "18.4.0"
+    assert VERSION == "18.4.1"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -319,7 +319,7 @@ def test_at_dream_quartermaster_and_horizon_action_routing(_v161_shared_runtime)
 def test_console_health_and_sse_quartermaster_v161_badge(_v161_shared_runtime) -> None:
     _store, _svc, client = _v161_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "18.4.0"
+    assert hd["version"] == "18.4.1"
     assert hd["tool_count"] == 10
     assert hd["quartermaster_v161_ready"] is True
     assert hd["synthetic_physics_churn_frozen"] is True

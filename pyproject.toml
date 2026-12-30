@@ -4,25 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "18.4.0"
-description = "Project Dreamland v18.4.0 (PIN-01 Real-Photon Assay & Lane-B USB-C) — Autonomous Sovereign Cognitive Engine, XREAL Beam Pro Wi-Fi Dropzone Physical-Photon Ingest & Blind OOF Vergence Calibration, Saboteur-Hardened Edge-Wake Daemon & Idempotent Cloud Run Cortex, Nocturnal Odyssey, BigQuery Public Scientific Datasets Taint-3 Observatory, OCI v1.1 + Iroh BLAKE3 Epistemic Capsules, Zero-Server Browser WebGPU Observatory, DeepMind MuJoCo XLA (MJX + JAX) CAD Digital Twin, Outbound Cloud Pub/Sub & L4 Sleep Jobs, Fractal CLS Memory Pyramid (M0..M3), PMEL ISO GUM & Z3 Interlock, Quartermaster v1.1 & Scale-to-Zero @Dream MCP Cortex"
+version = "18.4.1"
+description = "Project Dreamland v18.4.1 — Clean-Room GitHub Actions CI & Exact-Pinned OSV Lockfile Parity atop PIN-01 Real-Photon Assay, Wave II (Lean 4, Egglog, Weak-Form PySINDy, 160 MHz FPGA), Code Wizard, Nocturnal Odyssey, BigQuery Public Observatory, MJX Twin, Fractal CLS, PMEL ISO GUM & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
+    "cryptography>=44.0.0,<52.0.0",
     "fastapi>=0.115.0,<1.0.0",
-    "uvicorn>=0.30.0,<1.0.0",
-    "google-cloud-storage>=2.16.0,<4.0.0",
-    "google-cloud-pubsub>=2.21.0,<3.0.0",
     "google-auth>=2.29.0,<3.0.0",
-    "python-multipart>=0.0.9,<1.0.0",
+    "google-cloud-pubsub>=2.21.0,<3.0.0",
+    "google-cloud-storage>=2.16.0,<4.0.0",
     "numpy>=1.26.0,<3.0.0",
+    "pydantic>=2.11.0,<3.0.0",
+    "python-multipart>=0.0.18,<1.0.0",
     "scipy>=1.13.0,<2.0.0",
+    "uvicorn>=0.30.0,<1.0.0",
     "z3-solver>=4.13.0,<6.0.0",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.2.0,<9.0.0",
     "httpx>=0.27.0,<1.0.0",
+    "hypothesis>=6.100.0,<7.0.0",
+    "pytest>=9.0.3,<10.0.0",
 ]
 bq = [
     "google-cloud-bigquery>=3.20.0,<4.0.0",

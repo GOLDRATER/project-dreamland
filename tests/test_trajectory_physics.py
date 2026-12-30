@@ -330,7 +330,7 @@ def test_health_console_and_sse_report_v11_z3_scipy_and_erank() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == VERSION == "18.4.0"
+    assert hd["version"] == VERSION == "18.4.1"
     assert hd["scipy_available"] is True
     assert hd["z3_available"] is True
     assert hd["tool_count"] == 10

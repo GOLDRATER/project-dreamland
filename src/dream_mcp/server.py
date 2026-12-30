@@ -2663,6 +2663,7 @@ if(window.EventSource){{
                 "fpga_v183_telemetry": fg_183,
                 "pin01_v184_ready": True,
                 "pin01_v184_telemetry": p01_184,
+                "ci_hotfix_v1841_ready": True,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
                 "fpga_deadman_100ms_interlock_verified": bool(fg_183["fpga_deadman_100ms_interlock_verified"]),
                 "formal_bmc_kinduction_verified": bool(fg_183["formal_bmc_kinduction_verified"]),
@@ -3517,7 +3518,7 @@ def main(argv: list[str] | None = None) -> int:
         assert p3_stat.get("kaggle_taint3_template_verified") is True
         assert float(p3_stat.get("phase3_mutant_kill_ratio") or 0.0) == 1.0
         assert p3_stat.get("overlay_mutated") is False
-        assert VERSION == "18.4.0", f"Expected VERSION 18.4.0, got {VERSION}"
+        assert VERSION == "18.4.1", f"Expected VERSION 18.4.1, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(

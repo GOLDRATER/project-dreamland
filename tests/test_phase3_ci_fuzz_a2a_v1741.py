@@ -68,7 +68,7 @@ def _v1741_client_bundle():
 
 
 def test_version_and_exact_10_sorted_tools_v1741() -> None:
-    assert VERSION == "18.4.0"
+    assert VERSION == "18.4.1"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -78,6 +78,17 @@ def test_github_actions_ci_workflow_verified(readonly_phase3_v1741_audit: dict[s
     assert res["ok"] is True
     assert res["github_actions_ci_workflow_verified"] is True
     assert readonly_phase3_v1741_audit["github_actions_ci_workflow_verified"] is True
+
+
+def test_requirements_lockfile_pinned_and_synced_with_pyproject_v1841() -> None:
+    from dreamland.code_wizard import verify_requirements_lockfile_parity
+
+    rep = verify_requirements_lockfile_parity(REPO_ROOT)
+    assert rep["ok"] is True, rep
+    assert rep["requirements_lockfile_pinned_and_synced"] is True
+    assert rep["pinned_count"] == rep["expected_count"]
+    assert rep["pinned_count"] >= 14
+    assert not rep["missing"] and not rep["extra"] and not rep["unpinned"] and not rep["duplicates"] and not rep["range_mismatches"]
 
 
 def test_drp_hil_frame_hardening_rejects_oversized_and_malformed() -> None:
@@ -203,7 +214,7 @@ def test_zero_refresh_routing_health_console_and_sse_v1741(_v1741_client_bundle)
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "18.4.0"
+    assert hd["version"] == "18.4.1"
     assert hd["tool_count"] == 10
     assert hd["phase3_v1741_ready"] is True
     assert hd["github_actions_ci_workflow_verified"] is True

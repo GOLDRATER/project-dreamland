@@ -255,6 +255,12 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         d = root / rel_dir
         if d.is_dir():
             for child in sorted(d.rglob("*")):
+                if any(
+                    part in {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "build", "dist"}
+                    or part.endswith(".egg-info")
+                    for part in child.parts
+                ):
+                    continue
                 if child.is_file() and (
                     child.suffix.lower()
                     in {
@@ -537,12 +543,19 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
                     if len(_GIT_LS_FILES_CACHE) > 64:
                         _GIT_LS_FILES_CACHE.clear()
                     _GIT_LS_FILES_CACHE[git_cache_key] = list(rel_files)
+    _ignored_parts = frozenset({".git", ".venv", "venv", "__pycache__", ".pytest_cache", "build", "dist"})
+
+    def _is_ignored_rel(rel_p: str) -> bool:
+        return any(part in _ignored_parts or part.endswith(".egg-info") for part in Path(rel_p).parts)
+
     if not rel_files:
         rel_files = [
             str(p.relative_to(root))
             for p in sorted(root.rglob("*"))
-            if p.is_file() and ".git" not in p.parts and ".venv" not in p.parts and "__pycache__" not in p.parts
+            if p.is_file() and not _is_ignored_rel(str(p.relative_to(root)))
         ]
+    else:
+        rel_files = [r for r in rel_files if not _is_ignored_rel(r)]
     for extra in (
         "LICENSE",
         "README.md",
@@ -592,7 +605,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
     ):
         if (root / extra).is_file() and extra not in rel_files:
             rel_files.append(extra)
-    rel_files = sorted(set(rel_files))
+    rel_files = sorted(p for p in set(rel_files) if not _is_ignored_rel(p))
     pub_fp_items: list[tuple[str, int, int]] = []
     for rel_fp in rel_files:
         p_fp = root / rel_fp

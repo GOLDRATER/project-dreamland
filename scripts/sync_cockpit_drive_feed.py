@@ -109,6 +109,7 @@ def build_cockpit_feed_markdown(
     simd = snap.get("simd_pytest_telemetry") or {}
     latest_tel: Mapping[str, Any] = {}
     for t_key in (
+        "ci_hotfix_v1841_telemetry",
         "pin01_v184_telemetry",
         "fpga_v183_telemetry",
         "field_v182_telemetry",

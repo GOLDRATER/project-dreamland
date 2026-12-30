@@ -265,8 +265,11 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
         ),
     )
 
+    root_s = str(REPO_ROOT.resolve())
     for tag, dep_rel_paths, get_cache, runner in specs:
         h = hashlib.sha256()
+        h.update(root_s.encode("utf-8"))
+        h.update(b"\x00")
         for rel in dep_rel_paths:
             h.update(rel.encode("utf-8"))
             h.update(b"\x00")
@@ -295,7 +298,6 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
         except Exception:
             pass
 
-    root_s = str(REPO_ROOT.resolve())
     for (kind, rkey), val in list(qm_mod._QM_READONLY_CACHE.items()):
         if rkey == "":
             qm_mod._QM_READONLY_CACHE[(kind, root_s)] = val

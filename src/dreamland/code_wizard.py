@@ -2277,8 +2277,99 @@ class A2APeerHandshakeVerifier:
         return out
 
 
+def verify_requirements_lockfile_parity(repo_root: str | Path | None = None) -> dict[str, Any]:
+    """Verify requirements.txt is strictly exact-pinned (==) and 1-to-1 synced with pyproject.toml core+dev deps."""
+    import re as _re
+    import tomllib
+
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    req_path = root / "requirements.txt"
+    pp_path = root / "pyproject.toml"
+    if not req_path.is_file() or not pp_path.is_file():
+        return {
+            "ok": False,
+            "requirements_lockfile_pinned_and_synced": False,
+            "error": "MISSING_LOCKFILE_OR_PYPROJECT",
+        }
+
+    def _norm_pkg(name: str) -> str:
+        return _re.sub(r"[-_.]+", "-", name).lower()
+
+    try:
+        from packaging.requirements import Requirement as _PkgRequirement
+    except Exception:  # pragma: no cover - fallback only if packaging absent
+        _PkgRequirement = None  # type: ignore[assignment]
+
+    pp_data = tomllib.loads(pp_path.read_text(encoding="utf-8"))
+    proj = pp_data.get("project") or {}
+    raw_specs = list(proj.get("dependencies") or []) + list((proj.get("optional-dependencies") or {}).get("dev") or [])
+    expected: dict[str, Any] = {}
+    for spec in raw_specs:
+        spec_s = str(spec).strip()
+        if not spec_s:
+            continue
+        if _PkgRequirement is not None:
+            parsed = _PkgRequirement(spec_s)
+            expected[_norm_pkg(parsed.name)] = parsed.specifier
+        else:
+            m = _re.match(r"^([A-Za-z0-9_.-]+)", spec_s)
+            if m:
+                expected[_norm_pkg(m.group(1))] = None
+
+    exact_re = _re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.-]*)==([A-Za-z0-9][A-Za-z0-9_.*+-]*)$")
+    pinned: dict[str, str] = {}
+    unpinned: list[str] = []
+    duplicates: list[str] = []
+    for raw_ln in req_path.read_text(encoding="utf-8").splitlines():
+        ln = raw_ln.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        if " #" in ln:
+            ln = ln.split(" #", 1)[0].strip()
+        m = exact_re.match(ln)
+        if not m:
+            unpinned.append(ln)
+            continue
+        pkg = _norm_pkg(m.group(1))
+        ver = m.group(2)
+        if pkg in pinned:
+            duplicates.append(pkg)
+        pinned[pkg] = ver
+
+    missing = sorted(set(expected) - set(pinned))
+    extra = sorted(set(pinned) - set(expected))
+    range_mismatches: list[dict[str, str]] = []
+    for pkg in sorted(set(expected) & set(pinned)):
+        spec_obj = expected[pkg]
+        if spec_obj is not None and not spec_obj.contains(pinned[pkg], prereleases=True):
+            range_mismatches.append({"package": pkg, "pinned": pinned[pkg], "specifier": str(spec_obj)})
+
+    ok = (
+        len(pinned) > 0
+        and not unpinned
+        and not duplicates
+        and not missing
+        and not extra
+        and not range_mismatches
+    )
+    out = {
+        "ok": ok,
+        "requirements_lockfile_pinned_and_synced": ok,
+        "pinned_count": len(pinned),
+        "expected_count": len(expected),
+        "missing": missing,
+        "extra": extra,
+        "unpinned": unpinned,
+        "duplicates": duplicates,
+        "range_mismatches": range_mismatches,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 def verify_github_actions_ci_workflow(repo_root: str | Path | None = None) -> dict[str, Any]:
-    """Verify .github/workflows/dreamland_ci.yml contains fast pytest, zero-coupling, fuzz, osv-scanner, and read perms."""
+    """Verify .github/workflows/dreamland_ci.yml contains fast pytest, zero-coupling, fuzz, osv-scanner v2.2.2, and read perms."""
     root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
     wf = root / ".github" / "workflows" / "dreamland_ci.yml"
     if not wf.is_file():
@@ -2287,10 +2378,16 @@ def verify_github_actions_ci_workflow(repo_root: str | Path | None = None) -> di
     scrub_text(txt, ".github/workflows/dreamland_ci.yml")
     checks = {
         "has_read_only_permissions": "contents: read" in txt,
+        "has_fetch_depth_2": "fetch-depth: 2" in txt,
+        "has_workflow_dispatch": "workflow_dispatch" in txt,
+        "has_concurrency_group": "concurrency:" in txt and "cancel-in-progress: true" in txt,
+        "has_cache_dependency_path": "cache-dependency-path:" in txt,
+        "has_no_build_isolation_editable": "--no-build-isolation -e ." in txt,
         "has_fast_pytest": 'pytest -m "not deep"' in txt,
         "has_zero_coupling_check": "test_zero_gra_coupling" in txt,
         "has_fuzz_smoke": "fuzz_smoke_atheris.py" in txt,
         "has_osv_scanner": "osv-scanner" in txt,
+        "has_osv_v222_lockfile": "osv-scanner-action@v2.2.2" in txt and "--lockfile=./requirements.txt" in txt,
         "has_smoke_check": "dream_mcp.server --smoke" in txt,
     }
     ok = all(checks.values())
@@ -2502,4 +2599,5 @@ __all__ = [
     "run_phase3_v1741_audit",
     "verify_a2a_agent_card",
     "verify_github_actions_ci_workflow",
+    "verify_requirements_lockfile_parity",
 ]

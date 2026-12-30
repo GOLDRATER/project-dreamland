@@ -168,9 +168,8 @@ def _dct_matrix_8() -> np.ndarray:
 
 _DCT_C8 = _dct_matrix_8()
 _ZZ_IDX = np.array(_JPEG_ZIGZAG, dtype=np.intp)
-_ZZ_INV_MAP = np.zeros((8, 8), dtype=np.intp)
-for _zpos, _k in enumerate(_JPEG_ZIGZAG):
-    _ZZ_INV_MAP[_k // 8, _k % 8] = _zpos
+# _JPEG_ZIGZAG maps raster index (r*8+c) -> zigzag position zpos, so vals[_ZZ_IDX].reshape(8, 8) un-zigzags DQT/blocks.
+_ZZ_INV_MAP = _ZZ_IDX.reshape(8, 8)
 _ZZ_FLAT_ORDER = np.argsort(_ZZ_IDX)
 
 
