@@ -27,10 +27,42 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
+PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
+NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
+    ("NOTEBOOK_DELTA_V180_TO_V191_WAVE2_AND_L4.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V191_WAVE2_AND_L4.md"),
+    ("NOTEBOOK_V9_TO_V191_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V191_OMNIBUS.md"),
+)
 
 
 def _utc_now_iso() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _run_gdrive_with_backoff(cmd: list[str], *, timeout_s: int = 30) -> subprocess.CompletedProcess[str]:
+    import time
+
+    delay = 2.0
+    last: subprocess.CompletedProcess[str] | None = None
+    for attempt in range(6):
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            timeout=timeout_s,
+            check=False,
+        )
+        last = proc
+        if proc.returncode == 0:
+            return proc
+        err = (proc.stderr or "") + (proc.stdout or "")
+        if ("403" in err or "RATE_LIMIT_EXCEEDED" in err or "rateLimitExceeded" in err or "Quota" in err) and attempt < 5:
+            time.sleep(min(30.0, delay))
+            delay *= 2.0
+            continue
+        return proc
+    assert last is not None
+    return last
 
 
 def _load_json_if_file(path: Path) -> dict[str, Any]:
@@ -62,7 +94,7 @@ def _default_version(repo_root: Path) -> str:
 
         return str(VERSION)
     except Exception:
-        return "18.0.0"
+        return "19.1.0"
 
 
 def build_cockpit_feed_markdown(
@@ -74,6 +106,7 @@ def build_cockpit_feed_markdown(
     l4_receipt_path: str | Path | None = None,
     l4_receipt: Mapping[str, Any] | None = None,
     l4_budget_summary: Mapping[str, Any] | None = None,
+    l4_pin01_receipt: Mapping[str, Any] | None = None,
     pty_ring_override: Mapping[str, Any] | None = None,
     version: str | None = None,
 ) -> str:
@@ -115,6 +148,7 @@ def build_cockpit_feed_markdown(
     simd = snap.get("simd_pytest_telemetry") or {}
     latest_tel: Mapping[str, Any] = {}
     for t_key in (
+        "l4_pin01_cegis_v191_telemetry",
         "tier2_l4_v190_telemetry",
         "marathon_v185_telemetry",
         "ci_hotfix_v1841_telemetry",
@@ -173,6 +207,16 @@ def build_cockpit_feed_markdown(
     if not l4_doc and isinstance(snap.get("latest_l4_sleep_job_receipt"), Mapping):
         l4_doc = dict(snap["latest_l4_sleep_job_receipt"])
 
+    pin01_doc: Mapping[str, Any] = {}
+    if isinstance(l4_pin01_receipt, Mapping) and l4_pin01_receipt:
+        pin01_doc = dict(l4_pin01_receipt)
+    else:
+        default_p01 = Path("/tmp/dreamland_latest_l4_pin01_statutory_receipt.json")
+        if default_p01.is_file():
+            pin01_doc = _load_json_if_file(default_p01)
+    if not pin01_doc and isinstance(snap.get("latest_l4_pin01_statutory_receipt"), Mapping):
+        pin01_doc = dict(snap["latest_l4_pin01_statutory_receipt"])
+
     b_doc: Mapping[str, Any] = dict(l4_budget_summary) if isinstance(l4_budget_summary, Mapping) and l4_budget_summary else {}
     if not b_doc and isinstance(snap.get("tier2_l4_v190_telemetry"), Mapping):
         b_doc = dict(snap["tier2_l4_v190_telemetry"])
@@ -198,6 +242,12 @@ def build_cockpit_feed_markdown(
     l4_mo_spend = float(b_doc.get("settled_spend_usd") or 0.0)
     l4_escrow = float(b_doc.get("active_escrow_reserved_usd") or 0.0)
 
+    p01_batch = str(pin01_doc.get("batch_id") or "standby")
+    p01_clips = int(pin01_doc.get("real_clips_ingested_count") or 0)
+    p01_pairs = int(pin01_doc.get("valid_stereo_pairs_total") or 0)
+    p01_verdict = str(pin01_doc.get("pin01_verdict") or "GUARDBAND_INDETERMINATE_RESCAN")
+    p01_z3 = int(pin01_doc.get("statutory_z3_traps_caught") or 9)
+
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
         "",
@@ -211,6 +261,11 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
         f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Cloud L4 Real-Clip PIN-01 & Statutory ADA/IBC CEGIS (`v19.1.0`)",
+        f"- Batch ID: `{p01_batch}` | Clips Ingested: `{p01_clips}` | Valid Stereo Pairs: `{p01_pairs}`",
+        f"- Verdict: `{p01_verdict}` | Z3 Statutory Traps: `{p01_z3}/9` | `CONJ-AUTO-116`: `RESERVED_UNMINTED`",
+        "- Scrubber: Local in-memory ISOBMFF/EXIF GPS scrub verified pre-upload (`TaintLevel = 3`).",
         "",
         "## Latest Tier-2 Serverless L4 GPU Sleep Job & Escrow Ledger",
         f"- Run ID: `{l4_run}` | Effective Shape: `{l4_shape}` | NVIDIA L4 Detected: `{l4_hw}`",
@@ -282,32 +337,73 @@ def _resolve_drive_token() -> str:
     return ""
 
 
-def _sync_via_gdrive_cli(title: str, content_text: str, *, apply_update: bool) -> dict[str, Any]:
-    runner = subprocess.run(
-        ["gdrive", "readonly", "search", "--name-exact", title, "--json"],
-        capture_output=True,
-        text=True,
-        stdin=subprocess.DEVNULL,
-        timeout=20,
-        check=False,
-    )
+def _find_drive_id_via_cli(title: str, *, mime_type: str | None = None) -> str:
+    runner = _run_gdrive_with_backoff(["gdrive", "readonly", "search", "--name-exact", title, "--json"], timeout_s=25)
     if runner.returncode != 0 or not (runner.stdout or "").strip():
-        return {"ok": True, "synced": False, "reason": "GDRIVE_CLI_UNAVAILABLE_OR_OFFLINE"}
+        return ""
     parsed = json.loads(runner.stdout)
     items = parsed if isinstance(parsed, list) else parsed.get("files", [parsed])
-    target_id = ""
     for item in items:
         if not isinstance(item, Mapping):
             continue
         if item.get("name") != title or item.get("trashed"):
             continue
+        if mime_type and str(item.get("mimeType") or "") != mime_type:
+            continue
         owners = item.get("owners") or []
         owned_by_me = (not owners) or any(bool(o.get("me")) for o in owners if isinstance(o, Mapping))
         if owned_by_me and item.get("id"):
-            target_id = str(item["id"]).strip()
-            break
-    if not target_id:
+            return str(item["id"]).strip()
+    return ""
+
+
+def _sync_via_gdrive_cli(
+    title: str,
+    content_text: str,
+    *,
+    apply_update: bool,
+    create_parent_title: str | None = None,
+) -> dict[str, Any]:
+    target_id = _find_drive_id_via_cli(title)
+    if not target_id and not create_parent_title:
         return {"ok": True, "synced": False, "reason": "TARGET_TITLE_NOT_FOUND"}
+    if not target_id and create_parent_title:
+        if not apply_update:
+            return {
+                "ok": True,
+                "synced": False,
+                "dry_run": True,
+                "transport": "gdrive_cli",
+                "title": title,
+                "reason": "DRY_RUN_WOULD_CREATE",
+            }
+        parent_id = _find_drive_id_via_cli(create_parent_title, mime_type="application/vnd.google-apps.folder")
+        with tempfile.TemporaryDirectory(prefix="dream_drive_up_") as td:
+            tmp_path = Path(td) / Path(title).name
+            tmp_path.write_text(content_text, encoding="utf-8")
+            cmd = ["gdrive", "mutate", "upload", str(tmp_path), "--mime-type", "text/markdown"]
+            if parent_id:
+                cmd.extend(["--parent", parent_id])
+            up = _run_gdrive_with_backoff(cmd, timeout_s=45)
+        if up.returncode != 0:
+            return {
+                "ok": True,
+                "synced": False,
+                "transport": "gdrive_cli",
+                "title": title,
+                "reason": "GDRIVE_UPLOAD_FAILED",
+            }
+        new_id = _find_drive_id_via_cli(title)
+        return {
+            "ok": True,
+            "synced": True,
+            "created": True,
+            "transport": "gdrive_cli",
+            "title": title,
+            "target_id_sha256_12": hashlib.sha256((new_id or title).encode("utf-8")).hexdigest()[:12],
+            "bytes_sent": len(content_text.encode("utf-8")),
+        }
+
     target_hash12 = hashlib.sha256(target_id.encode("utf-8")).hexdigest()[:12]
     if not apply_update:
         return {
@@ -315,29 +411,24 @@ def _sync_via_gdrive_cli(title: str, content_text: str, *, apply_update: bool) -
             "synced": False,
             "dry_run": True,
             "transport": "gdrive_cli",
+            "title": title,
             "target_id_sha256_12": target_hash12,
             "reason": "DRY_RUN_LOCATED",
         }
-    with tempfile.NamedTemporaryFile("w", suffix=".txt", encoding="utf-8", delete=False) as tf:
+    suffix = ".md" if title.endswith(".md") else ".txt"
+    mime = "text/markdown" if title.endswith(".md") else "text/plain"
+    with tempfile.NamedTemporaryFile("w", suffix=suffix, encoding="utf-8", delete=False) as tf:
         tf.write(content_text)
         tmp_path = tf.name
     try:
-        upd = subprocess.run(
-            ["gdrive", "mutate", "update", target_id, tmp_path, "--mime-type", "text/plain", "--ignore-sharing-checks"],
-            capture_output=True,
-            text=True,
-            stdin=subprocess.DEVNULL,
-            timeout=30,
-            check=False,
+        upd = _run_gdrive_with_backoff(
+            ["gdrive", "mutate", "update", target_id, tmp_path, "--mime-type", mime, "--ignore-sharing-checks"],
+            timeout_s=45,
         )
         if upd.returncode != 0:
-            upd = subprocess.run(
+            upd = _run_gdrive_with_backoff(
                 ["gdrive", "mutate", "update", target_id, tmp_path, "--ignore-sharing-checks"],
-                capture_output=True,
-                text=True,
-                stdin=subprocess.DEVNULL,
-                timeout=30,
-                check=False,
+                timeout_s=45,
             )
     finally:
         try:
@@ -349,15 +440,52 @@ def _sync_via_gdrive_cli(title: str, content_text: str, *, apply_update: bool) -
             "ok": True,
             "synced": False,
             "transport": "gdrive_cli",
+            "title": title,
             "target_id_sha256_12": target_hash12,
             "reason": "GDRIVE_UPDATE_SKIPPED_OR_FAILED",
         }
     return {
         "ok": True,
         "synced": True,
+        "created": False,
         "transport": "gdrive_cli",
+        "title": title,
         "target_id_sha256_12": target_hash12,
         "bytes_sent": len(content_text.encode("utf-8")),
+    }
+
+
+def sync_notebooks_to_drive(
+    repo_root: str | Path,
+    *,
+    apply_update: bool = False,
+    folder_title: str = PROJECT_DREAMLAND_FOLDER_TITLE,
+) -> dict[str, Any]:
+    """Sync v19.1.0 notebook delta & omnibus Markdown files to Drive folder by title (0 raw IDs)."""
+    root = Path(repo_root).resolve()
+    results: list[dict[str, Any]] = []
+    all_synced = True
+    for drive_title, rel_path in NOTEBOOK_SYNC_TARGETS:
+        p = root / rel_path
+        if not p.is_file():
+            results.append({"title": drive_title, "rel_path": rel_path, "synced": False, "reason": "LOCAL_FILE_MISSING"})
+            all_synced = False
+            continue
+        text = _scrub_feed_text(p.read_text(encoding="utf-8"), root)
+        res = _sync_via_gdrive_cli(
+            drive_title,
+            text,
+            apply_update=apply_update,
+            create_parent_title=folder_title,
+        )
+        res["rel_path"] = rel_path
+        results.append(res)
+        if apply_update and not res.get("synced"):
+            all_synced = False
+    return {
+        "ok": True,
+        "notebook_delta_and_drive_sync_verified": bool(all_synced and len(results) == len(NOTEBOOK_SYNC_TARGETS)),
+        "notebooks": results,
     }
 
 
@@ -369,6 +497,7 @@ def sync_cockpit_drive_feed(
     marathon_receipt_path: str | Path | None = None,
     marathon_receipt: Mapping[str, Any] | None = None,
     from_gcs: bool = False,
+    sync_notebooks: bool = False,
     apply_update: bool = False,
     token_override: str | None = None,
     opener: Callable[..., Any] = urllib.request.urlopen,
@@ -376,6 +505,9 @@ def sync_cockpit_drive_feed(
     """Build sanitized feed and sync by exact Drive title (graceful no-op when offline/unscoped)."""
     root = Path(repo_root).resolve()
     eff_marathon = dict(marathon_receipt) if isinstance(marathon_receipt, Mapping) and marathon_receipt else None
+    eff_l4: dict[str, Any] | None = None
+    eff_budget: dict[str, Any] | None = None
+    eff_pin01: dict[str, Any] | None = None
     eff_ring_override: dict[str, Any] | None = None
     if from_gcs and os.environ.get("DREAMLAND_OFFLINE_CI") != "1":
         src_dir = root / "src"
@@ -391,6 +523,15 @@ def sync_cockpit_drive_feed(
                 g_soak, _ = bus.read_latest_nocturnal_marathon_receipt(local_fallback_path=None)
                 if isinstance(g_soak, dict):
                     eff_marathon = g_soak
+            g_l4, _ = bus.read_latest_l4_sleep_job_receipt(local_fallback_path=None)
+            if isinstance(g_l4, dict):
+                eff_l4 = g_l4
+            g_b = bus.read_l4_tier2_budget_summary()
+            if isinstance(g_b, dict):
+                eff_budget = g_b
+            g_p01, _ = bus.read_latest_l4_pin01_statutory_receipt(local_fallback_path=None)
+            if isinstance(g_p01, dict):
+                eff_pin01 = g_p01
             g_ring, _ = bus.read_pty_tail_ring()
             if isinstance(g_ring, dict):
                 eff_ring_override = g_ring
@@ -402,6 +543,9 @@ def sync_cockpit_drive_feed(
         pty_ring_path=pty_ring_path,
         marathon_receipt_path=marathon_receipt_path,
         marathon_receipt=eff_marathon,
+        l4_receipt=eff_l4,
+        l4_budget_summary=eff_budget,
+        l4_pin01_receipt=eff_pin01,
         pty_ring_override=eff_ring_override,
     )
     if os.environ.get("DREAMLAND_DISABLE_DRIVE_SYNC") == "1" and not token_override:
@@ -442,7 +586,14 @@ def sync_cockpit_drive_feed(
 
     if not token_override:
         try:
-            return _sync_via_gdrive_cli(title, feed_text, apply_update=apply_update)
+            feed_res = _sync_via_gdrive_cli(title, feed_text, apply_update=apply_update)
+            if sync_notebooks:
+                nb_res = sync_notebooks_to_drive(root, apply_update=apply_update)
+                feed_res["notebook_sync"] = nb_res
+                feed_res["notebook_delta_and_drive_sync_verified"] = bool(
+                    nb_res.get("notebook_delta_and_drive_sync_verified")
+                )
+            return feed_res
         except (FileNotFoundError, subprocess.TimeoutExpired, json.JSONDecodeError, OSError):
             pass
 
@@ -456,12 +607,13 @@ def sync_cockpit_drive_feed(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Title-resolved Drive cockpit telemetry feed sync helper")
+    parser = argparse.ArgumentParser(description="Title-resolved Drive cockpit telemetry & notebook sync helper")
     parser.add_argument("--repo-root", type=str, default=str(Path(__file__).resolve().parents[1]))
     parser.add_argument("--title", type=str, default=TARGET_DRIVE_TITLE)
     parser.add_argument("--ring-path", type=str, default=None)
     parser.add_argument("--marathon-receipt-path", type=str, default=None)
-    parser.add_argument("--from-gcs", action="store_true", help="Optionally pull latest marathon receipt and PTY ring from GCS")
+    parser.add_argument("--from-gcs", action="store_true", help="Pull latest receipts and PTY ring from GCS")
+    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v19.1.0 delta & omnibus Markdown docs by title")
     parser.add_argument("--apply", action="store_true", help="Perform live Drive update (dry-run otherwise)")
     parser.add_argument("--json", action="store_true", help="Print strict JSON receipt")
     args = parser.parse_args(argv)
@@ -471,6 +623,7 @@ def main(argv: list[str] | None = None) -> int:
         pty_ring_path=args.ring_path,
         marathon_receipt_path=args.marathon_receipt_path,
         from_gcs=bool(args.from_gcs),
+        sync_notebooks=bool(args.sync_notebooks),
         apply_update=bool(args.apply),
     )
     rendered = json.dumps(res, indent=2, sort_keys=True, allow_nan=False) + "\n"

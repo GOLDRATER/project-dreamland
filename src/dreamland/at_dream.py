@@ -2314,6 +2314,7 @@ class AtDreamSovereignEngine:
         v184_doc = svd_doc.get("pin01_v184_telemetry") or capsule_doc.get("pin01_v184_telemetry")
         v185_doc = svd_doc.get("marathon_v185_telemetry") or capsule_doc.get("marathon_v185_telemetry")
         v190_doc = svd_doc.get("tier2_l4_v190_telemetry") or capsule_doc.get("tier2_l4_v190_telemetry")
+        v191_doc = svd_doc.get("l4_pin01_cegis_v191_telemetry") or capsule_doc.get("l4_pin01_cegis_v191_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2410,6 +2411,8 @@ class AtDreamSovereignEngine:
             self._last_marathon_v185_telemetry = dict(v185_doc)
         if isinstance(v190_doc, dict):
             self._last_tier2_l4_v190_telemetry = dict(v190_doc)
+        if isinstance(v191_doc, dict):
+            self._last_l4_pin01_cegis_v191_telemetry = dict(v191_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3504,6 +3507,8 @@ class AtDreamSovereignEngine:
             "PIN01_AUDIT",
             "HANDHELD_CALIBRATOR_AUDIT",
             "LANE_B_USB_AUDIT",
+            "READ_LATEST_PIN01_L4",
+            "STATUTORY_CEGIS_AUDIT",
         }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
@@ -4717,9 +4722,10 @@ class AtDreamSovereignEngine:
         action: str = "PIN01_ASSAY_AUDIT",
         repo_root: Optional[str] = None,
         force_uncached: bool = False,
+        write_docs: bool = False,
         **_: Any,
     ) -> Dict[str, Any]:
-        """Run zero-refresh v18.4.0 PIN-01 real-photon assay, handheld calibrator, or Lane-B USB audit (PLAN-92)."""
+        """Run zero-refresh v18.4.0 PIN-01 assay or v19.1.0 Cloud L4 PIN-01 / Statutory CEGIS routes."""
         from dream_mcp.json_strict import assert_no_nan_or_inf
         from dream_mcp.scrubber import scrub_payload
         from dreamland.xreal_aura_dock import XRealAuraDock
@@ -4728,6 +4734,41 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PIN01_ASSAY_AUDIT").strip().upper()
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT"}:
+            from dreamland.l4_pin01_statutory_cegis import (
+                read_latest_l4_pin01_statutory_receipt,
+                run_l4_pin01_statutory_v191_audit,
+            )
+
+            if act == "READ_LATEST_PIN01_L4":
+                res_p01 = read_latest_l4_pin01_statutory_receipt(store=self.store, repo_root=root)
+                res_p01["mode"] = "XREAL_AURA_DOCK"
+                res_p01["plan_id"] = "PLAN-96"
+                res_p01["dream_tool_count"] = 10
+                res_p01["overlay_mutated"] = False
+                self._last_l4_pin01_cegis_v191_telemetry = {
+                    **dict(getattr(self, "_last_l4_pin01_cegis_v191_telemetry", None) or {}),
+                    "latest_l4_pin01_statutory_generation": int(res_p01.get("receipt_generation") or 0),
+                    "at_dream_direct_pin01_l4_read_verified": True,
+                }
+                return res_p01
+            aud_p01 = run_l4_pin01_statutory_v191_audit(
+                repo_root=root,
+                write_docs=bool(write_docs),
+                force_uncached=bool(force_uncached),
+            )
+            live_p01 = read_latest_l4_pin01_statutory_receipt(store=self.store, repo_root=root)
+            aud_p01["mode"] = "XREAL_AURA_DOCK"
+            aud_p01["action"] = act
+            aud_p01["overlay_mutated"] = False
+            aud_p01["latest_l4_pin01_statutory_receipt"] = live_p01.get("latest_l4_pin01_statutory_receipt")
+            aud_p01["latest_l4_pin01_statutory_generation"] = int(live_p01.get("receipt_generation") or 0)
+            self._last_l4_pin01_cegis_v191_telemetry = {
+                k: v for k, v in aud_p01.items() if k not in {"statutory_suite", "latest_l4_pin01_statutory_receipt"}
+            }
+            assert_no_nan_or_inf(aud_p01)
+            scrub_payload(aud_p01)
+            return aud_p01
         if act == "LANE_B_USB_AUDIT":
             res = XRealAuraDock().dispatch(action="LANE_B_USB_AUDIT", repo_root=str(root))
         else:
@@ -5083,6 +5124,10 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         raw_act = str(action or "PMEL_GUM_AUDIT").strip().upper().replace("-", "_")
+        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT"):
+            res_pm = self.run_pin01_v184(action=raw_act, write_docs=bool(write_docs))
+            res_pm["mode"] = "PMEL_METROLOGY"
+            return res_pm
         if raw_act in ("PMEL_XREAL_FLIGHT_PLAN", "XREAL_FLIGHT_PLAN", "FLIGHT_PLAN"):
             act = "PMEL_XREAL_FLIGHT_PLAN"
         elif raw_act in (
@@ -5543,6 +5588,10 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PUBSUB_L4_JOB_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT"}:
+            res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
+            res_p01["mode"] = "PUBSUB_SLEEP_JOBS"
+            return res_p01
         if act in {"TIER2_L4_STATUS", "READ_LATEST_L4_JOB", "TIER2_BUDGET_AUDIT"}:
             from dreamland.l4_gpu_runner import read_latest_l4_sleep_job_receipt, run_tier2_l4_v190_audit
             from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
@@ -5813,6 +5862,10 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT"}:
+            res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
+            res_p01["mode"] = "NOCTURNAL_ODYSSEY"
+            return res_p01
         if act in {"TIER2_L4_STATUS", "READ_LATEST_L4_JOB", "TIER2_BUDGET_AUDIT"}:
             res_t2 = self.run_pubsub_sleep_jobs(action=act, write_docs=bool(write_docs))
             res_t2["mode"] = "NOCTURNAL_ODYSSEY"
@@ -5982,6 +6035,9 @@ class AtDreamSovereignEngine:
         from dreamland.xreal_aura_dock import XRealAuraDock
 
         self.maybe_hot_reload_sidecars()
+        act_pre = str(action or "").strip().upper()
+        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT"}:
+            return self.run_pin01_v184(action=act_pre, repo_root=repo_root)
         eff_root = repo_root if repo_root is not None else (str(self.repo_root) if getattr(self, "repo_root", None) else None)
         res = XRealAuraDock().dispatch(
             action=action,

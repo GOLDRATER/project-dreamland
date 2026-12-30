@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "19.0.0"
-description = "Project Dreamland v19.0.0 — Tier-2 Serverless NVIDIA L4 GPU Sleep Jobs & Two-Phase Atomic Escrow atop Wave-II Nocturnal Marathon Cockpit, Clean-Room GitHub Actions CI, PIN-01 Real-Photon Assay, Wave II (Lean 4, Egglog, Weak-Form PySINDy, 160 MHz FPGA), Code Wizard, Nocturnal Odyssey, BigQuery Public Observatory, MJX Twin, Fractal CLS, PMEL ISO GUM & Scale-to-Zero @Dream MCP Cortex"
+version = "19.1.0"
+description = "Project Dreamland v19.1.0 — Cloud L4 Real-Clip PIN-01 & 5-Rule Statutory ADA/IBC CEGIS atop Tier-2 Serverless NVIDIA L4 GPU Sleep Jobs, Wave-II Nocturnal Marathon Cockpit, Clean-Room GitHub Actions CI, PIN-01 Real-Photon Assay, Wave II (Lean 4, Egglog, Weak-Form PySINDy, 160 MHz FPGA), Code Wizard, Nocturnal Odyssey, BigQuery Public Observatory, MJX Twin, Fractal CLS, PMEL ISO GUM & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

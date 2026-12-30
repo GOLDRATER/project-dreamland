@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Dreamland v18.5.0 — Zero-Server Browser WebGPU Observatory</title>
+<title>Project Dreamland v19.1.0 — Zero-Server Browser WebGPU Observatory</title>
 <style>
 :root{--bg:#0B132B;--card:#131E3A;--border:#2A3A63;--gold:#D4AF37;--ink:#F4F6FA;--muted:#9BA7C0;--ok:#34D399;--warn:#F59E0B;--bad:#F87171}
 *{box-sizing:border-box}
@@ -35,15 +35,15 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
 <body>
 <header>
   <div>
-    <h1>Project Dreamland v18.5.0 — Zero-Server Browser WebGPU Observatory</h1>
-    <div class="sub">Offline file:// &amp; Read-Only /observatory &middot; Wave-II Nocturnal Marathon &middot; Direct @Dream Soak &middot; 5-Lobe 512-Dim SVD &middot; 12-Scale M1 Haar &middot; MJX HW-03 &middot; v18.3.0 FPGA &middot; v17.3.1 PTY Drawer</div>
+    <h1>Project Dreamland v19.1.0 — Zero-Server Browser WebGPU Observatory</h1>
+    <div class="sub">Offline file:// &amp; Read-Only /observatory &middot; L4 Real-Clip PIN-01 &amp; Statutory CEGIS &middot; Tier-2 L4 Escrow &middot; Wave-II Marathon &middot; 5-Lobe 512-Dim SVD &middot; 12-Scale M1 Haar &middot; MJX HW-03 &middot; v18.3.0 FPGA &middot; v17.3.1 PTY Drawer</div>
   </div>
   <div class="badges">
     <span class="badge" id="badge-renderer">Renderer: probing WebGPU...</span>
     <span class="badge" id="badge-taint">Inbound Quarantine: TaintLevel=3</span>
     <span class="badge" id="badge-theorems">Theorems: 123 Indexed (CONJ-AUTO-116 Reserved)</span>
-    <span class="badge" id="badge-nocturnal">v18.5.0: Wave-II Nocturnal Marathon &middot; Exact-Pinned OSV CI &middot; PIN-01 &middot; Egglog 4-Sort &middot; Lean 4 PIN-05 &middot; v17.3.1 64-Line PTY Ring</span>
-    <span class="badge" id="badge-spend">Cloud Spend: $0.00</span>
+    <span class="badge" id="badge-nocturnal">v19.1.0: L4 Real-Clip PIN-01 &amp; 5-Rule Statutory CEGIS &middot; Tier-2 L4 Escrow &middot; Wave-II Marathon &middot; v17.3.1 64-Line PTY Ring</span>
+    <span class="badge" id="badge-spend">Cloud Spend: $0.00 Idle</span>
   </div>
 </header>
 
@@ -147,6 +147,20 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   <div class="kv" id="tier2-l4-kv"></div>
   <div class="controls">
     <span id="tier2-l4-meta">Two-phase atomic GCS escrow ($30 default / $100 hard max/mo) &middot; FP32-highest + float64 &middot; 4 coalesced workloads &middot; CONJ-AUTO-116 reserved unminted &middot; textContent-only</span>
+  </div>
+</section>
+
+<section class="panel" id="panel-pin01-statutory-cegis" style="margin-top:16px">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">8. Cloud L4 Real-Clip PIN-01 &amp; 5-Rule Statutory ADA/IBC CEGIS (v19.1.0)</h2>
+    <div class="controls">
+      <button id="btn-pin01-cegis-sample" type="button">Load Sample PIN-01 Receipt</button>
+      <button id="btn-pin01-cegis-fetch" type="button">Refresh PIN-01 L4 from /health</button>
+    </div>
+  </div>
+  <div class="kv" id="pin01-cegis-kv"></div>
+  <div class="controls">
+    <span id="pin01-cegis-meta">Local pre-upload ISOBMFF/EXIF scrubber &middot; J&Sigma;J^T correlated GUM &middot; ASME B89.7.3.1 w=1.0 &middot; Z3 CEGIS active rescan &middot; CONJ-AUTO-116 reserved until 7 real-photon gates pass &middot; textContent-only</span>
   </div>
 </section>
 
@@ -757,6 +771,48 @@ function wireControls() {
       renderTier2L4(data.latest_l4_sleep_job_receipt || t, data.l4_tier2_budget_summary || t, data.latest_l4_sleep_job_generation || t.latest_l4_sleep_job_generation || 0);
     } catch (_err) {
       renderTier2L4({ run_id: "offline-file-mode", effective_shape: "cpu-free", quota_status: "OFFLINE", conj_auto_116_reserved_unminted: true }, { default_monthly_cap_usd: 30.0, settled_spend_usd: 0.0, active_escrow_reserved_usd: 0.0 }, 0);
+    }
+  });
+  function renderPin01Cegis(doc, gen) {
+    const kv = document.getElementById("pin01-cegis-kv");
+    while (kv.firstChild) kv.removeChild(kv.firstChild);
+    const d = doc && typeof doc === "object" ? doc : {};
+    const rx = d.cegis_benchmark_r1 && typeof d.cegis_benchmark_r1 === "object" ? d.cegis_benchmark_r1 : {};
+    const rows = [
+      ["Batch ID", String(d.batch_id || "standby-batch1_20261229"), "ok"],
+      ["Real Clips Ingested", String(d.real_clips_ingested_count ?? 0) + " (" + String(d.valid_stereo_pairs_total ?? 0) + " pairs)", "ok"],
+      ["PIN-01 Verdict", String(d.pin01_verdict || "GUARDBAND_INDETERMINATE_RESCAN"), "warn"],
+      ["Pre-Upload GPS/PII Scrub", d.local_pre_upload_pii_scrub_verified === false ? "CHECK" : "VERIFIED (ISOBMFF/EXIF)", "ok"],
+      ["5-Rule J*Sigma*J^T GUM", d.statutory_five_rules_correlated_gum_verified === false ? "CHECK" : "VERIFIED (w=1.0)", "ok"],
+      ["Z3 Statutory Traps / Kill", String(d.statutory_z3_traps_caught ?? 9) + "/9 (ratio " + Number(d.statutory_mutant_kill_ratio ?? 1.0).toFixed(2) + ")", "ok"],
+      ["CEGIS Rescan R1", rx.cegis_verified ? ("Z=" + rx.z_max_mm + "mm, b=" + rx.b_eff_mm + "mm, K=" + rx.k_frames + ", Zhang=" + rx.require_multitilt_zhang_fpx) : "STANDBY", "ok"],
+      ["GCS Receipt Gen", String(gen ?? d.latest_l4_pin01_statutory_generation ?? 0), "ok"],
+      ["CONJ-AUTO-116", d.conj_auto_116_reserved_unminted === false ? "CHECK" : "RESERVED_UNMINTED", "warn"]
+    ];
+    for (const [k, v, cls] of rows) {
+      const kEl = document.createElement("div");
+      kEl.className = "k";
+      kEl.textContent = k;
+      const vEl = document.createElement("div");
+      vEl.className = "v " + cls;
+      vEl.textContent = v;
+      kv.appendChild(kEl);
+      kv.appendChild(vEl);
+    }
+  }
+  renderPin01Cegis({ batch_id: "batch1_20261229", real_clips_ingested_count: 6, valid_stereo_pairs_total: 0, pin01_verdict: "GUARDBAND_INDETERMINATE_RESCAN", local_pre_upload_pii_scrub_verified: true, statutory_five_rules_correlated_gum_verified: true, statutory_z3_traps_caught: 9, statutory_mutant_kill_ratio: 1.0, conj_auto_116_reserved_unminted: true }, 0);
+  document.getElementById("btn-pin01-cegis-sample").addEventListener("click", () => {
+    renderPin01Cegis({ batch_id: "batch1_20261229", real_clips_ingested_count: 6, valid_stereo_pairs_total: 42, pin01_verdict: "GUARDBAND_INDETERMINATE_RESCAN", local_pre_upload_pii_scrub_verified: true, statutory_five_rules_correlated_gum_verified: true, statutory_z3_traps_caught: 9, statutory_mutant_kill_ratio: 1.0, cegis_benchmark_r1: { cegis_verified: true, z_max_mm: 1800.0, b_eff_mm: 50.0, k_frames: 16, require_multitilt_zhang_fpx: true }, conj_auto_116_reserved_unminted: true }, 1);
+  });
+  document.getElementById("btn-pin01-cegis-fetch").addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const p = data.l4_pin01_cegis_v191_telemetry || {};
+      renderPin01Cegis(data.latest_l4_pin01_statutory_receipt || p, data.latest_l4_pin01_statutory_generation || p.latest_l4_pin01_statutory_generation || 0);
+    } catch (_err) {
+      renderPin01Cegis({ batch_id: "offline-file-mode", real_clips_ingested_count: 0, pin01_verdict: "OFFLINE", local_pre_upload_pii_scrub_verified: true, conj_auto_116_reserved_unminted: true }, 0);
     }
   });
 }

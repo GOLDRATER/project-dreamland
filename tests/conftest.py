@@ -49,24 +49,31 @@ def dreamland_session_acceleration(
 
     import fcntl
 
-    # Pre-warm high-SNR live hardware micro-bursts once for the session and all CLI subprocesses
-    with open(cache_dir / "session_silicon_prewarm.lock", "a+", encoding="utf-8") as _sw_lock:
-        fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_EX)
-        try:
-            probe = EndogenousSiliconProbe()
-            probe.measure_memory_hierarchy_ns(seed=42)
-            probe.measure_branch_predictor_entropy_ns(seed=42)
-            vib = VibrationTolerantPFO()
-            vib.sample_vibrating_silicon_stream(sweeps=8, ops_per_unit=384, seed=42)
-            vib.sample_vibrating_silicon_stream(scales=(1, 2, 4, 8, 12, 16), sweeps=2, ops_per_unit=256, seed=42)
-            LiveSiliconTrajectorySampler().sample_trajectory(seed=42)
+    # Run lightweight in-process micro-bursts lock-free (each worker owns its own RAM cache)
+    probe = EndogenousSiliconProbe()
+    probe.measure_memory_hierarchy_ns(seed=42)
+    probe.measure_branch_predictor_entropy_ns(seed=42)
+    vib = VibrationTolerantPFO()
+    vib.sample_vibrating_silicon_stream(sweeps=8, ops_per_unit=384, seed=42)
+    vib.sample_vibrating_silicon_stream(scales=(1, 2, 4, 8, 12, 16), sweeps=2, ops_per_unit=256, seed=42)
+    LiveSiliconTrajectorySampler().sample_trajectory(seed=42)
 
-            ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
-            if ledger_path.exists():
-                IncubationDaemon.boot_from_journals(JOURNALS_DIR, seed=42)
-                _prewarm_prefix_prototypes(JOURNALS_DIR, seed=42)
-        finally:
-            fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_UN)
+    ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
+    if ledger_path.exists():
+        st = ledger_path.stat()
+        marker = cache_dir / f".merkle_ckpt_prewarm_v191_{st.st_size}_{st.st_mtime_ns}.ok"
+        if not marker.is_file():
+            with open(cache_dir / "session_silicon_prewarm.lock", "a+", encoding="utf-8") as _sw_lock:
+                fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_EX)
+                try:
+                    if not marker.is_file():
+                        IncubationDaemon.boot_from_journals(JOURNALS_DIR, seed=42)
+                        _prewarm_prefix_prototypes(JOURNALS_DIR, seed=42)
+                        tmp_m = marker.with_suffix(f".{os.getpid()}.tmp")
+                        tmp_m.write_text("ok\n", encoding="utf-8")
+                        tmp_m.replace(marker)
+                finally:
+                    fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_UN)
     _prewarm_immutable_audit_caches(cache_dir)
     return cache_dir
 
@@ -307,62 +314,116 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.l4_gpu_runner", fromlist=["_TIER2_L4_V190_AUDIT_CACHE"])._TIER2_L4_V190_AUDIT_CACHE,
             lambda: __import__("dreamland.l4_gpu_runner", fromlist=["run_tier2_l4_v190_audit"]).run_tier2_l4_v190_audit(REPO_ROOT, write_docs=False),
         ),
+        (
+            "l4_pin01_statutory_v191",
+            (
+                "src/dreamland/l4_pin01_statutory_cegis.py",
+                "src/dreamland/l4_gpu_runner.py",
+                "src/dreamland/xreal_dropzone_ingestor.py",
+                "src/dreamland/pmel_metrology.py",
+                "scripts/stage_xreal_batch_to_gcs.py",
+                "web/dreamland_webgpu_observatory.html",
+            ),
+            lambda: __import__("dreamland.l4_pin01_statutory_cegis", fromlist=["_L4_PIN01_V191_AUDIT_CACHE"])._L4_PIN01_V191_AUDIT_CACHE,
+            lambda: __import__("dreamland.l4_pin01_statutory_cegis", fromlist=["run_l4_pin01_statutory_v191_audit"]).run_l4_pin01_statutory_v191_audit(REPO_ROOT, write_docs=False),
+        ),
     )
 
     import fcntl
 
     root_s = str(REPO_ROOT.resolve())
-    w_raw = os.environ.get("PYTEST_XDIST_WORKER", "gw0")
-    w_idx = int(w_raw[2:]) if w_raw.startswith("gw") and w_raw[2:].isdigit() else 0
-    shift = w_idx % len(specs)
-    ordered_specs = specs[shift:] + specs[:shift]
-    for tag, dep_rel_paths, get_cache, runner in ordered_specs:
-        h = hashlib.sha256()
-        h.update(root_s.encode("utf-8"))
-        h.update(b"\x00")
+    # Fast stat-signature single-bundle cache bypasses 20 lockfiles and 45 SHA-256 reads on warm runs
+    sig_h = hashlib.sha256(root_s.encode("utf-8"))
+    for tag, dep_rel_paths, _gc, _rn in specs:
+        sig_h.update(b"\x00" + tag.encode("utf-8"))
         for rel in dep_rel_paths:
-            h.update(rel.encode("utf-8"))
-            h.update(b"\x00")
             p = REPO_ROOT / rel
             if p.is_file():
-                h.update(p.read_bytes())
-            h.update(b"\x00")
-        slot = cache_dir / f"audit_cache_v2_{tag}_{h.hexdigest()[:20]}.json"
-        cache_dict = get_cache()
-        if slot.is_file():
-            try:
-                items = strict_json_loads(slot.read_text(encoding="utf-8"))
-                if isinstance(items, list):
+                st = p.stat()
+                sig_h.update(f"|{rel}:{st.st_mtime_ns}:{st.st_size}".encode("utf-8"))
+            else:
+                sig_h.update(f"|{rel}:missing".encode("utf-8"))
+    bundle_path = cache_dir / f"audit_bundle_v191_{sig_h.hexdigest()[:24]}.json"
+    bundle_loaded = False
+    if bundle_path.is_file():
+        try:
+            bundle_obj = strict_json_loads(bundle_path.read_text(encoding="utf-8"))
+            if isinstance(bundle_obj, dict) and len(bundle_obj) == len(specs):
+                for tag, _deps, get_cache, _rn in specs:
+                    items = bundle_obj.get(tag)
+                    if not isinstance(items, list):
+                        raise ValueError("missing tag in bundle")
+                    cache_dict = get_cache()
                     for entry in items:
                         k_enc, val = entry
                         cache_dict[_dec_key(k_enc)] = val
-                    continue
-            except Exception:
-                pass
-        lock_path = slot.with_suffix(".lock")
-        with open(lock_path, "a+", encoding="utf-8") as lock_fp:
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX)
-            try:
-                if slot.is_file():
-                    try:
-                        items = strict_json_loads(slot.read_text(encoding="utf-8"))
-                        if isinstance(items, list):
-                            for entry in items:
-                                k_enc, val = entry
-                                cache_dict[_dec_key(k_enc)] = val
-                            continue
-                    except Exception:
-                        pass
-                runner()
+                bundle_loaded = True
+        except Exception:
+            bundle_loaded = False
+
+    if not bundle_loaded:
+        w_raw = os.environ.get("PYTEST_XDIST_WORKER", "gw0")
+        w_idx = int(w_raw[2:]) if w_raw.startswith("gw") and w_raw[2:].isdigit() else 0
+        shift = w_idx % len(specs)
+        ordered_specs = specs[shift:] + specs[:shift]
+        bundle_out: dict[str, list[object]] = {}
+        for tag, dep_rel_paths, get_cache, runner in ordered_specs:
+            h = hashlib.sha256()
+            h.update(root_s.encode("utf-8"))
+            h.update(b"\x00")
+            for rel in dep_rel_paths:
+                h.update(rel.encode("utf-8"))
+                h.update(b"\x00")
+                p = REPO_ROOT / rel
+                if p.is_file():
+                    h.update(p.read_bytes())
+                h.update(b"\x00")
+            slot = cache_dir / f"audit_cache_v2_{tag}_{h.hexdigest()[:20]}.json"
+            cache_dict = get_cache()
+            if slot.is_file():
                 try:
-                    payload = [[_enc_key(k), v] for k, v in cache_dict.items()]
-                    tmp_slot = slot.with_suffix(f".{os.getpid()}.tmp")
-                    tmp_slot.write_text(strict_json_dumps(payload), encoding="utf-8")
-                    tmp_slot.replace(slot)
+                    items = strict_json_loads(slot.read_text(encoding="utf-8"))
+                    if isinstance(items, list):
+                        for entry in items:
+                            k_enc, val = entry
+                            cache_dict[_dec_key(k_enc)] = val
+                        bundle_out[tag] = items
+                        continue
                 except Exception:
                     pass
-            finally:
-                fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
+            lock_path = slot.with_suffix(".lock")
+            with open(lock_path, "a+", encoding="utf-8") as lock_fp:
+                fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX)
+                try:
+                    if slot.is_file():
+                        try:
+                            items = strict_json_loads(slot.read_text(encoding="utf-8"))
+                            if isinstance(items, list):
+                                for entry in items:
+                                    k_enc, val = entry
+                                    cache_dict[_dec_key(k_enc)] = val
+                                bundle_out[tag] = items
+                                continue
+                        except Exception:
+                            pass
+                    runner()
+                    try:
+                        payload = [[_enc_key(k), v] for k, v in cache_dict.items()]
+                        tmp_slot = slot.with_suffix(f".{os.getpid()}.tmp")
+                        tmp_slot.write_text(strict_json_dumps(payload), encoding="utf-8")
+                        tmp_slot.replace(slot)
+                        bundle_out[tag] = payload
+                    except Exception:
+                        pass
+                finally:
+                    fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
+        if len(bundle_out) == len(specs):
+            try:
+                tmp_b = bundle_path.with_suffix(f".{os.getpid()}.tmp")
+                tmp_b.write_text(strict_json_dumps(bundle_out), encoding="utf-8")
+                tmp_b.replace(bundle_path)
+            except Exception:
+                pass
 
     for (kind, rkey), val in list(qm_mod._QM_READONLY_CACHE.items()):
         if rkey == "":
@@ -1606,6 +1667,26 @@ def readonly_pin01_v184_audit(dreamland_session_acceleration: pathlib.Path) -> d
 
     _ = dreamland_session_acceleration
     return _fast_json_clone(run_pin01_v184_audit(REPO_ROOT))
+
+
+@pytest.fixture(scope="session")
+def readonly_tier2_l4_v190_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v19.0.0 Tier-2 L4 serverless governor & runner audit."""
+    from dreamland.journals import _fast_json_clone
+    from dreamland.l4_gpu_runner import run_tier2_l4_v190_audit
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_tier2_l4_v190_audit(REPO_ROOT, write_docs=False))
+
+
+@pytest.fixture(scope="session")
+def readonly_l4_pin01_cegis_v191_audit(dreamland_session_acceleration: pathlib.Path) -> dict[str, object]:
+    """Session-scoped read-only v19.1.0 Cloud L4 real-clip PIN-01 & 5-rule statutory CEGIS audit."""
+    from dreamland.journals import _fast_json_clone
+    from dreamland.l4_pin01_statutory_cegis import run_l4_pin01_statutory_v191_audit
+
+    _ = dreamland_session_acceleration
+    return _fast_json_clone(run_l4_pin01_statutory_v191_audit(REPO_ROOT, write_docs=False))
 
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:

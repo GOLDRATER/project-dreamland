@@ -55,10 +55,10 @@ def _v182_client_bundle():
 
 
 def test_v182_version_and_optional_pysindy_not_in_core_deps() -> None:
-    assert VERSION == "19.0.0"
+    assert VERSION == "19.1.0"
     assert len(DREAM_TOOL_NAMES) == 10 and list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "19.0.0"' in pp
+    assert 'version = "19.1.0"' in pp
     deps_block = pp.split("[project.optional-dependencies]", 1)[0]
     assert "pysindy" not in deps_block
     assert "sindy = [" in pp
@@ -138,7 +138,7 @@ def test_v182_at_dream_zero_refresh_routing(_v182_client_bundle) -> None:
 def test_v182_http_health_console_and_sse(_v182_client_bundle) -> None:
     client, _ = _v182_client_bundle
     hd = client.get("/health").json()
-    assert hd["version"] == "19.0.0" and hd["field_v182_ready"] is True
+    assert hd["version"] == "19.1.0" and hd["field_v182_ready"] is True
     assert hd["tool_count"] == 10
     assert hd["weak_form_nl_recovery_verified"] is True
     assert hd["delta_locked_to_pmel_u95_verified"] is True

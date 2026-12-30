@@ -40,9 +40,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v184_version_and_pyproject_no_core_opencv() -> None:
-    assert VERSION == "19.0.0"
+    assert VERSION == "19.1.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "19.0.0"' in pp
+    assert 'version = "19.1.0"' in pp
     deps_block = pp.split("[project.optional-dependencies]", 1)[0]
     assert "opencv" not in deps_block.lower()
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
@@ -152,7 +152,7 @@ def test_v184_mcp_routing_health_console_and_sse() -> None:
     assert r_w["ok"] is True and r_w["overlay_mutated"] is False
     client = TestClient(app)
     hj = client.get("/health").json()
-    assert hj["version"] == "19.0.0" and hj["pin01_v184_ready"] is True
+    assert hj["version"] == "19.1.0" and hj["pin01_v184_ready"] is True
     assert hj["pin01_v184_telemetry"]["real_sv_mp4_clips_discovered_count"] >= 6
     con = client.get("/console")
     assert con.status_code == 200
@@ -254,6 +254,10 @@ def test_v184_deep_stream_real_clip_when_present() -> None:
     clip = DEFAULT_BENCH_DROPZONE_DIR / EXPECTED_PIN01_SV_CLIPS[0]
     if not clip.is_file():
         pytest.skip("Local untracked bench dropzone not mounted in this environment")
+    import importlib.util
+
+    if shutil.which("ffmpeg") is None or importlib.util.find_spec("cv2") is None:
+        pytest.skip("Optional ffmpeg + cv2 required for local real H.264 handheld board corner streaming")
     res = stream_analyze_handheld_sbs_mp4(clip, sample_stride=30, max_frames=3, photon_sample_every=1)
     assert res["exif_gps_pii_scrub_verified"] is True
     assert res["width_px"] == 3840 and res["height_px"] == 1080

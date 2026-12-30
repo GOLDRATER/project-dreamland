@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `183` · **Merkle Head:** `7968f12d0cc12cd9`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `184` · **Merkle Head:** `d6086cff35d14d49`
 
 ---
 
@@ -2052,5 +2052,16 @@ Prior autonomy epochs unconditionally wrote synthetic cw_audit['sample_ring'] to
 - **Metadata:** `{"failure_mode":"TF32_PRECISION_DRIFT_AND_UNESCROWED_GPU_DISPATCH","scar_id":"SCAR-TIER2-TF32-DRIFT-AND-UNESCROWED-GPU-DISPATCH-V190","unmined_tombstones":0,"witness":"tf32_simulated_rel_err=0.02381 on conditioned Schur-complement projection vs fp32_highest_f64_rel_err=7.55e-8","wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
 
 10-bit TF32 matmul precision induces ~2.38e-2 relative error on conditioned Schur-complement projections relative to float64 sufficient statistics, while unescrowed Cloud Run GPU jobs risk silent billing overrun. Fixed by enforcing jax_default_matmul_precision='highest' + jax_enable_x64=True reductions, two-phase atomic if_generation_match escrow (30 USD default / 100 USD hard cap, cpu-free auto-downgrade), 9-trap Z3Tier2L4FiduciaryGovernor (100% parity), 8/8 mutant kill, and honest jax.devices() attestation.
+
+---
+
+### `JRN-0656` — SCAR-DROPPED-CORRELATED-JACOBIAN-AND-UNSCRUBBED-GCS-V191 — Dropped Stereo Jacobian Cross-Covariance & Unscrubbed Cloud Media Upload
+
+- **Cycle:** `WO-DRM-034-V191` | **Volume:** `VOL-II_FAILURES` | **Seq:** `656`
+- **Valid Time:** `2026-12-30T17:53:32Z` | **Tx Time:** `2026-12-30T17:53:32Z`
+- **Merkle Link:** `7968f12d0cc1` → `e9090dc0dca5`
+- **Metadata:** `{"failure_mode":"DROPPED_JACOBIAN_COVARIANCE_AND_UNSCRUBBED_UPLOAD","scar_id":"SCAR-DROPPED-CORRELATED-JACOBIAN-AND-UNSCRUBBED-GCS-V191","unmined_tombstones":0,"witness":"ADA_405_2 u_c_naive_diagonal_mm=25.18488 vs u_c_correlated_mm=31.35219; Z3 traps 9/9 caught","wo_id":"WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191"}`
+
+Ignoring correlated stereo-plane cross-covariance (rho_ab != 0) understates ADA 405.2 running-slope standard uncertainty (25.185 mm naive diagonal vs 31.352 mm full J*Sigma*J^T), risking false PASS/FAIL verdicts inside the ASME B89.7.3.1 w=1.0 guardband. Uploading unscrubbed MP4s risks leaking ISOBMFF GPS/serial atoms. Fixed by local in-memory scrubbing before SHA-256/BLAKE3 staging, full J*Sigma*J^T propagation, Z3 CEGIS active-rescan synthesis, 9/9 Z3 traps, and 8/8 mutant kill (1.0).
 
 ---

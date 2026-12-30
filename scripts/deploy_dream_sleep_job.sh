@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project Dreamland v19.0.0 — Cloud Run Sleep Job Deploy Helper (CPU Free-Tier + Tier-2 NVIDIA L4 GPU)
+# Project Dreamland v19.1.0 — Cloud Run Sleep Job Deploy Helper (CPU Free-Tier + Tier-2 NVIDIA L4 GPU)
 # Hard Fiduciary Air-Gap: --profile gpu-l4 refuses deployment or execution unless
 # DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 is explicitly exported by the human custodian.
 set -euo pipefail
@@ -11,10 +11,11 @@ PROJECT_ID="${DREAMLAND_GCP_PROJECT:-goldrater-web}"
 REGION="${DREAMLAND_GCP_REGION:-us-central1}"
 BUCKET_NAME="${DREAMLAND_GCS_BUCKET:-goldrater-aurora-artifacts}"
 SA_EMAIL="${DREAMLAND_SERVICE_ACCOUNT:-gra-ops-mcp-sa@goldrater-web.iam.gserviceaccount.com}"
-CPU_IMAGE_URI="${DREAMLAND_CPU_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-cpu-sleep-job:v19.0.0}"
-L4_IMAGE_URI="${DREAMLAND_L4_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-l4-sleep-job:v19.0.0}"
+CPU_IMAGE_URI="${DREAMLAND_CPU_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-cpu-sleep-job:v19.1.0}"
+L4_IMAGE_URI="${DREAMLAND_L4_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-l4-sleep-job:v19.1.0}"
 PROFILE="cpu-free"
 SHAPE="cpu-free"
+GCS_XREAL_BATCH=""
 EXECUTE_JOB=0
 DRY_RUN=1
 
@@ -31,6 +32,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --shape)
       SHAPE="$2"
+      shift 2
+      ;;
+    --gcs-xreal-batch)
+      GCS_XREAL_BATCH="$2"
       shift 2
       ;;
     --project)
@@ -55,7 +60,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       cat <<'USAGE'
-Usage: deploy_dream_sleep_job.sh [--profile cpu-free|gpu-l4] [--shape cpu-free|l4-4c16g|l4-8c32g] [--project ID] [--region REGION] [--dry-run|--apply] [--execute]
+Usage: deploy_dream_sleep_job.sh [--profile cpu-free|gpu-l4] [--shape cpu-free|l4-4c16g|l4-8c32g] [--gcs-xreal-batch BATCH_ID] [--project ID] [--region REGION] [--dry-run|--apply] [--execute]
 Hard Fiduciary Air-Gap: --profile gpu-l4 requires DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 when --apply or --execute is used.
 USAGE
       exit 0
@@ -96,9 +101,14 @@ run_or_preview() {
   fi
 }
 
+BATCH_ARG_SUFFIX=""
+if [[ -n "${GCS_XREAL_BATCH}" ]]; then
+  BATCH_ARG_SUFFIX=",--gcs-xreal-batch=${GCS_XREAL_BATCH}"
+fi
+
 if [[ "${PROFILE}" == "cpu-free" ]]; then
   JOB_NAME="dream-cpu-sleep-job"
-  echo "Project Dreamland v19.0.0 — Cloud Run Sleep Job (${PROFILE} | free-tier 240k vCPU-s / 450k GiB-s)"
+  echo "Project Dreamland v19.1.0 — Cloud Run Sleep Job (${PROFILE} | free-tier 240k vCPU-s / 450k GiB-s)"
   run_or_preview gcloud run jobs deploy "${JOB_NAME}" \
     --project="${PROJECT_ID}" \
     "${BILLING_ARGS[@]}" \
@@ -110,9 +120,9 @@ if [[ "${PROFILE}" == "cpu-free" ]]; then
     --max-retries=0 \
     --task-timeout=900s \
     --tasks=1 \
-    --args="--action=run-tier2-burst,--profile=cpu-free,--shape=cpu-free,--scale=production,--persist-gcs,--json" \
+    --args="--action=run-tier2-burst,--profile=cpu-free,--shape=cpu-free,--scale=production,--persist-gcs${BATCH_ARG_SUFFIX},--json" \
     --set-env-vars="DREAMLAND_GCS_BUCKET=${BUCKET_NAME},XLA_PYTHON_CLIENT_PREALLOCATE=false,JAX_ENABLE_X64=1,JAX_DEFAULT_MATMUL_PRECISION=highest" \
-    --labels="managed-by=project-dreamland,version=v19-0-0,work-package=wp4,profile=cpu-free" \
+    --labels="managed-by=project-dreamland,version=v19-1-0,work-package=wp4,profile=cpu-free" \
     --quiet
 else
   JOB_NAME="dream-l4-sleep-job"
@@ -120,7 +130,7 @@ else
   if [[ "${SHAPE}" == "l4-8c32g" ]]; then
     L4_SHAPE_FLAGS=(--cpu=8 --memory=32Gi)
   fi
-  echo "Project Dreamland v19.0.0 — Cloud Run Sleep Job (${PROFILE} / ${SHAPE} | non-zonal NVIDIA L4 GPU)"
+  echo "Project Dreamland v19.1.0 — Cloud Run Sleep Job (${PROFILE} / ${SHAPE} | non-zonal NVIDIA L4 GPU)"
   run_or_preview gcloud run jobs deploy "${JOB_NAME}" \
     --project="${PROJECT_ID}" \
     "${BILLING_ARGS[@]}" \
@@ -134,9 +144,9 @@ else
     --max-retries=0 \
     --task-timeout=900s \
     --tasks=1 \
-    --args="--action=run-tier2-burst,--profile=gpu-l4,--shape=${SHAPE},--scale=production,--use-jax-mjx,--persist-gcs,--json" \
+    --args="--action=run-tier2-burst,--profile=gpu-l4,--shape=${SHAPE},--scale=production,--use-jax-mjx,--persist-gcs${BATCH_ARG_SUFFIX},--json" \
     --set-env-vars="DREAMLAND_GCS_BUCKET=${BUCKET_NAME},XLA_PYTHON_CLIENT_PREALLOCATE=false,JAX_ENABLE_X64=1,JAX_DEFAULT_MATMUL_PRECISION=highest,MUJOCO_GL=egl" \
-    --labels="managed-by=project-dreamland,version=v19-0-0,work-package=wp4,profile=gpu-l4" \
+    --labels="managed-by=project-dreamland,version=v19-1-0,work-package=wp4,profile=gpu-l4" \
     --quiet
 fi
 

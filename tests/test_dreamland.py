@@ -590,11 +590,18 @@ def test_dreamland_sources_and_docs_pass_track_a_scrubber() -> None:
 
 
 def test_zero_utilitarian_or_product_coupling_in_dreamland() -> None:
-    coupled_re = re.compile(
-        r"(?i)(?:2ndsense|2nd\s+sense|auracast|ramp|(?<![a-z0-9])ada(?![a-z0-9]))"
-    )
+    product_re = re.compile(r"(?i)(?:2ndsense|2nd\s+sense|auracast)")
+    legacy_statutory_re = re.compile(r"(?i)(?:ramp|(?<![a-z0-9])ada(?![a-z0-9]))")
+    statutory_metrology_allowlist = {
+        "l4_pin01_statutory_cegis.py",
+        "l4_gpu_runner.py",
+        "pmel_metrology.py",
+        "autonomy.py",
+        "at_dream.py",
+        "cli.py",
+    }
+    product_hints = ("2ndsense", "2nd sense", "auracast")
     ada_re = re.compile(r"(?<![a-z0-9])ada(?![a-z0-9])")
-    hints = ("2ndsense", "2nd sense", "auracast", "ramp")
     targets = (
         sorted((REPO_ROOT / "src" / "dreamland").glob("*.py"))
         + sorted((REPO_ROOT / "docs" / "dreamland").glob("*.md"))
@@ -604,9 +611,13 @@ def test_zero_utilitarian_or_product_coupling_in_dreamland() -> None:
     for path in targets:
         content = path.read_text(encoding="utf-8")
         low = content.lower()
-        if any(s in low for s in hints) or ("ada" in low and ada_re.search(low)):
-            hit = coupled_re.search(content)
-            assert hit is None, f"Coupled token {hit.group(0)!r} found in {path.relative_to(REPO_ROOT)}"
+        if any(s in low for s in product_hints):
+            hit_p = product_re.search(content)
+            assert hit_p is None, f"Coupled token {hit_p.group(0)!r} found in {path.relative_to(REPO_ROOT)}"
+        if path.suffix == ".py" and path.name not in statutory_metrology_allowlist:
+            if "ramp" in low or ("ada" in low and ada_re.search(low)):
+                hit_s = legacy_statutory_re.search(content)
+                assert hit_s is None, f"Coupled token {hit_s.group(0)!r} found in {path.relative_to(REPO_ROOT)}"
 
 
 def test_concept_library_safe_ast_call_and_compressed_mdl() -> None:

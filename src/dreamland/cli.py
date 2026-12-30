@@ -38,6 +38,7 @@ _V2_SUBCOMMANDS = frozenset(
         "fractal-memory",
         "mjx-twin",
         "sleep-job",
+        "pin01-l4",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2087,6 +2088,9 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_sj.add_argument("--task-count", type=int, default=1, help="Parallel task count K_tasks (<= 8)")
     p_sj.add_argument("--run-id", type=str, default=None, help="Optional explicit Tier-2 run ID")
     p_sj.add_argument("--quota-note", type=str, default="", help="Truthful quota status note recorded in receipt")
+    p_sj.add_argument("--gcs-xreal-batch", type=str, default=None, help="Optional GCS-staged XREAL batch_id for W4 real-clip ingestion")
+    p_sj.add_argument("--real-clip-dir", type=str, default=None, help="Optional local scrubbed MP4 directory for W4 real-clip ingestion")
+    p_sj.add_argument("--sample-stride", type=int, default=2, help="Frame decode stride for W4 real-clip MP4 ingestion")
     p_sj.add_argument("--persist-gcs", action="store_true", help="Persist two-phase escrow ledger and latest receipt to GCS")
     p_sj.add_argument("--num-envs", type=int, default=32, help="Parallel MJX environments for run-batch")
     p_sj.add_argument("--use-jax-mjx", action="store_true", help="Use live JAX/MJX backend during run-batch or W1")
@@ -2094,6 +2098,28 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_sj.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_sj.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_sj.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
+
+    p_p01 = subs.add_parser(
+        "pin01-l4",
+        help="Cloud L4 Real-Clip PIN-01 Pre-Upload Scrubber & 5-Rule Statutory ADA/IBC CEGIS v19.1 CLI",
+    )
+    p_p01.add_argument(
+        "--action",
+        choices=["stage-scrubbed", "run-local", "execute-cloud-l4", "statutory-audit", "read-latest-pin01-l4"],
+        default="statutory-audit",
+        help="PIN-01 L4 statutory action to execute",
+    )
+    p_p01.add_argument("--source-dir", type=str, default="/home/antigravity/GOLDRATER/dreamland_bench_dropzone/XREAL_Dropzone")
+    p_p01.add_argument("--batch-id", type=str, default="batch1_20261229")
+    p_p01.add_argument("--sync-from-gdrive", action="store_true")
+    p_p01.add_argument("--only-pin01-batch1", action="store_true")
+    p_p01.add_argument("--apply", action="store_true")
+    p_p01.add_argument("--persist-gcs", action="store_true")
+    p_p01.add_argument("--sample-stride", type=int, default=2)
+    p_p01.add_argument("--write-docs", action="store_true")
+    p_p01.add_argument("--repo-root", type=str, default=None)
+    p_p01.add_argument("--out", type=str, default=None)
+    p_p01.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -4165,6 +4191,9 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                     use_jax_mjx=bool(args.use_jax_mjx),
                     persist_gcs=bool(args.persist_gcs),
                     is_self_check=not bool(args.persist_gcs),
+                    gcs_xreal_batch=args.gcs_xreal_batch,
+                    real_clip_dir=args.real_clip_dir,
+                    sample_stride=int(args.sample_stride),
                     quota_gate_note=str(args.quota_note or ""),
                 )
                 res_sj["action"] = "run-tier2-burst"
@@ -4181,11 +4210,120 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print("=" * 96)
             print(
-                f"DREAMLAND SLEEP JOB v19.0 | action={sj_act} | profile={profile} | ok={res_sj.get('ok')} "
+                f"DREAMLAND SLEEP JOB v19.1 | action={sj_act} | profile={profile} | ok={res_sj.get('ok')} "
                 f"| spend_usd={res_sj.get('actual_spend_executed_usd', 0.0)}"
             )
             print("=" * 96)
         return 0 if res_sj.get("ok") else 1
+
+    if args.command == "pin01-l4":
+        import os
+        import shutil
+
+        from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+        from dreamland.l4_pin01_statutory_cegis import (
+            LocalPreUploadMediaScrubberStager,
+            read_latest_l4_pin01_statutory_receipt,
+            run_l4_pin01_statutory_v191_audit,
+        )
+
+        root = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        p_act = str(args.action or "statutory-audit").strip().lower()
+
+        def _resolve_p01_store(persist_gcs: bool) -> Any:
+            if not persist_gcs:
+                return DreamScopedStore(InMemoryGcsStore())
+            bucket = os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip() or "goldrater-aurora-artifacts"
+            if shutil.which("gcloud") and (
+                os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+            ):
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket))
+            return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+        if p_act == "stage-scrubbed":
+            from dreamland.xreal_dropzone_ingestor import EXPECTED_PIN01_SV_CLIPS
+
+            stager = LocalPreUploadMediaScrubberStager()
+            sync_rep = None
+            if args.sync_from_gdrive:
+                sync_rep = stager.sync_batch1_from_gdrive_by_title(args.source_dir)
+            allow = EXPECTED_PIN01_SV_CLIPS if args.only_pin01_batch1 else None
+            eff_store = _resolve_p01_store(bool(args.apply))
+            res_p01 = stager.scrub_and_stage_batch(
+                args.source_dir,
+                batch_id=args.batch_id,
+                store=eff_store,
+                clip_allowlist=allow,
+                apply_upload=bool(args.apply),
+            )
+            if sync_rep is not None:
+                res_p01["gdrive_sync"] = sync_rep
+        elif p_act == "read-latest-pin01-l4":
+            eff_store = _resolve_p01_store(True) if args.persist_gcs else None
+            res_p01 = read_latest_l4_pin01_statutory_receipt(store=eff_store, repo_root=root)
+        elif p_act == "run-local":
+            from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+            from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+            eff_store = _resolve_p01_store(bool(args.persist_gcs))
+            runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=Tier2L4BudgetGovernor(store=eff_store))
+            res_p01 = runner.run_workload_w4_full_sbs_stereo_zncc(
+                scale="smoke",
+                real_clip_dir=args.source_dir,
+                sample_stride=int(args.sample_stride),
+                store=eff_store,
+            )
+            res_p01.pop("_pin01_statutory_receipt", None)
+        elif p_act == "execute-cloud-l4":
+            import subprocess
+
+            allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+            if args.apply and not allow_l4:
+                res_p01 = {
+                    "ok": False,
+                    "action": "execute-cloud-l4",
+                    "error": "FIDUCIARY_AIR_GAP_BLOCK_MISSING_DREAMLAND_ALLOW_PAID_L4_EXECUTION",
+                    "actual_spend_executed_usd": 0.0,
+                }
+            else:
+                deploy_sh = root / "scripts" / "deploy_dream_sleep_job.sh"
+                cmd = [
+                    "bash",
+                    str(deploy_sh),
+                    "--profile",
+                    "gpu-l4",
+                    "--shape",
+                    "l4-4c16g",
+                    "--gcs-xreal-batch",
+                    str(args.batch_id),
+                ]
+                if args.apply:
+                    cmd.extend(["--apply", "--execute"])
+                proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                res_p01 = {
+                    "ok": proc.returncode == 0,
+                    "action": "execute-cloud-l4",
+                    "applied": bool(args.apply),
+                    "batch_id": str(args.batch_id),
+                    "returncode": int(proc.returncode),
+                    "stdout_tail": (proc.stdout or "")[-1200:],
+                    "stderr_tail": (proc.stderr or "")[-600:],
+                }
+        else:
+            res_p01 = run_l4_pin01_statutory_v191_audit(repo_root=root, write_docs=bool(args.write_docs))
+        res_p01["action"] = p_act
+        rendered_p = json.dumps(res_p01, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_p, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_p)
+        else:
+            print(f"DREAMLAND PIN01-L4 v19.1 | action={p_act} | ok={res_p01.get('ok')}")
+        return 0 if res_p01.get("ok") else 1
 
     if args.command == "bq-observatory":
         from dreamland.bq_public_observatory import BigQueryPublicObservatory, run_bq_public_v171_audit

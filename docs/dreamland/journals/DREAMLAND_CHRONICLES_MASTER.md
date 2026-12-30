@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `655`
-- **Merkle Head SHA-256:** `7968f12d0cc12cd9d0af77a46462d0805d21253dc5e28b29209e4761e36e4466`
+- **Entries:** `658`
+- **Merkle Head SHA-256:** `d6086cff35d14d4962c28b329c760d1fb2ce77adf1899c8b540f47bc190ab7ea`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -2573,6 +2573,15 @@ Prior autonomy epochs unconditionally wrote synthetic cw_audit['sample_ring'] to
 - **Metadata:** `{"failure_mode":"TF32_PRECISION_DRIFT_AND_UNESCROWED_GPU_DISPATCH","scar_id":"SCAR-TIER2-TF32-DRIFT-AND-UNESCROWED-GPU-DISPATCH-V190","unmined_tombstones":0,"witness":"tf32_simulated_rel_err=0.02381 on conditioned Schur-complement projection vs fp32_highest_f64_rel_err=7.55e-8","wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
 
 10-bit TF32 matmul precision induces ~2.38e-2 relative error on conditioned Schur-complement projections relative to float64 sufficient statistics, while unescrowed Cloud Run GPU jobs risk silent billing overrun. Fixed by enforcing jax_default_matmul_precision='highest' + jax_enable_x64=True reductions, two-phase atomic if_generation_match escrow (30 USD default / 100 USD hard cap, cpu-free auto-downgrade), 9-trap Z3Tier2L4FiduciaryGovernor (100% parity), 8/8 mutant kill, and honest jax.devices() attestation.
+
+### `JRN-0656` — SCAR-DROPPED-CORRELATED-JACOBIAN-AND-UNSCRUBBED-GCS-V191 — Dropped Stereo Jacobian Cross-Covariance & Unscrubbed Cloud Media Upload
+
+- **Cycle:** `WO-DRM-034-V191` | **Volume:** `VOL-II_FAILURES` | **Seq:** `656`
+- **Valid Time:** `2026-12-30T17:53:32Z` | **Tx Time:** `2026-12-30T17:53:32Z`
+- **Merkle Link:** `7968f12d0cc1` → `e9090dc0dca5`
+- **Metadata:** `{"failure_mode":"DROPPED_JACOBIAN_COVARIANCE_AND_UNSCRUBBED_UPLOAD","scar_id":"SCAR-DROPPED-CORRELATED-JACOBIAN-AND-UNSCRUBBED-GCS-V191","unmined_tombstones":0,"witness":"ADA_405_2 u_c_naive_diagonal_mm=25.18488 vs u_c_correlated_mm=31.35219; Z3 traps 9/9 caught","wo_id":"WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191"}`
+
+Ignoring correlated stereo-plane cross-covariance (rho_ab != 0) understates ADA 405.2 running-slope standard uncertainty (25.185 mm naive diagonal vs 31.352 mm full J*Sigma*J^T), risking false PASS/FAIL verdicts inside the ASME B89.7.3.1 w=1.0 guardband. Uploading unscrubbed MP4s risks leaking ISOBMFF GPS/serial atoms. Fixed by local in-memory scrubbing before SHA-256/BLAKE3 staging, full J*Sigma*J^T propagation, Z3 CEGIS active-rescan synthesis, 9/9 Z3 traps, and 8/8 mutant kill (1.0).
 
 ---
 
@@ -5832,6 +5841,15 @@ Built Wave2NocturnalMarathonHarness (S1..S5, rotating SHA-256 seeds, Order-2 Vil
 
 Built Tier2L4BudgetGovernor (atomic if_generation_match ledger, 30 USD default / 100 USD hard cap, cpu-free auto-downgrade), 9-trap Z3Tier2L4FiduciaryGovernor (8/8 mutants killed), TF32-free 4-workload L4ServerlessSleepRunner, upgraded Dockerfile.dream_job_l4 + AR keep-last-3 provisioning, honest jax.devices() attestation, and direct @Dream TIER2_L4_STATUS / READ_LATEST_L4_JOB / TIER2_BUDGET_AUDIT routes.
 
+### `JRN-0657` — PROPOSED — PLAN-96: Cloud L4 Real-Clip PIN-01 & 5-Rule Statutory ADA/IBC CEGIS
+
+- **Cycle:** `WO-DRM-034-V191` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `657`
+- **Valid Time:** `2026-12-30T17:53:32Z` | **Tx Time:** `2026-12-30T17:53:32Z`
+- **Merkle Link:** `e9090dc0dca5` → `5d4921a75c74`
+- **Metadata:** `{"actual_spend_executed_usd":0.06683,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-96_L4_REAL_CLIP_PIN01_STATUTORY_CEGIS_V191","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","statutory_mutant_kill_ratio":1.0,"statutory_z3_traps_caught":9,"wo_id":"WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191"}`
+
+Implemented LocalPreUploadMediaScrubberStager, real GCS-staged Batch-1 W4 stereo photogrammetry inside Dockerfile.dream_job_l4 (ffmpeg + opencv-python-headless isolated from lean HTTP pods), 5-rule correlated-GUM StatutoryGeometricCEGISBridge (ADA 405.2, 405.3, 404.2.3, 403.5.1, 303.2), Z3 CEGIS active-rescan prescription, 9-trap Z3StatutoryPhotogrammetryGate (8/8 mutants killed), READ_LATEST_PIN01_L4 / STATUTORY_CEGIS_AUDIT @Dream routes, Observatory Panel 8, and Drive title-resolved notebook sync.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6404,5 +6422,14 @@ Completed PLAN-94: 5-stage marathon verified, z3_traps=7/7, mutants=8/8 (1.0), s
 - **Metadata:** `{"actual_spend_executed_usd":0.02192,"cloud_run_deployed_v190":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_main_and_tag_green":true,"plan_id":"PLAN-95","self_requeue_work_orders_published":0,"tier2_mutant_kill_ratio":1.0,"tier2_z3_sabotage_traps_caught":9,"wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
 
 Completed PLAN-95: two_phase_escrow=True, default_cap=30.0, hard_max=100.0, z3_traps=9/9, mutants=8/8 (1.0), tf32_ban=True, four_workloads=True, honest_hw=True (nvidia_l4=True, quota=L4_ACTIVE), spend=0.02192 USD, dual_ci_green=True, cloud_run_v190=True, CONJ-AUTO-116 reserved=True.
+
+### `JRN-0658` — Cloud L4 Real-Clip PIN-01 & Statutory CEGIS Sealed — v19.1.0 (`WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191`)
+
+- **Cycle:** `WO-DRM-034-V191` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `658`
+- **Valid Time:** `2026-12-30T17:53:32Z` | **Tx Time:** `2026-12-30T17:53:32Z`
+- **Merkle Link:** `5d4921a75c74` → `d6086cff35d1`
+- **Metadata:** `{"actual_spend_executed_usd":0.06683,"cloud_run_deployed_v191":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_main_and_tag_green":true,"notebook_delta_and_drive_sync_verified":true,"plan_id":"PLAN-96","self_requeue_work_orders_published":0,"statutory_mutant_kill_ratio":1.0,"statutory_z3_traps_caught":9,"wo_id":"WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191"}`
+
+Completed PLAN-96: scrub=True, w4_real_clip=True, clips=6, pairs=431, verdict=GUARDBAND_INDETERMINATE_RESCAN, 5_rule_correlated_gum=True, cegis_rescan=True, z3_traps=9/9, mutants=8/8 (1.0), drive_sync=True, spend=0.06683 USD, dual_ci_green=True, cloud_run_v191=True, CONJ-AUTO-116 reserved=True.
 
 ---

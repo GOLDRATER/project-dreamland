@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `241` · **Merkle Head:** `7968f12d0cc12cd9`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `242` · **Merkle Head:** `d6086cff35d14d49`
 
 ---
 
@@ -2654,5 +2654,16 @@ Built Wave2NocturnalMarathonHarness (S1..S5, rotating SHA-256 seeds, Order-2 Vil
 - **Metadata:** `{"actual_spend_executed_usd":0.02192,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-95_TIER2_L4_SERVERLESS_GPU_SLEEP_JOBS_V190","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","tier2_mutant_kill_ratio":1.0,"tier2_z3_sabotage_traps_caught":9,"wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
 
 Built Tier2L4BudgetGovernor (atomic if_generation_match ledger, 30 USD default / 100 USD hard cap, cpu-free auto-downgrade), 9-trap Z3Tier2L4FiduciaryGovernor (8/8 mutants killed), TF32-free 4-workload L4ServerlessSleepRunner, upgraded Dockerfile.dream_job_l4 + AR keep-last-3 provisioning, honest jax.devices() attestation, and direct @Dream TIER2_L4_STATUS / READ_LATEST_L4_JOB / TIER2_BUDGET_AUDIT routes.
+
+---
+
+### `JRN-0657` — PROPOSED — PLAN-96: Cloud L4 Real-Clip PIN-01 & 5-Rule Statutory ADA/IBC CEGIS
+
+- **Cycle:** `WO-DRM-034-V191` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `657`
+- **Valid Time:** `2026-12-30T17:53:32Z` | **Tx Time:** `2026-12-30T17:53:32Z`
+- **Merkle Link:** `e9090dc0dca5` → `5d4921a75c74`
+- **Metadata:** `{"actual_spend_executed_usd":0.06683,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-96_L4_REAL_CLIP_PIN01_STATUTORY_CEGIS_V191","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","statutory_mutant_kill_ratio":1.0,"statutory_z3_traps_caught":9,"wo_id":"WO-DRM-034-L4-REAL-CLIP-PIN01-STATUTORY-CEGIS-V191"}`
+
+Implemented LocalPreUploadMediaScrubberStager, real GCS-staged Batch-1 W4 stereo photogrammetry inside Dockerfile.dream_job_l4 (ffmpeg + opencv-python-headless isolated from lean HTTP pods), 5-rule correlated-GUM StatutoryGeometricCEGISBridge (ADA 405.2, 405.3, 404.2.3, 403.5.1, 303.2), Z3 CEGIS active-rescan prescription, 9-trap Z3StatutoryPhotogrammetryGate (8/8 mutants killed), READ_LATEST_PIN01_L4 / STATUTORY_CEGIS_AUDIT @Dream routes, Observatory Panel 8, and Drive title-resolved notebook sync.
 
 ---

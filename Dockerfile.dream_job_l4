@@ -25,14 +25,15 @@ WORKDIR /app
 COPY requirements.txt pyproject.toml ./
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libegl1 libgl1 \
+    && apt-get install -y --no-install-recommends libegl1 libgl1 ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir "jax[${JAX_EXTRAS}]>=0.4.30" "mujoco>=3.2.0" "mujoco-mjx>=3.2.0"
+    && pip install --no-cache-dir "jax[${JAX_EXTRAS}]>=0.4.30" "mujoco>=3.2.0" "mujoco-mjx>=3.2.0" "opencv-python-headless>=4.10.0"
 
 COPY src/ /app/src/
 COPY scripts/fuzz_smoke_atheris.py /app/scripts/fuzz_smoke_atheris.py
 COPY scripts/sync_cockpit_drive_feed.py /app/scripts/sync_cockpit_drive_feed.py
+COPY scripts/stage_xreal_batch_to_gcs.py /app/scripts/stage_xreal_batch_to_gcs.py
 COPY hardware/ /app/hardware/
 COPY infra/ /app/infra/
 COPY docs/dreamland/sidecars ./docs/dreamland/sidecars
@@ -45,8 +46,8 @@ RUN pip install --no-cache-dir --no-deps . \
 
 USER dreamuser
 
-# Deterministic build-time MJCF inertia closure + JAX/MuJoCo/MJX import + v17.0 + v19.0 Z3 fiduciary governor smoke gate ($0.00 spend)
-RUN python3 -c "import jax, mujoco; from mujoco import mjx; from dreamland.mjx_digital_twin import verify_mjcf_stl_inertia_closure; from dreamland.pubsub_sleep_jobs import Z3SleepJobFiduciaryGate; from dreamland.l4_tier2_governor import Z3Tier2L4FiduciaryGovernor; c = verify_mjcf_stl_inertia_closure('/app'); assert c['mjcf_stl_inertia_closure_verified'] is True, c; g17 = Z3SleepJobFiduciaryGate().audit_sabotage_traps(); assert g17['ok'] is True and g17['fiduciary_sabotage_traps_caught'] >= 6, g17; g19 = Z3Tier2L4FiduciaryGovernor().run_sabotage_trap_suite(); assert g19['ok'] is True and g19['tier2_z3_sabotage_traps_caught'] >= 8, g19; print('L4_IMAGE_SMOKE_OK', jax.__version__, mujoco.__version__, len(jax.devices()))"
+# Deterministic build-time MJCF inertia closure + JAX/MuJoCo/MJX/cv2 import + v17.0 + v19.0 + v19.1 Z3 smoke gate ($0.00 spend)
+RUN python3 -c "import cv2, jax, mujoco; from mujoco import mjx; from dreamland.mjx_digital_twin import verify_mjcf_stl_inertia_closure; from dreamland.pubsub_sleep_jobs import Z3SleepJobFiduciaryGate; from dreamland.l4_tier2_governor import Z3Tier2L4FiduciaryGovernor; from dreamland.l4_pin01_statutory_cegis import Z3StatutoryPhotogrammetryGate; c = verify_mjcf_stl_inertia_closure('/app'); assert c['mjcf_stl_inertia_closure_verified'] is True, c; g17 = Z3SleepJobFiduciaryGate().audit_sabotage_traps(); assert g17['ok'] is True and g17['fiduciary_sabotage_traps_caught'] >= 6, g17; g19 = Z3Tier2L4FiduciaryGovernor().run_sabotage_trap_suite(); assert g19['ok'] is True and g19['tier2_z3_sabotage_traps_caught'] >= 8, g19; g191 = Z3StatutoryPhotogrammetryGate().run_sabotage_trap_suite(); assert g191['ok'] is True and g191['statutory_z3_traps_caught'] >= 8, g191; print('L4_IMAGE_SMOKE_OK', jax.__version__, mujoco.__version__, cv2.__version__, len(jax.devices()))"
 
 ENTRYPOINT ["python3", "-m", "dreamland.cli", "sleep-job"]
 CMD ["--action", "run-tier2-burst", "--profile", "gpu-l4", "--shape", "l4-4c16g", "--json"]

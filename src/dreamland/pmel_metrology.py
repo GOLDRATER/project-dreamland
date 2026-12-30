@@ -2077,6 +2077,9 @@ __all__ = [
     "render_bench_gum_uncertainty_budgets_md",
     "render_pmel_safe_first_power_runbook_md",
     "render_xreal_day1_flight_plan_md",
+    "CANONICAL_STATUTORY_RULES",
+    "StatutoryGeometricCEGISBridge",
+    "Z3StatutoryPhotogrammetryGate",
     "HandheldCoMovingStereoCalibrator",
     "run_pmel_v163_audit",
 ]
@@ -2087,4 +2090,8 @@ def __getattr__(name: str) -> Any:
         from dreamland.xreal_dropzone_ingestor import HandheldCoMovingStereoCalibrator
 
         return HandheldCoMovingStereoCalibrator
+    if name in ("CANONICAL_STATUTORY_RULES", "StatutoryGeometricCEGISBridge", "Z3StatutoryPhotogrammetryGate"):
+        from dreamland import l4_pin01_statutory_cegis as _l4p
+
+        return getattr(_l4p, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
