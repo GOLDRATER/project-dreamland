@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `240` · **Merkle Head:** `70d4f16ff5c67a8c`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `241` · **Merkle Head:** `7968f12d0cc12cd9`
 
 ---
 
@@ -2643,5 +2643,16 @@ Synchronized exact-pinned requirements.txt (14 packages, 0 OSV vulns), hardened 
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"marathon_mutant_kill_ratio":1.0,"plan_id":"PLAN-94_WAVE2_NOCTURNAL_MARATHON_COCKPIT_V185","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185","z3_marathon_traps_caught":7}`
 
 Built Wave2NocturnalMarathonHarness (S1..S5, rotating SHA-256 seeds, Order-2 Ville alpha-wealth, TW_1 effective-rank auto-quiescence), Z3NocturnalMarathonGate (7/7 traps, 8/8 mutants), isolated CockpitFlightRecorder, zero-delete GCS soak receipts, Drive feed marathon section, WebGPU card, and generation-aware @Dream READ_LATEST_SOAK hot-reader.
+
+---
+
+### `JRN-0654` — PROPOSED — PLAN-95: Tier-2 Serverless NVIDIA L4 GPU Sleep Jobs & Two-Phase Atomic Escrow
+
+- **Cycle:** `WO-DRM-033-V190` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `654`
+- **Valid Time:** `2026-12-30T10:13:25Z` | **Tx Time:** `2026-12-30T10:13:25Z`
+- **Merkle Link:** `1107a5f4908e` → `88117168c578`
+- **Metadata:** `{"actual_spend_executed_usd":0.02192,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-95_TIER2_L4_SERVERLESS_GPU_SLEEP_JOBS_V190","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","tier2_mutant_kill_ratio":1.0,"tier2_z3_sabotage_traps_caught":9,"wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
+
+Built Tier2L4BudgetGovernor (atomic if_generation_match ledger, 30 USD default / 100 USD hard cap, cpu-free auto-downgrade), 9-trap Z3Tier2L4FiduciaryGovernor (8/8 mutants killed), TF32-free 4-workload L4ServerlessSleepRunner, upgraded Dockerfile.dream_job_l4 + AR keep-last-3 provisioning, honest jax.devices() attestation, and direct @Dream TIER2_L4_STATUS / READ_LATEST_L4_JOB / TIER2_BUDGET_AUDIT routes.
 
 ---

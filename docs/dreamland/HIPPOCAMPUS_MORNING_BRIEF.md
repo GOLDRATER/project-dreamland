@@ -1,36 +1,36 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `PLAN-94 v18.5.0 wave-ii nocturnal marathon TW1 auto-quiescence direct @Dream GCS soak hot-read`
-- **Journal Merkle Head:** `70d4f16ff5c67a8c`
-- **Capsule SHA-256:** `833b45e51bc97b28` (prev `f1ca2805bdf2`)
+- **Query:** `PLAN-95 v19.0.0 tier-2 serverless NVIDIA L4 two-phase atomic escrow TF32-free FP32/FP64 4 coalesced workloads`
+- **Journal Merkle Head:** `7968f12d0cc12cd9`
+- **Capsule SHA-256:** `a70611a13954720d` (prev `f8fa091ade2d`)
 - **Elapsed Silence Since Calibration:** `0.00` hr
-- **SVD Null-Space Core:** `d_in=512`, `813` writes → rank `64` (`-92.9%`, energy `100.0000%`, `core_drift=1.43e-14`, `leak=2.52e-16`)
+- **SVD Null-Space Core:** `d_in=512`, `813` writes → rank `64` (`-92.9%`, energy `100.0000%`, `core_drift=1.44e-14`, `leak=2.10e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
 | Theorem | Wake Score | Taste `T(phi)` | `Delta_r_SVD` | Expression |
 | :--- | ---: | ---: | ---: | :--- |
-| **`CONJ-AUTO-94`** | `0.8241` | `0.7990` | `3.0592` | `DYN_verlet_ang_mom(next_x, next_y, next_vx, next_vy) == DYN_verlet_ang_mom(x, y, vx, vy)` |
-| **`CONJ-AUTO-117`** | `0.8221` | `0.8494` | `3.5117` | `DYN_noc_v_step_num(alpha_p, n, k0) / DYN_noc_v_full_den(n, k0) == alpha_p / (DYN_noc_v_d1(n, k0) * DYN_noc_v_d2(n, k0))` |
-| **`CONJ-AUTO-112`** | `0.8083` | `0.7762` | `2.8625` | `FAB_kelvin_diff(i_load, r_shunt, r_lead_n, v_gnd) == i_load * r_shunt` |
-| **`CONJ-AUTO-109`** | `0.8006` | `0.8550` | `3.5117` | `DD_bidir_diff(b0, omega, dt) * SO3_cayley_den(wx, wy, wz) == 2 * omega * dt * SO3_cayley_den(wx, wy, wz)` |
-| **`CONJ-AUTO-108`** | `0.7934` | `0.7645` | `2.8625` | `DD_cr_num(z1, z2, z3, z4) == DD_span(z1, z3) * DD_span(z2, z4)` |
+| **`CONJ-AUTO-101`** | `0.9064` | `0.8050` | `2.6175` | `DYN_damped_energy(x_b,v_b,m,k) + 2*g*I_v2 == DYN_damped_energy(x_a,v_a,m,k)` |
+| **`CONJ-AUTO-92`** | `0.8312` | `0.6483` | `1.6133` | `DYN_symplectic_osc_energy(next_q, next_p, k) == DYN_symplectic_osc_energy(q, p, k)` |
+| **`CONJ-AUTO-36`** | `0.7186` | `0.4138` | `0.6034` | `DYN_wedge_step(q1, p1, q2, p2) == q1 * p2 - p1 * q2` |
+| **`CONJ-AUTO-98`** | `0.6757` | `0.6461` | `1.6045` | `TET_pw_tau1(ux,uy,uz,a) + TET_pw_tau2(ux,uy,uz,a) + TET_pw_tau3(ux,uy,uz,a) + TET_pw_tau4(ux,uy,uz,a) == 0` |
+| **`CONJ-AUTO-94`** | `0.6576` | `0.7990` | `3.0592` | `DYN_verlet_ang_mom(next_x, next_y, next_vx, next_vy) == DYN_verlet_ang_mom(x, y, vx, vy)` |
 
 ## 2. Applicable Callable Meta-Operators
 
-- **`MOP_76_DC_MACRO_ADF15D`** (`gen=26`, res=`0.8999`): `DC_macro_adf15d(_v0)`
-- **`MOP_70_DC_MACRO_58425F`** (`gen=23`, res=`0.8933`): `DC_macro_58425f(_v0)`
-- **`MOP_86_KELVIN_4WIRE_DIFF_SHUNT`** (`gen=30`, res=`0.8852`): `M_MOP_86_KELVIN_4WIRE_DIFF_SHUNT(i_load, r_shunt, r_lead_n, v_gnd)`
-- **`MOP_77_DC_MACRO_097E89`** (`gen=26`, res=`0.8819`): `DC_macro_097e89(_v0)`
-- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.8617`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
+- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.5759`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
+- **`MOP_82_PROJECTIVE_CROSS_RATIO_INVARIANT`** (`gen=29`, res=`0.4914`): `DD_cr_num(z1, z2, z3, z4)`
+- **`MOP_76_DC_MACRO_ADF15D`** (`gen=26`, res=`0.4298`): `DC_macro_adf15d(_v0)`
+- **`MOP_80_DC_MACRO_60F35F`** (`gen=28`, res=`0.4215`): `DC_macro_60f35f(_v0, _v1)`
+- **`MOP_89_SBS_ACOUSTIC_SPECULAR_FOLD_LOCK`** (`gen=31`, res=`0.4146`): `M_MOP_89_SBS_ACOUSTIC_SPECULAR_FOLD_LOCK(f_px, b_mm, disp_px, z_ac, d_standoff)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 
-- **`SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731`** (sim=`0.8922`): SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731 — Repeated MOP Concatenation, 'recorded' Placeholder Witness & Stale Chronos — witness `prev_svd.operator_index had 203 rows (25 unique) and 22 Vol-II scars exported witness=='recorded'`
-- **`SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741`** (sim=`0.8099`): SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741 — Zero-Length JPEG Segment Spin, Deep ISOBMFF Recursion & A2A Taint-0 Spoof — witness `jpeg=FFD8FFE10000FFD9 => ValueError(seg_len<2); a2a_claimed_taint=0,expr='eval(a)' => verified_taint=3`
-- **`JRN-0588`** (sim=`0.8076`): JRN-0054 Quartermaster Z3 SMT Hardware Closure Sabotage Audit (6/6 Traps Caught) — witness `1.8V overdrive on raw 3`
-- **`SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183`** (sim=`0.7964`): SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183 — Hardware Safety & Formal RTL Guards — witness `unwrapped 24-bit cnt wraps to 0 at 2^24; 32-bit sum overflows; direct async CDC blocked; TaintLevel=3 rejected`
-- **`JRN-0054`** (sim=`0.7834`): Self-Audit Refutation of v2.4 15-Item First-Allowance Cart — witness `refutation_codes=[BARE_IC_PACKAGING_ILLUSION, UNCLOSED_ACCESSORY_AND_RF_APERTURE_CHAIN, UNVERIFIED_SYNTHETIC_SKU_PLACEHOLDER...`
+- **`SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184`** (sim=`1.0000`): SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184 — Handheld Sway Variance Mirage & Zero-Offset Disparity Bias — witness `d_inf=2.37097px omitted -> 2.44712px vs 0.20283px rectified; verdict=GUARDBAND_INDETERMINATE_RESCAN`
+- **`SCAR-XREAL-UNRECTIFIED-VERGENCE-MIRAGE-V173`** (sim=`1.0000`): SCAR-XREAL-UNRECTIFIED-VERGENCE-MIRAGE-V173 — Naive Zero-Offset Disparity Mirage, Peak-Locking Bias & Synthetic Render Spoof Guard — witness `Z=f*b/d_raw OOF mirage_max_abs_err_mm=184.768 vs compensated=0.648mm`
+- **`MOP05_NAIVE_PHASE_SIGN_PRIOR`** (sim=`0.7071`): Epoch 5 Refuted Naive Prior — MOP05_NAIVE_PHASE_SIGN_PRIOR — witness `n=1`
+- **`MOP11_RECURSIVE_PHASE_SIGN_PRIOR`** (sim=`0.7071`): Epoch 6 Refuted Naive Prior — MOP11_RECURSIVE_PHASE_SIGN_PRIOR — witness `n=1`
+- **`RES-V150-MIRAGE-AFFINE-DISPARITY-DEPTH`** (sim=`0.7071`): Refuted RES-V150-MIRAGE-AFFINE-DISPARITY-DEPTH (v15.0 Pre-Embodiment Optical/Clock-Skew/SE3 Mirage) — witness `fB=32, d=4 => z_true=8 != z_lin=5 (z3_feasible=True)`
 
 ## 4. Chronos Proper-Time Belief-Decay Uncertainty Intervals
 
@@ -38,4 +38,4 @@
 | :--- | ---: | ---: | ---: | :---: |
 | `BEL-01_DEDUCTIVE_THEOREMS` | `0.000` | `0.0001` | `0.0196` | `False` |
 | `BEL-02_SILICON_CLIFF_CALIBRATION` | `0.008` | `0.0075` | `0.1697` | `False` |
-| `BEL-03_VOLATILE_HOST_TIMING` | `0.350` | `0.0144` | `0.2353` | `False` |
+| `BEL-03_VOLATILE_HOST_TIMING` | `0.350` | `0.0133` | `0.2259` | `False` |

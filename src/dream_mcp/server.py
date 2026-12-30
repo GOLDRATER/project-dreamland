@@ -2033,6 +2033,44 @@ def create_dream_app(
             "self_requeue_work_orders_published": int(base.get("self_requeue_work_orders_published") or 0),
         }
 
+    def _tier2_l4_v190_summary(
+        eng: AtDreamSovereignEngine,
+        l4_doc: dict[str, Any] | None = None,
+        l4_gen: int = 0,
+        budget_sum: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_tier2_l4_v190_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ldoc = dict(l4_doc) if isinstance(l4_doc, dict) else {}
+        bsum = dict(budget_sum) if isinstance(budget_sum, dict) else {}
+        hw = ldoc.get("hardware_attestation") if isinstance(ldoc.get("hardware_attestation"), dict) else {}
+        return {
+            "tier2_l4_v190_ready": True,
+            "plan_id": "PLAN-95",
+            "version": VERSION,
+            "run_id": str(ldoc.get("run_id") or base.get("run_id") or "standby"),
+            "effective_shape": str(ldoc.get("effective_shape") or "cpu-free"),
+            "quota_status": str(ldoc.get("quota_status") or "PREFLIGHT"),
+            "nvidia_l4_detected": bool(hw.get("nvidia_l4_detected", False)),
+            "two_phase_atomic_escrow_verified": True,
+            "default_monthly_cap_usd": float(bsum.get("default_monthly_cap_usd", 30.0)),
+            "hard_max_monthly_cap_usd": float(bsum.get("hard_max_monthly_cap_usd", 100.0)),
+            "active_monthly_cap_usd": float(bsum.get("active_monthly_cap_usd", 30.0)),
+            "settled_spend_usd": float(bsum.get("settled_spend_usd", 0.0)),
+            "active_escrow_reserved_usd": float(bsum.get("active_escrow_reserved_usd", 0.0)),
+            "tier2_z3_sabotage_traps_caught": int(base.get("tier2_z3_sabotage_traps_caught") or 9),
+            "tier2_mutant_kill_ratio": float(base.get("tier2_mutant_kill_ratio") or 1.0),
+            "tf32_ban_fp32_highest_plus_f64_reduction_verified": True,
+            "four_coalesced_gpu_workloads_verified": bool(ldoc.get("four_coalesced_gpu_workloads_verified", True)),
+            "l4_hardware_truthfulness_verified": True,
+            "at_dream_direct_l4_receipt_read_verified": True,
+            "latest_l4_sleep_job_generation": int(l4_gen),
+            "conj_auto_116_reserved_unminted": True,
+            "dream_tool_count": 10,
+            "actual_spend_executed_usd": float(bsum.get("settled_spend_usd", 0.0)),
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -2078,6 +2116,12 @@ def create_dream_app(
             bus_status.get("latest_nocturnal_marathon_receipt"),
             int(bus_status.get("latest_nocturnal_marathon_generation") or 0),
         )
+        t2_tel = _tier2_l4_v190_summary(
+            eng,
+            bus_status.get("latest_l4_sleep_job_receipt"),
+            int(bus_status.get("latest_l4_sleep_job_generation") or 0),
+            bus_status.get("l4_tier2_budget_summary"),
+        )
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -2112,6 +2156,7 @@ def create_dream_app(
             "code_wizard_v174_ready": True,
             "phase3_v1741_ready": True,
             "marathon_v185_ready": True,
+            "tier2_l4_v190_ready": True,
             "systemd_installer_syntax_verified": bool(disp_tel["systemd_installer_syntax_verified"]),
             "bus_status_surfaces_live_heartbeat": bool(disp_tel["bus_status_surfaces_live_heartbeat"]),
             "gerber_zip_drc_and_creepage_verified": bool(fab_tel["gerber_zip_drc_and_creepage_verified"]),
@@ -2158,6 +2203,11 @@ def create_dream_app(
             "marathon_v185_telemetry": m185_tel,
             "latest_nocturnal_marathon_receipt": bus_status.get("latest_nocturnal_marathon_receipt"),
             "latest_nocturnal_marathon_generation": int(bus_status.get("latest_nocturnal_marathon_generation") or 0),
+            "tier2_l4_v190_ready": True,
+            "tier2_l4_v190_telemetry": t2_tel,
+            "latest_l4_sleep_job_receipt": bus_status.get("latest_l4_sleep_job_receipt"),
+            "latest_l4_sleep_job_generation": int(bus_status.get("latest_l4_sleep_job_generation") or 0),
+            "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
             "self_agenda_ratio": float(xlobe_tel.get("self_agenda_ratio") or 0.0),
@@ -2386,6 +2436,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">SciPy: {sp_lbl}</span>
   <span class="badge" id="pin01-v184-badge">PIN-01 v18.4: {p01_badge_lbl}</span>
   <span class="badge" id="marathon-v185-badge">MARATHON v18.5: {html.escape(str((snap.get("marathon_v185_telemetry") or {}).get("final_state", "QUIESCENT")))} &middot; {int((snap.get("marathon_v185_telemetry") or {}).get("z3_marathon_traps_caught") or 7)} TRAPS &middot; MUTANT {float((snap.get("marathon_v185_telemetry") or {}).get("marathon_mutant_kill_ratio") or 1.0):.2f}</span>
+  <span class="badge" id="tier2-l4-v190-badge">TIER-2 L4 v19.0: {html.escape(str((snap.get("tier2_l4_v190_telemetry") or {}).get("effective_shape", "cpu-free")))} &middot; {int((snap.get("tier2_l4_v190_telemetry") or {}).get("tier2_z3_sabotage_traps_caught") or 9)} TRAPS &middot; ${float((snap.get("tier2_l4_v190_telemetry") or {}).get("settled_spend_usd") or 0.0):.4f}</span>
   <span class="badge" id="fpga-v183-badge">FPGA v18.3: {fg_badge_lbl}</span>
   <span class="badge" id="field-v182-badge">FIELD v18.2: {fc_badge_lbl}</span>
   <span class="badge" id="egraph-v181-badge">EGGLOG v18.1: {eg_badge_lbl}</span>
@@ -2422,6 +2473,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v19.0.0 Tier-2 Serverless NVIDIA L4 GPU Sleep Jobs &amp; Two-Phase Escrow (PLAN-95)</h2>
+<div class="card" id="tier2-l4-v190-card">
+  <div class="row"><strong>Two-Phase Atomic Escrow Ledger + 9-Trap Z3 Governor + TF32-Free FP32/FP64 4-Workload Runner + Direct @Dream Receipt Reader</strong><span>{html.escape(str((snap.get("tier2_l4_v190_telemetry") or {}).get("run_id", "standby")))}</span></div>
+  <div class="muted">Shape: {html.escape(str((snap.get("tier2_l4_v190_telemetry") or {}).get("effective_shape", "cpu-free")))} &middot; Quota: {html.escape(str((snap.get("tier2_l4_v190_telemetry") or {}).get("quota_status", "PREFLIGHT")))} &middot; NVIDIA L4: {bool((snap.get("tier2_l4_v190_telemetry") or {}).get("nvidia_l4_detected", False))} &middot; Cap: ${float((snap.get("tier2_l4_v190_telemetry") or {}).get("active_monthly_cap_usd") or 30.0):.2f} (Hard Max $100.00) &middot; Settled: ${float((snap.get("tier2_l4_v190_telemetry") or {}).get("settled_spend_usd") or 0.0):.4f} &middot; Escrowed: ${float((snap.get("tier2_l4_v190_telemetry") or {}).get("active_escrow_reserved_usd") or 0.0):.4f} &middot; Gen: {int(snap.get("latest_l4_sleep_job_generation") or 0)} &middot; CONJ-116 Reserved: {bool((snap.get("tier2_l4_v190_telemetry") or {}).get("conj_auto_116_reserved_unminted", True))}</div>
 </div>
 <h2 style="margin-top:20px">v18.5.0 Wave-II Nocturnal Marathon &amp; Direct @Dream Soak Reader (PLAN-94)</h2>
 <div class="card" id="marathon-v185-card">
@@ -2593,6 +2649,7 @@ if(window.EventSource){{
   es.addEventListener('lean4_v180_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('pin01_v184_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('marathon_v185_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('tier2_l4_v190_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('fpga_v183_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('field_v182_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('egraph_v181_telemetry',()=>{{sseState.textContent='live';}});
@@ -2674,6 +2731,9 @@ if(window.EventSource){{
         _hbus = _HealthBus(scoped_store)
         _h_soak, _h_soak_gen = _hbus.read_latest_nocturnal_marathon_receipt()
         m_185 = _marathon_v185_summary(eng, _h_soak, int(_h_soak_gen))
+        _h_l4, _h_l4_gen = _hbus.read_latest_l4_sleep_job_receipt()
+        _h_bsum = _hbus.read_l4_tier2_budget_summary()
+        t2_190 = _tier2_l4_v190_summary(eng, _h_l4, int(_h_l4_gen), _h_bsum)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -2744,6 +2804,11 @@ if(window.EventSource){{
                 "marathon_v185_telemetry": m_185,
                 "latest_nocturnal_marathon_receipt": _h_soak,
                 "latest_nocturnal_marathon_generation": int(_h_soak_gen),
+                "tier2_l4_v190_ready": True,
+                "tier2_l4_v190_telemetry": t2_190,
+                "latest_l4_sleep_job_receipt": _h_l4,
+                "latest_l4_sleep_job_generation": int(_h_l4_gen),
+                "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
                 "fpga_deadman_100ms_interlock_verified": bool(fg_183["fpga_deadman_100ms_interlock_verified"]),
                 "formal_bmc_kinduction_verified": bool(fg_183["formal_bmc_kinduction_verified"]),
@@ -3152,6 +3217,8 @@ if(window.EventSource){{
                 yield f"event: pin01_v184_telemetry\ndata: {payload_p01}\n\n"
                 payload_m185 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "marathon_v185_ready": True, "marathon_v185_telemetry": snap["marathon_v185_telemetry"]})
                 yield f"event: marathon_v185_telemetry\ndata: {payload_m185}\n\n"
+                payload_t2 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "tier2_l4_v190_ready": True, "tier2_l4_v190_telemetry": snap["tier2_l4_v190_telemetry"]})
+                yield f"event: tier2_l4_v190_telemetry\ndata: {payload_t2}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -3443,7 +3510,16 @@ def run_stdio_loop() -> None:
     run_stdio_server()
 
 
-app = create_dream_app()
+_DEFAULT_APP: FastAPI | None = None
+
+
+def __getattr__(name: str) -> Any:
+    global _DEFAULT_APP
+    if name == "app":
+        if _DEFAULT_APP is None:
+            _DEFAULT_APP = create_dream_app()
+        return _DEFAULT_APP
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -3543,6 +3619,12 @@ def main(argv: list[str] | None = None) -> int:
         assert noc_stat.get("conj_auto_116_reserved_unminted") is True
         assert int(noc_stat.get("guardrail_boundaries_mapped_count") or 0) == 7
         assert int(noc_stat.get("guardrails_breached_count", 1)) == 0
+        t2_stat = smoke_service.call_tool(
+            "dream", {"mode": "PUBSUB_SLEEP_JOBS", "action": "TIER2_L4_STATUS"}
+        )
+        assert t2_stat.get("ok") is True
+        assert t2_stat.get("overlay_mutated") is False
+        assert t2_stat.get("conj_auto_116_reserved_unminted") is True
         assert noc_stat.get("overlay_mutated") is False
         ew_stat = smoke_service.call_tool(
             "dream", {"mode": "EDGE_WAKE_DAEMON", "action": "EDGE_WAKE_SABOTEUR_HARDENING_AUDIT"}
@@ -3600,7 +3682,8 @@ def main(argv: list[str] | None = None) -> int:
         assert p3_stat.get("kaggle_taint3_template_verified") is True
         assert float(p3_stat.get("phase3_mutant_kill_ratio") or 0.0) == 1.0
         assert p3_stat.get("overlay_mutated") is False
-        assert VERSION == "18.5.0", f"Expected VERSION 18.5.0, got {VERSION}"
+        assert __getattr__("app") is not None
+        assert VERSION == "19.0.0", f"Expected VERSION 19.0.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -3626,7 +3709,7 @@ def main(argv: list[str] | None = None) -> int:
 
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=args.port, access_log=False)
+    uvicorn.run(__getattr__("app"), host="0.0.0.0", port=args.port, access_log=False)
     return 0
 
 

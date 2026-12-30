@@ -286,10 +286,30 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: _load_marathon_cache(),
             lambda: _run_marathon_prewarm(),
         ),
+        (
+            "tier2_l4_v190",
+            (
+                "src/dreamland/l4_tier2_governor.py",
+                "src/dreamland/l4_gpu_runner.py",
+                "src/dreamland/mjx_digital_twin.py",
+                "scripts/deploy_dream_sleep_job.sh",
+                "scripts/provision_tier2_l4_job.sh",
+                "scripts/sync_cockpit_drive_feed.py",
+                "web/dreamland_webgpu_observatory.html",
+            ),
+            lambda: __import__("dreamland.l4_gpu_runner", fromlist=["_TIER2_L4_V190_AUDIT_CACHE"])._TIER2_L4_V190_AUDIT_CACHE,
+            lambda: __import__("dreamland.l4_gpu_runner", fromlist=["run_tier2_l4_v190_audit"]).run_tier2_l4_v190_audit(REPO_ROOT, write_docs=False),
+        ),
     )
 
+    import fcntl
+
     root_s = str(REPO_ROOT.resolve())
-    for tag, dep_rel_paths, get_cache, runner in specs:
+    w_raw = os.environ.get("PYTEST_XDIST_WORKER", "gw0")
+    w_idx = int(w_raw[2:]) if w_raw.startswith("gw") and w_raw[2:].isdigit() else 0
+    shift = w_idx % len(specs)
+    ordered_specs = specs[shift:] + specs[:shift]
+    for tag, dep_rel_paths, get_cache, runner in ordered_specs:
         h = hashlib.sha256()
         h.update(root_s.encode("utf-8"))
         h.update(b"\x00")
@@ -312,14 +332,30 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                     continue
             except Exception:
                 pass
-        runner()
-        try:
-            payload = [[_enc_key(k), v] for k, v in cache_dict.items()]
-            tmp_slot = slot.with_suffix(f".{os.getpid()}.tmp")
-            tmp_slot.write_text(strict_json_dumps(payload), encoding="utf-8")
-            tmp_slot.replace(slot)
-        except Exception:
-            pass
+        lock_path = slot.with_suffix(".lock")
+        with open(lock_path, "a+", encoding="utf-8") as lock_fp:
+            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX)
+            try:
+                if slot.is_file():
+                    try:
+                        items = strict_json_loads(slot.read_text(encoding="utf-8"))
+                        if isinstance(items, list):
+                            for entry in items:
+                                k_enc, val = entry
+                                cache_dict[_dec_key(k_enc)] = val
+                            continue
+                    except Exception:
+                        pass
+                runner()
+                try:
+                    payload = [[_enc_key(k), v] for k, v in cache_dict.items()]
+                    tmp_slot = slot.with_suffix(f".{os.getpid()}.tmp")
+                    tmp_slot.write_text(strict_json_dumps(payload), encoding="utf-8")
+                    tmp_slot.replace(slot)
+                except Exception:
+                    pass
+            finally:
+                fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
 
     for (kind, rkey), val in list(qm_mod._QM_READONLY_CACHE.items()):
         if rkey == "":
@@ -1567,7 +1603,9 @@ def readonly_pin01_v184_audit(dreamland_session_acceleration: pathlib.Path) -> d
 
 def pytest_terminal_summary(terminalreporter: object, exitstatus: int, config: object) -> None:
     """Opt-in <1 KB PYTEST_LOOP heartbeat & scrubbed PTY ring emitter when DREAMLAND_ACTIVE_WO_ID is set."""
-    _ = (exitstatus, config)
+    _ = exitstatus
+    if hasattr(config, "workerinput"):
+        return
     wo_id = os.environ.get("DREAMLAND_ACTIVE_WO_ID", "").strip()
     ring_path_env = os.environ.get("DREAMLAND_PTY_RING_PATH", "").strip()
     if not wo_id and not ring_path_env:

@@ -66,7 +66,7 @@ jobs:
         run: python -m pytest -m "not deep"
 
       - name: Zero-coupling AST firewall check
-        run: python -m pytest tests/test_standalone_spinout.py -k test_zero_gra_coupling
+        run: python -m pytest -n0 tests/test_standalone_spinout.py -k test_zero_gra_coupling
 
       - name: Zero-port MCP smoke check
         run: python -m dream_mcp.server --smoke

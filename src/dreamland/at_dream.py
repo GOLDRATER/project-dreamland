@@ -2313,6 +2313,7 @@ class AtDreamSovereignEngine:
         v183_doc = svd_doc.get("fpga_v183_telemetry") or capsule_doc.get("fpga_v183_telemetry")
         v184_doc = svd_doc.get("pin01_v184_telemetry") or capsule_doc.get("pin01_v184_telemetry")
         v185_doc = svd_doc.get("marathon_v185_telemetry") or capsule_doc.get("marathon_v185_telemetry")
+        v190_doc = svd_doc.get("tier2_l4_v190_telemetry") or capsule_doc.get("tier2_l4_v190_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2332,6 +2333,8 @@ class AtDreamSovereignEngine:
         v173_thm_n = int(v173_doc.get("total_theorems_indexed") or 0) if isinstance(v173_doc, dict) else 0
         v180_thm_n = int(v180_doc.get("total_theorems_indexed") or 0) if isinstance(v180_doc, dict) else 0
         v181_thm_n = int(v181_doc.get("total_theorems_indexed") or 0) if isinstance(v181_doc, dict) else 0
+        v185_thm_n = int(v185_doc.get("total_theorems_indexed") or 0) if isinstance(v185_doc, dict) else 0
+        v190_thm_n = int(v190_doc.get("total_theorems_indexed") or 0) if isinstance(v190_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2353,6 +2356,8 @@ class AtDreamSovereignEngine:
             v173_thm_n,
             v180_thm_n,
             v181_thm_n,
+            v185_thm_n,
+            v190_thm_n,
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2403,6 +2408,8 @@ class AtDreamSovereignEngine:
             self._last_pin01_v184_telemetry = dict(v184_doc)
         if isinstance(v185_doc, dict):
             self._last_marathon_v185_telemetry = dict(v185_doc)
+        if isinstance(v190_doc, dict):
+            self._last_tier2_l4_v190_telemetry = dict(v190_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -5534,10 +5541,54 @@ class AtDreamSovereignEngine:
         from dreamland.pubsub_sleep_jobs import run_pubsub_l4_v170_audit
 
         self.maybe_hot_reload_sidecars()
+        act = str(action or "PUBSUB_L4_JOB_AUDIT").strip().upper()
+        root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act in {"TIER2_L4_STATUS", "READ_LATEST_L4_JOB", "TIER2_BUDGET_AUDIT"}:
+            from dreamland.l4_gpu_runner import read_latest_l4_sleep_job_receipt, run_tier2_l4_v190_audit
+            from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+            if act == "READ_LATEST_L4_JOB":
+                res_l4 = read_latest_l4_sleep_job_receipt(store=self.store, repo_root=root)
+                res_l4["mode"] = "PUBSUB_SLEEP_JOBS"
+                res_l4["plan_id"] = "PLAN-95"
+                res_l4["dream_tool_count"] = 10
+                self._last_tier2_l4_v190_telemetry = {
+                    **dict(getattr(self, "_last_tier2_l4_v190_telemetry", None) or {}),
+                    "latest_l4_sleep_job_generation": int(res_l4.get("receipt_generation") or 0),
+                    "at_dream_direct_l4_receipt_read_verified": True,
+                }
+                return res_l4
+            if act == "TIER2_BUDGET_AUDIT":
+                summary = Tier2L4BudgetGovernor(store=self.store).summarize_month()
+                out_b: Dict[str, Any] = {
+                    **summary,
+                    "mode": "PUBSUB_SLEEP_JOBS",
+                    "action": act,
+                    "plan_id": "PLAN-95",
+                    "dream_tool_count": 10,
+                    "overlay_mutated": False,
+                    "conj_auto_116_reserved_unminted": True,
+                }
+                assert_no_nan_or_inf(out_b)
+                scrub_payload(out_b)
+                return out_b
+            aud_l4 = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(write_docs))
+            live_l4 = read_latest_l4_sleep_job_receipt(store=self.store, repo_root=root)
+            aud_l4["mode"] = "PUBSUB_SLEEP_JOBS"
+            aud_l4["action"] = act
+            aud_l4["overlay_mutated"] = False
+            aud_l4["latest_l4_sleep_job_receipt"] = live_l4.get("latest_l4_sleep_job_receipt")
+            aud_l4["latest_l4_sleep_job_generation"] = int(live_l4.get("receipt_generation") or 0)
+            aud_l4["l4_tier2_budget_summary"] = live_l4.get("l4_tier2_budget_summary")
+            self._last_tier2_l4_v190_telemetry = {
+                k: v for k, v in aud_l4.items() if k not in {"sample_l4_receipt", "latest_l4_sleep_job_receipt"}
+            }
+            assert_no_nan_or_inf(aud_l4)
+            scrub_payload(aud_l4)
+            return aud_l4
         cache_key = f"PUBSUB_L4_JOB_AUDIT:{bool(write_docs)}"
         cached = _MJX_PUBSUB_V170_CACHE.get(cache_key)
         if cached is None or write_docs:
-            root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
             core_res = run_pubsub_l4_v170_audit(repo_root=root, write_docs=bool(write_docs))
             payload: Dict[str, Any] = {
                 **core_res,
@@ -5762,6 +5813,10 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act in {"TIER2_L4_STATUS", "READ_LATEST_L4_JOB", "TIER2_BUDGET_AUDIT"}:
+            res_t2 = self.run_pubsub_sleep_jobs(action=act, write_docs=bool(write_docs))
+            res_t2["mode"] = "NOCTURNAL_ODYSSEY"
+            return res_t2
         if act == "READ_LATEST_SOAK":
             from dreamland.wave2_nocturnal_marathon import read_latest_nocturnal_soak_receipt
 

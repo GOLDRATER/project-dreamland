@@ -1,8 +1,10 @@
-# Dockerfile.dream_job_l4 — Dedicated Cloud Run Batch Sleep Job Container (CPU Free-Tier / NVIDIA L4 GPU)
+# Dockerfile.dream_job_l4 — Dedicated Cloud Run Batch Sleep Job Container (CUDA 12 NVIDIA L4 / CPU Free-Tier)
 # Kept strictly separate from lean HTTP MCP containers (Dockerfile / Dockerfile.dream) to prevent CUDA/XLA bloat on 2 GiB HTTP pods.
+# Targets Cloud Run NVIDIA driver 580.x (CUDA 12 jax[cuda12] + mujoco + mujoco-mjx).
+# Override with --build-arg JAX_EXTRAS=cpu for dream-cpu-sleep-job ($0.00 always-free tier).
 FROM python:3.12-slim
 
-ARG JAX_EXTRAS=cpu
+ARG JAX_EXTRAS=cuda12
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -10,28 +12,41 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PYTHONPATH=/app/src \
     DREAMLAND_GCS_BUCKET=goldrater-aurora-artifacts \
+    DREAMLAND_ALLOW_PAID_L4_EXECUTION=0 \
     XLA_PYTHON_CLIENT_PREALLOCATE=false \
-    MUJOCO_GL=egl
+    JAX_ENABLE_X64=1 \
+    JAX_DEFAULT_MATMUL_PRECISION=highest \
+    MUJOCO_GL=egl \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
 
 WORKDIR /app
 
 COPY requirements.txt pyproject.toml ./
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libegl1 libgl1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir "jax[${JAX_EXTRAS}]>=0.4.30" "mujoco>=3.2.0" "mujoco-mjx>=3.2.0"
+
 COPY src/ /app/src/
+COPY scripts/fuzz_smoke_atheris.py /app/scripts/fuzz_smoke_atheris.py
+COPY scripts/sync_cockpit_drive_feed.py /app/scripts/sync_cockpit_drive_feed.py
 COPY hardware/ /app/hardware/
 COPY infra/ /app/infra/
 COPY docs/dreamland/sidecars ./docs/dreamland/sidecars
 COPY docs/dreamland/mjx ./docs/dreamland/mjx
+COPY docs/dreamland/journals ./docs/dreamland/journals
 
-RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir "jax[${JAX_EXTRAS}]>=0.4.30" "mujoco>=3.2.0" "mujoco-mjx>=3.2.0" \
-    && pip install --no-cache-dir --no-deps . \
+RUN pip install --no-cache-dir --no-deps . \
     && useradd --create-home --uid 10001 dreamuser \
     && chown -R dreamuser:dreamuser /app
 
 USER dreamuser
 
-# Deterministic build-time MJCF inertia closure + Z3 fiduciary air-gap smoke gate ($0.00 spend)
-RUN python3 -c "from dreamland.mjx_digital_twin import verify_mjcf_stl_inertia_closure; from dreamland.pubsub_sleep_jobs import Z3SleepJobFiduciaryGate; c = verify_mjcf_stl_inertia_closure('/app'); assert c['mjcf_stl_inertia_closure_verified'] is True, c; g = Z3SleepJobFiduciaryGate().audit_sabotage_traps(); assert g['ok'] is True and g['fiduciary_sabotage_traps_caught'] >= 6, g"
+# Deterministic build-time MJCF inertia closure + JAX/MuJoCo/MJX import + v17.0 + v19.0 Z3 fiduciary governor smoke gate ($0.00 spend)
+RUN python3 -c "import jax, mujoco; from mujoco import mjx; from dreamland.mjx_digital_twin import verify_mjcf_stl_inertia_closure; from dreamland.pubsub_sleep_jobs import Z3SleepJobFiduciaryGate; from dreamland.l4_tier2_governor import Z3Tier2L4FiduciaryGovernor; c = verify_mjcf_stl_inertia_closure('/app'); assert c['mjcf_stl_inertia_closure_verified'] is True, c; g17 = Z3SleepJobFiduciaryGate().audit_sabotage_traps(); assert g17['ok'] is True and g17['fiduciary_sabotage_traps_caught'] >= 6, g17; g19 = Z3Tier2L4FiduciaryGovernor().run_sabotage_trap_suite(); assert g19['ok'] is True and g19['tier2_z3_sabotage_traps_caught'] >= 8, g19; print('L4_IMAGE_SMOKE_OK', jax.__version__, mujoco.__version__, len(jax.devices()))"
 
 ENTRYPOINT ["python3", "-m", "dreamland.cli", "sleep-job"]
-CMD ["--action", "run-batch", "--json"]
+CMD ["--action", "run-tier2-burst", "--profile", "gpu-l4", "--shape", "l4-4c16g", "--json"]

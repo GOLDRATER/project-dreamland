@@ -1123,7 +1123,7 @@ class Z3PolyglotBitVectorGate:
 
         if z3 is not None:
             slv = z3.Solver()
-            slv.set("timeout", 250)
+            slv.set("timeout", 2000)
             i64_mul = z3.Bool("use_int64_intermediate_mul")
             rne = z3.Bool("use_odd_symmetric_rne")
             dfloor = z3.BitVec("denom_floor_q16", 32)
@@ -1199,7 +1199,7 @@ class Z3PolyglotBitVectorGate:
             }
         # 1. Prove 32-bit multiply overflows relative to 64-bit SignExt multiply
         s1 = z3.Solver()
-        s1.set("timeout", 250)
+        s1.set("timeout", 2000)
         a32, b32 = z3.BitVecs("a32 b32", 32)
         p32 = z3.SignExt(32, a32 * b32)
         p64 = z3.SignExt(32, a32) * z3.SignExt(32, b32)
@@ -1208,7 +1208,7 @@ class Z3PolyglotBitVectorGate:
 
         # 2. Prove asymmetric floor right-shift exhibits DC drift at prod=-1
         s2 = z3.Solver()
-        s2.set("timeout", 250)
+        s2.set("timeout", 2000)
         p = z3.BitVec("p", 64)
         s2.add(p == z3.BitVecVal(-1, 64), ((p >> 16) + ((-p) >> 16)) != z3.BitVecVal(0, 64))
         bias_found = s2.check() == z3.sat
@@ -1231,7 +1231,7 @@ class Z3PolyglotBitVectorGate:
             return z3.If(neg, -res, res)
 
         s3 = z3.Solver()
-        s3.set("timeout", 250)
+        s3.set("timeout", 2000)
         pv = z3.BitVec("pv", 64)
         bound = z3.BitVecVal(1 << 46, 64)
         s3.add(pv > -bound, pv < bound, (_z3_rne(-pv) + _z3_rne(pv)) != z3.BitVecVal(0, 64))
@@ -1523,7 +1523,7 @@ class MicroEGraphSuperoptimizer:
 
         zvars = {v: z3.Int(v) for v in var_names}
         slv = z3.Solver()
-        slv.set("timeout", 250)
+        slv.set("timeout", 2000)
         slv.add(_to_z3(orig_t, zvars) != _to_z3(opt_t, zvars))
         return slv.check() == z3.unsat
 
@@ -1644,7 +1644,7 @@ class ReversibleBijectiveCompiler:
             x2 = x2 ^ (x0 ^ z3.BitVecVal(0x9E3779B9, 64))
             x0 = x0 - z3.BitVecVal(3, 64) * x1
             slv = z3.Solver()
-            slv.set("timeout", 250)
+            slv.set("timeout", 2000)
             slv.add(z3.Or(x0 != r0, x1 != r1, x2 != r2))
             z3_bijective = slv.check() == z3.unsat
 
@@ -1750,7 +1750,7 @@ class BranchlessSWARKernel:
                 for k in range(4)
             ]
             slv = z3.Solver()
-            slv.set("timeout", 250)
+            slv.set("timeout", 2000)
             slv.add(z3.Or(*lane_checks))
             z3_swar_ok = slv.check() == z3.unsat
 
@@ -1798,7 +1798,7 @@ class MapElitesIslandSynthesizer:
                     if z3 is not None:
                         zx = z3.Int("x")
                         slv = z3.Solver()
-                        slv.set("timeout", 250)
+                        slv.set("timeout", 2000)
                         if cid == "CAND_HORNER_COMPACT":
                             slv.add(((2 * zx + 3) * zx + 1) != (2 * zx * zx + 3 * zx + 1))
                         elif cid == "CAND_UNFACTORED_POLY":

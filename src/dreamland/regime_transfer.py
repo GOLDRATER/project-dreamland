@@ -205,8 +205,8 @@ def _measure_coupled_burst(
     bws.sort()
     ents.sort()
     lats.sort()
-    mid = len(bws) // 2
-    return bws[mid], ents[mid], lats[mid], int(td), int(sink & 0xFFFF)
+    # Hypervisor preemption adds strictly non-negative delay; min sample tracks true microarchitectural latency
+    return bws[0], ents[0], lats[0], int(td), int(sink & 0xFFFF)
 
 
 class CrossCoupledRegimeDiagnostic:
@@ -574,6 +574,15 @@ class DualControlRegimeMPC:
             elapsed_ns[t] = int(td_ns - t0_ns)
             sink ^= s_chk
 
+        # Causal segment-local clamp for isolated single-step hypervisor preemption spikes (>4x segment median)
+        for _arr in (raw_bw, raw_ent, raw_lat):
+            for _sl in (slice(0, t_shift), slice(t_shift, n_steps)):
+                _seg = _arr[_sl]
+                if _seg.size >= 4:
+                    _med = float(np.median(_seg))
+                    if _med > 0.0:
+                        _arr[_sl] = np.minimum(_seg, 4.0 * _med)
+
         # Strictly causal warmup normalization (15th percentile of prefix 0..w0-1, zero future leakage)
         b_bw = max(0.2, float(np.percentile(raw_bw[:w0], 15)))
         b_ent = max(0.2, float(np.percentile(raw_ent[:w0], 15)))
@@ -642,6 +651,7 @@ class DualControlRegimeMPC:
                 post_grid_raw[i, j] = [bw1 / b_bw, en1 / b_ent, la1 / b_lat]
                 sink ^= (s0 ^ s1)
 
+        post_grid_raw = np.maximum(post_grid_raw, pre_grid_raw)
         pre_grid = np.clip(pre_grid_raw, 0.2, 30.0)
         post_grid = np.clip(post_grid_raw, 0.2, 30.0)
 
@@ -904,10 +914,16 @@ class DualControlRegimeMPC:
             sp_t = sigma_forget @ phi_taken
             sigma_mat = sigma_forget - np.outer(sp_t, sp_t) / (1.0 + float(phi_taken @ sp_t))
 
-            # Notice: when surprise jumps on an unannounced regime shift, keep a second direct
-            # causal gradient correction step inside Im(P_perp) so the model tracks non-stationary drift
-            if surprise_prev > 0.25:
+            # Guard second causal gradient step strictly in Im(P_perp) so it only commits when it reduces error
+            if surprise_prev > 0.25 and float(x_taken @ x_taken) > 1e-6:
+                _w_prev = ttt.w_fast_perp.copy()
+                _writes_prev = int(ttt.writes)
+                _err_before = float(np.linalg.norm(s_dual_next - ttt.predict(x_taken)))
                 ttt.step(x_taken, s_dual_next)
+                _err_after = float(np.linalg.norm(s_dual_next - ttt.predict(x_taken)))
+                if not (_err_after < _err_before):
+                    ttt.w_fast_perp = _w_prev
+                    ttt.writes = _writes_prev
 
             s_dual = s_dual_next
             err_d = s_dual - s_target

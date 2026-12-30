@@ -1,19 +1,19 @@
-# Morning Adventure Postcard — Project Dreamland v18.5.0 (Nocturnal Odyssey)
+# Morning Adventure Postcard — Project Dreamland v19.0.0 (Nocturnal Odyssey)
 
-- **Generated (UTC):** `2026-12-30T05:25:44Z`
-- **Merkle Head Anchor:** `70d4f16ff5c67a8ced79ec6dfb74c98b5957e720cb0d47915c3ce6f1d790473b`
+- **Generated (UTC):** `2026-12-30T10:13:25Z`
+- **Merkle Head Anchor:** `7968f12d0cc12cd9d0af77a46462d0805d21253dc5e28b29209e4761e36e4466`
 - **Plan / Execution Profile:** `PLAN-82` (`cpu-free` local batch, `$0.00` executed cloud spend, `ENR = 1.0000`)
 - **Theorem Restraint vs Unfreeze:** `CONJ-AUTO-116` **STRICTLY UNMINTED & RESERVED** for physical XREAL `#MG62781` (`PLAN-59` `QUARANTINED_EMPIRICAL`); promoted `CONJ-AUTO-117, CONJ-AUTO-118, CONJ-AUTO-119` (`total_theorems_indexed = 123`)
 
 ## Act I — Deep-Latent Koopman/Hamiltonian Autoencoder -> Z3 Distillation
 
-- **Raw Degree-2 Failure:** `holdout_rel_var = 0.2134890332319288` (failed=`True`)
+- **Raw Degree-2 Failure:** `holdout_rel_var = 0.21348903323192875` (failed=`True`)
 - **Distilled Law (`TaintLevel 3 -> 0`):** `(y1 - 1 * (y2 ** 2)) ** 2 + 2 * (y2 ** 2) == (y1**2) + 2 * (y2**2) - 2 * (y1*y2**2) + (y2**4)` (`z3_status=PROOF_CERTIFIED_UNIVERSAL`, `mutants=9/9`)
 - **Overfit Neural Decoys Rejected:** `3` decoys abstained (`spurious_noise_laws_admitted=0`)
 
 ## Act II — Fermionic DPP-MCTS Null-Space Collider & Live Scar Broadcast
 
-- **Parallel Null-Space Branches:** `P = 16` (`max_core_leakage = 2.184e-16`, `cholesky_parity_err = 0.0`)
+- **Parallel Null-Space Branches:** `P = 16` (`max_core_leakage = 2.431e-16`, `cholesky_parity_err = 0.0`)
 - **Log-Det Diversity Gain vs Bosonic:** `+8.937665` (`fermionic=25.607078` vs `bosonic=16.669413`)
 - **Live Scar Hyperplane Pruning:** `5` candidates pruned, `40` evaluations saved (`broadcasts=3`)
 
@@ -24,7 +24,7 @@
 
 ## Act IV — Second-Order Meta-Scars & OCI v1.1 + BLAKE3 Capsule Check
 
-- **Meta-Scar Equivalence Classes:** `3` classes discovered across `182` Volume II entries
+- **Meta-Scar Equivalence Classes:** `3` classes discovered across `183` Volume II entries
 - **OCI v1.1 + Iroh BLAKE3 Capsule:** `CAP-V172-CONJ-AUTO-117-VILLE-ORDER2` (`roundtrip=True`, `peer_status=LOCAL_VERIFIER_FAST_PATH`)
 
 ## Fiduciary & Hardware Standby

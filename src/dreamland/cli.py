@@ -2056,11 +2056,11 @@ def _build_v2_parser() -> argparse.ArgumentParser:
 
     p_sj = subs.add_parser(
         "sleep-job",
-        help="Run Cloud Pub/Sub + Fiduciary-Gated Cloud Run Sleep Job (CPU Free-Tier / NVIDIA L4) v17.0 CLI",
+        help="Run Cloud Pub/Sub + Fiduciary-Gated Cloud Run Sleep Job (CPU Free-Tier / Tier-2 NVIDIA L4) v19.0 CLI",
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit"],
         default="audit",
         help="Sleep job action to execute",
     )
@@ -2070,9 +2070,27 @@ def _build_v2_parser() -> argparse.ArgumentParser:
         default="cpu-free",
         help="Target Cloud Run Job compute profile (gpu-l4 requires explicit fiduciary sign-off)",
     )
+    p_sj.add_argument(
+        "--shape",
+        choices=["cpu-free", "l4-4c16g", "l4-8c32g"],
+        default="cpu-free",
+        help="Canonical Tier-2 Cloud Run Jobs shape",
+    )
+    p_sj.add_argument(
+        "--scale",
+        choices=["smoke", "production"],
+        default="smoke",
+        help="Coalesced 4-workload burst scale",
+    )
+    p_sj.add_argument("--monthly-cap-usd", type=float, default=None, help="Optional Tier-2 cap within [30.0, 100.0] USD/mo")
+    p_sj.add_argument("--timeout-s", type=float, default=900.0, help="Worst-case task timeout for Phase-A escrow (<= 900s)")
+    p_sj.add_argument("--task-count", type=int, default=1, help="Parallel task count K_tasks (<= 8)")
+    p_sj.add_argument("--run-id", type=str, default=None, help="Optional explicit Tier-2 run ID")
+    p_sj.add_argument("--quota-note", type=str, default="", help="Truthful quota status note recorded in receipt")
+    p_sj.add_argument("--persist-gcs", action="store_true", help="Persist two-phase escrow ledger and latest receipt to GCS")
     p_sj.add_argument("--num-envs", type=int, default=32, help="Parallel MJX environments for run-batch")
-    p_sj.add_argument("--use-jax-mjx", action="store_true", help="Use live JAX/MJX backend during run-batch")
-    p_sj.add_argument("--write-docs", action="store_true", help="Write docs/dreamland/mjx/MJX_PUBSUB_L4_ARCHITECTURE.md")
+    p_sj.add_argument("--use-jax-mjx", action="store_true", help="Use live JAX/MJX backend during run-batch or W1")
+    p_sj.add_argument("--write-docs", action="store_true", help="Write docs/dreamland/mjx/ architecture docs")
     p_sj.add_argument("--repo-root", type=str, default=None, help="Optional repository root path")
     p_sj.add_argument("--out", type=str, default=None, help="Optional strict JSON output path")
     p_sj.add_argument("--json", action="store_true", help="Print strict JSON output to stdout")
@@ -4085,6 +4103,71 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 "simulation": sim_ref,
                 "audit": audit_ref,
             }
+        elif sj_act == "tier2-audit":
+            from dreamland.l4_gpu_runner import run_tier2_l4_v190_audit
+
+            res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
+            res_sj["action"] = "tier2-audit"
+            res_sj["profile"] = profile
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst"}:
+            import shutil
+
+            def _resolve_tier2_store(persist_gcs: bool) -> Any:
+                from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+
+                if not persist_gcs:
+                    return DreamScopedStore(InMemoryGcsStore())
+                bucket = (
+                    os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip()
+                    or "goldrater-aurora-artifacts"
+                )
+                if shutil.which("gcloud") and (
+                    os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                    or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+                ):
+                    from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                    return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket))
+                return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+            if sj_act == "budget-audit":
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = Tier2L4BudgetGovernor(store=eff_store).summarize_month()
+                res_sj["action"] = "budget-audit"
+            elif sj_act == "read-latest-l4-job":
+                from dreamland.l4_gpu_runner import read_latest_l4_sleep_job_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_l4_sleep_job_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-l4-job"
+            else:
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_coalesced_burst(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    requested_monthly_cap_usd=args.monthly_cap_usd,
+                    use_jax_mjx=bool(args.use_jax_mjx),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                    quota_gate_note=str(args.quota_note or ""),
+                )
+                res_sj["action"] = "run-tier2-burst"
         else:
             res_sj = run_pubsub_l4_v170_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "audit"
@@ -4098,7 +4181,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print("=" * 96)
             print(
-                f"DREAMLAND SLEEP JOB v17.0 | action={sj_act} | profile={profile} | ok={res_sj.get('ok')} "
+                f"DREAMLAND SLEEP JOB v19.0 | action={sj_act} | profile={profile} | ok={res_sj.get('ok')} "
                 f"| spend_usd={res_sj.get('actual_spend_executed_usd', 0.0)}"
             )
             print("=" * 96)

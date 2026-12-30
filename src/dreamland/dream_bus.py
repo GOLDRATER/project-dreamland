@@ -29,6 +29,10 @@ COCKPIT_PTY_RING_BLOB = "dreamland/lab_nerve/pty_tail_ring.json"
 LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB = "dreamland/lab_nerve/latest_nocturnal_marathon_receipt.json"
 NOCTURNAL_MARATHON_RUNS_PREFIX = "dreamland/nocturnal/runs"
 DEFAULT_LOCAL_MARATHON_RECEIPT_PATH = "/tmp/dreamland_latest_nocturnal_marathon_receipt.json"
+TIER2_L4_BUDGET_LEDGER_BLOB = "dreamland/finops/l4_tier2_budget_ledger.json"
+LATEST_L4_SLEEP_JOB_RECEIPT_BLOB = "dreamland/lab_nerve/latest_l4_sleep_job_receipt.json"
+L4_SLEEP_JOB_RUNS_PREFIX = "dreamland/lab_nerve/l4_sleep_job_runs"
+DEFAULT_LOCAL_L4_RECEIPT_PATH = "/tmp/dreamland_latest_l4_sleep_job_receipt.json"
 INAUGURAL_DREAM_WO_ID = "WO-DRM-001-STANDALONE-CORTEX-V90"
 ALLOWED_DREAM_TARGET_REPOS: tuple[str, ...] = ("project-dreamland", "dream-mcp-cortex")
 ALLOWED_LEGACY_TARGET_REPOS: tuple[str, ...] = ("goldrater-web", "2nd-sense", "gra-infra")
@@ -40,6 +44,7 @@ _VALID_BUS_ACTIONS = ("PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
 MAX_NOCTURNAL_MARATHON_RECEIPT_BYTES = 24_576
+MAX_L4_SLEEP_JOB_RECEIPT_BYTES = 24_576
 MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
 MAX_WORKSTATION_STATUS_BYTES = 4_096
 MAX_PTY_RING_BYTES = 16_384
@@ -837,6 +842,10 @@ class DreamWorkOrderBus:
         )
         self._cached_marathon_gen: int = -1
         self._cached_marathon_doc: dict[str, Any] | None = None
+        self._cached_l4_job_gen: int = -1
+        self._cached_l4_job_doc: dict[str, Any] | None = None
+        self._cached_l4_budget_gen: int = -1
+        self._cached_l4_budget_sum: dict[str, Any] | None = None
 
     def _heartbeat_blob(self, wo_id: str) -> str:
         return f"{DREAM_HEARTBEATS_PREFIX}/{_validate_wo_id(wo_id)}.json"
@@ -968,6 +977,130 @@ class DreamWorkOrderBus:
             "receipt": payload,
         }
 
+    def read_latest_l4_sleep_job_receipt(
+        self,
+        *,
+        local_fallback_path: str | Path | None = DEFAULT_LOCAL_L4_RECEIPT_PATH,
+    ) -> tuple[dict[str, Any] | None, int]:
+        """Generation-cached hot-read of ``dreamland/lab_nerve/latest_l4_sleep_job_receipt.json``."""
+        gen = 0
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            try:
+                meta = meta_fn(LATEST_L4_SLEEP_JOB_RECEIPT_BLOB)
+                if isinstance(meta, Mapping):
+                    gen = int(meta.get("generation") or 0)
+            except Exception:
+                gen = 0
+        if gen <= 0:
+            gen_fn = getattr(self.store, "get_generation", None)
+            if callable(gen_fn):
+                try:
+                    gen = int(gen_fn(LATEST_L4_SLEEP_JOB_RECEIPT_BLOB) or 0)
+                except Exception:
+                    gen = 0
+        if gen <= 0:
+            if local_fallback_path:
+                lp = Path(local_fallback_path)
+                if lp.is_file():
+                    try:
+                        parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                        if isinstance(parsed, dict):
+                            return copy.deepcopy(parsed), 0
+                    except Exception:
+                        pass
+            return None, 0
+        if gen == self._cached_l4_job_gen and self._cached_l4_job_doc is not None:
+            return copy.deepcopy(self._cached_l4_job_doc), gen
+        raw, r_gen = self.store.read_json(LATEST_L4_SLEEP_JOB_RECEIPT_BLOB)
+        eff_gen = int(r_gen or gen)
+        if isinstance(raw, dict):
+            self._cached_l4_job_gen = eff_gen
+            self._cached_l4_job_doc = copy.deepcopy(raw)
+            return copy.deepcopy(raw), eff_gen
+        return None, 0
+
+    def write_l4_sleep_job_receipt(
+        self,
+        receipt: Mapping[str, Any],
+        *,
+        run_id: str | None = None,
+        local_path: str | Path | None = DEFAULT_LOCAL_L4_RECEIPT_PATH,
+        max_bytes: int = MAX_L4_SLEEP_JOB_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed <=24 KiB latest L4 receipt and append-only archive (0 deletes)."""
+        cap = min(MAX_L4_SLEEP_JOB_RECEIPT_BYTES, max(512, int(max_bytes)))
+        payload = copy.deepcopy(dict(receipt))
+        rid_raw = str(run_id or payload.get("run_id") or "TIER2-L4-UNKNOWN")
+        rid = re.sub(r"[^A-Za-z0-9._-]+", "-", rid_raw).strip("-")[:80] or "TIER2-L4-UNKNOWN"
+        payload["run_id"] = rid
+        payload.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        encoded = strict_json_dumps(payload).encode("utf-8")
+        if len(encoded) > cap:
+            raise ValueError(f"L4 receipt payload {len(encoded)} B exceeds max_bytes={cap}")
+
+        latest_gen, _ = self.store.write_json(
+            LATEST_L4_SLEEP_JOB_RECEIPT_BLOB,
+            payload,
+            max_bytes=cap,
+        )
+        run_blob = f"{L4_SLEEP_JOB_RUNS_PREFIX}/{rid}.json"
+        existing_gen = 0
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            try:
+                existing_gen = int(gen_fn(run_blob) or 0)
+            except Exception:
+                existing_gen = 0
+        if existing_gen > 0:
+            run_blob = f"{L4_SLEEP_JOB_RUNS_PREFIX}/{rid}-g{int(latest_gen)}.json"
+        run_gen, _ = self.store.write_json(
+            run_blob,
+            payload,
+            if_generation_match=0,
+            max_bytes=cap,
+        )
+        if local_path is not None:
+            lp = Path(local_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = lp.with_suffix(".tmp")
+            tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
+            os.replace(tmp_p, lp)
+
+        self._cached_l4_job_gen = int(latest_gen)
+        self._cached_l4_job_doc = copy.deepcopy(payload)
+        return {
+            "ok": True,
+            "run_id": rid,
+            "latest_blob": LATEST_L4_SLEEP_JOB_RECEIPT_BLOB,
+            "latest_generation": int(latest_gen),
+            "archive_blob": run_blob,
+            "archive_generation": int(run_gen),
+            "receipt_bytes": len(encoded),
+            "receipt": payload,
+        }
+
+    def read_l4_tier2_budget_ledger(self) -> tuple[dict[str, Any] | None, int]:
+        """Read ``dreamland/finops/l4_tier2_budget_ledger.json`` without mutating storage."""
+        raw, gen = self.store.read_json(TIER2_L4_BUDGET_LEDGER_BLOB)
+        if isinstance(raw, dict) and int(gen or 0) > 0:
+            return raw, int(gen)
+        return None, 0
+
+    def read_l4_tier2_budget_summary(self) -> dict[str, Any]:
+        """Return generation-cached Tier-2 L4 monthly budget summary without redundant JSON reads."""
+        cur_gen = int(self.store.get_generation(TIER2_L4_BUDGET_LEDGER_BLOB) or 0)
+        if self._cached_l4_budget_sum is not None and self._cached_l4_budget_gen == cur_gen:
+            return dict(self._cached_l4_budget_sum)
+        from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+        summary = Tier2L4BudgetGovernor(store=self.store).summarize_month()
+        self._cached_l4_budget_gen = cur_gen
+        self._cached_l4_budget_sum = dict(summary)
+        return dict(summary)
+
     def write_pty_tail_ring(
         self,
         payload: Mapping[str, Any],
@@ -1072,6 +1205,8 @@ class DreamWorkOrderBus:
         ws_doc, ws_gen = self.read_workstation_status()
         pty_doc, pty_gen = self.read_pty_tail_ring()
         soak_doc, soak_gen = self.read_latest_nocturnal_marathon_receipt()
+        l4_doc, l4_gen = self.read_latest_l4_sleep_job_receipt()
+        budget_sum = self.read_l4_tier2_budget_summary()
         active_ws_wo = str((ws_doc or {}).get("active_wo_id") or "").strip()
 
         active_heartbeats: dict[str, dict[str, Any]] = {}
@@ -1110,6 +1245,10 @@ class DreamWorkOrderBus:
             "pty_tail_ring_generation": int(pty_gen),
             "latest_nocturnal_marathon_receipt": soak_doc,
             "latest_nocturnal_marathon_generation": int(soak_gen),
+            "latest_l4_sleep_job_receipt": l4_doc,
+            "latest_l4_sleep_job_generation": int(l4_gen),
+            "l4_tier2_budget_summary": budget_sum,
+            "l4_tier2_budget_generation": int(budget_sum.get("ledger_generation") or 0),
             "bus_status_surfaces_live_heartbeat": True,
             "zero_delete_enforced": True,
             "allow_nan_false_enforced": True,
@@ -1128,6 +1267,8 @@ class DreamWorkOrderBus:
             pty_doc, pty_gen = self.read_pty_tail_ring()
             ws_doc, ws_gen = self.read_workstation_status()
             soak_doc, soak_gen = self.read_latest_nocturnal_marathon_receipt()
+            l4_doc, l4_gen = self.read_latest_l4_sleep_job_receipt()
+            budget_sum = self.read_l4_tier2_budget_summary()
             out_tail = {
                 "ok": True,
                 "action": "COCKPIT_PTY_TAIL",
@@ -1138,6 +1279,9 @@ class DreamWorkOrderBus:
                 "workstation_status_generation": int(ws_gen),
                 "latest_nocturnal_marathon_receipt": soak_doc,
                 "latest_nocturnal_marathon_generation": int(soak_gen),
+                "latest_l4_sleep_job_receipt": l4_doc,
+                "latest_l4_sleep_job_generation": int(l4_gen),
+                "l4_tier2_budget_summary": budget_sum,
                 "found": pty_doc is not None,
             }
             assert_no_nan_or_inf(out_tail)
@@ -1344,6 +1488,7 @@ __all__ = [
     "ALLOWED_DREAM_TARGET_REPOS",
     "ALLOWED_LEGACY_TARGET_REPOS",
     "COCKPIT_PTY_RING_BLOB",
+    "DEFAULT_LOCAL_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_MARATHON_RECEIPT_PATH",
     "DREAM_HEARTBEATS_PREFIX",
     "DREAM_WORK_ORDERS_INDEX_BLOB",
@@ -1351,14 +1496,18 @@ __all__ = [
     "DREAM_WORKSTATION_NERVE_BLOB",
     "DreamWorkOrderBus",
     "INAUGURAL_DREAM_WO_ID",
+    "L4_SLEEP_JOB_RUNS_PREFIX",
+    "LATEST_L4_SLEEP_JOB_RECEIPT_BLOB",
     "LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB",
     "MAX_COMPLETION_RECEIPT_BYTES",
+    "MAX_L4_SLEEP_JOB_RECEIPT_BYTES",
     "MAX_MIDRUN_HEARTBEAT_BYTES",
     "MAX_NOCTURNAL_MARATHON_RECEIPT_BYTES",
     "MAX_PTY_RING_BYTES",
     "MAX_WORKSTATION_STATUS_BYTES",
     "NOCTURNAL_MARATHON_RUNS_PREFIX",
     "StandaloneWorkOrderStoreService",
+    "TIER2_L4_BUDGET_LEDGER_BLOB",
     "build_compact_completion_metrics",
     "seed_and_complete_inaugural_wo_drm_001",
     "validate_acceptance_predicates",

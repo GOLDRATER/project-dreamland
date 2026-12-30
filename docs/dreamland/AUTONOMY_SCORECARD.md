@@ -1,9 +1,9 @@
-# Project Dreamland v18.5.0 Autonomy Scorecard (`WO-DRM-032-V185`)
+# Project Dreamland v19.0.0 Autonomy Scorecard (`WO-DRM-033-V190`)
 
-- **Merkle Head:** `70d4f16ff5c67a8ced79ec6dfb74c98b5957e720cb0d47915c3ce6f1d790473b` (`652` entries)
-- **Wave-II Marathon Cockpit (`PLAN-94`):** `traps=7/7`, `mutants=8/8`, `selfcheck_isolated=True`, `direct_soak_read=True`, `live_ci_green=True`, `cloud_run_deployed=True`, `CONJ-AUTO-116` reserved=`True`, `theorems=123`
+- **Merkle Head:** `7968f12d0cc12cd9d0af77a46462d0805d21253dc5e28b29209e4761e36e4466` (`655` entries)
+- **Tier-2 Serverless L4 (`PLAN-95`):** `traps=9/9`, `mutants=8/8`, `tf32_ban=True`, `four_workloads=True`, `spend=0.02192 USD`, `dual_ci_green=True`, `cloud_run_v190=True`, `CONJ-AUTO-116` reserved=`True`, `theorems=123`
 
-<!-- DREAMLAND_V185_HEADER_END -->
+<!-- DREAMLAND_V190_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -322,6 +322,8 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
+
 
 
 

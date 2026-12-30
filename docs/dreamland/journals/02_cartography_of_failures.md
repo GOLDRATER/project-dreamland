@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `182` · **Merkle Head:** `70d4f16ff5c67a8c`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `183` · **Merkle Head:** `7968f12d0cc12cd9`
 
 ---
 
@@ -2041,5 +2041,16 @@ Live v18.4.0 GitHub Actions run failed because requirements.txt omitted pytest/h
 - **Metadata:** `{"failure_mode":"SELFCHECK_PTY_CLOBBER_AND_UNBOUNDED_SOAK","scar_id":"SCAR-COCKPIT-SELFCHECK-LIVE-PTY-CLOBBER-AND-UNBOUNDED-SOAK-V185","unmined_tombstones":0,"witness":"run_ci_hotfix_v1841_epoch unconditionally wrote cw_audit['sample_ring'] to COCKPIT_PTY_RING_BLOB","wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185"}`
 
 Prior autonomy epochs unconditionally wrote synthetic cw_audit['sample_ring'] to live dreamland/lab_nerve/pty_tail_ring.json, masking real marathon telemetry. Fixed via explicit CockpitFlightRecorder(persist_gcs=False, is_self_check=True) isolation, removing sample_ring writes from PLAN-94 epochs, and gating overnight marathons with Z3NocturnalMarathonGate (7/7 traps, <= 480m wall cap, Order-2 Ville alpha-wealth, TW_1 auto-quiescence, 0 paid L4 spend).
+
+---
+
+### `JRN-0653` — SCAR-TIER2-TF32-DRIFT-AND-UNESCROWED-GPU-DISPATCH-V190 — 10-bit TF32 Schur-Complement Drift & Unescrowed Serverless GPU Dispatch
+
+- **Cycle:** `WO-DRM-033-V190` | **Volume:** `VOL-II_FAILURES` | **Seq:** `653`
+- **Valid Time:** `2026-12-30T10:13:25Z` | **Tx Time:** `2026-12-30T10:13:25Z`
+- **Merkle Link:** `70d4f16ff5c6` → `1107a5f4908e`
+- **Metadata:** `{"failure_mode":"TF32_PRECISION_DRIFT_AND_UNESCROWED_GPU_DISPATCH","scar_id":"SCAR-TIER2-TF32-DRIFT-AND-UNESCROWED-GPU-DISPATCH-V190","unmined_tombstones":0,"witness":"tf32_simulated_rel_err=0.02381 on conditioned Schur-complement projection vs fp32_highest_f64_rel_err=7.55e-8","wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
+
+10-bit TF32 matmul precision induces ~2.38e-2 relative error on conditioned Schur-complement projections relative to float64 sufficient statistics, while unescrowed Cloud Run GPU jobs risk silent billing overrun. Fixed by enforcing jax_default_matmul_precision='highest' + jax_enable_x64=True reductions, two-phase atomic if_generation_match escrow (30 USD default / 100 USD hard cap, cpu-free auto-downgrade), 9-trap Z3Tier2L4FiduciaryGovernor (100% parity), 8/8 mutant kill, and honest jax.devices() attestation.
 
 ---

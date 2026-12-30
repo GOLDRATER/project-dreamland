@@ -136,6 +136,20 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
+<section class="panel" id="panel-tier2-l4-jobs" style="margin-top:16px">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">7. Tier-2 Serverless NVIDIA L4 Sleep Jobs &amp; Escrow Ledger (v19.0.0)</h2>
+    <div class="controls">
+      <button id="btn-tier2-l4-sample" type="button">Load Sample L4 Receipt</button>
+      <button id="btn-tier2-l4-fetch" type="button">Refresh L4 from /health</button>
+    </div>
+  </div>
+  <div class="kv" id="tier2-l4-kv"></div>
+  <div class="controls">
+    <span id="tier2-l4-meta">Two-phase atomic GCS escrow ($30 default / $100 hard max/mo) &middot; FP32-highest + float64 &middot; 4 coalesced workloads &middot; CONJ-AUTO-116 reserved unminted &middot; textContent-only</span>
+  </div>
+</section>
+
 <footer>
   <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
   <span>BigQuery Public Wall: bigquery-public-data.* (&le; 50 MiB dry-run)</span>
@@ -700,6 +714,49 @@ function wireControls() {
         conj_auto_116_reserved_unminted: true,
         actual_spend_executed_usd: 0.0
       }, 0);
+    }
+  });
+  function renderTier2L4(doc, budget, gen) {
+    const kv = document.getElementById("tier2-l4-kv");
+    while (kv.firstChild) kv.removeChild(kv.firstChild);
+    const d = doc && typeof doc === "object" ? doc : {};
+    const b = budget && typeof budget === "object" ? budget : {};
+    const hw = d.hardware_attestation && typeof d.hardware_attestation === "object" ? d.hardware_attestation : {};
+    const rows = [
+      ["Run ID", String(d.run_id || "standby"), "ok"],
+      ["Effective Shape", String(d.effective_shape || "cpu-free"), "ok"],
+      ["Quota Status", String(d.quota_status || "PREFLIGHT"), "ok"],
+      ["NVIDIA L4 Detected", hw.nvidia_l4_detected ? "TRUE (VERIFIED)" : "FALSE (HONEST CPU)", hw.nvidia_l4_detected ? "ok" : "warn"],
+      ["Monthly Cap / Hard Max", "$" + Number(b.active_monthly_cap_usd ?? b.default_monthly_cap_usd ?? 30).toFixed(2) + " / $100.00", "ok"],
+      ["Monthly Settled / Reserved", "$" + Number(b.settled_spend_usd || 0).toFixed(5) + " / $" + Number(b.active_escrow_reserved_usd || 0).toFixed(5), "ok"],
+      ["Precision Gate", "FP32-highest + float64", "ok"],
+      ["GCS Receipt Gen", String(gen ?? d.latest_l4_sleep_job_generation ?? 0), "ok"],
+      ["CONJ-AUTO-116", d.conj_auto_116_reserved_unminted === false ? "CHECK" : "RESERVED_UNMINTED", "warn"]
+    ];
+    for (const [k, v, cls] of rows) {
+      const kEl = document.createElement("div");
+      kEl.className = "k";
+      kEl.textContent = k;
+      const vEl = document.createElement("div");
+      vEl.className = "v " + cls;
+      vEl.textContent = v;
+      kv.appendChild(kEl);
+      kv.appendChild(vEl);
+    }
+  }
+  renderTier2L4({ run_id: "standby-awaiting-tier2-burst", effective_shape: "cpu-free", quota_status: "PREFLIGHT", conj_auto_116_reserved_unminted: true }, { default_monthly_cap_usd: 30.0, settled_spend_usd: 0.0, active_escrow_reserved_usd: 0.0 }, 0);
+  document.getElementById("btn-tier2-l4-sample").addEventListener("click", () => {
+    renderTier2L4({ run_id: "TIER2-L4-SAMPLE-001", effective_shape: "l4-4c16g", quota_status: "L4_SAMPLE_PREVIEW", hardware_attestation: { nvidia_l4_detected: false }, conj_auto_116_reserved_unminted: true }, { active_monthly_cap_usd: 30.0, settled_spend_usd: 0.0, active_escrow_reserved_usd: 0.0 }, 1);
+  });
+  document.getElementById("btn-tier2-l4-fetch").addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const t = data.tier2_l4_v190_telemetry || {};
+      renderTier2L4(data.latest_l4_sleep_job_receipt || t, data.l4_tier2_budget_summary || t, data.latest_l4_sleep_job_generation || t.latest_l4_sleep_job_generation || 0);
+    } catch (_err) {
+      renderTier2L4({ run_id: "offline-file-mode", effective_shape: "cpu-free", quota_status: "OFFLINE", conj_auto_116_reserved_unminted: true }, { default_monthly_cap_usd: 30.0, settled_spend_usd: 0.0, active_escrow_reserved_usd: 0.0 }, 0);
     }
   });
 }

@@ -1,13 +1,13 @@
-# Project Dreamland v17.0.0 — Fiduciary-Gated NVIDIA L4 GPU Cloud Run Sleep Job Manifest
-# Provisioned ONLY after explicit human fiduciary sign-off (DREAMLAND_ALLOW_PAID_L4_EXECUTION=1).
-# Default $0.00 actual spend; zero idle instances; zero automatic retries; zonal redundancy disabled.
+# Project Dreamland v19.0.0 — Tier-2 Serverless NVIDIA L4 GPU Cloud Run Sleep Job Manifest (PLAN-95)
+# Provisioned ONLY after explicit human fiduciary sign-off (two-phase atomic GCS escrow <= $30 default / $100 hard max/mo).
+# Zero idle instances; zero automatic retries; zonal redundancy disabled (0.0001867 USD/s non-zonal L4).
 apiVersion: run.googleapis.com/v1
 kind: Job
 metadata:
-  name: dream-mjx-sleep-job-l4
+  name: dream-l4-sleep-job
   labels:
     managed-by: project-dreamland
-    version: v17-0-0
+    version: v19-0-0
     work-package: wp4
     profile: gpu-l4
   annotations:
@@ -28,19 +28,28 @@ spec:
           nodeSelector:
             run.googleapis.com/accelerator: nvidia-l4
           containers:
-            - image: us-central1-docker.pkg.dev/goldrater-web/gra-ops-repo/dream-mjx-sleep-job-l4:v17.0.0
+            - image: us-central1-docker.pkg.dev/goldrater-web/gra-ops-repo/dream-l4-sleep-job:v19.0.0
               args:
                 - "--action"
-                - "run-batch"
+                - "run-tier2-burst"
                 - "--profile"
                 - "gpu-l4"
+                - "--shape"
+                - "l4-4c16g"
+                - "--scale"
+                - "production"
                 - "--use-jax-mjx"
+                - "--persist-gcs"
                 - "--json"
               env:
                 - name: DREAMLAND_GCS_BUCKET
                   value: "goldrater-aurora-artifacts"
                 - name: XLA_PYTHON_CLIENT_PREALLOCATE
                   value: "false"
+                - name: JAX_ENABLE_X64
+                  value: "1"
+                - name: JAX_DEFAULT_MATMUL_PRECISION
+                  value: "highest"
                 - name: MUJOCO_GL
                   value: "egl"
                 - name: DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF

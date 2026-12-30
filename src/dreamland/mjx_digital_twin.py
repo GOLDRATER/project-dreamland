@@ -929,10 +929,146 @@ def run_mjx_twin_v170_audit(
     return out
 
 
+def simulate_hw03_4096_world_mixed_precision(
+    repo_root: str | Path = ".",
+    *,
+    num_worlds: int = 4096,
+    steps: int = 48,
+    dt_s: float = 0.01,
+    seed: int = 190,
+    use_jax_mjx: bool = False,
+) -> dict[str, Any]:
+    """Execute 4,096-world HW-03 nonlinear rollouts with IEEE FP32-highest ops & float64 reductions."""
+    root = Path(repo_root).resolve()
+    n_worlds = max(64, int(num_worlds))
+    n_steps = max(16, int(steps))
+    pkgs = _probe_mjx_packages()
+    t0 = time.perf_counter()
+
+    backend = "numpy_fp32_highest_f64_reduction_4096w"
+    jax_precision = "highest"
+    jax_x64 = True
+    devices: list[str] = ["cpu:numpy"]
+
+    rng = np.random.default_rng(int(seed))
+    theta0 = rng.uniform(-0.85, 0.85, size=(n_worlds,)).astype(np.float32)
+    omega0 = rng.uniform(-1.5, 1.5, size=(n_worlds,)).astype(np.float32)
+    u_cmd = rng.uniform(-_U_MAX_PWM_CEILING, _U_MAX_PWM_CEILING, size=(n_worlds,)).astype(np.float32)
+    damping = rng.uniform(0.08, 0.22, size=(n_worlds,)).astype(np.float32)
+    drag = rng.uniform(0.01, 0.04, size=(n_worlds,)).astype(np.float32)
+    omega_n2 = np.float32(9.80665 / 0.24)
+    dt32 = np.float32(dt_s)
+
+    if use_jax_mjx and pkgs["jax_installed"]:
+        os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+        import jax  # type: ignore[import-not-found]
+        import jax.numpy as jnp  # type: ignore[import-not-found]
+
+        jax.config.update("jax_enable_x64", True)
+        jax.config.update("jax_default_matmul_precision", "highest")
+        devices = [f"{d.platform}:{getattr(d, 'device_kind', d.platform)}" for d in jax.devices()]
+        backend = "jax_vmap_lax_scan_fp32_highest_f64"
+
+        def _rollout_one(th: Any, om: Any, u: Any, damp: Any, dr: Any) -> tuple[Any, Any, Any]:
+            def _step(carry: tuple[Any, Any, Any], _i: Any) -> tuple[tuple[Any, Any, Any], None]:
+                t_c, o_c, m_c = carry
+                def _acc(t_x: Any, o_x: Any) -> Any:
+                    return -omega_n2 * jnp.sin(t_x) - damp * o_x - dr * o_x * jnp.abs(o_x) + jnp.float32(6.5) * u
+                k1t, k1o = o_c, _acc(t_c, o_c)
+                k2t, k2o = o_c + jnp.float32(0.5) * dt32 * k1o, _acc(t_c + jnp.float32(0.5) * dt32 * k1t, o_c + jnp.float32(0.5) * dt32 * k1o)
+                k3t, k3o = o_c + jnp.float32(0.5) * dt32 * k2o, _acc(t_c + jnp.float32(0.5) * dt32 * k2t, o_c + jnp.float32(0.5) * dt32 * k2o)
+                k4t, k4o = o_c + dt32 * k3o, _acc(t_c + dt32 * k3t, o_c + dt32 * k3o)
+                t_n = t_c + (dt32 / jnp.float32(6.0)) * (k1t + jnp.float32(2.0) * k2t + jnp.float32(2.0) * k3t + k4t)
+                o_n = jnp.clip(o_c + (dt32 / jnp.float32(6.0)) * (k1o + jnp.float32(2.0) * k2o + jnp.float32(2.0) * k3o + k4o), -_OMEGA_SAFE_CEILING, _OMEGA_SAFE_CEILING)
+                return (t_n, o_n, jnp.maximum(m_c, jnp.abs(o_n))), None
+
+            (tf, of, mx), _ = jax.lax.scan(_step, (th, om, jnp.abs(om)), jnp.arange(n_steps))
+            return tf, of, mx
+
+        tf_j, of_j, mx_j = jax.jit(jax.vmap(_rollout_one))(
+            jnp.asarray(theta0), jnp.asarray(omega0), jnp.asarray(u_cmd), jnp.asarray(damping), jnp.asarray(drag)
+        )
+        theta_end = np.asarray(tf_j, dtype=np.float64)
+        omega_end = np.asarray(of_j, dtype=np.float64)
+        max_abs_omega = float(np.max(np.asarray(mx_j, dtype=np.float64)))
+        if pkgs["mujoco_mjx_installed"]:
+            # Validate MJCF xml parses cleanly alongside batched JAX scan
+            import mujoco  # type: ignore[import-not-found]
+            from mujoco import mjx  # type: ignore[import-not-found]
+
+            mj_model = mujoco.MjModel.from_xml_path(str(root / MJCF_HW03_REL))
+            _ = mjx.put_model(mj_model)
+            backend = "jax_mjx_vmap_lax_scan_fp32_highest_f64"
+    else:
+        th = theta0.copy()
+        om = omega0.copy()
+        mx = np.abs(om)
+        half = np.float32(0.5) * dt32
+        sixth = dt32 / np.float32(6.0)
+        drive = np.float32(6.5) * u_cmd
+        for _ in range(n_steps):
+            k1o = -omega_n2 * np.sin(th) - damping * om - drag * om * np.abs(om) + drive
+            k1t = om
+            th2 = th + half * k1t
+            om2 = om + half * k1o
+            k2o = -omega_n2 * np.sin(th2) - damping * om2 - drag * om2 * np.abs(om2) + drive
+            k2t = om2
+            th3 = th + half * k2t
+            om3 = om + half * k2o
+            k3o = -omega_n2 * np.sin(th3) - damping * om3 - drag * om3 * np.abs(om3) + drive
+            k3t = om3
+            th4 = th + dt32 * k3t
+            om4 = om + dt32 * k3o
+            k4o = -omega_n2 * np.sin(th4) - damping * om4 - drag * om4 * np.abs(om4) + drive
+            k4t = om4
+            th = th + sixth * (k1t + np.float32(2.0) * k2t + np.float32(2.0) * k3t + k4t)
+            om = np.clip(om + sixth * (k1o + np.float32(2.0) * k2o + np.float32(2.0) * k3o + k4o), -_OMEGA_SAFE_CEILING, _OMEGA_SAFE_CEILING)
+            np.maximum(mx, np.abs(om), out=mx)
+        theta_end = th.astype(np.float64)
+        omega_end = om.astype(np.float64)
+        max_abs_omega = float(np.max(mx.astype(np.float64)))
+
+    # Float64 sufficient-statistic Gram & energy reductions (prevents FP32 catastrophic cancellation)
+    feats_f64 = np.column_stack(
+        [
+            theta_end,
+            omega_end,
+            np.sin(theta_end),
+            u_cmd.astype(np.float64),
+        ]
+    )
+    gram_f64 = feats_f64.T @ feats_f64
+    gram_cond = float(np.linalg.cond(gram_f64))
+    mean_energy_j = float(np.mean(0.5 * (omega_end ** 2) + float(omega_n2) * (1.0 - np.cos(theta_end))))
+    all_finite = bool(np.all(np.isfinite(feats_f64)) and math.isfinite(mean_energy_j) and math.isfinite(gram_cond))
+    elapsed_s = round(time.perf_counter() - t0, 4)
+
+    out = {
+        "ok": bool(all_finite and max_abs_omega <= _OMEGA_SAFE_CEILING + 1e-5),
+        "backend": backend,
+        "devices": devices,
+        "num_worlds": n_worlds,
+        "steps": n_steps,
+        "elapsed_s": elapsed_s,
+        "jax_default_matmul_precision": jax_precision,
+        "jax_enable_x64": jax_x64,
+        "all_finite": all_finite,
+        "max_abs_u_pwm": round(float(np.max(np.abs(u_cmd.astype(np.float64)))), 6),
+        "max_abs_omega_rad_s": round(max_abs_omega, 6),
+        "mean_energy_proxy_j": round(mean_energy_j, 6),
+        "gram_f64_condition_number": round(gram_cond, 4),
+        "gram_f64_trace": round(float(np.trace(gram_f64)), 4),
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
     "MJCF_HW03_REL",
     "MJX_DOC_REL",
     "run_mjx_twin_v170_audit",
+    "simulate_hw03_4096_world_mixed_precision",
     "simulate_hw03_mjx_or_symplectic_batch",
     "verify_mjcf_stl_inertia_closure",
 ]

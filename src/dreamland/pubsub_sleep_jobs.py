@@ -863,11 +863,20 @@ def verify_phase3_free_gcp_hooks_script(repo_root: str | Path | None = None) -> 
     return res
 
 
+from dreamland.l4_tier2_governor import (
+    Tier2L4BudgetGovernor,
+    Z3Tier2L4FiduciaryGovernor,
+    run_tier2_governor_mutant_kill_audit,
+)
+
 __all__ = [
     "L4_JOB_YAML_REL",
     "PubSubWorkOrderStreamer",
+    "Tier2L4BudgetGovernor",
     "Z3SleepJobFiduciaryGate",
+    "Z3Tier2L4FiduciaryGovernor",
     "run_pubsub_l4_v170_audit",
+    "run_tier2_governor_mutant_kill_audit",
     "verify_l4_cloud_run_job_manifests",
     "verify_phase3_free_gcp_hooks_script",
 ]

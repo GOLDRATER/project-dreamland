@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `652`
-- **Merkle Head SHA-256:** `70d4f16ff5c67a8ced79ec6dfb74c98b5957e720cb0d47915c3ce6f1d790473b`
+- **Entries:** `655`
+- **Merkle Head SHA-256:** `7968f12d0cc12cd9d0af77a46462d0805d21253dc5e28b29209e4761e36e4466`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -2564,6 +2564,15 @@ Live v18.4.0 GitHub Actions run failed because requirements.txt omitted pytest/h
 - **Metadata:** `{"failure_mode":"SELFCHECK_PTY_CLOBBER_AND_UNBOUNDED_SOAK","scar_id":"SCAR-COCKPIT-SELFCHECK-LIVE-PTY-CLOBBER-AND-UNBOUNDED-SOAK-V185","unmined_tombstones":0,"witness":"run_ci_hotfix_v1841_epoch unconditionally wrote cw_audit['sample_ring'] to COCKPIT_PTY_RING_BLOB","wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185"}`
 
 Prior autonomy epochs unconditionally wrote synthetic cw_audit['sample_ring'] to live dreamland/lab_nerve/pty_tail_ring.json, masking real marathon telemetry. Fixed via explicit CockpitFlightRecorder(persist_gcs=False, is_self_check=True) isolation, removing sample_ring writes from PLAN-94 epochs, and gating overnight marathons with Z3NocturnalMarathonGate (7/7 traps, <= 480m wall cap, Order-2 Ville alpha-wealth, TW_1 auto-quiescence, 0 paid L4 spend).
+
+### `JRN-0653` — SCAR-TIER2-TF32-DRIFT-AND-UNESCROWED-GPU-DISPATCH-V190 — 10-bit TF32 Schur-Complement Drift & Unescrowed Serverless GPU Dispatch
+
+- **Cycle:** `WO-DRM-033-V190` | **Volume:** `VOL-II_FAILURES` | **Seq:** `653`
+- **Valid Time:** `2026-12-30T10:13:25Z` | **Tx Time:** `2026-12-30T10:13:25Z`
+- **Merkle Link:** `70d4f16ff5c6` → `1107a5f4908e`
+- **Metadata:** `{"failure_mode":"TF32_PRECISION_DRIFT_AND_UNESCROWED_GPU_DISPATCH","scar_id":"SCAR-TIER2-TF32-DRIFT-AND-UNESCROWED-GPU-DISPATCH-V190","unmined_tombstones":0,"witness":"tf32_simulated_rel_err=0.02381 on conditioned Schur-complement projection vs fp32_highest_f64_rel_err=7.55e-8","wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
+
+10-bit TF32 matmul precision induces ~2.38e-2 relative error on conditioned Schur-complement projections relative to float64 sufficient statistics, while unescrowed Cloud Run GPU jobs risk silent billing overrun. Fixed by enforcing jax_default_matmul_precision='highest' + jax_enable_x64=True reductions, two-phase atomic if_generation_match escrow (30 USD default / 100 USD hard cap, cpu-free auto-downgrade), 9-trap Z3Tier2L4FiduciaryGovernor (100% parity), 8/8 mutant kill, and honest jax.devices() attestation.
 
 ---
 
@@ -5814,6 +5823,15 @@ Synchronized exact-pinned requirements.txt (14 packages, 0 OSV vulns), hardened 
 
 Built Wave2NocturnalMarathonHarness (S1..S5, rotating SHA-256 seeds, Order-2 Ville alpha-wealth, TW_1 effective-rank auto-quiescence), Z3NocturnalMarathonGate (7/7 traps, 8/8 mutants), isolated CockpitFlightRecorder, zero-delete GCS soak receipts, Drive feed marathon section, WebGPU card, and generation-aware @Dream READ_LATEST_SOAK hot-reader.
 
+### `JRN-0654` — PROPOSED — PLAN-95: Tier-2 Serverless NVIDIA L4 GPU Sleep Jobs & Two-Phase Atomic Escrow
+
+- **Cycle:** `WO-DRM-033-V190` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `654`
+- **Valid Time:** `2026-12-30T10:13:25Z` | **Tx Time:** `2026-12-30T10:13:25Z`
+- **Merkle Link:** `1107a5f4908e` → `88117168c578`
+- **Metadata:** `{"actual_spend_executed_usd":0.02192,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"plan_id":"PLAN-95_TIER2_L4_SERVERLESS_GPU_SLEEP_JOBS_V190","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","tier2_mutant_kill_ratio":1.0,"tier2_z3_sabotage_traps_caught":9,"wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
+
+Built Tier2L4BudgetGovernor (atomic if_generation_match ledger, 30 USD default / 100 USD hard cap, cpu-free auto-downgrade), 9-trap Z3Tier2L4FiduciaryGovernor (8/8 mutants killed), TF32-free 4-workload L4ServerlessSleepRunner, upgraded Dockerfile.dream_job_l4 + AR keep-last-3 provisioning, honest jax.devices() attestation, and direct @Dream TIER2_L4_STATUS / READ_LATEST_L4_JOB / TIER2_BUDGET_AUDIT routes.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6377,5 +6395,14 @@ Completed PLAN-93: 14 exact-pinned packages synced 1-to-1 with pyproject.toml, o
 - **Metadata:** `{"actual_spend_executed_usd":0.0,"cloud_run_deployed_v185":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_all_jobs_green":true,"marathon_mutant_kill_ratio":1.0,"plan_id":"PLAN-94","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-032-WAVE2-NOCTURNAL-MARATHON-COCKPIT-V185","z3_marathon_traps_caught":7}`
 
 Completed PLAN-94: 5-stage marathon verified, z3_traps=7/7, mutants=8/8 (1.0), selfcheck_isolated=True, gcs_soak_receipt=True, drive_feed_section=True, direct_soak_read=True, live_ci_green=True, cloud_run_deployed_v185=True, CONJ-AUTO-116 reserved=True, $0.00 spend.
+
+### `JRN-0655` — Tier-2 L4 Serverless GPU & Atomic Escrow Sealed — v19.0.0 (`WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190`)
+
+- **Cycle:** `WO-DRM-033-V190` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `655`
+- **Valid Time:** `2026-12-30T10:13:25Z` | **Tx Time:** `2026-12-30T10:13:25Z`
+- **Merkle Link:** `88117168c578` → `7968f12d0cc1`
+- **Metadata:** `{"actual_spend_executed_usd":0.02192,"cloud_run_deployed_v190":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"live_github_actions_main_and_tag_green":true,"plan_id":"PLAN-95","self_requeue_work_orders_published":0,"tier2_mutant_kill_ratio":1.0,"tier2_z3_sabotage_traps_caught":9,"wo_id":"WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"}`
+
+Completed PLAN-95: two_phase_escrow=True, default_cap=30.0, hard_max=100.0, z3_traps=9/9, mutants=8/8 (1.0), tf32_ban=True, four_workloads=True, honest_hw=True (nvidia_l4=True, quota=L4_ACTIVE), spend=0.02192 USD, dual_ci_green=True, cloud_run_v190=True, CONJ-AUTO-116 reserved=True.
 
 ---

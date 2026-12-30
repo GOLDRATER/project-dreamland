@@ -71,6 +71,9 @@ def build_cockpit_feed_markdown(
     pty_ring_path: str | Path | None = None,
     marathon_receipt_path: str | Path | None = None,
     marathon_receipt: Mapping[str, Any] | None = None,
+    l4_receipt_path: str | Path | None = None,
+    l4_receipt: Mapping[str, Any] | None = None,
+    l4_budget_summary: Mapping[str, Any] | None = None,
     pty_ring_override: Mapping[str, Any] | None = None,
     version: str | None = None,
 ) -> str:
@@ -112,6 +115,7 @@ def build_cockpit_feed_markdown(
     simd = snap.get("simd_pytest_telemetry") or {}
     latest_tel: Mapping[str, Any] = {}
     for t_key in (
+        "tier2_l4_v190_telemetry",
         "marathon_v185_telemetry",
         "ci_hotfix_v1841_telemetry",
         "pin01_v184_telemetry",
@@ -157,6 +161,22 @@ def build_cockpit_feed_markdown(
     if not soak_doc and isinstance(snap.get("marathon_v185_telemetry"), Mapping):
         soak_doc = dict(snap["marathon_v185_telemetry"])
 
+    l4_doc: Mapping[str, Any] = {}
+    if isinstance(l4_receipt, Mapping) and l4_receipt:
+        l4_doc = dict(l4_receipt)
+    elif l4_receipt_path:
+        l4_doc = _load_json_if_file(Path(l4_receipt_path))
+    if not l4_doc:
+        default_l4p = Path("/tmp/dreamland_latest_l4_sleep_job_receipt.json")
+        if default_l4p.is_file():
+            l4_doc = _load_json_if_file(default_l4p)
+    if not l4_doc and isinstance(snap.get("latest_l4_sleep_job_receipt"), Mapping):
+        l4_doc = dict(snap["latest_l4_sleep_job_receipt"])
+
+    b_doc: Mapping[str, Any] = dict(l4_budget_summary) if isinstance(l4_budget_summary, Mapping) and l4_budget_summary else {}
+    if not b_doc and isinstance(snap.get("tier2_l4_v190_telemetry"), Mapping):
+        b_doc = dict(snap["tier2_l4_v190_telemetry"])
+
     m_id = str(soak_doc.get("marathon_id") or soak_doc.get("maiden_marathon_id") or "standby")
     m_prof = str(soak_doc.get("profile") or "standard")
     m_state = str(soak_doc.get("final_state") or "QUIESCENT")
@@ -169,6 +189,15 @@ def build_cockpit_feed_markdown(
     m_spur = soak_doc.get("spurious_noise_laws_admitted", 0)
     m_cos = soak_doc.get("min_scar_cosine", "n/a")
 
+    l4_run = str(l4_doc.get("run_id") or "standby")
+    l4_shape = str(l4_doc.get("effective_shape") or "cpu-free")
+    l4_quota = str(l4_doc.get("quota_status") or "PREFLIGHT")
+    l4_hw = bool((l4_doc.get("hardware_attestation") or {}).get("nvidia_l4_detected", False))
+    l4_settled = float(l4_doc.get("settled_usd") or 0.0)
+    l4_cap = float(b_doc.get("active_monthly_cap_usd") or b_doc.get("default_monthly_cap_usd") or 30.0)
+    l4_mo_spend = float(b_doc.get("settled_spend_usd") or 0.0)
+    l4_escrow = float(b_doc.get("active_escrow_reserved_usd") or 0.0)
+
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
         "",
@@ -180,8 +209,14 @@ def build_cockpit_feed_markdown(
         f"- Placeholder Vol-II Witnesses (`recorded`): `{placeholder_w}`",
         f"- Fast Pytest: `{simd.get('passed', 'n/a')}` passed / `{simd.get('failed', 'n/a')}` failed (`{simd.get('full_suite_duration_s', 'n/a')}s`)",
         f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
-        f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Spend: `$0.00`",
+        f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Tier-2 Serverless L4 GPU Sleep Job & Escrow Ledger",
+        f"- Run ID: `{l4_run}` | Effective Shape: `{l4_shape}` | NVIDIA L4 Detected: `{l4_hw}`",
+        f"- Quota Status: `{l4_quota}` | Settled Run Spend: `${l4_settled:.5f}`",
+        f"- Monthly Escrow Ledger: cap=`${l4_cap:.2f}` (hard max `$100.00`) | settled=`${l4_mo_spend:.5f}` | reserved=`${l4_escrow:.5f}`",
+        "- Precision Gate: `jax_default_matmul_precision='highest'` + `float64` reductions | `CONJ-AUTO-116`: `RESERVED_UNMINTED`",
         "",
         "## Latest Wave-II Nocturnal Marathon Receipt",
         f"- Marathon ID: `{m_id}` | Profile: `{m_prof}` | Status: `{m_state}`",
