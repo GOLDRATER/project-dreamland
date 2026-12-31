@@ -213,9 +213,9 @@ def test_v212_isobmff_in_memory_pii_scrub_zero_raw_gps_survives(tmp_path: Path) 
 
 def test_v212_sync_drive_folder_by_title_zero_raw_ids(tmp_path: Path) -> None:
     stager = LocalPreUploadMediaScrubberStager()
-    fake_parent = "1AbCdEfGhIjKlMnOpQrStUvWxYz_PARENT"
-    fake_child = "1ZyXwVuTsRqPoNmLkJiHgFeDcBa_CHILD"
-    fake_file = "1FfEeDdCcBbAa0987654321_FILE"
+    fake_parent = "synth-parent-folder-id"
+    fake_child = "synth-child-folder-id"
+    fake_file = "synth-media-file-id"
 
     def _fake_gdrive(cmd: list[str], *, timeout_s: int = 30) -> subprocess.CompletedProcess[str]:
         _ = timeout_s
@@ -335,7 +335,9 @@ def test_v212_sync_cockpit_live_revision_fix_and_batch3_section() -> None:
     assert "`SV_20261229_*`: `2`" in md
     assert any("NOTEBOOK_DELTA_V180_TO_V212" in t for t, _ in mod.NOTEBOOK_SYNC_TARGETS)
 
-    with patch("shutil.which", return_value="/usr/bin/gcloud"), patch(
+    with patch.dict("os.environ", {"DREAMLAND_OFFLINE_CI": "0"}), patch(
+        "shutil.which", return_value="/usr/bin/gcloud"
+    ), patch(
         "subprocess.run",
         return_value=subprocess.CompletedProcess(["gcloud"], 0, stdout="dream-mcp-cortex-00048-abc\n", stderr=""),
     ):
