@@ -150,6 +150,29 @@ class InMemoryGcsStore:
                 path for path in self._objects if path.startswith(prefix) and path.endswith(".json")
             )
 
+    def write_bytes(
+        self,
+        blob_path: str,
+        payload: bytes,
+        *,
+        content_type: str = "application/octet-stream",
+        if_generation_match: int | None = None,
+    ) -> tuple[int, int]:
+        _ = content_type
+        raw = bytes(payload)
+        with self._lock:
+            entry = self._objects.get(blob_path)
+            current_gen = 0 if entry is None else entry[1]
+            if if_generation_match is not None and if_generation_match != current_gen:
+                raise GenerationConflictError(
+                    blob_path=blob_path,
+                    expected_generation=if_generation_match,
+                    actual_generation=current_gen,
+                )
+            new_gen = current_gen + 1
+            self._objects[blob_path] = (raw, new_gen)
+            return new_gen, len(raw)
+
 
 class GcsJsonStore:
     """Production Google Cloud Storage JSON store with lazy client initialization."""
@@ -236,6 +259,35 @@ class GcsJsonStore:
         names = [blob.name for blob in bucket.list_blobs(prefix=prefix) if blob.name.endswith(".json")]
         return sorted(names)
 
+    def write_bytes(
+        self,
+        blob_path: str,
+        payload: bytes,
+        *,
+        content_type: str = "application/octet-stream",
+        if_generation_match: int | None = None,
+    ) -> tuple[int, int]:
+        from google.api_core import exceptions as api_exceptions
+
+        raw = bytes(payload)
+        bucket = self._get_bucket()
+        blob = bucket.blob(blob_path)
+        upload_kwargs: dict[str, Any] = {"content_type": content_type}
+        if if_generation_match is not None:
+            upload_kwargs["if_generation_match"] = if_generation_match
+        try:
+            blob.upload_from_string(raw, **upload_kwargs)
+        except api_exceptions.PreconditionFailed as exc:
+            raise GenerationConflictError(
+                blob_path=blob_path,
+                expected_generation=if_generation_match,
+                actual_generation=None,
+            ) from exc
+        if not blob.generation or int(blob.generation) <= 0:
+            blob.reload()
+        actual_size = int(blob.size) if blob.size is not None else len(raw)
+        return int(blob.generation or 0), actual_size
+
 
 class DreamScopedStore:
     """Least-privilege zero-delete StateStore wrapper confined to the dreamland/ prefix."""
@@ -292,6 +344,28 @@ class DreamScopedStore:
             payload,
             if_generation_match=if_generation_match,
             max_bytes=max_bytes,
+        )
+
+    def write_bytes(
+        self,
+        blob_path: str,
+        payload: bytes,
+        *,
+        content_type: str = "application/octet-stream",
+        if_generation_match: int | None = None,
+    ) -> tuple[int, int]:
+        if not blob_path.startswith(DREAM_PREFIX):
+            raise PermissionError(
+                f"DreamScopedStore denied write outside '{DREAM_PREFIX}' prefix: {blob_path}"
+            )
+        fn = getattr(self._backing, "write_bytes", None)
+        if not callable(fn):
+            raise NotImplementedError(f"Backing store {type(self._backing).__name__} does not implement write_bytes")
+        return fn(
+            blob_path,
+            payload,
+            content_type=content_type,
+            if_generation_match=if_generation_match,
         )
 
     def list_json_blobs(self, prefix: str) -> list[str]:

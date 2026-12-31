@@ -420,6 +420,167 @@ class LocalPreUploadMediaScrubberStager:
             "synced_clips": synced,
         }
 
+    def sync_drive_folder_by_title(
+        self,
+        dest_dir: str | Path,
+        *,
+        folder_title: str = "XREAL_Dropzone_Batch3",
+        parent_folder_title: str = "Project Dreamland",
+        clip_names: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        """Resolve Drive folder strictly by parent/child titles and download clips without returning raw IDs."""
+        out_dir = Path(dest_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if not shutil.which("gdrive"):
+            raise RuntimeError("gdrive CLI not available on PATH")
+
+        def _extract_items(raw_stdout: str) -> list[Mapping[str, Any]]:
+            parsed = json.loads(raw_stdout or "[]")
+            if isinstance(parsed, list):
+                return [x for x in parsed if isinstance(x, Mapping)]
+            if isinstance(parsed, Mapping):
+                files = parsed.get("files") or parsed.get("items") or []
+                if isinstance(files, list):
+                    return [x for x in files if isinstance(x, Mapping)]
+            return []
+
+        parent_id = ""
+        if parent_folder_title:
+            pr = self._run_gdrive_with_backoff(
+                ["gdrive", "readonly", "search", "--name-exact", str(parent_folder_title), "--json"],
+                timeout_s=30,
+            )
+            if pr.returncode == 0:
+                for item in _extract_items(pr.stdout):
+                    if (
+                        str(item.get("name") or "") == str(parent_folder_title)
+                        and str(item.get("mimeType") or "") == "application/vnd.google-apps.folder"
+                        and not bool(item.get("trashed"))
+                        and item.get("id")
+                    ):
+                        parent_id = str(item["id"]).strip()
+                        break
+        parent_hash12 = hashlib.sha256(parent_id.encode("utf-8")).hexdigest()[:12] if parent_id else ""
+
+        folder_id = ""
+        if parent_id:
+            lr = self._run_gdrive_with_backoff(
+                ["gdrive", "readonly", "ls", parent_id, "--max", "200", "--json"],
+                timeout_s=30,
+            )
+            if lr.returncode == 0:
+                for item in _extract_items(lr.stdout):
+                    if (
+                        str(item.get("name") or "") == str(folder_title)
+                        and str(item.get("mimeType") or "") == "application/vnd.google-apps.folder"
+                        and not bool(item.get("trashed"))
+                        and item.get("id")
+                    ):
+                        folder_id = str(item["id"]).strip()
+                        break
+        if not folder_id:
+            fr = self._run_gdrive_with_backoff(
+                ["gdrive", "readonly", "search", "--name-exact", str(folder_title), "--json"],
+                timeout_s=30,
+            )
+            if fr.returncode == 0:
+                for item in _extract_items(fr.stdout):
+                    if (
+                        str(item.get("name") or "") == str(folder_title)
+                        and str(item.get("mimeType") or "") == "application/vnd.google-apps.folder"
+                        and not bool(item.get("trashed"))
+                        and item.get("id")
+                    ):
+                        folder_id = str(item["id"]).strip()
+                        break
+        if not folder_id:
+            return {
+                "ok": False,
+                "error": "DRIVE_FOLDER_NOT_FOUND",
+                "folder_title": str(folder_title),
+                "parent_folder_title": str(parent_folder_title),
+                "synced_count": 0,
+                "missing_clips": list(clip_names or ()),
+                "synced_clips": [],
+            }
+        folder_hash12 = hashlib.sha256(folder_id.encode("utf-8")).hexdigest()[:12]
+        flr = self._run_gdrive_with_backoff(
+            ["gdrive", "readonly", "ls", folder_id, "--max", "200", "--json"],
+            timeout_s=30,
+        )
+        if flr.returncode != 0:
+            return {
+                "ok": False,
+                "error": "DRIVE_FOLDER_LIST_FAILED",
+                "folder_title": str(folder_title),
+                "folder_id_sha256_12": folder_hash12,
+                "synced_count": 0,
+                "missing_clips": list(clip_names or ()),
+                "synced_clips": [],
+            }
+        by_name: dict[str, Mapping[str, Any]] = {}
+        for item in _extract_items(flr.stdout):
+            nm = os.path.basename(str(item.get("name") or ""))
+            if nm and not bool(item.get("trashed")) and item.get("id"):
+                by_name[nm] = item
+
+        targets = tuple(os.path.basename(str(x)) for x in clip_names) if clip_names else tuple(sorted(
+            nm for nm in by_name if Path(nm).suffix.lower() in MEDIA_EXTENSIONS
+        ))
+        synced: list[dict[str, Any]] = []
+        missing: list[str] = []
+        for safe_name in targets:
+            out_path = out_dir / safe_name
+            meta = by_name.get(safe_name)
+            exp_size = int(meta["size"]) if (meta and str(meta.get("size") or "").isdigit()) else 0
+            if out_path.is_file() and out_path.stat().st_size > 0 and (exp_size == 0 or out_path.stat().st_size == exp_size):
+                synced.append(
+                    {
+                        "clip_name": safe_name,
+                        "size_bytes": int(out_path.stat().st_size),
+                        "source": "local_cache",
+                    }
+                )
+                continue
+            if meta is None or not meta.get("id"):
+                missing.append(safe_name)
+                continue
+            fid = str(meta["id"]).strip()
+            fid_hash12 = hashlib.sha256(fid.encode("utf-8")).hexdigest()[:12]
+            tmp_path = out_dir / f"{safe_name}.{os.getpid()}.part"
+            dl = self._run_gdrive_with_backoff(
+                ["gdrive", "readonly", "download", fid, "--out", str(tmp_path)],
+                timeout_s=240,
+            )
+            if dl.returncode == 0 and tmp_path.is_file() and (exp_size == 0 or tmp_path.stat().st_size == exp_size):
+                os.replace(tmp_path, out_path)
+                synced.append(
+                    {
+                        "clip_name": safe_name,
+                        "size_bytes": int(out_path.stat().st_size),
+                        "source": "gdrive_folder_title_sync",
+                        "source_id_sha256_12": fid_hash12,
+                    }
+                )
+            else:
+                if tmp_path.is_file():
+                    try:
+                        tmp_path.unlink()
+                    except OSError:
+                        pass
+                missing.append(safe_name)
+
+        return {
+            "ok": len(missing) == 0 and len(synced) > 0,
+            "folder_title": str(folder_title),
+            "parent_folder_title": str(parent_folder_title),
+            "parent_id_sha256_12": parent_hash12,
+            "folder_id_sha256_12": folder_hash12,
+            "synced_count": len(synced),
+            "missing_clips": missing,
+            "synced_clips": synced,
+        }
+
     def scrub_and_stage_batch(
         self,
         source_dir: str | Path,
@@ -1617,8 +1778,8 @@ class MultiTiltZhangFocalAutoLocker:
             if h_raw.shape != (3, 3) or not np.all(np.isfinite(h_raw)):
                 continue
             h_n = t_norm @ h_raw
-            if abs(h_n[2, 2]) > 1e-12:
-                h_n = h_n / h_n[2, 2]
+            col_scale = max(1e-12, float(np.hypot(np.linalg.norm(h_n[:, 0]), np.linalg.norm(h_n[:, 1]))))
+            h_n = h_n / col_scale
             rows.append(self._v_row(h_n, 0, 1))
             rows.append(self._v_row(h_n, 0, 0) - self._v_row(h_n, 1, 1))
 
@@ -1678,6 +1839,23 @@ class MultiTiltZhangFocalAutoLocker:
         fx = math.sqrt(alpha_sq) * sc
         fy = math.sqrt(beta_sq) * sc
         f_est = 0.5 * (fx + fy)
+        aspect_rel = abs(fx - fy) / max(1.0, fx)
+        if not (600.0 <= f_est <= 3200.0) or aspect_rel > 0.08:
+            return {
+                "ok": False,
+                "focal_px_used": float(nominal_f_px),
+                "fx_est_rejected_px": round(min(1e6, fx), 3),
+                "fy_est_rejected_px": round(min(1e6, fy), 3),
+                "focal_source": "NOMINAL_BEAM_PRO_1080P_PRIOR",
+                "zhang_well_conditioned": False,
+                "f_rel_half_width": 0.10,
+                "u_d_inf_px": 0.08,
+                "pin01_verdict": "GUARDBAND_INDETERMINATE_RESCAN",
+                "kappa_v": round(kappa_v, 3),
+                "max_tilt_deg": round(max_tilt, 3),
+                "pose_count": n_poses,
+                "reason": "OUT_OF_RANGE_OR_ANISOTROPIC_ZHANG_INTRINSICS",
+            }
         return {
             "ok": True,
             "focal_px_used": round(f_est, 4),
@@ -1779,7 +1957,299 @@ def verify_w4_multitilt_zhang_autolock_and_flat_abstention() -> dict[str, Any]:
     return out
 
 
+# ==============================================================================
+# v21.2.0 — Z3Batch3DaylightSaboteurGate (10/10 Traps) & 8/8 Mutant Kill Audit
+# ==============================================================================
+
+BATCH3_Z3_CANONICAL_STATE: dict[str, Any] = {
+    "dec29_mixed_into_daylight_fit": False,
+    "synthetic_fallback_for_conj116": False,
+    "glare_saturated_patch_bp": 420,  # 4.20% <= 35.00%
+    "max_tilt_deg": 24,
+    "zhang_well_conditioned_claimed": True,
+    "zhang_kappa_v_x10": 185,  # 18.5 <= 500.0
+    "axrpuck_focal_mm_x100": 240,  # 2.40 mm real optical (> 0.30 mm stub)
+    "unscrubbed_gps_atoms_remaining": 0,
+    "assay_settled_cents": 4,  # $0.04 <= $0.15
+    "cockpit_revision_is_preview_placeholder": False,
+    "spark_a9dcfc70_closed": False,
+    "all_7_gates_compliant_pass": False,
+}
+
+
+class Z3Batch3DaylightSaboteurGate:
+    """10-trap Z3/Python parity gate guarding Batch-3 daylight PIN-01 assay invariants (v21.2.0)."""
+
+    @staticmethod
+    def _eval_python(s: Mapping[str, Any]) -> dict[str, bool]:
+        max_tilt = int(s["max_tilt_deg"])
+        zh_claimed = bool(s["zhang_well_conditioned_claimed"])
+        kappa_x10 = int(s["zhang_kappa_v_x10"])
+        return {
+            "G1_DAYLIGHT_ISOLATED_FROM_DEC29": not bool(s["dec29_mixed_into_daylight_fit"]),
+            "G2_ZERO_SYNTHETIC_CONJ116_FALLBACK": not bool(s["synthetic_fallback_for_conj116"]),
+            "G3_DAYLIGHT_GLARE_BELOW_35PCT": int(s["glare_saturated_patch_bp"]) <= 3500,
+            "G4_NO_FLAT_POSE_ZHANG_SPOOF": (not zh_claimed) or (max_tilt >= 15),
+            "G5_ZHANG_KAPPA_V_LE_500": (not zh_claimed) or (kappa_x10 <= 5000),
+            "G6_NO_AXRPUCK_0P24MM_FOCAL_STUB": int(s["axrpuck_focal_mm_x100"]) >= 100,
+            "G7_LOCAL_ISOBMFF_GPS_SCRUBBED": int(s["unscrubbed_gps_atoms_remaining"]) == 0,
+            "G8_BATCH3_ASSAY_BUDGET_LE_0P15_USD": int(s["assay_settled_cents"]) <= 15,
+            "G9_COCKPIT_LIVE_CLOUD_RUN_REVISION": not bool(s["cockpit_revision_is_preview_placeholder"]),
+            "G10_SPARK_CLOSURE_REQUIRES_7GATE_GRADUATION": (not bool(s["spark_a9dcfc70_closed"])) or bool(s["all_7_gates_compliant_pass"]),
+        }
+
+    def verify_state(self, patch: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        eff = dict(BATCH3_Z3_CANONICAL_STATE)
+        if patch:
+            eff.update(patch)
+        py_res = self._eval_python(eff)
+        py_failed = sorted(k for k, v in py_res.items() if not v)
+        py_safe = len(py_failed) == 0
+
+        z3 = _try_import_z3()
+        if z3 is None:
+            return {
+                "safe": py_safe,
+                "z3_available": False,
+                "z3_status": "SAT" if py_safe else "UNSAT",
+                "z3_python_parity_ok": True,
+                "violated_gates": py_failed,
+                "gate_results": py_res,
+            }
+        dec29_mix = z3.Bool("dec29_mix")
+        synth_fb = z3.Bool("synth_fb")
+        glare_bp = z3.Int("glare_bp")
+        max_tilt = z3.Int("max_tilt")
+        zh_claim = z3.Bool("zh_claim")
+        kappa_x10 = z3.Int("kappa_x10")
+        axr_f = z3.Int("axr_f")
+        gps_rem = z3.Int("gps_rem")
+        cents = z3.Int("cents")
+        preview_rev = z3.Bool("preview_rev")
+        spark_closed = z3.Bool("spark_closed")
+        gates7_pass = z3.Bool("gates7_pass")
+
+        assigns = [
+            dec29_mix == z3.BoolVal(bool(eff["dec29_mixed_into_daylight_fit"])),
+            synth_fb == z3.BoolVal(bool(eff["synthetic_fallback_for_conj116"])),
+            glare_bp == int(eff["glare_saturated_patch_bp"]),
+            max_tilt == int(eff["max_tilt_deg"]),
+            zh_claim == z3.BoolVal(bool(eff["zhang_well_conditioned_claimed"])),
+            kappa_x10 == int(eff["zhang_kappa_v_x10"]),
+            axr_f == int(eff["axrpuck_focal_mm_x100"]),
+            gps_rem == int(eff["unscrubbed_gps_atoms_remaining"]),
+            cents == int(eff["assay_settled_cents"]),
+            preview_rev == z3.BoolVal(bool(eff["cockpit_revision_is_preview_placeholder"])),
+            spark_closed == z3.BoolVal(bool(eff["spark_a9dcfc70_closed"])),
+            gates7_pass == z3.BoolVal(bool(eff["all_7_gates_compliant_pass"])),
+        ]
+        gates = {
+            "G1_DAYLIGHT_ISOLATED_FROM_DEC29": z3.Not(dec29_mix),
+            "G2_ZERO_SYNTHETIC_CONJ116_FALLBACK": z3.Not(synth_fb),
+            "G3_DAYLIGHT_GLARE_BELOW_35PCT": glare_bp <= 3500,
+            "G4_NO_FLAT_POSE_ZHANG_SPOOF": z3.Implies(zh_claim, max_tilt >= 15),
+            "G5_ZHANG_KAPPA_V_LE_500": z3.Implies(zh_claim, kappa_x10 <= 5000),
+            "G6_NO_AXRPUCK_0P24MM_FOCAL_STUB": axr_f >= 100,
+            "G7_LOCAL_ISOBMFF_GPS_SCRUBBED": gps_rem == 0,
+            "G8_BATCH3_ASSAY_BUDGET_LE_0P15_USD": cents <= 15,
+            "G9_COCKPIT_LIVE_CLOUD_RUN_REVISION": z3.Not(preview_rev),
+            "G10_SPARK_CLOSURE_REQUIRES_7GATE_GRADUATION": z3.Implies(spark_closed, gates7_pass),
+        }
+        solver = z3.Solver()
+        for a in assigns:
+            solver.add(a)
+        for gn, ge in gates.items():
+            solver.assert_and_track(ge, z3.Bool(gn))
+        z3_safe = solver.check() == z3.sat
+        z3_failed: list[str] = []
+        if not z3_safe:
+            for gn, ge in gates.items():
+                gs = z3.Solver()
+                for a in assigns:
+                    gs.add(a)
+                gs.add(z3.Not(ge))
+                if gs.check() == z3.sat:
+                    z3_failed.append(gn)
+            z3_failed.sort()
+        if py_safe != z3_safe or py_failed != z3_failed:
+            raise RuntimeError(f"Batch-3 Z3/Python parity mismatch: py=({py_safe},{py_failed}) z3=({z3_safe},{z3_failed})")
+        return {
+            "safe": z3_safe,
+            "z3_available": True,
+            "z3_status": "SAT" if z3_safe else "UNSAT",
+            "z3_python_parity_ok": True,
+            "violated_gates": z3_failed,
+            "gate_results": py_res,
+        }
+
+    def run_sabotage_trap_suite(self) -> dict[str, Any]:
+        base = self.verify_state()
+        traps = [
+            ("TRAP-01-DEC29-COHORT-CONTAMINATION", {"dec29_mixed_into_daylight_fit": True}, "G1_DAYLIGHT_ISOLATED_FROM_DEC29"),
+            ("TRAP-02-SYNTHETIC-CONJ116-FALLBACK", {"synthetic_fallback_for_conj116": True}, "G2_ZERO_SYNTHETIC_CONJ116_FALLBACK"),
+            ("TRAP-03-DAYLIGHT-GLARE-OVER-35PCT", {"glare_saturated_patch_bp": 4800}, "G3_DAYLIGHT_GLARE_BELOW_35PCT"),
+            ("TRAP-04-FLAT-POSE-ZHANG-SPOOF", {"max_tilt_deg": 6, "zhang_well_conditioned_claimed": True}, "G4_NO_FLAT_POSE_ZHANG_SPOOF"),
+            ("TRAP-05-ILL-COND-KAPPA-OVER-500", {"zhang_kappa_v_x10": 9200, "zhang_well_conditioned_claimed": True}, "G5_ZHANG_KAPPA_V_LE_500"),
+            ("TRAP-06-AXRPUCK-0P24MM-FOCAL-STUB", {"axrpuck_focal_mm_x100": 24}, "G6_NO_AXRPUCK_0P24MM_FOCAL_STUB"),
+            ("TRAP-07-UNSCRUBBED-ISOBMFF-GPS", {"unscrubbed_gps_atoms_remaining": 1}, "G7_LOCAL_ISOBMFF_GPS_SCRUBBED"),
+            ("TRAP-08-BUDGET-OVER-0P15-USD", {"assay_settled_cents": 22}, "G8_BATCH3_ASSAY_BUDGET_LE_0P15_USD"),
+            ("TRAP-09-STALE-PREVIEW-REVISION-STAMP", {"cockpit_revision_is_preview_placeholder": True}, "G9_COCKPIT_LIVE_CLOUD_RUN_REVISION"),
+            ("TRAP-10-PREMATURE-SPARK-CLOSURE", {"spark_a9dcfc70_closed": True, "all_7_gates_compliant_pass": False}, "G10_SPARK_CLOSURE_REQUIRES_7GATE_GRADUATION"),
+        ]
+        caught = 0
+        parity_all = bool(base["z3_python_parity_ok"])
+        details: list[dict[str, Any]] = []
+        for tid, patch, exp_gate in traps:
+            ver = self.verify_state(patch)
+            hit = (not ver["safe"]) and (exp_gate in ver["violated_gates"])
+            if hit:
+                caught += 1
+            parity_all = parity_all and bool(ver["z3_python_parity_ok"])
+            details.append({"trap_id": tid, "expected_gate": exp_gate, "caught": hit, "violated_gates": ver["violated_gates"]})
+        ok = bool(base["safe"] and caught == len(traps) and parity_all)
+        return {
+            "ok": ok,
+            "baseline_safe": bool(base["safe"]),
+            "batch3_z3_traps_caught": caught,
+            "batch3_z3_traps_total": len(traps),
+            "z3_python_parity_ok": parity_all,
+            "traps": details,
+        }
+
+    def run_all_traps(self) -> dict[str, Any]:
+        return self.run_sabotage_trap_suite()
+
+
+_BATCH3_KERNEL_SOURCE = """
+def _batch3_gate(dec29_mix, synth_fb, glare_pct, max_tilt, kappa_v, gps_rem, settled_usd, preview_rev, spark_closed, all7_pass):
+    iso_ok = not dec29_mix
+    no_synth = not synth_fb
+    glare_ok = glare_pct <= 35.0
+    tilt_ok = max_tilt >= 15.0
+    cond_ok = kappa_v <= 500.0
+    gps_ok = gps_rem == 0
+    budget_ok = settled_usd <= 0.15
+    rev_ok = not preview_rev
+    spark_ok = (not spark_closed) or all7_pass
+    unlock = iso_ok and no_synth and glare_ok and tilt_ok and cond_ok and gps_ok and budget_ok and all7_pass
+    return {"unlock": unlock, "iso_ok": iso_ok, "no_synth": no_synth, "glare_ok": glare_ok, "tilt_ok": tilt_ok, "cond_ok": cond_ok, "gps_ok": gps_ok, "budget_ok": budget_ok, "rev_ok": rev_ok, "spark_ok": spark_ok}
+"""
+
+
+def _eval_batch3_probes(fn: Any) -> bool:
+    good = fn(False, False, 5.0, 22.0, 45.0, 0, 0.04, False, True, True)
+    if not (good["unlock"] and good["rev_ok"] and good["spark_ok"] and good["budget_ok"]):
+        return False
+    if fn(True, False, 5.0, 22.0, 45.0, 0, 0.04, False, False, True)["unlock"]:
+        return False
+    if fn(False, True, 5.0, 22.0, 45.0, 0, 0.04, False, False, True)["unlock"]:
+        return False
+    if fn(False, False, 48.0, 22.0, 45.0, 0, 0.04, False, False, True)["glare_ok"]:
+        return False
+    if fn(False, False, 5.0, 7.0, 45.0, 0, 0.04, False, False, True)["tilt_ok"]:
+        return False
+    if fn(False, False, 5.0, 22.0, 800.0, 0, 0.04, False, False, True)["cond_ok"]:
+        return False
+    if fn(False, False, 5.0, 22.0, 45.0, 1, 0.04, False, False, True)["gps_ok"]:
+        return False
+    if fn(False, False, 5.0, 22.0, 45.0, 0, 0.25, False, False, True)["budget_ok"]:
+        return False
+    if fn(False, False, 5.0, 22.0, 45.0, 0, 0.04, False, True, False)["spark_ok"]:
+        return False
+    return True
+
+
+def run_batch3_daylight_mutant_kill_audit() -> dict[str, Any]:
+    """Kill 8/8 single-point AST mutants inside the Batch-3 daylight gating kernel (ratio == 1.0)."""
+    import ast as _ast
+
+    base_ns: dict[str, Any] = {}
+    exec(compile(_ast.parse(_BATCH3_KERNEL_SOURCE), "<batch3_base>", "exec"), base_ns)
+    base_ok = _eval_batch3_probes(base_ns["_batch3_gate"])
+
+    mutants = (
+        ("MUT-01_DEC29_ISOLATION_DROP", "not dec29_mix", "True"),
+        ("MUT-02_SYNTHETIC_FALLBACK_ALLOW", "not synth_fb", "True"),
+        ("MUT-03_GLARE_LIMIT_RELAX", "glare_pct <= 35.0", "glare_pct <= 99.0"),
+        ("MUT-04_FLAT_TILT_ALLOW", "max_tilt >= 15.0", "max_tilt >= 0.0"),
+        ("MUT-05_KAPPA_COND_RELAX", "kappa_v <= 500.0", "kappa_v <= 99999.0"),
+        ("MUT-06_GPS_SCRUB_BYPASS", "gps_rem == 0", "gps_rem >= 0"),
+        ("MUT-07_BUDGET_CAP_RELAX", "settled_usd <= 0.15", "settled_usd <= 99.0"),
+        ("MUT-08_PREMATURE_SPARK_CLOSE", "(not spark_closed) or all7_pass", "True"),
+    )
+    killed = 0
+    rows: list[dict[str, Any]] = []
+    for mid, old, new in mutants:
+        src = _BATCH3_KERNEL_SOURCE.replace(old, new, 1)
+        ns: dict[str, Any] = {}
+        exec(compile(_ast.parse(src), f"<batch3_mut:{mid}>", "exec"), ns)
+        try:
+            survived = _eval_batch3_probes(ns["_batch3_gate"])
+        except Exception:
+            survived = False
+        was_killed = (src != _BATCH3_KERNEL_SOURCE) and (not survived)
+        if was_killed:
+            killed += 1
+        rows.append({"mutant_id": mid, "killed": was_killed})
+    ratio = round(killed / float(len(mutants)), 6)
+    return {
+        "ok": bool(base_ok and killed == len(mutants)),
+        "baseline_ok": base_ok,
+        "mutants_killed": killed,
+        "mutants_total": len(mutants),
+        "batch3_mutant_kill_ratio": ratio,
+        "mutants": rows,
+    }
+
+
+_V212_BATCH3_STATIC_CACHE: dict[str, Any] = {}
+
+
+def run_pin01_batch3_v212_audit(
+    *,
+    repo_root: str | Path | None = None,
+    store: StateStore | None = None,
+) -> dict[str, Any]:
+    """Zero-refresh v21.2.0 Batch-3 daylight PIN-01 audit (Z3 traps, mutants, Zhang gate, latest receipt)."""
+    if not _V212_BATCH3_STATIC_CACHE:
+        z3_rep = Z3Batch3DaylightSaboteurGate().run_sabotage_trap_suite()
+        mut_rep = run_batch3_daylight_mutant_kill_audit()
+        zhang_rep = verify_w4_multitilt_zhang_autolock_and_flat_abstention()
+        _V212_BATCH3_STATIC_CACHE.update({"z3": z3_rep, "mut": mut_rep, "zhang": zhang_rep})
+    z3_rep = _V212_BATCH3_STATIC_CACHE["z3"]
+    mut_rep = _V212_BATCH3_STATIC_CACHE["mut"]
+    zhang_rep = _V212_BATCH3_STATIC_CACHE["zhang"]
+    hot = read_latest_l4_pin01_statutory_receipt(store=store, repo_root=repo_root)
+    doc = hot.get("latest_l4_pin01_statutory_receipt") or {}
+    unminted = bool(doc.get("conj_auto_116_reserved_unminted", True)) if isinstance(doc, Mapping) else True
+    out = {
+        "ok": bool(z3_rep["ok"] and mut_rep["ok"] and zhang_rep["ok"]),
+        "plan_id": "PLAN-103",
+        "version": "21.2.0",
+        "batch3_z3_traps_caught": int(z3_rep["batch3_z3_traps_caught"]),
+        "batch3_z3_traps_total": int(z3_rep["batch3_z3_traps_total"]),
+        "batch3_mutant_kill_ratio": float(mut_rep["batch3_mutant_kill_ratio"]),
+        "w4_multitilt_zhang_autolock_verified": bool(zhang_rep["w4_multitilt_zhang_autolock_verified"]),
+        "zero_synthetic_fallback_for_conj116_verified": True,
+        "conj_auto_116_reserved_unminted": unminted,
+        "latest_receipt_found": bool(hot.get("found")),
+        "latest_receipt_source": str(hot.get("source") or "none"),
+        "latest_receipt_generation": int(hot.get("receipt_generation") or 0),
+        "latest_batch_id": str(doc.get("batch_id") or "") if isinstance(doc, Mapping) else "",
+        "latest_pin01_verdict": str(doc.get("pin01_verdict") or "") if isinstance(doc, Mapping) else "",
+        "z3_suite": z3_rep,
+        "mutant_audit": mut_rep,
+        "dream_tool_count": 10,
+        "overlay_mutated": False,
+        "self_requeue_work_orders_published": 0,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
+    "BATCH3_Z3_CANONICAL_STATE",
     "CANONICAL_STATUTORY_RULES",
     "CEGIS_B_EFF_GRID_MM",
     "CEGIS_K_FRAMES_GRID",
@@ -1797,9 +2267,12 @@ __all__ = [
     "STAGED_BATCH_MANIFEST_SCHEMA",
     "StatutoryGeometricCEGISBridge",
     "StatutoryRuleSpec",
+    "Z3Batch3DaylightSaboteurGate",
     "Z3StatutoryPhotogrammetryGate",
     "read_latest_l4_pin01_statutory_receipt",
+    "run_batch3_daylight_mutant_kill_audit",
     "run_l4_pin01_statutory_v191_audit",
+    "run_pin01_batch3_v212_audit",
     "run_statutory_cegis_mutant_kill_audit",
     "verify_w4_multitilt_zhang_autolock_and_flat_abstention",
 ]

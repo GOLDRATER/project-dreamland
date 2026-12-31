@@ -394,6 +394,15 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.self_play_seed_gym", fromlist=["_V211_HARVEST_AUDIT_CACHE"])._V211_HARVEST_AUDIT_CACHE,
             lambda: __import__("dreamland.self_play_seed_gym", fromlist=["run_yearend_harvest_v211_audit"]).run_yearend_harvest_v211_audit(repo_root=REPO_ROOT, write_docs=False),
         ),
+        (
+            "pin01_batch3_v212",
+            (
+                "src/dreamland/l4_pin01_statutory_cegis.py",
+                "src/dreamland/xreal_dropzone_ingestor.py",
+            ),
+            lambda: __import__("dreamland.l4_pin01_statutory_cegis", fromlist=["_V212_BATCH3_STATIC_CACHE"])._V212_BATCH3_STATIC_CACHE,
+            lambda: __import__("dreamland.l4_pin01_statutory_cegis", fromlist=["run_pin01_batch3_v212_audit"]).run_pin01_batch3_v212_audit(repo_root=REPO_ROOT),
+        ),
     )
 
     import fcntl

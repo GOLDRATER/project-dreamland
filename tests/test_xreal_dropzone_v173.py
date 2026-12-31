@@ -85,7 +85,7 @@ def _v173_shared_runtime():
 
 
 def test_v173_version_tools_gemini_bounds_and_hygiene() -> None:
-    assert VERSION == "21.1.0"
+    assert VERSION == "21.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "jax" not in sys.modules
@@ -389,7 +389,7 @@ def test_http_health_console_and_sse_dropzone_v173(_v173_shared_runtime) -> None
     h = client.get("/health")
     assert h.status_code == 200
     hj = h.json()
-    assert hj["version"] == "21.1.0"
+    assert hj["version"] == "21.2.0"
     assert hj["tool_count"] == 10
     assert hj["xreal_dropzone_v173_ready"] is True
     dz = hj["xreal_dropzone_v173_telemetry"]

@@ -2093,9 +2093,11 @@ def _build_v2_parser() -> argparse.ArgumentParser:
         help="Coalesced 4-workload burst scale",
     )
     p_sj.add_argument("--monthly-cap-usd", type=float, default=None, help="Optional Tier-2 cap within [30.0, 100.0] USD/mo")
+    p_sj.add_argument("--run-budget-cap-usd", type=float, default=None, help="Optional per-run escrow ceiling in USD (e.g. 0.15 for Batch-3)")
     p_sj.add_argument("--timeout-s", type=float, default=900.0, help="Worst-case task timeout for Phase-A escrow (<= 900s)")
     p_sj.add_argument("--task-count", type=int, default=1, help="Parallel task count K_tasks (<= 8)")
     p_sj.add_argument("--run-id", type=str, default=None, help="Optional explicit Tier-2 run ID")
+    p_sj.add_argument("--wo-id", type=str, default=None, help="Optional explicit work-order ID recorded on receipts and PTY ring")
     p_sj.add_argument("--quota-note", type=str, default="", help="Truthful quota status note recorded in receipt")
     p_sj.add_argument("--gcs-xreal-batch", type=str, default=None, help="Optional GCS-staged XREAL batch_id for W4 real-clip ingestion")
     p_sj.add_argument("--real-clip-dir", type=str, default=None, help="Optional local scrubbed MP4 directory for W4 real-clip ingestion")
@@ -2110,11 +2112,11 @@ def _build_v2_parser() -> argparse.ArgumentParser:
 
     p_p01 = subs.add_parser(
         "pin01-l4",
-        help="Cloud L4 Real-Clip PIN-01 Pre-Upload Scrubber & 5-Rule Statutory ADA/IBC CEGIS v19.1 CLI",
+        help="Cloud L4 Real-Clip PIN-01 Pre-Upload Scrubber & 5-Rule Statutory ADA/IBC CEGIS v21.2 CLI",
     )
     p_p01.add_argument(
         "--action",
-        choices=["stage-scrubbed", "run-local", "execute-cloud-l4", "statutory-audit", "read-latest-pin01-l4"],
+        choices=["stage-scrubbed", "run-local", "execute-cloud-l4", "statutory-audit", "read-latest-pin01-l4", "batch3-audit", "read-latest"],
         default="statutory-audit",
         help="PIN-01 L4 statutory action to execute",
     )
@@ -4525,8 +4527,18 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(bool(args.persist_gcs))
                 gov = Tier2L4BudgetGovernor(store=eff_store)
                 runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                eff_wo_id = (
+                    str(args.wo_id)
+                    if getattr(args, "wo_id", None)
+                    else (
+                        "WO-DRM-041-PIN01-BATCH3-DAYLIGHT-L4-ASSAY-V212"
+                        if args.gcs_xreal_batch and "batch3" in str(args.gcs_xreal_batch).lower()
+                        else "WO-DRM-033-TIER2-L4-SERVERLESS-GPU-SLEEP-JOBS-V190"
+                    )
+                )
                 res_sj = runner.run_coalesced_burst(
                     run_id=args.run_id,
+                    wo_id=eff_wo_id,
                     shape=eff_shape,
                     scale=str(args.scale or "smoke"),
                     timeout_s=float(args.timeout_s),
@@ -4536,6 +4548,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                         or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
                     ),
                     requested_monthly_cap_usd=args.monthly_cap_usd,
+                    requested_run_budget_cap_usd=args.run_budget_cap_usd,
                     use_jax_mjx=bool(args.use_jax_mjx),
                     persist_gcs=bool(args.persist_gcs),
                     is_self_check=not bool(args.persist_gcs),
@@ -5034,9 +5047,14 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             )
             if sync_rep is not None:
                 res_p01["gdrive_sync"] = sync_rep
-        elif p_act == "read-latest-pin01-l4":
+        elif p_act in {"read-latest-pin01-l4", "read-latest"}:
             eff_store = _resolve_p01_store(True) if args.persist_gcs else None
             res_p01 = read_latest_l4_pin01_statutory_receipt(store=eff_store, repo_root=root)
+        elif p_act == "batch3-audit":
+            from dreamland.l4_pin01_statutory_cegis import run_pin01_batch3_v212_audit
+
+            eff_store = _resolve_p01_store(True) if args.persist_gcs else None
+            res_p01 = run_pin01_batch3_v212_audit(repo_root=root, store=eff_store)
         elif p_act == "run-local":
             from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
             from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor

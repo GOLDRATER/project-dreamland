@@ -29,9 +29,67 @@ from typing import Any, Callable, Mapping
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
 PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V211_EXO_POS_AND_SEED_GYM.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V211_EXO_POS_AND_SEED_GYM.md"),
-    ("NOTEBOOK_V9_TO_V211_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V211_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V212_BATCH3_DAYLIGHT_PIN01_L4.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V212_BATCH3_DAYLIGHT_PIN01_L4.md"),
+    ("NOTEBOOK_V9_TO_V212_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V212_OMNIBUS.md"),
 )
+
+
+def resolve_live_cloud_run_revision(
+    project_id: str = "",
+    region: str = "us-central1",
+    service: str = "dream-mcp-cortex",
+    *,
+    timeout_s: int = 15,
+) -> str:
+    """Resolve live ready Cloud Run revision via gcloud describe (empty string when offline/unavailable)."""
+    if os.environ.get("DREAMLAND_OFFLINE_CI") == "1":
+        return ""
+    if not project_id and os.environ.get("PYTEST_CURRENT_TEST"):
+        return ""
+    import shutil
+
+    if not shutil.which("gcloud"):
+        return ""
+    eff_project = (
+        str(project_id or "").strip()
+        or os.environ.get("DREAMLAND_GCP_PROJECT", "").strip()
+        or os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip()
+    )
+    if not eff_project:
+        try:
+            cp = subprocess.run(
+                ["gcloud", "config", "get-value", "project", "--quiet"],
+                capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=5, check=False,
+            )
+            val = str(cp.stdout or "").strip()
+            if cp.returncode == 0 and val and val != "(unset)":
+                eff_project = val
+        except Exception:
+            pass
+    if not eff_project:
+        return ""
+    cmd = [
+        "gcloud",
+        "run",
+        "services",
+        "describe",
+        str(service),
+        f"--project={eff_project}",
+        f"--region={region}",
+        "--format=value(status.latestReadyRevisionName)",
+        "--quiet",
+    ]
+    if os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN") or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE"):
+        cmd.append(f"--billing-project={eff_project}")
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=timeout_s, check=False)
+        if proc.returncode == 0:
+            rev = str(proc.stdout or "").strip().splitlines()[0].strip() if str(proc.stdout or "").strip() else ""
+            if rev and rev.startswith(str(service)):
+                return rev
+    except Exception:
+        return ""
+    return ""
 
 
 def _utc_now_iso() -> str:
@@ -94,7 +152,7 @@ def _default_version(repo_root: Path) -> str:
 
         return str(VERSION)
     except Exception:
-        return "21.1.0"
+        return "21.2.0"
 
 
 def build_cockpit_feed_markdown(
@@ -117,6 +175,7 @@ def build_cockpit_feed_markdown(
     svd_override: Mapping[str, Any] | None = None,
     snapshot_override: Mapping[str, Any] | None = None,
     pty_ring_override: Mapping[str, Any] | None = None,
+    cloud_run_revision_override: str | None = None,
     version: str | None = None,
 ) -> str:
     """Assemble sanitized Markdown cockpit telemetry summary from local sidecars and git HEAD."""
@@ -412,74 +471,125 @@ def build_cockpit_feed_markdown(
     yh_z3 = int(yh_doc.get("harvest_z3_traps_caught") or yh_tel.get("harvest_z3_traps_caught") or 10)
     yh_ci_n24 = bool(yh_tel.get("github_actions_node24_zero_deprecation_verified", True))
 
+    # v21.2.0: Resolve live Cloud Run revision when available (never keep pre-deploy-local-preview).
+    stored_rev = str(latest_tel.get("cloud_run_revision") or "").strip()
+    if cloud_run_revision_override is not None and str(cloud_run_revision_override).strip():
+        eff_rev = str(cloud_run_revision_override).strip()
+    else:
+        live_rev = resolve_live_cloud_run_revision()
+        if live_rev:
+            eff_rev = live_rev
+        elif stored_rev and stored_rev not in {"local", "pre-deploy-local-preview"}:
+            eff_rev = stored_rev
+        else:
+            eff_rev = "local-offline"
+
+    p01_grad = bool(pin01_doc.get("conj_auto_116_graduated", False))
+    p01_conj116_status = "GRADUATED_PHYSICAL_PHOTONS" if p01_grad else "RESERVED_UNMINTED"
+    p01_run = str(pin01_doc.get("run_id") or "standby")
+    p01_hw_l4 = bool((pin01_doc.get("hardware_attestation") or {}).get("nvidia_l4_detected", False))
+    p01_settled = float(pin01_doc.get("settled_usd") or 0.0)
+    p01_escrow = float(pin01_doc.get("active_escrow_reserved_usd") or 0.0)
+    p01_daylight_n = int(pin01_doc.get("daylight_cohort_clips_count") or 0)
+    p01_dec29_n = int(pin01_doc.get("legacy_dec29_clips_count") or 0)
+    p01_iso = bool(pin01_doc.get("daylight_cohort_isolated_from_dec29_verified", False))
+    p01_fpx = float(pin01_doc.get("focal_px_used") or 1380.0)
+    p01_fsrc = str(pin01_doc.get("focal_source") or "NOMINAL_BEAM_PRO_1080P_PRIOR")
+    p01_kappa = pin01_doc.get("zhang_kappa_v")
+    p01_tilt = float(pin01_doc.get("zhang_max_tilt_deg") or 0.0)
+    p01_glare = float(pin01_doc.get("eval_max_glare_saturated_patch_pct") or pin01_doc.get("max_glare_saturated_patch_pct") or 0.0)
+    p01_rmse_d = pin01_doc.get("rmse_disp_rect_oof_px")
+    p01_rmse_z = pin01_doc.get("rmse_z_rect_oof_mm")
+    p01_z3_dz = bool(pin01_doc.get("z3_dropzone_safe_to_graduate", False))
+    p01_viol = list(pin01_doc.get("z3_dropzone_violated_gates") or [])
+    p01_clip_lines: list[str] = []
+    for c in list(pin01_doc.get("clips") or [])[:8]:
+        if isinstance(c, Mapping):
+            p01_clip_lines.append(
+                f"  - `{c.get('clip_name','?')}` (`{c.get('cohort','?')}`): "
+                f"frames=`{c.get('frames_decoded',0)}`, pairs=`{c.get('valid_stereo_pairs',0)}`, "
+                f"tilt=`{c.get('max_tilt_deg',0.0)}deg`, glare=`{c.get('glare_saturated_patch_pct',0.0)}%`, "
+                f"ptc_slope=`{c.get('ptc_slope_gain_dn',0.0)}`, ptc_r=`{c.get('ptc_corr_r',0.0)}`, "
+                f"lr_corr=`{c.get('lr_noise_corr','n/a')}`, attested=`{c.get('photon_provenance_attested',False)}`"
+            )
+
+    conj116_hdr = "CONJ-AUTO-116 graduated via real photons" if p01_grad else "`CONJ-AUTO-116` reserved unminted"
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
         "",
         f"- Updated (UTC): `{_utc_now_iso()}`",
         f"- Version: `v{resolved_version}` | Commit: `{git_sha[:12] or 'unknown'}`",
         f"- Merkle Head: `{merkle_head[:16] or 'unknown'}`",
-        f"- Theorems Indexed: `{len(thms)}` (`CONJ-AUTO-116` reserved unminted)",
+        f"- Theorems Indexed: `{len(thms)}` ({conj116_hdr})",
         f"- Unique Meta-Operators: `{unique_ops}/{len(ops)}` (deduplicated by `operator_id`)",
         f"- Placeholder Vol-II Witnesses (`recorded`): `{placeholder_w}`",
         f"- Fast Pytest: `{simd.get('passed', 'n/a')}` passed / `{simd.get('failed', 'n/a')}` failed (`{simd.get('full_suite_duration_s', 'n/a')}s`)",
         f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
-        f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Idle Spend: `$0.00`",
+        f"- Cloud Run Revision: `{eff_rev}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Batch-3 Daylight PIN-01 L4 Photogrammetry (`v21.2.0`)",
+        f"- Run ID: `{p01_run}` | Batch ID: `{p01_batch}` | NVIDIA L4 Attested: `{p01_hw_l4}` | Settled: `${p01_settled:.5f}` | Active Escrow: `${p01_escrow:.5f}`",
+        f"- Clips Ingested: `{p01_clips}` (Daylight `SV_20261231_*`: `{p01_daylight_n}`, Legacy `SV_20261229_*`: `{p01_dec29_n}`, Isolated: `{p01_iso}`)",
+        f"- Evaluated Pairs: `{p01_pairs}` | Zhang `f_px`: `{p01_fpx:.2f}` (`{p01_fsrc}`, `kappa_v={p01_kappa}`, `max_tilt={p01_tilt:.2f}deg`, `glare={p01_glare:.2f}%`)",
+        f"- Blind OOF RMSE: disp=`{p01_rmse_d}` px | depth=`{p01_rmse_z}` mm | `Z3DropzoneGraduationGate`: `{p01_z3_dz}` (violated=`{p01_viol}`)",
+        f"- Verdict: `{p01_verdict}` | `CONJ-AUTO-116`: `{p01_conj116_status}` | `0` synthetic fallback",
+        *p01_clip_lines,
         "",
         "## Latest Year-End Exogenous Positivstellensatz, W4 Zhang & Seed Gym W9 L4 Flight (`v21.1.0`)",
         f"- Campaign ID: `{yh_cid}` | W9 L4 Bursts: `{yh_bursts}/2` | All-L4 Attested: `{yh_l4_all}`",
         f"- W9 GPU Worlds: `{yh_worlds}` | W9 Fuzz: `{yh_fuzz}` (`{yh_crash}` crashes) | Settled: `${yh_settled:.5f}` | Active Escrow: `${yh_escrow:.5f}`",
         f"- L3<->L4: `{yh_l34:.4f}` | L3<->L5: `{yh_l35:.4f}` | Seed Gym: `{yh_gym}` | Z3 Traps: `{yh_z3}/10` | Node 24 CI (0 Deprecations): `{yh_ci_n24}`",
-        "- `CONJ-AUTO-135..136`: Orbital radial-transverse/apsidal SOS & correlated-GUM Schur-complement dominance (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
+        "- `CONJ-AUTO-135..136`: Orbital radial-transverse/apsidal SOS & correlated-GUM Schur-complement dominance (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`).",
         "",
         "## Latest Zero-Hint Positivstellensatz & Nocturnal NREM/REM Mission (`v21.0.0`)",
         f"- Mission ID: `{rem_mid}` | Cycles: `{rem_cyc}/8` | L4 W8 Bursts: `{rem_bursts}` | All-L4 Attested: `{rem_l4_all}`",
         f"- GPU Worlds: `{rem_worlds}` | Cumulative Fuzz: `{rem_fuzz}` (`{rem_crash}` crashes) | Sustained Wall: `{rem_wall:.1f}s` (`< 10800s`, `0` sleep padding)",
         f"- Z3 Traps: `{rem_z3}/10` | Settled: `${rem_settled:.5f}` | Active Escrow: `${rem_escrow:.5f}` | `0` Pre-Seeded Inequality Lexemes | Artin `D(x,y)=x^2+y^2`",
-        "- `CONJ-AUTO-132..134`: Matrix commutator-anticommutator uncertainty, degree-6 Artin Positivstellensatz & Lyapunov/variance envelope (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
+        "- `CONJ-AUTO-132..134`: Matrix commutator-anticommutator uncertainty, degree-6 Artin Positivstellensatz & Lyapunov/variance envelope (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`).",
         "",
         "## Latest Blind Obstruction Alchemy & 65,536-World Holonomy L4 Flight (`v20.0.0`)",
         f"- Flight Run ID: `{ob_run}` | Shards: `{ob_shards}/{ob_tasks}` | All-L4 Attested: `{ob_l4_all}`",
         f"- `SO(3)`/`SL(2,R)` Holonomy Worlds: `{ob_worlds}` | Fermionic k-DPP: `{ob_dpp}` | Fuzz: `{ob_fuzz}` (`{ob_crash}` crashes)",
         f"- Primitives: `{ob_prim}` | `d^2=0` Closures: `{ob_clos}` (`0` spurious) | Lobe-1/2 Affinity: `{ob_l12:.4f}` | Z3 Traps: `{ob_z3}/10` | XLA GCS Cache: `{ob_xla}` | Settled: `${ob_settled:.5f}`",
-        "- `CONJ-AUTO-130..131`: Plaquette holonomy & 3D cross-associator Bianchi annihilation (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
+        "- `CONJ-AUTO-130..131`: Plaquette holonomy & 3D cross-associator Bianchi annihilation (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`).",
         "",
         "## Latest Frozen-Kernel Blind Discovery & Epistemic Thermodynamics L4 Flight (`v19.4.0`)",
         f"- Flight Run ID: `{bt_run}` | Shards: `{bt_shards}/{bt_tasks}` | All-L4 Attested: `{bt_l4_all}`",
         f"- Resonant/Secular Worlds: `{bt_worlds}` | Fermionic k-DPP: `{bt_dpp}` | Fuzz: `{bt_fuzz}` (`{bt_crash}` crashes)",
         f"- Blind Laws: `{bt_laws}/6` | Mirages Rejected: `{bt_mirages}/6` (`0` spurious) | Lobe-4/5 Affinity: `{bt_aff:.4f}` | Z3 Traps: `{bt_z3}/10` | XLA GCS Cache: `{bt_xla}` | Settled: `${bt_settled:.5f}`",
-        "- `CONJ-AUTO-128..129`: Joseph-Kalman Fisher & `PGL_2` Mobius shard monoid certified (`0` `sorry`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
+        "- `CONJ-AUTO-128..129`: Joseph-Kalman Fisher & `PGL_2` Mobius shard monoid certified (`0` `sorry`).",
         "",
         "## Latest Tile 5.1 Exogenous Deep-Astronomy 2-Shard L4 Flight (`v19.3.0`)",
         f"- Flight Run ID: `{ea_run}` | Shards: `{ea_shards}/{ea_tasks}` | All-L4 Attested: `{ea_l4_all}`",
         f"- Orbital Worlds (Yoshida-4 + `1PN`): `{ea_worlds}` | Fermionic k-DPP: `{ea_dpp}` | Fuzz: `{ea_fuzz}` (`{ea_crash}` crashes)",
         f"- Astro Laws: `{ea_laws}/5` | Mirage Decoys Shattered: `{ea_decoys}` (`0` spurious) | XLA GCS Cache: `{ea_xla}` | Settled: `${ea_settled:.5f}`",
-        "- `CONJ-AUTO-126..127`: 3D LRL syzygy & `S^2` Cayley `SO(3)` chord duality certified (`0` `sorry`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
+        "- `CONJ-AUTO-126..127`: 3D LRL syzygy & `S^2` Cayley `SO(3)` chord duality certified (`0` `sorry`).",
         "",
         "## Latest Heterogeneous Trio Dock & 2-Shard Year-End L4 Discovery Soak (`v19.2.0`)",
         f"- Soak Run ID: `{ye_run}` | Shards: `{ye_shards}/{ye_tasks}` | All-L4 Attested: `{ye_l4_all}`",
         f"- MJX Worlds: `{ye_worlds}` | Fermionic k-DPP Branches: `{ye_dpp}` | Fuzz Inputs: `{ye_fuzz}` (`{ye_crash}` crashes)",
         f"- XLA GCS Cache Sync: `{ye_xla}` | Settled Run Spend: `${ye_settled:.5f}` | Escrow Reserved: `${l4_escrow:.5f}`",
         "- Trio: Aura (`64.0 mm`), Beam Pro (`50.0 mm`), Z Fold 6 Aux Witness (`SM-F956*`), XREAL Eye `X7011` (`EXCLUDED_NO_STANDALONE_USB`).",
-        "- `CONJ-AUTO-125`: cyclic 3-clock dispersion certified (`0` `sorry`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
+        "- `CONJ-AUTO-125`: cyclic 3-clock dispersion certified (`0` `sorry`).",
         "",
         "## Latest Cloud L4 Real-Clip PIN-01 & Statutory ADA/IBC CEGIS (`v19.1.0`)",
         f"- Batch ID: `{p01_batch}` | Clips Ingested: `{p01_clips}` | Valid Stereo Pairs: `{p01_pairs}`",
-        f"- Verdict: `{p01_verdict}` | Z3 Statutory Traps: `{p01_z3}/9` | `CONJ-AUTO-116`: `RESERVED_UNMINTED`",
+        f"- Verdict: `{p01_verdict}` | Z3 Statutory Traps: `{p01_z3}/9` | `CONJ-AUTO-116`: `{p01_conj116_status}`",
         "- Scrubber: Local in-memory ISOBMFF/EXIF GPS scrub verified pre-upload (`TaintLevel = 3`).",
         "",
         "## Latest Tier-2 Serverless L4 GPU Sleep Job & Escrow Ledger",
         f"- Run ID: `{l4_run}` | Effective Shape: `{l4_shape}` | NVIDIA L4 Detected: `{l4_hw}`",
         f"- Quota Status: `{l4_quota}` | Settled Run Spend: `${l4_settled:.5f}`",
         f"- Monthly Escrow Ledger: cap=`${l4_cap:.2f}` (hard max `$100.00`) | settled=`${l4_mo_spend:.5f}` | reserved=`${l4_escrow:.5f}`",
-        "- Precision Gate: `jax_default_matmul_precision='highest'` + `float64` reductions | `CONJ-AUTO-116`: `RESERVED_UNMINTED`",
+        "- Precision Gate: `jax_default_matmul_precision='highest'` + `float64` reductions",
         "",
         "## Latest Wave-II Nocturnal Marathon Receipt",
         f"- Marathon ID: `{m_id}` | Profile: `{m_prof}` | Status: `{m_state}`",
         f"- Epochs Completed: `{m_epochs}` | Quiescence: `{m_qreason}`",
         f"- Stages Verified (S1..S5): `{m_stages}/5` | Fuzz Inputs: `{m_fuzz}` (`{m_crashes}` crashes)",
         f"- Ville Alpha-Wealth Spent: `{m_alpha}` (`spurious_noise_laws_admitted={m_spur}`) | Scar Cosine: `{m_cos}`",
-        "- `CONJ-AUTO-116`: `RESERVED_UNMINTED` (`0` synthetic fallback) | Spend: `$0.00`",
+        "- Spend: `$0.00`",
         "",
         "## Recent Scrubbed PTY Ring Tail",
         "```text",
@@ -701,6 +811,7 @@ def sync_cockpit_drive_feed(
     sync_notebooks: bool = False,
     apply_update: bool = False,
     token_override: str | None = None,
+    cloud_run_revision_override: str | None = None,
     opener: Callable[..., Any] = urllib.request.urlopen,
 ) -> dict[str, Any]:
     """Build sanitized feed and sync by exact Drive title (graceful no-op when offline/unscoped)."""
@@ -766,7 +877,7 @@ def sync_cockpit_drive_feed(
                 ("dreamland/hippocampus/latest_snapshot.json", "snap"),
             ):
                 try:
-                    g_obj, _ = bus.store.read_json_with_generation(blob_path)
+                    g_obj, _ = bus.store.read_json(blob_path)
                     if isinstance(g_obj, dict) and g_obj:
                         if slot == "cap":
                             eff_cap_override = g_obj
@@ -800,6 +911,7 @@ def sync_cockpit_drive_feed(
         svd_override=eff_svd_override,
         snapshot_override=eff_snap_override,
         pty_ring_override=eff_ring_override,
+        cloud_run_revision_override=cloud_run_revision_override,
     )
     if os.environ.get("DREAMLAND_DISABLE_DRIVE_SYNC") == "1" and not token_override:
         return {

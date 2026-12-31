@@ -3428,6 +3428,9 @@ PIN01_REPORT_REL = "docs/dreamland/pmel/PIN01_REAL_PHOTON_CALIBRATION_REPORT.md"
 PIN01_RECEIPT_REL = "docs/dreamland/pmel/PIN01_REAL_PHOTON_ASSAY_RECEIPT.json"
 PIN01_VOL2_SCAR_ID = "SCAR-XREAL-HANDHELD-STATIONARY-VARIANCE-MIRAGE-V184"
 DEFAULT_BENCH_DROPZONE_DIR = Path("/home/antigravity/GOLDRATER/dreamland_bench_dropzone/XREAL_Dropzone")
+DEFAULT_BATCH3_DROPZONE_DIR = Path("/home/antigravity/GOLDRATER/dreamland_bench_dropzone/XREAL_Dropzone_Batch3")
+DAYLIGHT_20261231_PREFIX = "SV_20261231_"
+LEGACY_DEC29_PREFIX = "SV_20261229_"
 EXPECTED_PIN01_SV_CLIPS: tuple[str, ...] = (
     "SV_20261229_195818.mp4",
     "SV_20261229_200222.mp4",
@@ -3436,6 +3439,23 @@ EXPECTED_PIN01_SV_CLIPS: tuple[str, ...] = (
     "SV_20261229_201634.mp4",
     "SV_20261229_201651.mp4",
 )
+EXPECTED_PIN01_BATCH3_CLIPS: tuple[str, ...] = (
+    "SV_20261231_144241.mp4",
+    "SV_20261231_144320.mp4",
+    "SV_20261231_144541.mp4",
+    "SV_20261229_201611.mp4",
+    "SV_20261229_234742.mp4",
+)
+
+
+def classify_pin01_clip_cohort(clip_name: str) -> str:
+    """Classify XREAL PIN-01 clip into daylight Dec 31, legacy indoor Dec 29, or general dropzone cohort."""
+    base = Path(str(clip_name or "")).name
+    if base.startswith(DAYLIGHT_20261231_PREFIX):
+        return "DAYLIGHT_20261231"
+    if base.startswith(LEGACY_DEC29_PREFIX):
+        return "LEGACY_INDOOR_20261229"
+    return "GENERAL_DROPZONE"
 
 
 def _get_cv2_module() -> Any | None:
@@ -3795,11 +3815,11 @@ def stream_analyze_handheld_sbs_mp4(
     cv2 = _get_cv2_module()
 
     pair_records: list[dict[str, Any]] = []
-    zhang_samples: list[dict[str, Any]] = []
+    zhang_candidates: list[dict[str, Any]] = []
     lap_vars: list[float] = []
     motion_vals: list[float] = []
     slopes_l, rs_l, spans_l, flats_l = [], [], [], []
-    slopes_r, rs_r, lr_corrs, lr_diffs, psfs = [], [], [], [], []
+    slopes_r, rs_r, lr_corrs, lr_diffs, psfs, glare_pcts = [], [], [], [], [], []
     mt_slopes_l, mt_rs_l = [], []
     total_decoded = 0
     sharp_frames = 0
@@ -3846,7 +3866,7 @@ def stream_analyze_handheld_sbs_mp4(
                 lap_v = float(np.var(lap))
             lap_vars.append(lap_v)
 
-            # Sample spatial PTC / L-R decorrelation / PSF at even intervals across clip
+            # Sample spatial PTC / L-R decorrelation / PSF / glare at even intervals across clip
             if (total_decoded - 1) % max(1, int(photon_sample_every)) == 0 and len(slopes_l) < 16:
                 sl, rl, sp, nf = pgate._estimate_frame_ptc_spatial(lf)
                 sr, rr, _, _ = pgate._estimate_frame_ptc_spatial(rf)
@@ -3855,10 +3875,15 @@ def stream_analyze_handheld_sbs_mp4(
                 lc, ld = pgate._estimate_frame_lr_noise_corr_spatial(lf, rf)
                 pl_s = pgate._estimate_psf_sigma(lf.astype(np.float64))
                 pr_s = pgate._estimate_psf_sigma(rf.astype(np.float64))
+                gl_pct = max(
+                    pgate._estimate_glare_pct(lf, sat_dn=240.0),
+                    pgate._estimate_glare_pct(rf, sat_dn=240.0),
+                )
                 slopes_l.append(sl); rs_l.append(rl); spans_l.append(sp); flats_l.append(nf)
                 slopes_r.append(sr); rs_r.append(rr)
                 lr_corrs.append(lc); lr_diffs.append(ld)
                 psfs.append(0.5 * (pl_s + pr_s))
+                glare_pcts.append(float(gl_pct))
 
             if lap_v < min_sharpness_lap_var:
                 rejected_blur += 1
@@ -3869,6 +3894,17 @@ def stream_analyze_handheld_sbs_mp4(
             if not det["ok"]:
                 rejected_corner += 1
                 continue
+
+            try:
+                _sr_est, _wr_est, z_est_mm, tilt_d = _decompose_homography_plane_scale(
+                    det["h_l"],
+                    f_px=1380.0,
+                    cx_px=0.5 * max(1, eye_w),
+                    cy_px=0.5 * max(1, height),
+                    w_board_mm=8.0 * float(square_pitch_mm),
+                )
+            except Exception:
+                z_est_mm, tilt_d = 0.0, 0.0
 
             pair_records.append(
                 {
@@ -3884,22 +3920,59 @@ def stream_analyze_handheld_sbs_mp4(
                     "h_raw_px": round(det["h_raw_px"], 4),
                     "h_rmse_l_px": round(det["h_rmse_l_px"], 5),
                     "h_rmse_r_px": round(det["h_rmse_r_px"], 5),
+                    "tilt_deg": round(float(tilt_d), 4),
+                    "z_board_est_mm": round(float(z_est_mm), 2),
                     "h_l": det["h_l"].tolist(),
                 }
             )
-            if len(zhang_samples) < keep_corners_for_zhang:
-                zhang_samples.append(
-                    {
-                        "frame_index": int(f_idx),
-                        "pts_l": det["pts_l"].tolist(),
-                        "pts_r": det["pts_r"].tolist(),
-                    }
-                )
+            zhang_candidates.append(
+                {
+                    "clip_name": clip_name,
+                    "frame_index": int(f_idx),
+                    "pts_l": det["pts_l"].tolist(),
+                    "pts_r": det["pts_r"].tolist(),
+                    "homography": det["h_l"].tolist(),
+                    "tilt_deg": round(float(tilt_d), 4),
+                    "z_board_est_mm": round(float(z_est_mm), 2),
+                }
+            )
+
+    # Select up to max(16, keep_corners_for_zhang) pose/tilt-diverse Zhang samples across the entire clip.
+    zhang_budget = max(16, int(keep_corners_for_zhang))
+    if len(zhang_candidates) <= zhang_budget:
+        zhang_samples = zhang_candidates
+    else:
+        chosen_idx: list[int] = []
+        seen_idx: set[int] = set()
+
+        def _pick(i: int) -> None:
+            if 0 <= i < len(zhang_candidates) and i not in seen_idx and len(chosen_idx) < zhang_budget:
+                seen_idx.add(i)
+                chosen_idx.append(i)
+
+        tilt_order = sorted(range(len(zhang_candidates)), key=lambda i: float(zhang_candidates[i]["tilt_deg"]))
+        z_order = sorted(range(len(zhang_candidates)), key=lambda i: float(zhang_candidates[i]["z_board_est_mm"]))
+        _pick(tilt_order[-1])
+        _pick(tilt_order[0])
+        _pick(z_order[-1])
+        _pick(z_order[0])
+        n_q = max(2, zhang_budget // 2)
+        for q_i in range(n_q):
+            pos = int(round(q_i * (len(tilt_order) - 1) / max(1, n_q - 1)))
+            _pick(tilt_order[pos])
+        for q_i in range(zhang_budget):
+            if len(chosen_idx) >= zhang_budget:
+                break
+            pos = int(round(q_i * (len(zhang_candidates) - 1) / max(1, zhang_budget - 1)))
+            _pick(pos)
+        chosen_idx.sort()
+        zhang_samples = [zhang_candidates[i] for i in chosen_idx]
 
     eye_w = width // 2
     exact_sbs_aspect = (width == 2 * eye_w and eye_w > 0 and height > 0)
     aspect_drift_ppm = 0 if exact_sbs_aspect and abs((eye_w / max(1, height)) - (16.0 / 9.0)) < 0.01 else 1000
     mot_med = float(np.median(motion_vals)) if motion_vals else 0.0
+    glare_med = float(np.median(glare_pcts)) if glare_pcts else 0.0
     if slopes_l:
         photon_rep = pgate.evaluate_from_scalars(
             ptc_slope=min(float(np.median(slopes_l)), float(np.median(slopes_r))),
@@ -3911,16 +3984,20 @@ def stream_analyze_handheld_sbs_mp4(
             psf_sigma=float(np.median(psfs)),
             motion_rms_dn=mot_med,
             motion_safe_mode_used=(mot_med > 1.5),
+            glare_saturated_patch_pct=glare_med,
         )
     else:
         photon_rep = pgate.evaluate_from_scalars(
             ptc_slope=0.0, ptc_corr_r=0.0, ptc_span_dn=0.0, ptc_flat_pixel_count=0,
             lr_corr=1.0, mean_abs_lr_diff=0.0, psf_sigma=0.0,
             motion_rms_dn=mot_med, motion_safe_mode_used=True,
+            glare_saturated_patch_pct=glare_med,
         )
 
+    tilt_vals = [float(r["tilt_deg"]) for r in pair_records]
     out = {
         "clip_name": clip_name,
+        "cohort": classify_pin01_clip_cohort(clip_name),
         "decoder_backend": backend,
         "width_px": int(width),
         "height_px": int(height),
@@ -3941,6 +4018,8 @@ def stream_analyze_handheld_sbs_mp4(
         "rejected_blur_frames": int(rejected_blur),
         "rejected_corner_frames": int(rejected_corner),
         "valid_stereo_pairs": int(len(pair_records)),
+        "max_tilt_deg": round(max(tilt_vals), 3) if tilt_vals else 0.0,
+        "std_tilt_deg": round(float(np.std(tilt_vals, ddof=1)), 3) if len(tilt_vals) >= 2 else 0.0,
         "lap_var_median": round(float(np.median(lap_vars)) if lap_vars else 0.0, 2),
         "lap_var_max": round(float(np.max(lap_vars)) if lap_vars else 0.0, 2),
         "motion_rms_median_dn": round(mot_med, 3),
@@ -3949,6 +4028,13 @@ def stream_analyze_handheld_sbs_mp4(
         "epipolar_dy_med_px": round(float(np.median([r["epipolar_dy_px"] for r in pair_records])), 4) if pair_records else 0.0,
         "sq_px_med": round(float(np.median([r["sq_px"] for r in pair_records])), 4) if pair_records else 0.0,
         "w_raw_px_med": round(float(np.median([r["w_raw_px"] for r in pair_records])), 3) if pair_records else 0.0,
+        "ptc_slope_gain_dn": float(photon_rep.get("ptc_slope_gain_dn") or 0.0),
+        "ptc_corr_r": float(photon_rep.get("ptc_corr_r") or 0.0),
+        "glare_saturated_patch_pct": float(photon_rep.get("glare_saturated_patch_pct") or 0.0),
+        "lr_noise_corr": float(photon_rep.get("lr_flat_noise_max_abs_corr") or 0.0),
+        "lr_mean_diff_dn": float(photon_rep.get("mean_abs_lr_diff_dn") or 0.0),
+        "psf_sigma_px": float(photon_rep.get("psf_sigma_px") or 0.0),
+        "photon_provenance_attested": bool(photon_rep.get("photon_provenance_attested", False)),
         "midtone_ptc_slope_dn": round(float(np.median(mt_slopes_l)) if mt_slopes_l else 0.0, 6),
         "midtone_ptc_corr_r": round(float(np.median(mt_rs_l)) if mt_rs_l else 0.0, 6),
         "photon_gate": photon_rep,
@@ -3985,6 +4071,9 @@ class HandheldCoMovingStereoCalibrator:
         image_size: tuple[int, int] = (1920, 1080),
         zhang_samples: Sequence[Mapping[str, Any]] = (),
         clock_skew_residual_s: float = 0.00004,
+        locked_f_px: float | None = None,
+        locked_f_source: str | None = None,
+        locked_zhang_well_conditioned: bool | None = None,
     ) -> dict[str, Any]:
         """Verify ``(d_raw,t - d_inf) * W_board == b * w_rect,t`` out-of-fold across handheld sway."""
         if len(pair_records) < 4:
@@ -4052,6 +4141,17 @@ class HandheldCoMovingStereoCalibrator:
                         zhang_reproj_rms_px = round(float(rms_f), 5)
             except Exception:
                 pass
+
+        if (
+            not zhang_well_conditioned
+            and locked_zhang_well_conditioned is True
+            and locked_f_px is not None
+            and math.isfinite(float(locked_f_px))
+            and 600.0 <= float(locked_f_px) <= 3200.0
+        ):
+            f_px = float(locked_f_px)
+            f_source = str(locked_f_source or "EMPIRICAL_MULTITILT_ZHANG_HOMOGRAPHY")
+            zhang_well_conditioned = True
 
         # Decompose every frame into rectified scale s_rect,t (px/mm), w_rect,t, Z_board,t, tilt_deg
         ordered = sorted(pair_records, key=lambda r: (str(r.get("clip_name", "")), int(r.get("frame_index", 0))))
@@ -4703,8 +4803,13 @@ __all__ = [
     "render_sbs_checkerboard_stop",
     "run_dropzone_mutant_kill_audit",
     "run_xreal_dropzone_v173_audit",
+    "DAYLIGHT_20261231_PREFIX",
+    "DEFAULT_BATCH3_DROPZONE_DIR",
     "DEFAULT_BENCH_DROPZONE_DIR",
+    "EXPECTED_PIN01_BATCH3_CLIPS",
     "EXPECTED_PIN01_SV_CLIPS",
+    "LEGACY_DEC29_PREFIX",
+    "classify_pin01_clip_cohort",
     "HandheldCoMovingStereoCalibrator",
     "PIN01_RECEIPT_REL",
     "PIN01_REPORT_REL",

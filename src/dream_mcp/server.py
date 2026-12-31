@@ -722,6 +722,11 @@ class DreamMcpService:
         }:
             return self._get_engine().run_yearend_harvest_v211(action=act)
         if act in {
+            "PIN01_BATCH3_V212_AUDIT",
+            "READ_LATEST_BATCH3_PIN01_L4",
+        }:
+            return self._get_engine().run_pin01_batch3_v212(action=act)
+        if act in {
             "OBSTRUCTION_ALCHEMY_AUDIT",
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
         }:
@@ -952,6 +957,8 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_REM_MISSION",
             "YEAREND_HARVEST_V211_AUDIT",
             "READ_LATEST_YEAREND_HARVEST_L4",
+            "PIN01_BATCH3_V212_AUDIT",
+            "READ_LATEST_BATCH3_PIN01_L4",
         }:
             return self._get_engine().run_pin01_v184(action=act)
         return self._get_engine().sense_physical_reality(
@@ -1016,6 +1023,14 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_REM_MISSION",
         }:
             return self._get_engine().run_nocturnal_rem_v210(
+                action=act,
+                repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
+            )
+        if act in {
+            "PIN01_BATCH3_V212_AUDIT",
+            "READ_LATEST_BATCH3_PIN01_L4",
+        }:
+            return self._get_engine().run_pin01_batch3_v212(
                 action=act,
                 repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
             )
@@ -1247,6 +1262,8 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_REM_MISSION",
             "YEAREND_HARVEST_V211_AUDIT",
             "READ_LATEST_YEAREND_HARVEST_L4",
+            "PIN01_BATCH3_V212_AUDIT",
+            "READ_LATEST_BATCH3_PIN01_L4",
         }:
             return self._get_engine().run_pin01_v184(action=act)
         if act in {
@@ -4381,8 +4398,22 @@ def main(argv: list[str] | None = None) -> int:
         assert yh_read.get("ok") is True
         assert yh_read.get("overlay_mutated") is False
         assert yh_read.get("at_dream_direct_harvest_read_verified") is True
+        b3_stat = smoke_service.call_tool(
+            "dream", {"mode": "XREAL_AURA_DOCK", "action": "PIN01_BATCH3_V212_AUDIT"}
+        )
+        assert b3_stat.get("ok") is True
+        assert b3_stat.get("overlay_mutated") is False
+        assert b3_stat.get("zero_synthetic_fallback_for_conj116_verified") is True
+        assert int(b3_stat.get("batch3_z3_traps_caught") or 0) >= 10
+        assert float(b3_stat.get("batch3_mutant_kill_ratio") or 0.0) == 1.0
+        b3_read = smoke_service.call_tool(
+            "dream", {"mode": "XREAL_AURA_DOCK", "action": "READ_LATEST_BATCH3_PIN01_L4"}
+        )
+        assert b3_read.get("ok") is True
+        assert b3_read.get("overlay_mutated") is False
+        assert b3_read.get("at_dream_direct_batch3_pin01_read_verified") is True
         assert __getattr__("app") is not None
-        assert VERSION == "21.1.0", f"Expected VERSION 21.1.0, got {VERSION}"
+        assert VERSION == "21.2.0", f"Expected VERSION 21.2.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -4403,7 +4434,8 @@ def main(argv: list[str] | None = None) -> int:
             f"bt_traps={bt_stat.get('blind_thermo_z3_traps_caught')} "
             f"obs_traps={ob_stat.get('obstruction_z3_traps_caught')} "
             f"rem_traps={rem_stat.get('rem_z3_traps_caught')} "
-            f"yh_traps={yh_stat.get('harvest_z3_traps_caught')}"
+            f"yh_traps={yh_stat.get('harvest_z3_traps_caught')} "
+            f"b3_traps={b3_stat.get('batch3_z3_traps_caught')}"
         )
         return 0
 

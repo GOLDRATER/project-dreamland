@@ -248,6 +248,20 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
+<section class="panel" id="panel-pin01-batch3-v212" style="margin-top:16px">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">15. PIN-01 Batch-3 Daylight Cloud L4 W4 Multi-Tilt Zhang Assay &amp; Anti-Sycophant Gate (v21.2.0)</h2>
+    <div class="controls">
+      <button id="btn-pin01-batch3-sample" type="button">Load Sample Batch-3 Receipt</button>
+      <button id="btn-pin01-batch3-fetch" type="button">Refresh v21.2 from /health</button>
+    </div>
+  </div>
+  <div class="kv" id="pin01-batch3-kv"></div>
+  <div class="controls">
+    <span id="pin01-batch3-meta">Daylight SV_20261231_* Isolation vs Legacy Dec-29 &middot; Pre-Upload In-Memory ISOBMFF Scrub &middot; Multi-Tilt Zhang Homography &middot; 7-Gate Z3DropzoneGraduationGate &middot; Strict Anti-Sycophant CONJ-AUTO-116 Gate (0 Synthetic Fallback) &middot; textContent-only</span>
+  </div>
+</section>
+
 <footer>
   <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
   <span>BigQuery Public Wall: bigquery-public-data.* (&le; 50 MiB dry-run)</span>
@@ -1190,6 +1204,56 @@ function wireControls() {
       renderYearEndHarvestV211(data.latest_yearend_harvest_l4_receipt || yh, data.latest_yearend_harvest_l4_generation || yh.latest_yearend_harvest_l4_generation || 0);
     } catch (_err) {
       renderYearEndHarvestV211({ campaign_id: "offline-file-mode", l4_w9_bursts_completed: 0, total_w9_gpu_worlds: 0, conj_auto_116_reserved_unminted: true }, 0);
+    }
+  });
+  const renderPin01Batch3V212 = (r, gen) => {
+    const kv = document.getElementById("pin01-batch3-kv");
+    if (!kv) return;
+    while (kv.firstChild) kv.removeChild(kv.firstChild);
+    const hw = r.hardware_attestation || {};
+    const items = [
+      ["Run / Batch ID", String(r.run_id || "standby") + " / " + String(r.batch_id || "batch3_20261231")],
+      ["NVIDIA L4 Attested", String(Boolean(hw.nvidia_l4_detected || r.l4_w4_batch3_nvidia_l4_attested))],
+      ["Clips (Daylight / Dec-29)", String(r.real_clips_ingested_count ?? 0) + " (" + String(r.daylight_cohort_clips_count ?? 0) + " / " + String(r.legacy_dec29_clips_count ?? 0) + ")"],
+      ["Daylight Cohort Isolated", r.daylight_cohort_isolated_from_dec29_verified === false ? "CONTAMINATED" : "ISOLATED"],
+      ["Evaluated Pairs / OOF", String(r.valid_stereo_pairs_total ?? 0) + " / " + String(r.oof_pairs_count ?? 0)],
+      ["Zhang f_px / kappa(V)", Number(r.focal_px_used ?? 1380).toFixed(2) + " px / " + String(r.zhang_kappa_v ?? "inf")],
+      ["Max Tilt / Glare", Number(r.zhang_max_tilt_deg ?? 0).toFixed(2) + " deg / " + Number(r.eval_max_glare_saturated_patch_pct ?? r.max_glare_saturated_patch_pct ?? 0).toFixed(2) + "%"],
+      ["OOF RMSE (disp / Z)", String(r.rmse_disp_rect_oof_px ?? "n/a") + " px / " + String(r.rmse_z_rect_oof_mm ?? "n/a") + " mm"],
+      ["Z3 Dropzone (G1..G7)", r.z3_dropzone_safe_to_graduate ? "SAT (7/7)" : "BLOCKED (" + String((r.z3_dropzone_violated_gates || []).length) + " failed)"],
+      ["PIN-01 Verdict", String(r.pin01_verdict || "GUARDBAND_INDETERMINATE_RESCAN")],
+      ["CONJ-AUTO-116", r.conj_auto_116_graduated ? "GRADUATED_PHYSICAL_PHOTONS" : "RESERVED_UNMINTED"],
+      ["Settled / Escrow USD", "$" + Number(r.settled_usd || r.assay_settled_usd || 0).toFixed(5) + " / $" + Number(r.active_escrow_reserved_usd || 0).toFixed(5)],
+      ["Receipt Gen", String(gen || 0)],
+    ];
+    for (const [k, v] of items) {
+      const box = document.createElement("div");
+      const lbl = document.createElement("div");
+      lbl.className = "k";
+      lbl.textContent = k;
+      const val = document.createElement("div");
+      val.className = "v";
+      val.textContent = v;
+      box.appendChild(lbl);
+      box.appendChild(val);
+      kv.appendChild(box);
+    }
+  };
+  renderPin01Batch3V212({ run_id: "standby", batch_id: "batch3_20261231", real_clips_ingested_count: 5, daylight_cohort_clips_count: 3, legacy_dec29_clips_count: 2, daylight_cohort_isolated_from_dec29_verified: true, pin01_verdict: "GUARDBAND_INDETERMINATE_RESCAN", conj_auto_116_graduated: false }, 0);
+  const bP3S = document.getElementById("btn-pin01-batch3-sample");
+  const bP3F = document.getElementById("btn-pin01-batch3-fetch");
+  if (bP3S) bP3S.addEventListener("click", () => {
+    renderPin01Batch3V212({ run_id: "BATCH3-SAMPLE", batch_id: "batch3_20261231", hardware_attestation: { nvidia_l4_detected: true }, real_clips_ingested_count: 5, daylight_cohort_clips_count: 3, legacy_dec29_clips_count: 2, daylight_cohort_isolated_from_dec29_verified: true, valid_stereo_pairs_total: 96, oof_pairs_count: 48, focal_px_used: 1412.5, zhang_kappa_v: 42.1, zhang_max_tilt_deg: 24.3, eval_max_glare_saturated_patch_pct: 4.2, z3_dropzone_safe_to_graduate: false, z3_dropzone_violated_gates: ["G2_POISSON_SHOT_NOISE_PTC_SLOPE_AND_PSF"], pin01_verdict: "GUARDBAND_INDETERMINATE_RESCAN", conj_auto_116_graduated: false, settled_usd: 0.04, active_escrow_reserved_usd: 0 }, 1);
+  });
+  if (bP3F) bP3F.addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const b3 = data.pin01_batch3_v212_telemetry || {};
+      renderPin01Batch3V212(data.latest_l4_pin01_statutory_receipt || b3, data.latest_l4_pin01_statutory_generation || b3.latest_l4_pin01_statutory_generation || 0);
+    } catch (_err) {
+      renderPin01Batch3V212({ run_id: "offline-file-mode", batch_id: "batch3_20261231", conj_auto_116_graduated: false }, 0);
     }
   });
 }

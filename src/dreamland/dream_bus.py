@@ -74,6 +74,7 @@ _VALID_BUS_ACTIONS = (
     "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
     "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION",
     "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4",
+    "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4",
 )
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
@@ -2181,6 +2182,33 @@ class DreamWorkOrderBus:
                 files_in_scope=kwargs.get("files_in_scope") or [],
                 payload=kwargs.get("wo_payload") or kwargs.get("payload") or {},
             )
+        if act == "READ_LATEST_BATCH3_PIN01_L4":
+            p01_doc, p01_gen = self.read_latest_l4_pin01_statutory_receipt()
+            budget_sum = self.read_l4_tier2_budget_summary()
+            out_p01 = {
+                "ok": True,
+                "action": "READ_LATEST_BATCH3_PIN01_L4",
+                "blob_path": LATEST_L4_PIN01_STATUTORY_RECEIPT_BLOB,
+                "found": p01_doc is not None,
+                "receipt_generation": int(p01_gen),
+                "latest_l4_pin01_statutory_receipt": p01_doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_batch3_pin01_read_verified": True,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": bool((p01_doc or {}).get("conj_auto_116_reserved_unminted", True)) if isinstance(p01_doc, Mapping) else True,
+            }
+            assert_no_nan_or_inf(out_p01)
+            scrub_payload(out_p01)
+            return out_p01
+        if act == "PIN01_BATCH3_V212_AUDIT":
+            from dreamland.l4_pin01_statutory_cegis import run_pin01_batch3_v212_audit
+
+            aud_p01 = run_pin01_batch3_v212_audit(repo_root=kwargs.get("repo_root") or ".", store=self.store)
+            aud_p01["action"] = "PIN01_BATCH3_V212_AUDIT"
+            aud_p01["overlay_mutated"] = False
+            assert_no_nan_or_inf(aud_p01)
+            scrub_payload(aud_p01)
+            return aud_p01
         if act == "READ_LATEST_YEAREND_HARVEST_L4":
             yh_doc, yh_gen = self.read_latest_yearend_harvest_l4_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()

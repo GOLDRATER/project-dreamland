@@ -32,6 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     from dreamland.xreal_dropzone_ingestor import (
         DEFAULT_BENCH_DROPZONE_DIR,
+        EXPECTED_PIN01_BATCH3_CLIPS,
         EXPECTED_PIN01_SV_CLIPS,
     )
 
@@ -40,22 +41,38 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--batch-id", type=str, default="batch1_20261229")
     parser.add_argument("--bucket", type=str, default=DEFAULT_GCS_BUCKET)
     parser.add_argument("--only-pin01-batch1", action="store_true", help="Filter to the 6 canonical Dec 29 SV_*.mp4 clips")
-    parser.add_argument("--sync-from-gdrive", action="store_true", help="Sync missing target clips from Google Drive by exact filename")
+    parser.add_argument("--only-pin01-batch3", action="store_true", help="Filter to the 5 canonical Batch-3 daylight + Dec 29 SV_*.mp4 clips")
+    parser.add_argument("--drive-parent-title", type=str, default="Project Dreamland", help="Parent Drive folder title")
+    parser.add_argument("--drive-folder-title", type=str, default="", help="Child Drive folder title (e.g. XREAL_Dropzone_Batch3)")
+    parser.add_argument("--sync-from-gdrive", action="store_true", help="Sync missing target clips from Google Drive by exact title")
     parser.add_argument("--apply", action="store_true", help="Upload scrubbed bytes + manifest to GCS (dry-run otherwise)")
     parser.add_argument("--dry-run", action="store_true", help="Scrub & hash locally without uploading to GCS")
     parser.add_argument("--json", action="store_true", help="Emit strict JSON receipt")
     args = parser.parse_args(argv)
 
     apply_upload = bool(args.apply and not args.dry_run)
-    allowlist = EXPECTED_PIN01_SV_CLIPS if args.only_pin01_batch1 else None
+    if args.only_pin01_batch3:
+        allowlist = EXPECTED_PIN01_BATCH3_CLIPS
+    elif args.only_pin01_batch1:
+        allowlist = EXPECTED_PIN01_SV_CLIPS
+    else:
+        allowlist = None
     stager = LocalPreUploadMediaScrubberStager()
 
     sync_res = None
     if args.sync_from_gdrive:
-        sync_res = stager.sync_batch1_from_gdrive_by_title(
-            args.source_dir,
-            clip_names=allowlist or EXPECTED_PIN01_SV_CLIPS,
-        )
+        if args.drive_folder_title:
+            sync_res = stager.sync_drive_folder_by_title(
+                args.source_dir,
+                folder_title=args.drive_folder_title,
+                parent_folder_title=args.drive_parent_title,
+                clip_names=allowlist,
+            )
+        else:
+            sync_res = stager.sync_batch1_from_gdrive_by_title(
+                args.source_dir,
+                clip_names=allowlist or EXPECTED_PIN01_SV_CLIPS,
+            )
         if not sync_res["ok"]:
             payload = {"ok": False, "error": "GDRIVE_BATCH_SYNC_INCOMPLETE", "sync": sync_res}
             if args.json:

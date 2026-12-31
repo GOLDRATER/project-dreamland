@@ -1346,6 +1346,48 @@ class GcloudWorkOrderBusStore:
         new_gen = self._describe_gen(blob_path)
         return int(new_gen or 0), len(encoded)
 
+    def write_bytes(
+        self,
+        blob_path: str,
+        payload: bytes,
+        *,
+        content_type: str = "application/octet-stream",
+        if_generation_match: int | None = None,
+    ) -> tuple[int, int]:
+        raw = bytes(payload)
+        uri = f"gs://{self.bucket_name}/{blob_path}"
+        suffix = Path(blob_path).suffix or ".bin"
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
+            tf.write(raw)
+            tmp_path = tf.name
+        try:
+            cmd = [
+                "gcloud",
+                "storage",
+                "cp",
+                tmp_path,
+                uri,
+                *self._base_flags(),
+                f"--content-type={content_type}",
+            ]
+            if if_generation_match is not None:
+                cmd.append(f"--if-generation-match={if_generation_match}")
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if proc.returncode != 0:
+                err = (proc.stderr or "") + (proc.stdout or "")
+                if "precondition" in err.lower() or "412" in err:
+                    raise GenerationConflictError(
+                        blob_path=blob_path,
+                        expected_generation=if_generation_match,
+                        actual_generation=self._describe_gen(blob_path),
+                    )
+                raise RuntimeError(f"gcloud cp failed for {uri}: {err.strip()}")
+        finally:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+        new_gen = self._describe_gen(blob_path)
+        return int(new_gen or 0), len(raw)
+
     def list_json_blobs(self, prefix: str) -> list[str]:
         pattern = f"gs://{self.bucket_name}/{prefix}**"
         proc = subprocess.run(

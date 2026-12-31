@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `190` · **Merkle Head:** `ff690af860a2e2f8`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `191` · **Merkle Head:** `ed316cd994dd32b8`
 
 ---
 
@@ -2129,5 +2129,16 @@ Direct SOS search failed on the degree-6 non-SOS form x^4*y^2 + x^2*y^4 + 1 - 3*
 - **Metadata:** `{"failure_mode":"EXO_TRUNCATION_FAKE_LOWER_BOUND_AND_FLAT_W4_PRIOR","scar_id":"SCAR-EXO-TRUNCATION-FAKE-LOWER-BOUND-AND-FLAT-W4-PRIOR-V211","unmined_tombstones":0,"witness":"EXO-DECOY-01..04 rejected (truncation, random-walk, negative-denominator); flat tilt < 10 deg -> GUARDBAND_INDETERMINATE_RESCAN; 0.24 mm / vendor_qti/5 stub blocked; 10/10 Z3 traps caught","wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
 
 Exogenous truncation/random-walk decoys attempted to inject fake lower bounds and negative-denominator certificates, while flat fronto-parallel W4 batches (max_tilt_deg < 10.0) and synthetic axrpuck stubs (0.24 mm focal / vendor_qti/5 [3.84, 1.08] mm) risked collapsing focal uncertainty. All 4 decoys were rejected with 0 spurious laws; flat batches honestly remain GUARDBAND_INDETERMINATE_RESCAN; axrpuck stubs and clipped DN >= 240 glare patches (>35%) are blocked.
+
+---
+
+### `JRN-0687` — SCAR-PIN01-BATCH3-DAYLIGHT-DIAGNOSTIC-V212: Honest Anti-Sycophant Abstention on Batch-3
+
+- **Cycle:** `WO-DRM-041-V212` | **Volume:** `VOL-II_FAILURES` | **Seq:** `687`
+- **Valid Time:** `2026-12-31T21:58:14Z` | **Tx Time:** `2026-12-31T21:58:14Z`
+- **Merkle Link:** `19a0baa2ba38` → `087b9d475fea`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"scar_id":"SCAR-PIN01-BATCH3-DAYLIGHT-DIAGNOSTIC-V212","witness":"batch3_20261231 pairs=350 zhang_ok=True gates=['G2_POISSON_SHOT_NOISE_PTC_SLOPE_AND_PSF', 'G5_MIN_64_FRAMES_TYPE_A_AND_SUBPIXEL_ZNCC']","wo_id":"WO-DRM-041-PIN01-BATCH3-DAYLIGHT-L4-ASSAY-V212"}`
+
+Zero synthetic fallback: `CONJ-AUTO-116` remains `RESERVED_UNMINTED`. Failed real-pixel checks: violated_z3_gates=['G2_POISSON_SHOT_NOISE_PTC_SLOPE_AND_PSF', 'G5_MIN_64_FRAMES_TYPE_A_AND_SUBPIXEL_ZNCC'], zhang_ok=True, reason=OK, kappa_v=49.059, max_tilt=18.821, pairs=350, glare=0.0%, CEGIS rx={'b_eff_star_mm': 50.0, 'dn_range_star': [15, 230], 'k_frames_star': 128, 'require_multitilt_zhang_fpx': True, 'tilt_star_min_deg': 20.0, 'z_star_max_mm': 950.0}.
 
 ---
