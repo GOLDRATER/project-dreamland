@@ -52,9 +52,9 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def test_version_and_pyproject_v193() -> None:
-    assert VERSION == "19.3.0"
+    assert VERSION == "19.4.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "19.3.0"' in pp
+    assert 'version = "19.4.0"' in pp
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
 
@@ -230,7 +230,7 @@ def test_health_console_sse_and_observatory_panel10_strict_textcontent() -> None
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "19.3.0"
+    assert hd["version"] == "19.4.0"
     assert hd["tile51_astro_v193_ready"] is True
     assert hd["tile51_astro_v193_telemetry"]["conj_auto_116_reserved_unminted"] is True
 
@@ -270,7 +270,7 @@ def test_deploy_dream_sleep_job_exo_astro_dry_run() -> None:
         check=False,
     )
     assert proc.returncode == 0
-    assert "dream-l4-sleep-job:v19.3.0" in proc.stdout
+    assert "dream-l4-sleep-job:v19.4.0" in proc.stdout
     assert "--action=run-exo-astro-flight" in proc.stdout
     assert "--tasks=2" in proc.stdout
     assert "--parallelism=2" in proc.stdout

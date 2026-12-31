@@ -641,6 +641,7 @@ class AutonomousDaydreamEngine:
         atlas: Mapping[str, Any] | None = None,
         epoch: int = 1,
         generation: int = 29,
+        dry_run_id_prefix: bool = False,
     ) -> dict[str, Any]:
         """Run full pre-embodiment Daydream cycle: lobe scan -> host Linux -> Pareto -> Q(x)/Z3 -> spark -> TW_1 halt."""
         theorems_list: list[EndogenousTheorem] = theorems if theorems is not None else []
@@ -785,8 +786,13 @@ class AutonomousDaydreamEngine:
         pareto_knees: dict[str, dict[str, Any]] = {}
         taint_promotions: list[dict[str, Any]] = []
 
+        next_cand = next_num
         for offset, (op_name, src_concepts, lhs_u, rhs_u, clean_expr, p_res, mut_expr, mut_pts) in enumerate(law_specs):
-            tid = f"CONJ-AUTO-{next_num + offset:02d}"
+            _ = offset
+            if next_cand == 116:
+                next_cand = 117
+            tid = f"DD-DRYRUN-CONJ-{next_cand:02d}" if dry_run_id_prefix else f"CONJ-AUTO-{next_cand:02d}"
+            next_cand += 1
             knee = p_res["selected_knee"]
             pareto_knees[tid] = {
                 "dataset_id": p_res["dataset_id"],
@@ -1002,6 +1008,7 @@ class AutonomousDaydreamEngine:
         persist_overlay: bool = False,
         existing_operator_ids: Sequence[Any] = ("MOP_81_V140_ANCHOR",),
         starting_theorem_num: int = 107,
+        dry_run_id_prefix: bool = False,
     ) -> dict[str, Any]:
         """Run a self-contained JSON-serializable Daydream episode (for CLI `dreamland daydream` & @Dream)."""
         lib = ConceptLibrary()
@@ -1033,6 +1040,7 @@ class AutonomousDaydreamEngine:
             theorems=seed_thms,
             existing_operator_ids=existing_operator_ids,
             atlas=atlas,
+            dry_run_id_prefix=bool(dry_run_id_prefix),
         )
         out = {
             **{k: v for k, v in raw.items() if k not in {"theorems", "promoted_operators"}},

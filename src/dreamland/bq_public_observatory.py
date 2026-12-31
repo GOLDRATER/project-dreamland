@@ -59,6 +59,9 @@ EXO_ASTRO_PRESETS: tuple[str, ...] = (
     "exo_astro:decoy_nyquist_sidereal_alias",
 )
 
+BLIND_V194_PRESETS: tuple[str, ...] = tuple(f"blind_v194:stream_{i:02d}" for i in range(12))
+_BLIND_V194_MANIFEST_REL = Path("data") / "public_benchmarks" / "blind_v194" / "manifest.json"
+
 _HIGH_VOLUME_HTM_TABLES: frozenset[str] = frozenset(
     {
         "bigquery-public-data.wise_all_sky_data_release.mep_wise",
@@ -290,6 +293,70 @@ def load_bq_public_snapshot_anonymized(
         "max_support_size": int(entry["max_support_size"]),
         "include_degree1": bool(entry["include_degree1"]),
         "include_cross": bool(entry["include_cross"]),
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
+def load_blind_v194_stream_anonymized(
+    preset_id: str,
+    *,
+    repo_root: str | Path | None = None,
+) -> dict[str, Any]:
+    """Verify SHA-256 + Iroh BLAKE3 digests and load one opaque blind_v194 stream at TaintLevel=3."""
+    pid = str(preset_id or "").strip().lower()
+    if pid.startswith("stream_"):
+        pid = f"blind_v194:{pid}"
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    manifest_file = root / _BLIND_V194_MANIFEST_REL
+    if not manifest_file.is_file():
+        raise FileNotFoundError(f"Missing blind_v194 manifest: {manifest_file}")
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    by_preset = {str(e["preset_id"]).strip().lower(): e for e in (manifest.get("streams") or [])}
+    if pid not in by_preset:
+        raise KeyError(f"Unknown blind_v194 preset: {preset_id!r} (valid: {sorted(by_preset.keys())})")
+    entry = by_preset[pid]
+    fname = str(entry["filename"])
+    csv_path = manifest_file.parent / fname
+    if not csv_path.is_file():
+        raise FileNotFoundError(f"Missing blind_v194 CSV: {csv_path}")
+    raw_bytes = csv_path.read_bytes()
+    actual_sha = hashlib.sha256(raw_bytes).hexdigest()
+    expected_sha = str(entry["sha256"])
+    if actual_sha != expected_sha:
+        raise ValueError(f"SHA-256 mismatch for {fname}: expected={expected_sha} actual={actual_sha}")
+
+    from dreamland.epistemic_capsules import iroh_blake3_256
+
+    actual_b3 = iroh_blake3_256(raw_bytes)
+    expected_b3 = str(entry["iroh_blake3"]).strip().lower()
+    if actual_b3 != expected_b3:
+        raise ValueError(f"Iroh BLAKE3 mismatch for {fname}: expected={expected_b3} actual={actual_b3}")
+
+    columns: dict[str, list[float]] = {}
+    row_count = 0
+    with csv_path.open("r", newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        for col_name in (reader.fieldnames or []):
+            columns[col_name] = []
+        for row in reader:
+            row_count += 1
+            for col_name in columns:
+                columns[col_name].append(float(row[col_name]))
+    out = {
+        "preset_id": pid,
+        "stream_id": str(entry["stream_id"]),
+        "filename": fname,
+        "csv_path": str(csv_path),
+        "provenance_sha256": actual_sha,
+        "provenance_iroh_blake3": actual_b3,
+        "row_count": row_count,
+        "col_count": len(columns),
+        "columns": columns,
+        "taint_level": int(TaintLevel.UNTRUSTED_WEB),
+        "taint_namespace": str(entry["taint_namespace"]),
+        "opaque_only": True,
     }
     assert_no_nan_or_inf(out)
     scrub_payload(out)
@@ -748,6 +815,7 @@ def run_bq_public_v171_audit(
 
 
 __all__ = [
+    "BLIND_V194_PRESETS",
     "BQ_MAX_QUERY_BYTES",
     "BQ_MONTHLY_BUDGET_CAP_BYTES",
     "BQ_PUBLIC_PRESETS",
@@ -756,6 +824,7 @@ __all__ = [
     "WISE_MAX_HTM_SPAN",
     "WISE_MEP_UNPRUNED_BYTES",
     "BigQueryPublicObservatory",
+    "load_blind_v194_stream_anonymized",
     "load_bq_public_snapshot_anonymized",
     "run_bq_public_v171_audit",
 ]

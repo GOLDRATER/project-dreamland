@@ -42,6 +42,7 @@ _V2_SUBCOMMANDS = frozenset(
         "trio-dock",
         "l4-year-end-soak",
         "exo-astro-flight",
+        "blind-thermo-flight",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2064,7 +2065,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight"],
         default="audit",
         help="Sleep job action to execute",
     )
@@ -2183,6 +2184,31 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_ea.add_argument("--repo-root", type=str, default=None)
     p_ea.add_argument("--out", type=str, default=None)
     p_ea.add_argument("--json", action="store_true")
+
+    p_bt = subs.add_parser(
+        "blind-thermo-flight",
+        help="Zero-Hint Frozen-Kernel Blind Manifold Collider & Lobe-4/5 Thermo 65,536-World L4 Flight v19.4 CLI",
+    )
+    p_bt.add_argument(
+        "--action",
+        choices=["audit", "flight", "run-flight", "read-latest", "z3-gate", "z3-traps", "mutant-kill"],
+        default="audit",
+    )
+    p_bt.add_argument("--profile", choices=["cpu-free", "gpu-l4"], default="cpu-free")
+    p_bt.add_argument("--shape", choices=["cpu-free", "l4-4c16g", "l4-8c32g"], default="cpu-free")
+    p_bt.add_argument("--scale", choices=["smoke", "production"], default="smoke")
+    p_bt.add_argument("--task-index", type=int, default=None)
+    p_bt.add_argument("--task-count", "--tasks", dest="task_count", type=int, default=2)
+    p_bt.add_argument("--timeout-s", type=float, default=900.0)
+    p_bt.add_argument("--simulate-all-shards-locally", "--simulate-all-shards", dest="simulate_all_shards", action="store_true")
+    p_bt.add_argument("--human-fiduciary-signoff", action="store_true")
+    p_bt.add_argument("--persist-gcs", action="store_true")
+    p_bt.add_argument("--use-jax-mjx", action="store_true")
+    p_bt.add_argument("--write-docs", action="store_true")
+    p_bt.add_argument("--run-id", type=str, default=None)
+    p_bt.add_argument("--repo-root", type=str, default=None)
+    p_bt.add_argument("--out", type=str, default=None)
+    p_bt.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -4198,7 +4224,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "tier2-audit"
             res_sj["profile"] = profile
-        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight"}:
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight"}:
             import shutil
 
             def _resolve_tier2_store(persist_gcs: bool) -> Any:
@@ -4243,6 +4269,37 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
                 res_sj = read_latest_exo_astro_l4_flight_receipt(store=eff_store, repo_root=root)
                 res_sj["action"] = "read-latest-exo-astro-flight"
+            elif sj_act == "read-latest-blind-thermo-flight":
+                from dreamland.l4_gpu_runner import read_latest_frozen_blind_thermo_l4_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_frozen_blind_thermo_l4_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-blind-thermo-flight"
+            elif sj_act == "run-blind-thermo-flight":
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_frozen_blind_thermo_sharded_l4_flight(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count) if args.task_count else None,
+                    simulate_all_shards_locally=not bool(args.persist_gcs),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    use_jax_mjx=bool(args.use_jax_mjx),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                )
+                res_sj["action"] = "run-blind-thermo-flight"
             elif sj_act == "run-exo-astro-flight":
                 from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
                 from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
@@ -4496,6 +4553,77 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print(f"DREAMLAND EXO-ASTRO-FLIGHT v19.3 | action={ea_act} | ok={res_ea.get('ok')}")
         return 0 if res_ea.get("ok") else 1
+
+    if args.command == "blind-thermo-flight":
+        import os
+        import shutil
+
+        from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+        from dreamland.epistemic_thermodynamics import (
+            Z3FrozenBlindThermoSaboteurGate,
+            run_blind_thermo_mutant_kill_audit,
+            run_frozen_blind_thermo_v194_audit,
+        )
+        from dreamland.l4_gpu_runner import L4ServerlessSleepRunner, read_latest_frozen_blind_thermo_l4_receipt
+        from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+        root_bt = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        bt_act = str(args.action or "audit").strip().lower()
+
+        def _resolve_bt_store(persist_gcs: bool) -> Any:
+            if not persist_gcs:
+                return DreamScopedStore(InMemoryGcsStore())
+            bucket = os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip() or "goldrater-aurora-artifacts"
+            if shutil.which("gcloud") and (
+                os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+            ):
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket))
+            return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+        if bt_act == "read-latest":
+            eff_store = _resolve_bt_store(True) if args.persist_gcs else None
+            res_bt = read_latest_frozen_blind_thermo_l4_receipt(store=eff_store, repo_root=root_bt)
+        elif bt_act in {"z3-gate", "z3-traps"}:
+            res_bt = Z3FrozenBlindThermoSaboteurGate().run_all_traps()
+        elif bt_act == "mutant-kill":
+            res_bt = run_blind_thermo_mutant_kill_audit()
+        elif bt_act in {"flight", "run-flight"}:
+            allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+            eff_shape = str(args.shape or ("l4-4c16g" if args.profile == "gpu-l4" else "cpu-free"))
+            eff_store = _resolve_bt_store(bool(args.persist_gcs))
+            runner = L4ServerlessSleepRunner(repo_root=root_bt, store=eff_store, governor=Tier2L4BudgetGovernor(store=eff_store))
+            res_bt = runner.run_frozen_blind_thermo_sharded_l4_flight(
+                run_id=args.run_id,
+                shape=eff_shape,
+                scale=str(args.scale or "smoke"),
+                timeout_s=float(args.timeout_s),
+                task_index=args.task_index,
+                task_count=int(args.task_count),
+                simulate_all_shards_locally=bool(args.simulate_all_shards or not args.persist_gcs),
+                human_fiduciary_signoff=bool(
+                    args.human_fiduciary_signoff
+                    or allow_l4
+                    or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                ),
+                use_jax_mjx=bool(args.use_jax_mjx or args.profile == "gpu-l4"),
+                persist_gcs=bool(args.persist_gcs),
+                is_self_check=not bool(args.persist_gcs),
+            )
+        else:
+            res_bt = run_frozen_blind_thermo_v194_audit(repo_root=root_bt, write_docs=bool(args.write_docs))
+        res_bt["action"] = bt_act
+        rendered_bt = json.dumps(res_bt, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_bt, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_bt)
+        else:
+            print(f"DREAMLAND BLIND-THERMO-FLIGHT v19.4 | action={bt_act} | ok={res_bt.get('ok')}")
+        return 0 if res_bt.get("ok") else 1
 
     if args.command == "pin01-l4":
         import os

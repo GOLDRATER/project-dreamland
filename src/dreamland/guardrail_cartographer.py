@@ -1024,6 +1024,16 @@ def run_nocturnal_odyssey_v172_audit(
         and cap["ok"]
         and promo_chk["ok"]
     )
+    dyn_thm_count = 118
+    cap_sidecar = root / "docs" / "dreamland" / "sidecars" / "latest_capsule.json"
+    if cap_sidecar.is_file():
+        try:
+            _cap_d = json.loads(cap_sidecar.read_text(encoding="utf-8"))
+            _tidx = _cap_d.get("theorem_index") or _cap_d.get("theorem_taste_index") or []
+            _n = int(_cap_d.get("total_theorems_indexed") or len(_tidx) or 118)
+            dyn_thm_count = max(118, _n)
+        except Exception:
+            dyn_thm_count = 118
     payload: dict[str, Any] = {
         "ok": ok,
         "schema": NOCTURNAL_V172_SCHEMA,
@@ -1031,7 +1041,7 @@ def run_nocturnal_odyssey_v172_audit(
         "merkle_head_sha256": merkle_head,
         "synthetic_physics_churn_frozen": False,
         "conj_auto_116_reserved_unminted": True,
-        "total_theorems_indexed": 118,
+        "total_theorems_indexed": dyn_thm_count,
         "max_mop_id": 89,
         "promoted_theorem_ids": list(promo_chk["promoted_theorem_ids"]),
         "min_taste_score": float(promo_chk["min_taste_score"]),

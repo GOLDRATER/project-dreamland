@@ -42,6 +42,10 @@ DEFAULT_LOCAL_YEAR_END_L4_SOAK_RECEIPT_PATH = "/tmp/dreamland_latest_year_end_l4
 LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB = "dreamland/lab_nerve/latest_exo_astro_l4_flight_receipt.json"
 EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX = "dreamland/lab_nerve/exo_astro_l4_flight_runs"
 DEFAULT_LOCAL_EXO_ASTRO_L4_FLIGHT_RECEIPT_PATH = "/tmp/dreamland_latest_exo_astro_l4_flight_receipt.json"
+LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frozen_blind_thermo_l4_receipt.json"
+FROZEN_BLIND_THERMO_RUNS_PREFIX = "dreamland/lab_nerve/frozen_blind_thermo_l4_runs"
+FROZEN_BLIND_THERMO_SHARDS_PREFIX = "dreamland/blind_thermo_l4/shards"
+DEFAULT_LOCAL_FROZEN_BLIND_THERMO_L4_RECEIPT_PATH = "/tmp/dreamland_latest_frozen_blind_thermo_l4_receipt.json"
 INAUGURAL_DREAM_WO_ID = "WO-DRM-001-STANDALONE-CORTEX-V90"
 ALLOWED_DREAM_TARGET_REPOS: tuple[str, ...] = ("project-dreamland", "dream-mcp-cortex")
 ALLOWED_LEGACY_TARGET_REPOS: tuple[str, ...] = ("goldrater-web", "2nd-sense", "gra-infra")
@@ -53,6 +57,7 @@ _VALID_BUS_ACTIONS = (
     "PUBLISH", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX",
     "COCKPIT_PTY_TAIL", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK",
     "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT",
+    "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT",
 )
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
@@ -61,6 +66,7 @@ MAX_L4_SLEEP_JOB_RECEIPT_BYTES = 24_576
 MAX_L4_PIN01_STATUTORY_RECEIPT_BYTES = 24_576
 MAX_YEAR_END_L4_SOAK_RECEIPT_BYTES = 24_576
 MAX_EXO_ASTRO_L4_FLIGHT_RECEIPT_BYTES = 24_576
+MAX_FROZEN_BLIND_THERMO_L4_RECEIPT_BYTES = 24_576
 MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
 MAX_WORKSTATION_STATUS_BYTES = 4_096
 MAX_PTY_RING_BYTES = 16_384
@@ -868,6 +874,8 @@ class DreamWorkOrderBus:
         self._cached_yearend_soak_doc: dict[str, Any] | None = None
         self._cached_exo_astro_gen: int = -1
         self._cached_exo_astro_doc: dict[str, Any] | None = None
+        self._cached_blind_thermo_gen: int = -1
+        self._cached_blind_thermo_doc: dict[str, Any] | None = None
 
     def _heartbeat_blob(self, wo_id: str) -> str:
         return f"{DREAM_HEARTBEATS_PREFIX}/{_validate_wo_id(wo_id)}.json"
@@ -1361,6 +1369,113 @@ class DreamWorkOrderBus:
             "receipt": payload,
         }
 
+    def read_latest_frozen_blind_thermo_l4_receipt(
+        self,
+        *,
+        local_fallback_path: str | Path | None = DEFAULT_LOCAL_FROZEN_BLIND_THERMO_L4_RECEIPT_PATH,
+    ) -> tuple[dict[str, Any] | None, int]:
+        """Generation-aware hot-read of latest_frozen_blind_thermo_l4_receipt.json."""
+        gen = 0
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            try:
+                meta = meta_fn(LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB)
+                if isinstance(meta, Mapping):
+                    gen = int(meta.get("generation") or 0)
+                elif isinstance(meta, (tuple, list)) and len(meta) >= 1:
+                    gen = int(meta[0] or 0)
+            except Exception:
+                gen = 0
+        if gen <= 0:
+            gen_fn = getattr(self.store, "get_generation", None)
+            if callable(gen_fn):
+                try:
+                    gen = int(gen_fn(LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB) or 0)
+                except Exception:
+                    gen = 0
+        if gen <= 0:
+            if local_fallback_path:
+                lp = Path(local_fallback_path)
+                if lp.is_file():
+                    try:
+                        parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                        if isinstance(parsed, dict):
+                            return copy.deepcopy(parsed), 0
+                    except Exception:
+                        pass
+            return None, 0
+        if gen == self._cached_blind_thermo_gen and self._cached_blind_thermo_doc is not None:
+            return copy.deepcopy(self._cached_blind_thermo_doc), gen
+        raw, r_gen = self.store.read_json(LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB)
+        eff_gen = int(r_gen or gen)
+        if isinstance(raw, dict):
+            self._cached_blind_thermo_gen = eff_gen
+            self._cached_blind_thermo_doc = copy.deepcopy(raw)
+            return copy.deepcopy(raw), eff_gen
+        return None, 0
+
+    def write_frozen_blind_thermo_l4_receipt(
+        self,
+        receipt: Mapping[str, Any],
+        *,
+        run_id: str | None = None,
+        local_path: str | Path | None = DEFAULT_LOCAL_FROZEN_BLIND_THERMO_L4_RECEIPT_PATH,
+        max_bytes: int = MAX_FROZEN_BLIND_THERMO_L4_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed <=24 KiB latest v19.4.0 blind-thermo L4 receipt (0 deletes)."""
+        cap = min(MAX_FROZEN_BLIND_THERMO_L4_RECEIPT_BYTES, max(512, int(max_bytes)))
+        payload = copy.deepcopy(dict(receipt))
+        rid_raw = str(run_id or payload.get("run_id") or "BLIND-THERMO-L4-V194-UNKNOWN")
+        rid = re.sub(r"[^A-Za-z0-9._-]+", "-", rid_raw).strip("-")[:80] or "BLIND-THERMO-L4-V194-UNKNOWN"
+        payload["run_id"] = rid
+        payload.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        encoded = strict_json_dumps(payload).encode("utf-8")
+        if len(encoded) > cap:
+            raise ValueError(f"Blind-thermo L4 receipt {len(encoded)} B exceeds max_bytes={cap}")
+
+        latest_gen, _ = self.store.write_json(
+            LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB,
+            payload,
+            max_bytes=cap,
+        )
+        run_blob = f"{FROZEN_BLIND_THERMO_RUNS_PREFIX}/{rid}.json"
+        existing_gen = 0
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            try:
+                existing_gen = int(gen_fn(run_blob) or 0)
+            except Exception:
+                existing_gen = 0
+        if existing_gen > 0:
+            run_blob = f"{FROZEN_BLIND_THERMO_RUNS_PREFIX}/{rid}-g{int(latest_gen)}.json"
+        run_gen, _ = self.store.write_json(
+            run_blob,
+            payload,
+            if_generation_match=0,
+            max_bytes=cap,
+        )
+        if local_path is not None:
+            lp = Path(local_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = lp.with_suffix(f".{os.getpid()}.tmp")
+            tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
+            os.replace(tmp_p, lp)
+
+        self._cached_blind_thermo_gen = int(latest_gen)
+        self._cached_blind_thermo_doc = copy.deepcopy(payload)
+        return {
+            "ok": True,
+            "run_id": rid,
+            "latest_blob": LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB,
+            "latest_generation": int(latest_gen),
+            "archive_blob": run_blob,
+            "archive_generation": int(run_gen),
+            "receipt_bytes": len(encoded),
+            "receipt": payload,
+        }
+
     def write_l4_pin01_statutory_receipt(
         self,
         receipt: Mapping[str, Any],
@@ -1550,6 +1665,7 @@ class DreamWorkOrderBus:
         p01_doc, p01_gen = self.read_latest_l4_pin01_statutory_receipt()
         ye_doc, ye_gen = self.read_latest_year_end_l4_soak_receipt()
         ea_doc, ea_gen = self.read_latest_exo_astro_l4_flight_receipt()
+        bt_doc, bt_gen = self.read_latest_frozen_blind_thermo_l4_receipt()
         budget_sum = self.read_l4_tier2_budget_summary()
         active_ws_wo = str((ws_doc or {}).get("active_wo_id") or "").strip()
 
@@ -1597,6 +1713,8 @@ class DreamWorkOrderBus:
             "latest_year_end_l4_soak_generation": int(ye_gen),
             "latest_exo_astro_l4_flight_receipt": ea_doc,
             "latest_exo_astro_l4_flight_generation": int(ea_gen),
+            "latest_frozen_blind_thermo_l4_receipt": bt_doc,
+            "latest_frozen_blind_thermo_l4_generation": int(bt_gen),
             "l4_tier2_budget_summary": budget_sum,
             "l4_tier2_budget_generation": int(budget_sum.get("ledger_generation") or 0),
             "bus_status_surfaces_live_heartbeat": True,
@@ -1613,6 +1731,33 @@ class DreamWorkOrderBus:
             raise ValueError(f"Unsupported dream_work_order_bus action {act!r}; expected one of {_VALID_BUS_ACTIONS}")
         if act == "STATUS":
             return self.status_summary()
+        if act == "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT":
+            bt_doc, bt_gen = self.read_latest_frozen_blind_thermo_l4_receipt()
+            budget_sum = self.read_l4_tier2_budget_summary()
+            out_bt = {
+                "ok": True,
+                "action": "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT",
+                "blob_path": LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB,
+                "found": bt_doc is not None,
+                "receipt_generation": int(bt_gen),
+                "latest_frozen_blind_thermo_l4_receipt": bt_doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_blind_thermo_read_verified": True,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": True,
+            }
+            assert_no_nan_or_inf(out_bt)
+            scrub_payload(out_bt)
+            return out_bt
+        if act == "FROZEN_BLIND_THERMO_AUDIT":
+            from dreamland.epistemic_thermodynamics import run_frozen_blind_thermo_v194_audit
+
+            aud_bt = run_frozen_blind_thermo_v194_audit(repo_root=kwargs.get("repo_root") or ".", write_docs=False)
+            aud_bt["action"] = "FROZEN_BLIND_THERMO_AUDIT"
+            aud_bt["overlay_mutated"] = False
+            assert_no_nan_or_inf(aud_bt)
+            scrub_payload(aud_bt)
+            return aud_bt
         if act == "READ_LATEST_EXO_ASTRO_L4_FLIGHT":
             ea_doc, ea_gen = self.read_latest_exo_astro_l4_flight_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()
@@ -1675,6 +1820,7 @@ class DreamWorkOrderBus:
             p01_doc, p01_gen = self.read_latest_l4_pin01_statutory_receipt()
             ye_doc, ye_gen = self.read_latest_year_end_l4_soak_receipt()
             ea_doc, ea_gen = self.read_latest_exo_astro_l4_flight_receipt()
+            bt_doc, bt_gen = self.read_latest_frozen_blind_thermo_l4_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()
             out_tail = {
                 "ok": True,
@@ -1694,6 +1840,8 @@ class DreamWorkOrderBus:
                 "latest_year_end_l4_soak_generation": int(ye_gen),
                 "latest_exo_astro_l4_flight_receipt": ea_doc,
                 "latest_exo_astro_l4_flight_generation": int(ea_gen),
+                "latest_frozen_blind_thermo_l4_receipt": bt_doc,
+                "latest_frozen_blind_thermo_l4_generation": int(bt_gen),
                 "l4_tier2_budget_summary": budget_sum,
                 "found": pty_doc is not None,
             }
@@ -1902,6 +2050,7 @@ __all__ = [
     "ALLOWED_LEGACY_TARGET_REPOS",
     "COCKPIT_PTY_RING_BLOB",
     "DEFAULT_LOCAL_EXO_ASTRO_L4_FLIGHT_RECEIPT_PATH",
+    "DEFAULT_LOCAL_FROZEN_BLIND_THERMO_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_L4_PIN01_RECEIPT_PATH",
     "DEFAULT_LOCAL_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_MARATHON_RECEIPT_PATH",
@@ -1912,16 +2061,20 @@ __all__ = [
     "DREAM_WORKSTATION_NERVE_BLOB",
     "DreamWorkOrderBus",
     "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
+    "FROZEN_BLIND_THERMO_RUNS_PREFIX",
+    "FROZEN_BLIND_THERMO_SHARDS_PREFIX",
     "INAUGURAL_DREAM_WO_ID",
     "L4_PIN01_STATUTORY_RUNS_PREFIX",
     "L4_SLEEP_JOB_RUNS_PREFIX",
     "LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB",
+    "LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB",
     "LATEST_L4_PIN01_STATUTORY_RECEIPT_BLOB",
     "LATEST_L4_SLEEP_JOB_RECEIPT_BLOB",
     "LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB",
     "LATEST_YEAR_END_L4_SOAK_RECEIPT_BLOB",
     "MAX_COMPLETION_RECEIPT_BYTES",
     "MAX_EXO_ASTRO_L4_FLIGHT_RECEIPT_BYTES",
+    "MAX_FROZEN_BLIND_THERMO_L4_RECEIPT_BYTES",
     "MAX_L4_PIN01_STATUTORY_RECEIPT_BYTES",
     "MAX_L4_SLEEP_JOB_RECEIPT_BYTES",
     "MAX_MIDRUN_HEARTBEAT_BYTES",

@@ -206,6 +206,24 @@ def _register_cross_lobe_concepts(library: ConceptLibrary) -> list[dict[str, Any
             "(p1 + h*f12) + (p2 - h*f12)",
             "Discrete antisymmetric pairwise impulse telescoping sum",
         ),
+        (
+            "XLOBE_joseph_fisher_num",
+            ["P0", "R", "e"],
+            "(R - e)**2 * P0 + (P0 + e)**2 * R",
+            "Lobe-4 to Lobe-5 Joseph Kalman-Riccati Fisher precision & dq^2 excess",
+        ),
+        (
+            "XLOBE_joseph_fisher_rhs",
+            ["P0", "R", "e"],
+            "P0 * R * (P0 + R) + (P0 + R) * e**2",
+            "Lobe-4 to Lobe-5 decomposed Fisher optimum plus quadratic excess",
+        ),
+        (
+            "XLOBE_pgl2_riccati_mobius",
+            ["r", "s", "a"],
+            "(s * a) * r + (a * r) - (s + 1) * (a * r)",
+            "Lobe-4 to Lobe-5 PGL_2 Mobius S-shard Landauer-Escrow commutative monoid telescope",
+        ),
     ]
     out: list[dict[str, Any]] = []
     for cid, args, expr, desc in defs:

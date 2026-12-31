@@ -1,0 +1,140 @@
+{
+  "opaque_only": true,
+  "schema": "dreamland.blind_v194.manifest.v1",
+  "seed": 20261940,
+  "stream_count": 12,
+  "streams": [
+    {
+      "cols": 5,
+      "filename": "stream_00.csv",
+      "iroh_blake3": "6bd138730fd2d7f79305fb4374fd7108fa3b635b61607202108877ee0b46eda2",
+      "preset_id": "blind_v194:stream_00",
+      "rows": 96,
+      "sha256": "6116fa5133bedeb3586736c04b1731c9b935c57c9b2e930ba842033b7d2ff0f3",
+      "stream_id": "stream_00",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_00"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_01.csv",
+      "iroh_blake3": "88cd39f6efe19e57cddd55de9fccdaf7e037d07522e6fdd2d800e552323b5ec0",
+      "preset_id": "blind_v194:stream_01",
+      "rows": 96,
+      "sha256": "955c99737a599a240e5af04eface1366832dc945b31249a0f8cb3ff44685dd7d",
+      "stream_id": "stream_01",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_01"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_02.csv",
+      "iroh_blake3": "e37c2421eb7f563a67ed132551d75728e21c1c95464c453150a9898084e43417",
+      "preset_id": "blind_v194:stream_02",
+      "rows": 96,
+      "sha256": "35433b4f052cb7f1db1d414a04191a893e5329fdb0436790f2b6eb36884d7401",
+      "stream_id": "stream_02",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_02"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_03.csv",
+      "iroh_blake3": "41e0800cda6de6b08f1330b6948b159ec8d249cc296b58e3de3cf5ae058681e4",
+      "preset_id": "blind_v194:stream_03",
+      "rows": 96,
+      "sha256": "fe22f695bfa304f844fd848a7d009a520fa6d4aa2a4dbf1e669d6dedb1cad677",
+      "stream_id": "stream_03",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_03"
+    },
+    {
+      "cols": 6,
+      "filename": "stream_04.csv",
+      "iroh_blake3": "5a370b4ee47e0233dbe15dd609e26789a414b32f1923f0b44204d399f1b14669",
+      "preset_id": "blind_v194:stream_04",
+      "rows": 96,
+      "sha256": "1945fc29b3461fd1b6041821b4e9a909707a0bdb6249daf035197be502938181",
+      "stream_id": "stream_04",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_04"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_05.csv",
+      "iroh_blake3": "fbe506d78f65a4dcb7a3e08b1d5e926105bd4da09095e8312b789d6678dd2ade",
+      "preset_id": "blind_v194:stream_05",
+      "rows": 96,
+      "sha256": "22ff5c2ed1c7c294d18f878dec3abb2112df64b834b9c4837b48d5280c98e691",
+      "stream_id": "stream_05",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_05"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_06.csv",
+      "iroh_blake3": "1effa4c8079ce0b35e34ef93f7fdc6171b1b504fb6bab9e0790b194ba1ffa91c",
+      "preset_id": "blind_v194:stream_06",
+      "rows": 96,
+      "sha256": "3e44ef86b2126f881d8760044667d7acca0bbe147238cc9b1505167c58f7d420",
+      "stream_id": "stream_06",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_06"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_07.csv",
+      "iroh_blake3": "bf4ecfa169d68e4788259a4137dec5962805a8ade185406e1cc3d6df0af705ff",
+      "preset_id": "blind_v194:stream_07",
+      "rows": 96,
+      "sha256": "96e148a3620e49b32227f741990d8d12c5ca3ffa0d12d7496c0c5290889c4de4",
+      "stream_id": "stream_07",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_07"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_08.csv",
+      "iroh_blake3": "8c2ce122bdb88c316ab4dfc27fe07a64453bf5a3800f69362f02cfb574901ec9",
+      "preset_id": "blind_v194:stream_08",
+      "rows": 96,
+      "sha256": "a23a850ac3546224d6416a5ba05f9e07cf3f987a96f7977845b5bb75bbc0e9ea",
+      "stream_id": "stream_08",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_08"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_09.csv",
+      "iroh_blake3": "92f0806c0e326b8e46e8cf4ab11ab0b11d7dd22453b7b5cbce14361eff98aa95",
+      "preset_id": "blind_v194:stream_09",
+      "rows": 96,
+      "sha256": "53dfe2fd3688114d68eeb8c6224b7bf27cd279b256a463ff5b16d4f7c19a1c01",
+      "stream_id": "stream_09",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_09"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_10.csv",
+      "iroh_blake3": "3117aad1de35ecd6969ac9f749c6474a5b69535958c647bdb18c3abb78f0393c",
+      "preset_id": "blind_v194:stream_10",
+      "rows": 96,
+      "sha256": "f4dade15e444b1ba1de6d64ea8057c67a81e1c950147156bbda4e084cc24c321",
+      "stream_id": "stream_10",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_10"
+    },
+    {
+      "cols": 5,
+      "filename": "stream_11.csv",
+      "iroh_blake3": "bec7d308e7258c8bc1dcc5ddaf1f153d5cb14d2e706901cf754a6dfb51835061",
+      "preset_id": "blind_v194:stream_11",
+      "rows": 96,
+      "sha256": "edbb9ec03dbedb11c0134157fde2b71efd8df284bf079692e0b6c5f35fc842dc",
+      "stream_id": "stream_11",
+      "taint_level": 3,
+      "taint_namespace": "sensory.raw.blind_v194.stream_11"
+    }
+  ]
+}

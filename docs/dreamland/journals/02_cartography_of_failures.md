@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `186` · **Merkle Head:** `98727844b979d9ee`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `187` · **Merkle Head:** `9f9fbc6625bd9709`
 
 ---
 
@@ -2085,5 +2085,16 @@ Empirical bench inspection confirmed XREAL Eye X7011 has no standalone USB-C/UVC
 - **Metadata:** `{"failure_mode":"MALMQUIST_FLUX_TRUNCATION_AND_SIDEREAL_NYQUIST_MIRAGES","scar_id":"SCAR-ASTRO-MALMQUIST-AND-SIDEREAL-NYQUIST-MIRAGES-V193","unmined_tombstones":0,"witness":"Malmquist flux-truncated naive_r2=0.9200 collapses to volume-complete box_r2=0.0003 (<=80 pc); 1-sidereal-day (0.99726957 d) Nyquist strobe collapses on out-of-window phase holdout; unpruned 1.36 TB wise_all_sky_data_release.mep_wise scan blocked (>50 MiB); 9/9 Z3 traps caught","wo_id":"WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193"}`
 
 Exogenous astronomical discovery exposed three high-leverage mirages: Malmquist flux-truncated catalogs (naive_r2=0.9200 collapsing to volume-complete box_r2=0.0003 for d<=80 pc), 1-sidereal-day (0.99726957 d) Nyquist stroboscopic aliasing collapsing on cross-window phase holdout, and unpruned 1.36 TB wise_all_sky_data_release.mep_wise scans blocked by BigQueryPublicObservatory v2.0 HTM <50 MiB guard.
+
+---
+
+### `JRN-0667` — SCAR-BLIND-SOLVER-HINT-LEAKAGE-AND-TF32-HIGHAM-SEAMS-V194 — Blind Hint Leakage, 6 Mirage Streams & 4 v19.3.0 Saboteur Seams
+
+- **Cycle:** `WO-DRM-037-V194` | **Volume:** `VOL-II_FAILURES` | **Seq:** `667`
+- **Valid Time:** `2026-12-31T01:20:11Z` | **Tx Time:** `2026-12-31T01:20:11Z`
+- **Merkle Link:** `98727844b979` → `e7696d6dcf10`
+- **Metadata:** `{"failure_mode":"BLIND_HINT_LEAKAGE_AND_TF32_HIGHAM_SEAMS","scar_id":"SCAR-BLIND-SOLVER-HINT-LEAKAGE-AND-TF32-HIGHAM-SEAMS-V194","unmined_tombstones":0,"witness":"6/6 mirage streams rejected (near-commensurate Kepler field, Gaia d^2*sigma_mu^2 dispersion inflation, Malmquist cut, 0.99726957 d Nyquist alias, chaotic Henon, ARMA/Levy); 0 hints in solver AST; 4/4 v19.3.0 seams repaired (DD-DRYRUN-CONJ-*, Higham 8*sqrt(K)*eps_fp32 >=50x TF32 sep, dynamic postcard, Omnibus H1 stamper); 10/10 Z3 traps caught","wo_id":"WO-DRM-037-FROZEN-BLIND-ASTRO-COLLIDER-AND-LOBE45-THERMO-V194"}`
+
+Zero-hint blind discovery locked solver_ast_sha256 pre-ingest and rejected all 6 mirage/decoy streams (near-commensurate Kepler field multiples, Gaia d^2*sigma_mu^2 parallax-dispersion inflation, Malmquist flux cut, 0.99726957 d sidereal Nyquist alias, chaotic Henon multi-lag, ARMA/Levy noise). Closed 4 v19.3.0 saboteur seams: dry-run DAYDREAM IDs prefixed DD-DRYRUN-CONJ-*, TF32 gate calibrated to Higham max(1e-5, 8*sqrt(K)*eps_fp32) with >=50x separation, dynamic nocturnal morning_postcard hydration, and Omnibus H1 banner stamper.
 
 ---

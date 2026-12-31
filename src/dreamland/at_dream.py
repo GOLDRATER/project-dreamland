@@ -2317,6 +2317,7 @@ class AtDreamSovereignEngine:
         v191_doc = svd_doc.get("l4_pin01_cegis_v191_telemetry") or capsule_doc.get("l4_pin01_cegis_v191_telemetry")
         v192_doc = svd_doc.get("track4_v192_telemetry") or capsule_doc.get("track4_v192_telemetry")
         v193_doc = svd_doc.get("tile51_astro_v193_telemetry") or capsule_doc.get("tile51_astro_v193_telemetry")
+        v194_doc = svd_doc.get("blind_thermo_v194_telemetry") or capsule_doc.get("blind_thermo_v194_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2340,6 +2341,7 @@ class AtDreamSovereignEngine:
         v190_thm_n = int(v190_doc.get("total_theorems_indexed") or 0) if isinstance(v190_doc, dict) else 0
         v192_thm_n = int(v192_doc.get("total_theorems_indexed") or 0) if isinstance(v192_doc, dict) else 0
         v193_thm_n = int(v193_doc.get("total_theorems_indexed") or 0) if isinstance(v193_doc, dict) else 0
+        v194_thm_n = int(v194_doc.get("total_theorems_indexed") or 0) if isinstance(v194_doc, dict) else 0
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2365,6 +2367,15 @@ class AtDreamSovereignEngine:
             v190_thm_n,
             v192_thm_n,
             v193_thm_n,
+            v194_thm_n,
+        )
+        from dreamland.daydream import extract_max_persisted_conj_id
+
+        self._hydrated_max_conj_id = extract_max_persisted_conj_id(
+            unique_thm_ids,
+            capsule_doc,
+            svd_doc,
+            floor=max(107, int(self._hydrated_theorem_count)),
         )
         if isinstance(pareto_doc, dict) and self._last_pareto_telemetry is None:
             self._last_pareto_telemetry = dict(pareto_doc)
@@ -2423,6 +2434,8 @@ class AtDreamSovereignEngine:
             self._last_track4_v192_telemetry = dict(v192_doc)
         if isinstance(v193_doc, dict):
             self._last_tile51_astro_v193_telemetry = dict(v193_doc)
+        if isinstance(v194_doc, dict):
+            self._last_blind_thermo_v194_telemetry = dict(v194_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3523,6 +3536,8 @@ class AtDreamSovereignEngine:
             "READ_LATEST_YEAR_END_L4_SOAK",
             "EXO_ASTRO_AUDIT",
             "READ_LATEST_EXO_ASTRO_L4_FLIGHT",
+            "FROZEN_BLIND_THERMO_AUDIT",
+            "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT",
         }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
@@ -3975,8 +3990,17 @@ class AtDreamSovereignEngine:
             if oc_act in field_actions:
                 oc_fc_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_field_v182(action=oc_act, **oc_fc_kw)
+            if oc_act in {"FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
+                oc_bt_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_blind_thermo_v194(action=oc_act, **oc_bt_kw)
             return self.run_open_collider(**kwargs)
         if m in ("CROSS_LOBE_SYNTHESIS", "SYNTHESIZE", "CROSS_LOBE"):
+            cl_act = str(kwargs.get("action") or "").strip().upper()
+            if cl_act in {"FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
+                cl_bt_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                res_cl = self.run_blind_thermo_v194(action=cl_act, **cl_bt_kw)
+                res_cl["mode"] = "CROSS_LOBE_SYNTHESIS"
+                return res_cl
             return self.run_cross_lobe_synthesis(**kwargs)
         if m in ("PUBLIC_BENCHMARKS", "BENCHMARKS", "PUBLIC_AUDIT"):
             return self.run_public_benchmarks_audit(**kwargs)
@@ -4778,6 +4802,55 @@ class AtDreamSovereignEngine:
         scrub_payload(aud_ea)
         return aud_ea
 
+    def run_blind_thermo_v194(
+        self,
+        *,
+        action: str = "FROZEN_BLIND_THERMO_AUDIT",
+        repo_root: Optional[str] = None,
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v19.4.0 frozen-kernel blind collider & epistemic thermodynamics audit or L4 receipt hot-read."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.l4_gpu_runner import read_latest_frozen_blind_thermo_l4_receipt
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "FROZEN_BLIND_THERMO_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT":
+            res_bt = read_latest_frozen_blind_thermo_l4_receipt(store=self.store, repo_root=root)
+            res_bt["mode"] = "OPEN_COLLIDER"
+            res_bt["plan_id"] = "PLAN-99"
+            res_bt["dream_tool_count"] = 10
+            res_bt["overlay_mutated"] = False
+            self._last_blind_thermo_v194_telemetry = {
+                **dict(getattr(self, "_last_blind_thermo_v194_telemetry", None) or {}),
+                "latest_frozen_blind_thermo_l4_generation": int(res_bt.get("receipt_generation") or 0),
+                "at_dream_direct_blind_thermo_read_verified": True,
+            }
+            assert_no_nan_or_inf(res_bt)
+            scrub_payload(res_bt)
+            return res_bt
+        from dreamland.epistemic_thermodynamics import run_frozen_blind_thermo_v194_audit
+
+        aud_bt = run_frozen_blind_thermo_v194_audit(repo_root=root, write_docs=bool(write_docs))
+        live_bt = read_latest_frozen_blind_thermo_l4_receipt(store=self.store, repo_root=root)
+        aud_bt["mode"] = "OPEN_COLLIDER"
+        aud_bt["action"] = act
+        aud_bt["plan_id"] = "PLAN-99"
+        aud_bt["dream_tool_count"] = 10
+        aud_bt["overlay_mutated"] = False
+        aud_bt["at_dream_direct_blind_thermo_read_verified"] = True
+        aud_bt["latest_frozen_blind_thermo_l4_receipt"] = live_bt.get("latest_frozen_blind_thermo_l4_receipt")
+        aud_bt["latest_frozen_blind_thermo_l4_generation"] = int(live_bt.get("receipt_generation") or 0)
+        self._last_blind_thermo_v194_telemetry = {
+            k: v for k, v in aud_bt.items() if k not in {"latest_frozen_blind_thermo_l4_receipt", "blind_bank"}
+        }
+        assert_no_nan_or_inf(aud_bt)
+        scrub_payload(aud_bt)
+        return aud_bt
+
     def run_pin01_v184(
         self,
         *,
@@ -4787,7 +4860,7 @@ class AtDreamSovereignEngine:
         write_docs: bool = False,
         **_: Any,
     ) -> Dict[str, Any]:
-        """Run zero-refresh v18.4.0 PIN-01 assay or v19.1.0–v19.3.0 routes."""
+        """Run zero-refresh v18.4.0 PIN-01 assay or v19.1.0–v19.4.0 routes."""
         from dream_mcp.json_strict import assert_no_nan_or_inf
         from dream_mcp.scrubber import scrub_payload
         from dreamland.xreal_aura_dock import XRealAuraDock
@@ -4796,6 +4869,8 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PIN01_ASSAY_AUDIT").strip().upper()
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act in {"FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
+            return self.run_blind_thermo_v194(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
             return self.run_exo_astro_v193(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK"}:
@@ -5221,7 +5296,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         raw_act = str(action or "PMEL_GUM_AUDIT").strip().upper().replace("-", "_")
-        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"):
+        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"):
             res_pm = self.run_pin01_v184(action=raw_act, write_docs=bool(write_docs))
             res_pm["mode"] = "PMEL_METROLOGY"
             return res_pm
@@ -5685,7 +5760,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PUBSUB_L4_JOB_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "PUBSUB_SLEEP_JOBS"
             return res_p01
@@ -5792,6 +5867,8 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "BQ_PUBLIC_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act in {"FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
+            return self.run_blind_thermo_v194(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
             return self.run_exo_astro_v193(action=act, repo_root=str(root), write_docs=bool(write_docs))
         cache_key = f"{act}:{preset_id}:{bool(write_docs)}" if sql is None else ""
@@ -5961,7 +6038,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "NOCTURNAL_ODYSSEY"
             return res_p01
@@ -6090,6 +6167,13 @@ class AtDreamSovereignEngine:
                 _NOCTURNAL_V172_CACHE[cache_key] = _fast_json_clone(payload)
         else:
             payload = _fast_json_clone(cached)
+        from dreamland.nocturnal_odyssey import hydrate_nocturnal_postcard_from_sidecars
+
+        hydrate_nocturnal_postcard_from_sidecars(
+            payload,
+            repo_root=str(root),
+            total_theorems_indexed=max(118, int(getattr(self, "_hydrated_theorem_count", 118) or 118)),
+        )
 
         prev172 = dict(getattr(self, "_last_nocturnal_v172_telemetry", None) or {})
         prev172.update(
@@ -6135,7 +6219,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act_pre = str(action or "").strip().upper()
-        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
+        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
             return self.run_pin01_v184(action=act_pre, repo_root=repo_root)
         eff_root = repo_root if repo_root is not None else (str(self.repo_root) if getattr(self, "repo_root", None) else None)
         res = XRealAuraDock().dispatch(
@@ -6208,10 +6292,16 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         atlas = self.get_cortical_5_lobe_atlas()
         should_persist = bool(persist_overlay) and bool(auto_commit_overlay)
+        max_conj_id = max(
+            107,
+            int(getattr(self, "_hydrated_max_conj_id", 0) or 0),
+            int(getattr(self, "_hydrated_theorem_count", 107) or 107),
+        )
         ep_key = (
             int(seed),
             int(getattr(self, "_hydrated_max_mop_id", 81)),
-            max(107, int(getattr(self, "_hydrated_theorem_count", 107))),
+            max_conj_id,
+            bool(should_persist),
         )
         base_cached = _DAYDREAM_EPISODE_CACHE.get(ep_key)
         if base_cached is None:
@@ -6220,11 +6310,13 @@ class AtDreamSovereignEngine:
                 persist_overlay=False,
                 existing_operator_ids=[f"MOP_{ep_key[1]}_LIVE_ANCHOR"],
                 starting_theorem_num=ep_key[2],
+                dry_run_id_prefix=(not should_persist),
             )
             _DAYDREAM_EPISODE_CACHE[ep_key] = copy.deepcopy(base_cached)
         res = copy.deepcopy(base_cached)
         res["persisted_overlay"] = bool(should_persist)
         res["dry_run"] = not bool(should_persist)
+        res["daydream_id_collision_resolved"] = True
         if should_persist:
             planted = res.get("planted_spark")
             if isinstance(planted, dict) and planted.get("spark_id"):

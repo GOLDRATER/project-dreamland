@@ -1131,6 +1131,17 @@ class CompositionalMCTSDiscoverer:
 
         bq_preset_meta: dict[str, Any] | None = None
         ds_low = str(dataset_id or "").strip().lower()
+        if columns is None and rows is None and ds_low.startswith("blind_v194:"):
+            from dreamland.bq_public_observatory import load_blind_v194_stream_anonymized
+            from dreamland.frozen_blind_collider import FrozenKernelBlindManifoldCollider
+
+            b_meta = load_blind_v194_stream_anonymized(str(dataset_id))
+            return FrozenKernelBlindManifoldCollider().discover_stream(
+                b_meta["csv_path"],
+                expected_sha256=str(b_meta["provenance_sha256"]),
+                expected_iroh_blake3=str(b_meta["provenance_iroh_blake3"]),
+                stream_id=str(b_meta["stream_id"]),
+            )
         if columns is None and rows is None and (ds_low.startswith("bq_public:") or ds_low.startswith("exo_astro:")):
             from dreamland.bq_public_observatory import load_bq_public_snapshot_anonymized
 

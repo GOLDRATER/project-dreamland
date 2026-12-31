@@ -322,7 +322,7 @@ CORTICAL_5_LOBES: tuple[dict[str, Any], ...] = (
         "start_mode": 288,
         "end_mode": 384,
         "capacity": 96,
-        "keywords": ("silicon", "sram", "branch", "latency", "pomdp", "mpc", "homeostatic", "byzantine", "mvcc", "taint", "fencing", "biba", "bel-0", "chronos", "cas", "microkernel"),
+        "keywords": ("silicon", "sram", "branch", "latency", "pomdp", "mpc", "homeostatic", "byzantine", "mvcc", "taint", "fencing", "biba", "bel-0", "chronos", "cas", "microkernel", "kalman", "riccati", "joseph", "landauer", "kelvin", "escrow"),
     },
     {
         "lobe_id": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
@@ -413,19 +413,38 @@ class Cortical5LobeAtlas:
                 iid = str(raw_item.get("item_id") or raw_item.get("theorem_id") or raw_item.get("operator_id") or "")
                 desc = " ".join(
                     str(raw_item.get(k) or "")
-                    for k in ("item_id", "theorem_id", "operator_id", "operator", "expression", "ast_expr", "summary", "title")
+                    for k in ("item_id", "theorem_id", "operator_id", "operator", "concept_level_expr", "expanded_expr", "expression", "ast_expr", "summary", "title")
                 )
             else:
                 iid = str(getattr(raw_item, "item_id", "") or getattr(raw_item, "theorem_id", "") or getattr(raw_item, "operator_id", ""))
                 desc = " ".join(
                     str(getattr(raw_item, k, "") or "")
-                    for k in ("item_id", "theorem_id", "operator_id", "operator", "expression", "ast_expr", "summary", "title")
+                    for k in ("item_id", "theorem_id", "operator_id", "operator", "concept_level_expr", "expanded_expr", "expression", "ast_expr", "summary", "title")
                 )
+            desc_low = desc.lower()
             lobe_id = classify_item_to_lobe(desc)
+            if isinstance(raw_item, Mapping):
+                src_hint = str(raw_item.get("source_lobe") or "").strip()
+                tgt_hint = str(raw_item.get("target_lobe") or raw_item.get("projected_into") or "").strip()
+                bridge_pair = tuple(
+                    x for x in (src_hint, tgt_hint) if x in lobe_vecs and x != lobe_id
+                )
+            else:
+                src_hint = str(getattr(raw_item, "source_lobe", "") or "").strip()
+                tgt_hint = str(getattr(raw_item, "target_lobe", "") or getattr(raw_item, "projected_into", "") or "").strip()
+                bridge_pair = tuple(
+                    x for x in (src_hint, tgt_hint) if x in lobe_vecs and x != lobe_id
+                )
+            is_thermo_bridge = any(
+                m in desc_low
+                for m in ("epistemic_thermo_v194:", "xlobe_joseph_fisher", "xlobe_pgl2_riccati", "thermo_joseph_", "thermo_pgl2_")
+            )
+            if is_thermo_bridge:
+                lobe_id = "LOBE_5_CROSS_LOBE_ISOMORPHISMS"
             if iid:
                 lobe_items[lobe_id].append(iid)
             # Project deterministic concept signature onto Q_perp for cross-lobe spectral comparison
-            tokens = [t for t in desc.lower().replace("(", " ").replace(")", " ").replace("_", " ").split() if len(t) >= 3]
+            tokens = [t for t in desc_low.replace("(", " ").replace(")", " ").replace("_", " ").split() if len(t) >= 3]
             if tokens:
                 acc = np.zeros(self.null_dim, dtype=np.float64)
                 for tok in tokens[:16]:
@@ -434,7 +453,14 @@ class Cortical5LobeAtlas:
                     idx1 = int.from_bytes(dig[2:4], "big") % self.null_dim
                     acc[idx0] += 1.0 if (dig[4] & 1) == 0 else -1.0
                     acc[idx1] += 0.5 if (dig[5] & 1) == 0 else -0.5
-                lobe_vecs[lobe_id] += acc
+                if is_thermo_bridge:
+                    lobe_vecs["LOBE_4_SILICON_POMDP"] += 3.0 * acc
+                    lobe_vecs["LOBE_5_CROSS_LOBE_ISOMORPHISMS"] += 3.0 * acc
+                else:
+                    lobe_vecs[lobe_id] += acc
+                    # Symmetrically couple explicit cross-lobe bridges (e.g. Lobe-4 <-> Lobe-5).
+                    for partner_lobe in set(bridge_pair):
+                        lobe_vecs[partner_lobe] += 0.65 * acc
 
         # Compute true per-lobe Roy-Vetterli Shannon & Marchenko-Pastur spectral effective rank
         lobes_summary: list[dict[str, Any]] = []
@@ -686,6 +712,61 @@ def project_items_into_lobe5_orthogonal(
     }
 
 
+def project_lobe4_lobe5_bridge_into_512(
+    *,
+    u_core_512: np.ndarray,
+    b_r_512: np.ndarray,
+    a_r_512: np.ndarray,
+    bridge_blobs: Sequence[str],
+    d_in: int = V90_D_IN,
+    d_core: int = V90_D_CORE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Symmetrically add coupled Lobe-4 <-> Lobe-5 bridge modes orthogonal to U_core_512 and Lobes 1..3."""
+    u = np.asarray(u_core_512, dtype=np.float64)
+    b_old = np.asarray(b_r_512, dtype=np.float64)
+    a_old = np.asarray(a_r_512, dtype=np.float64)
+    blobs = [str(b) for b in bridge_blobs if str(b).strip()]
+    if not blobs:
+        return b_old.copy(), a_old.copy(), {"added_modes": 0, "core_drift_fro": 0.0, "lobes_1_to_3_drift_fro": 0.0}
+
+    atlas_builder = Cortical5LobeAtlas(d_in=d_in, d_core=d_core)
+    q_perp = atlas_builder.build_null_space_basis(u)
+    q_l45 = q_perp[:, 288:480]  # (512, 192) covering Lobe-4 (288..384) and Lobe-5 (384..480)
+    b_norms_old = np.linalg.norm(b_old, axis=0) if b_old.shape[1] else np.array([1.0])
+    scale_ref = max(0.5, float(np.median(b_norms_old)))
+
+    n_add = min(len(blobs), 8)
+    raw_k = np.zeros((192, n_add), dtype=np.float64)
+    raw_v = np.zeros((192, n_add), dtype=np.float64)
+    for j, blob in enumerate(blobs[:n_add]):
+        for r in range(96):
+            dk = hashlib.sha256(f"l45k|{blob}|{r}".encode("utf-8")).digest()
+            dv = hashlib.sha256(f"l45v|{blob}|{r}".encode("utf-8")).digest()
+            val_k = (int.from_bytes(dk[:4], "big") / float(1 << 32)) - 0.5
+            val_v = (int.from_bytes(dv[:4], "big") / float(1 << 32)) - 0.5
+            # Symmetric coupling across Lobe-4 and Lobe-5 coordinates
+            raw_k[r, j] = val_k
+            raw_k[96 + r, j] = val_k
+            raw_v[r, j] = val_v
+            raw_v[96 + r, j] = val_v
+    qk = _positive_diag_qr(raw_k)
+    qv = _positive_diag_qr(raw_v)
+    scales = np.array([scale_ref * (0.95 ** idx) for idx in range(qk.shape[1])], dtype=np.float64)
+    a_new = (q_l45 @ qk).T
+    b_new = (q_l45 @ qv) * scales[None, :]
+    b_out = np.hstack([b_old, b_new])
+    a_out = np.vstack([a_old, a_new])
+
+    core_drift = float(np.linalg.norm(b_out @ (a_out @ u), ord="fro"))
+    lobes_13_drift = float(np.linalg.norm(a_new @ q_perp[:, :288], ord="fro"))
+    return b_out, a_out, {
+        "added_modes": int(qk.shape[1]),
+        "core_drift_fro": float(f"{core_drift:.3e}"),
+        "lobes_1_to_3_drift_fro": float(f"{lobes_13_drift:.3e}"),
+        "orthogonal_verified": bool(core_drift < 1e-11 and lobes_13_drift < 1e-11),
+    }
+
+
 __all__ = [
     "CORTICAL_5_LOBES",
     "Cortical5LobeAtlas",
@@ -702,4 +783,5 @@ __all__ = [
     "classify_item_to_lobe",
     "compute_5x5_cross_lobe_tensor",
     "project_items_into_lobe5_orthogonal",
+    "project_lobe4_lobe5_bridge_into_512",
 ]

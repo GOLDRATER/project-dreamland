@@ -61,7 +61,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def test_version_and_exact_10_sorted_tools_v174() -> None:
-    assert VERSION == "19.3.0"
+    assert VERSION == "19.4.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -259,7 +259,7 @@ def test_a2a_agent_card_public_discovery_and_mcp_oauth_locked(_v174_client_bundl
     card_r = client.get("/.well-known/agent-card.json")
     assert card_r.status_code == 200
     card = card_r.json()
-    assert card["version"] == "19.3.0"
+    assert card["version"] == "19.4.0"
     assert card["idleCloudSpendUsd"] == 0.0
     assert card["codeWizard"]["codebasesCataloged"] == 12
     assert len(card["codeWizard"]["polyglotTargets"]) == 5
@@ -284,7 +284,7 @@ def test_zero_refresh_routing_health_console_and_sse_v174(_v174_client_bundle) -
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "19.3.0"
+    assert hd["version"] == "19.4.0"
     assert hd["tool_count"] == 10
     assert hd["code_wizard_v174_ready"] is True
     assert hd["codebases_cataloged_count"] == 12

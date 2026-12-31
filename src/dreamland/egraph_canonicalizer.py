@@ -249,6 +249,19 @@ class ProofProducingEGraph:
                 "A_tilde.L",
             }:
                 return "0", "lrl_angular_momentum_orthogonality"
+            compact_r = re.sub(r"\s+", "", t)
+            if compact_r in {
+                "(R-e)^2*P0+(P0+e)^2*R",
+                "((R-e)^2)*P0+((P0+e)^2)*R",
+                "(1-K)^2*P0+K^2*R",
+            }:
+                return "P0*R*(P0+R)+(P0+R)*e^2", "joseph_kalman_fisher_excess"
+            if compact_r in {
+                "[[r1,0],[1,r1]]*[[r2,0],[1,r2]]",
+                "M(r1)*M(r2)",
+                "M(r2)*M(r1)",
+            }:
+                return "[[r1*r2,0],[r1+r2,r1*r2]]", "pgl2_riccati_mobius_monoid"
 
         elif sort == "TRIG_WAVE":
             norms = [

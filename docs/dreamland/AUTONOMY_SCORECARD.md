@@ -1,9 +1,9 @@
-# Project Dreamland v19.3.0 Autonomy Scorecard (`WO-DRM-036-V193`)
+# Project Dreamland v19.4.0 Autonomy Scorecard (`WO-DRM-037-V194`)
 
-- **Merkle Head:** `98727844b979d9ee0318ce22f5217d41b680f817c46aab62b16b9d0fcf0eb03e` (`666` entries)
-- **Tile 5.1 Exogenous Deep-Astronomy 2-Shard L4 Flight (`PLAN-98`):** `laws=5/5`, `decoys_shattered=5`, `theorems=126` (`CONJ-AUTO-126..127` certified, `0` `sorry`, `CONJ-AUTO-116` reserved=`True`), `z3_traps=9/9`, `mutants=1.0`, `yoshida4_32k=True`, `xla_cache=True`, `flight_2shard=True`, `pty_sealed=True`, `settled=0.03488 USD`, `escrow=0.000000`, `dual_ci_green=True`, `cloud_run_v193=True`
+- **Merkle Head:** `9f9fbc6625bd9709a45b6679d02fec5775aa57b393c553ab4583d477af0ea16a` (`670` entries)
+- **Frozen-Kernel Blind Collider & Lobe-4/5 Epistemic Thermodynamics (`PLAN-99`):** `blind_laws=6/6`, `mirages_rejected=6/6`, `spurious=0`, `lobe4_lobe5_affinity=0.8267`, `theorems=128` (`CONJ-AUTO-128..129` certified, `0` `sorry`, `CONJ-AUTO-116` reserved=`True`), `z3_traps=10/10`, `mutants=1.0`, `daydream_decoll=True`, `higham_gate=True`, `flight_65k=True`, `xla_cache=True`, `pty_sealed=True`, `settled=0.03488 USD`, `escrow=0.000000`, `dual_ci_green=True`, `cloud_run_v194=True`
 
-<!-- DREAMLAND_V193_HEADER_END -->
+<!-- DREAMLAND_V194_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -322,6 +322,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

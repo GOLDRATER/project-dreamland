@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "19.3.0"
-description = "Project Dreamland v19.3.0 — Tile 5.1 Exogenous Deep-Astronomy 32,768-World Symplectic Yoshida-4 & 1PN 2-Shard NVIDIA L4 Flight atop Heterogeneous 3-Device Trio Dock, Cloud L4 Real-Clip PIN-01 & Statutory ADA/IBC CEGIS, Wave-II Cockpit, Lean 4, Egglog, Weak-Form PySINDy, 160 MHz FPGA, BigQuery Public Observatory v2.0 & Scale-to-Zero @Dream MCP Cortex"
+version = "19.4.0"
+description = "Project Dreamland v19.4.0 — Zero-Hint Frozen-Kernel Blind Manifold Collider, Lobe-4/5 Epistemic Thermodynamics & 65,536-World 2-Shard NVIDIA L4 Flight atop Tile 5.1 Exogenous Deep-Astronomy, Heterogeneous Trio Dock, Cloud L4 Real-Clip PIN-01 & Statutory ADA/IBC CEGIS, Lean 4, Egglog, Weak-Form PySINDy, 160 MHz FPGA, BigQuery Public Observatory v2.0 & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

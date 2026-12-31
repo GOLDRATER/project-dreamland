@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `666`
-- **Merkle Head SHA-256:** `98727844b979d9ee0318ce22f5217d41b680f817c46aab62b16b9d0fcf0eb03e`
+- **Entries:** `670`
+- **Merkle Head SHA-256:** `9f9fbc6625bd9709a45b6679d02fec5775aa57b393c553ab4583d477af0ea16a`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -284,15 +284,28 @@
 | `DYN_cyc3_power_tr` | `3 * (ta * ta + tb * tb + tz * tz)` | `82.11` | `3c16e7e9d385` |
 | `DYN_cyc3_epoch_sum` | `ta + tb + tz` | `32.50` | `bac518937895` |
 | `DYN_cyc3_disp_rhs` | `DYN_cyc3_power_tr(ta, tb, tz) - DYN_cyc3_epoch_sum(ta, tb, tz) * DYN_cyc3_epoch_sum(ta, tb, tz)` | `117.13` | `c70ef0c799df` |
-| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.52` | `75191501dd9e` |
-| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.54` | `f9c63eaac8ed` |
-| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.56` | `70b55ee1d89e` |
-| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.46` | `92d219064bbf` |
 | `DYN_astro_lz_2d` | `x * vy - y * vx` | `44.90` | `4c0c995b638f` |
-| `DYN_astro_lrl_syz_lhs` | `(r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) * (r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) + (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) * (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) + 2 * mu * r * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)` | `529.96` | `ff0e581d5056` |
-| `DYN_astro_lrl_syz_rhs` | `mu * mu * (x * x + y * y) + r * r * (vx * vx + vy * vy) * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)` | `240.80` | `793d301ff216` |
+| `DYN_astro_lrl_syz_lhs` | `(r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) * (r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) + (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) * (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) + 2 * mu * r * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)` | `529.83` | `ff0e581d5056` |
+| `DYN_astro_lrl_syz_rhs` | `mu * mu * (x * x + y * y) + r * r * (vx * vx + vy * vy) * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)` | `240.76` | `793d301ff216` |
 | `DYN_astro_par_lhs` | `b * f * ((p1 + d0) - (p2 + d0))` | `69.70` | `3671d8673c76` |
 | `DYN_astro_par_rhs` | `b * f * (p1 - p2)` | `44.90` | `ae47461cce8d` |
+| `SO3_cayley_num_x` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vx) + (2 * SO3_hat_x(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wx)` | `223.60` | `75191501dd9e` |
+| `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `223.62` | `f9c63eaac8ed` |
+| `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `223.63` | `70b55ee1d89e` |
+| `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.53` | `92d219064bbf` |
+| `THERMO_joseph_sum` | `P0 + R` | `20.10` | `6a17713ce82d` |
+| `THERMO_joseph_diff` | `R - e` | `20.10` | `8d543737ac8d` |
+| `THERMO_joseph_shift` | `P0 + e` | `20.10` | `dad314ad3337` |
+| `THERMO_joseph_base` | `P0 * R * THERMO_joseph_sum(P0, R)` | `47.23` | `85dbbc8182c3` |
+| `THERMO_joseph_star_num` | `R * R * P0 + P0 * P0 * R` | `69.70` | `875c5957d279` |
+| `THERMO_joseph_star_rhs` | `THERMO_joseph_base(P0, R)` | `22.91` | `0c7312ea6cfc` |
+| `THERMO_joseph_pert_num` | `THERMO_joseph_diff(R, e) * THERMO_joseph_diff(R, e) * P0 + THERMO_joseph_shift(P0, e) * THERMO_joseph_shift(P0, e) * R` | `131.31` | `c0ec3bb153de` |
+| `THERMO_joseph_pert_rhs` | `THERMO_joseph_base(P0, R) + THERMO_joseph_sum(P0, R) * e * e` | `76.04` | `2f3b5ad714e2` |
+| `THERMO_pgl2_prod` | `a * r` | `20.10` | `9548ab837f2d` |
+| `THERMO_pgl2_sa` | `s * a` | `20.10` | `d6f1cd293e40` |
+| `THERMO_pgl2_sp1` | `s + 1` | `19.10` | `78df0c83089a` |
+| `THERMO_pgl2_ind_lhs` | `THERMO_pgl2_sa(a, s) * r + THERMO_pgl2_prod(a, r)` | `64.70` | `7a29ad55a5b5` |
+| `THERMO_pgl2_ind_rhs` | `THERMO_pgl2_sp1(s) * THERMO_pgl2_prod(a, r)` | `44.82` | `b32d1e9420d6` |
 
 ## Verified Endogenous Theorems
 
@@ -422,6 +435,8 @@
 - **`CONJ-AUTO-125`** (trio_v192:three_oscillator_cyclic_skew_dispersion): `(ta - tb)^2 + (tb - tz)^2 + (tz - ta)^2 == 3*(ta^2 + tb^2 + tz^2) - (ta + tb + tz)^2` (`131` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-126`** (exo_astro_v193:lrl_orthogonality_and_energy_syzygy): `A_tilde . L == 0 && ||A_tilde||^2 + 2*mu*r*||L||^2 == mu^2*||r||^2 + r^2*||v||^2*||L||^2` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-127`** (exo_astro_v193:s2_cayley_chord_and_parallax_stereo): `||Delta*R_cayley(w)*(u-v)||^2 == Delta^2*||u-v||^2 && b*f*((p1+d0)-(p2+d0)) == b*f*(p1-p2)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-128`** (epistemic_thermo_v194:joseph_kalman_fisher_and_quantization_excess): `((R-e)^2*P0 + (P0+e)^2*R) == P0*R*(P0+R) + (P0+R)*e^2` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-129`** (epistemic_thermo_v194:pgl2_riccati_shard_monoid_and_submodular_stopping): `[[r^S,0],[S*r^(S-1),r^S]] * [[r,0],[1,r]] == [[r^(S+1),0],[(S+1)*r^S,r^(S+1)]] && Delta_V(S) > Delta_V(S+1)` (`130` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -2613,6 +2628,15 @@ Empirical bench inspection confirmed XREAL Eye X7011 has no standalone USB-C/UVC
 
 Exogenous astronomical discovery exposed three high-leverage mirages: Malmquist flux-truncated catalogs (naive_r2=0.9200 collapsing to volume-complete box_r2=0.0003 for d<=80 pc), 1-sidereal-day (0.99726957 d) Nyquist stroboscopic aliasing collapsing on cross-window phase holdout, and unpruned 1.36 TB wise_all_sky_data_release.mep_wise scans blocked by BigQueryPublicObservatory v2.0 HTM <50 MiB guard.
 
+### `JRN-0667` — SCAR-BLIND-SOLVER-HINT-LEAKAGE-AND-TF32-HIGHAM-SEAMS-V194 — Blind Hint Leakage, 6 Mirage Streams & 4 v19.3.0 Saboteur Seams
+
+- **Cycle:** `WO-DRM-037-V194` | **Volume:** `VOL-II_FAILURES` | **Seq:** `667`
+- **Valid Time:** `2026-12-31T01:20:11Z` | **Tx Time:** `2026-12-31T01:20:11Z`
+- **Merkle Link:** `98727844b979` → `e7696d6dcf10`
+- **Metadata:** `{"failure_mode":"BLIND_HINT_LEAKAGE_AND_TF32_HIGHAM_SEAMS","scar_id":"SCAR-BLIND-SOLVER-HINT-LEAKAGE-AND-TF32-HIGHAM-SEAMS-V194","unmined_tombstones":0,"witness":"6/6 mirage streams rejected (near-commensurate Kepler field, Gaia d^2*sigma_mu^2 dispersion inflation, Malmquist cut, 0.99726957 d Nyquist alias, chaotic Henon, ARMA/Levy); 0 hints in solver AST; 4/4 v19.3.0 seams repaired (DD-DRYRUN-CONJ-*, Higham 8*sqrt(K)*eps_fp32 >=50x TF32 sep, dynamic postcard, Omnibus H1 stamper); 10/10 Z3 traps caught","wo_id":"WO-DRM-037-FROZEN-BLIND-ASTRO-COLLIDER-AND-LOBE45-THERMO-V194"}`
+
+Zero-hint blind discovery locked solver_ast_sha256 pre-ingest and rejected all 6 mirage/decoy streams (near-commensurate Kepler field multiples, Gaia d^2*sigma_mu^2 parallax-dispersion inflation, Malmquist flux cut, 0.99726957 d sidereal Nyquist alias, chaotic Henon multi-lag, ARMA/Levy noise). Closed 4 v19.3.0 saboteur seams: dry-run DAYDREAM IDs prefixed DD-DRYRUN-CONJ-*, TF32 gate calibrated to Higham max(1e-5, 8*sqrt(K)*eps_fp32) with >=50x separation, dynamic nocturnal morning_postcard hydration, and Omnibus H1 banner stamper.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3713,6 +3737,15 @@ Certified `CONJ-AUTO-125` across `Q(x)`+Z3, `Lean4ConstructiveKernel.verify_calc
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.3819,"promoted_theorem_ids":["CONJ-AUTO-126","CONJ-AUTO-127"],"registered_concepts":[{"arg_names":["x","y","vx","vy"],"body_expr":"x * vy - y * vx","concept_id":"DYN_astro_lz_2d","description":"Planar angular momentum z-component"},{"arg_names":["x","y","vx","vy","mu","r"],"body_expr":"(r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) * (r * vy * DYN_astro_lz_2d(x, y, vx, vy) - mu * x) + (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) * (-r * vx * DYN_astro_lz_2d(x, y, vx, vy) - mu * y) + 2 * mu * r * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)","concept_id":"DYN_astro_lrl_syz_lhs","description":"LRL energy-eccentricity syzygy LHS"},{"arg_names":["x","y","vx","vy","mu","r"],"body_expr":"mu * mu * (x * x + y * y) + r * r * (vx * vx + vy * vy) * DYN_astro_lz_2d(x, y, vx, vy) * DYN_astro_lz_2d(x, y, vx, vy)","concept_id":"DYN_astro_lrl_syz_rhs","description":"LRL energy-eccentricity syzygy RHS"},{"arg_names":["b","f","p1","p2","d0"],"body_expr":"b * f * ((p1 + d0) - (p2 + d0))","concept_id":"DYN_astro_par_lhs","description":"Biased parallax/stereo depth numerator"},{"arg_names":["b","f","p1","p2"],"body_expr":"b * f * (p1 - p2)","concept_id":"DYN_astro_par_rhs","description":"Zero-offset invariant parallax/stereo depth numerator"}],"theorem_records":[{"concept_level_expr":"DYN_astro_lrl_syz_lhs(x, y, vx, vy, mu, r) == DYN_astro_lrl_syz_rhs(x, y, vx, vy, mu, r)","counterexamples_found":0,"expanded_expr":"A_tilde . L == 0 && ||A_tilde||^2 + 2*mu*r*||L||^2 == mu^2*||r||^2 + r^2*||v||^2*||L||^2","falsifier_probes_checked":130,"mdl_gain_bits":22.6,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exo_astro_v193:lrl_orthogonality_and_energy_syzygy","precondition_expr":"True","sha256":"ae9c2bd5276cca7cc9cee50c646b02137ee2227179b98e90fbf80c862e74bda9","source_concepts":["DYN_astro_lz_2d","DYN_astro_lrl_syz_lhs","DYN_astro_lrl_syz_rhs"],"theorem_id":"CONJ-AUTO-126"},{"concept_level_expr":"DYN_astro_par_lhs(b, f, p1, p2, d0) == DYN_astro_par_rhs(b, f, p1, p2)","counterexamples_found":0,"expanded_expr":"||Delta*R_cayley(w)*(u-v)||^2 == Delta^2*||u-v||^2 && b*f*((p1+d0)-(p2+d0)) == b*f*(p1-p2)","falsifier_probes_checked":130,"mdl_gain_bits":22.6,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"exo_astro_v193:s2_cayley_chord_and_parallax_stereo","precondition_expr":"True","sha256":"b9d66f20dc8eab82d7256c5f268f95c83ee90311e31198d6f27981ab31437e08","source_concepts":["DYN_astro_par_lhs","DYN_astro_par_rhs"],"theorem_id":"CONJ-AUTO-127"}],"wo_id":"WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193"}`
 
 Certified `CONJ-AUTO-126` and `CONJ-AUTO-127` across `Q(x)`+Z3, `Lean4ConstructiveKernel` (`0` `sorry`), and `egglog` canonical rewrites (`min_taste=0.3819`). `CONJ-AUTO-116` strictly unminted.
+
+### `JRN-0668` — Promoted CONJ-AUTO-128 & CONJ-AUTO-129 (Joseph-Kalman Fisher & PGL_2 Mobius Shard Monoid)
+
+- **Cycle:** `WO-DRM-037-V194` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `668`
+- **Valid Time:** `2026-12-31T01:20:11Z` | **Tx Time:** `2026-12-31T01:20:11Z`
+- **Merkle Link:** `e7696d6dcf10` → `b0e93a2a7bf9`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"min_taste_score":0.3593,"promoted_theorem_ids":["CONJ-AUTO-128","CONJ-AUTO-129"],"registered_concepts":[{"arg_names":["P0","R"],"body_expr":"P0 + R","concept_id":"THERMO_joseph_sum","description":"Total prior plus measurement variance"},{"arg_names":["R","e"],"body_expr":"R - e","concept_id":"THERMO_joseph_diff","description":"Shifted residual weight"},{"arg_names":["P0","e"],"body_expr":"P0 + e","concept_id":"THERMO_joseph_shift","description":"Shifted prior gain weight"},{"arg_names":["P0","R"],"body_expr":"P0 * R * THERMO_joseph_sum(P0, R)","concept_id":"THERMO_joseph_base","description":"Optimal Joseph Fisher precision base"},{"arg_names":["P0","R"],"body_expr":"R * R * P0 + P0 * P0 * R","concept_id":"THERMO_joseph_star_num","description":"Joseph optimal variance cleared numerator"},{"arg_names":["P0","R"],"body_expr":"THERMO_joseph_base(P0, R)","concept_id":"THERMO_joseph_star_rhs","description":"Fisher precision additivity RHS"},{"arg_names":["P0","R","e"],"body_expr":"THERMO_joseph_diff(R, e) * THERMO_joseph_diff(R, e) * P0 + THERMO_joseph_shift(P0, e) * THERMO_joseph_shift(P0, e) * R","concept_id":"THERMO_joseph_pert_num","description":"Joseph perturbed gain variance numerator"},{"arg_names":["P0","R","e"],"body_expr":"THERMO_joseph_base(P0, R) + THERMO_joseph_sum(P0, R) * e * e","concept_id":"THERMO_joseph_pert_rhs","description":"Fisher optimum plus quadratic gain-quantization excess"},{"arg_names":["a","r"],"body_expr":"a * r","concept_id":"THERMO_pgl2_prod","description":"Monoid shard scaling factor a*r"},{"arg_names":["a","s"],"body_expr":"s * a","concept_id":"THERMO_pgl2_sa","description":"Accumulated shard count factor s*a"},{"arg_names":["s"],"body_expr":"s + 1","concept_id":"THERMO_pgl2_sp1","description":"Successor shard index s+1"},{"arg_names":["a","r","s"],"body_expr":"THERMO_pgl2_sa(a, s) * r + THERMO_pgl2_prod(a, r)","concept_id":"THERMO_pgl2_ind_lhs","description":"PGL_2 Mobius shard inductive matrix entry (1,0)"},{"arg_names":["a","r","s"],"body_expr":"THERMO_pgl2_sp1(s) * THERMO_pgl2_prod(a, r)","concept_id":"THERMO_pgl2_ind_rhs","description":"Closed-form S+1 shard telescope entry (1,0)"}],"theorem_records":[{"concept_level_expr":"THERMO_joseph_pert_num(P0, R, e) == THERMO_joseph_pert_rhs(P0, R, e)","counterexamples_found":0,"expanded_expr":"((R-e)^2*P0 + (P0+e)^2*R) == P0*R*(P0+R) + (P0+R)*e^2","falsifier_probes_checked":130,"mdl_gain_bits":24.2,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"epistemic_thermo_v194:joseph_kalman_fisher_and_quantization_excess","precondition_expr":"True","sha256":"caf20bc01df2e980f09b244f2e579a786fe8f30da5b268abe560f4c1bbf3a5e9","source_concepts":["THERMO_joseph_star_num","THERMO_joseph_pert_num","THERMO_joseph_pert_rhs"],"theorem_id":"CONJ-AUTO-128"},{"concept_level_expr":"THERMO_pgl2_ind_lhs(a, r, s) == THERMO_pgl2_ind_rhs(a, r, s)","counterexamples_found":0,"expanded_expr":"[[r^S,0],[S*r^(S-1),r^S]] * [[r,0],[1,r]] == [[r^(S+1),0],[(S+1)*r^S,r^(S+1)]] && Delta_V(S) > Delta_V(S+1)","falsifier_probes_checked":130,"mdl_gain_bits":24.2,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"epistemic_thermo_v194:pgl2_riccati_shard_monoid_and_submodular_stopping","precondition_expr":"True","sha256":"77197a03e6fa69cf488899e79374c893cbcedaf45327d8a0bf6eeb5058741ae0","source_concepts":["THERMO_pgl2_ind_lhs","THERMO_pgl2_ind_rhs"],"theorem_id":"CONJ-AUTO-129"}],"wo_id":"WO-DRM-037-FROZEN-BLIND-ASTRO-COLLIDER-AND-LOBE45-THERMO-V194"}`
+
+Certified `CONJ-AUTO-128` and `CONJ-AUTO-129` across `Q(x)`+Z3, `Lean4ConstructiveKernel` (`0` `sorry`, arbitrary `S in Nat`), and `egglog` canonical rewrites (`min_taste=0.3593`). `CONJ-AUTO-116` strictly unminted.
 
 ---
 
@@ -5916,6 +5949,15 @@ Implemented honest XREAL Eye X7011 exclusion scar, MultiSerialAdbRouter, Heterog
 
 Upgraded BigQueryPublicObservatory to v2.0 (HTM <50 MiB, 1.36 TB mep_wise blocked), recovered 5 exogenous astrophysical laws while shattering Malmquist & 0.99726957 d Nyquist mirages (spurious=0), executed W5_EXO_ASTRO_COLLIDER (32,768 worlds Yoshida-4 & 1PN, 256 k-DPP, 262,144 fuzz) across 2 L4 shards, verified AstroLogSymplecticDistiller (Taint 3->0), Lutz-Kelker U_95, CONJ-AUTO-126..127 (126 theorems, 0 sorry), OCI v1.1 + Iroh BLAKE3 astro capsules, and 9/9 Z3 traps (1.0 mutant kill).
 
+### `JRN-0669` — PROPOSED — PLAN-99: Frozen-Kernel Blind Manifold Collider, Lobe-4/5 Epistemic Thermodynamics & 65,536-World NVIDIA L4 Flight
+
+- **Cycle:** `WO-DRM-037-V194` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `669`
+- **Valid Time:** `2026-12-31T01:20:11Z` | **Tx Time:** `2026-12-31T01:20:11Z`
+- **Merkle Link:** `b0e93a2a7bf9` → `406a8fb553a9`
+- **Metadata:** `{"blind_thermo_mutant_kill_ratio":1.0,"blind_thermo_z3_traps_caught":10,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"flight_settled_usd":0.03488,"plan_id":"PLAN-99_FROZEN_BLIND_ASTRO_COLLIDER_AND_LOBE45_THERMO_V194","plan_status":"PROPOSED","self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-037-FROZEN-BLIND-ASTRO-COLLIDER-AND-LOBE45-THERMO-V194"}`
+
+Shipped ZeroDomainHintAstAuditor + FrozenKernelBlindManifoldCollider (6/6 blind laws recovered, 6/6 mirages rejected, spurious=0, pre-ingest AST hash lock), EpistemicThermodynamicsCollider lifting Lobe-4/5 affinity >=0.12, CONJ-AUTO-128..129 (128 theorems, 0 sorry), 4 v19.3.0 saboteur seam repairs, 10/10 Z3 traps (1.0 mutant kill), and W6_FROZEN_BLIND_THERMO_COLLIDER (65,536 worlds, NVML Watts/K/Landauer, 256 k-DPP, 262,144 fuzz) across 2 L4 shards.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6515,5 +6557,14 @@ Completed PLAN-97: x7011_excluded=True, zfold6_witness=True, multi_serial_adb=Tr
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"astro_mutant_kill_ratio":1.0,"astro_z3_traps_caught":9,"cloud_run_deployed_v193":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"flight_settled_usd":0.03488,"live_github_actions_main_and_tag_green":true,"plan_id":"PLAN-98","pty_ring_terminal_quiescent_sealed":true,"self_requeue_work_orders_published":0,"two_shard_l4_exo_astro_flight_verified":true,"wo_id":"WO-DRM-036-TILE51-DEEP-ASTRONOMY-EXOGENOUS-L4-FLIGHT-V193","xla_gcs_cache_sync_verified":true}`
 
 Completed PLAN-98: laws=5/5, decoys_shattered=5, spurious=0, CONJ-AUTO-126..127 certified (126 theorems, 0 sorry), z3_traps=9/9, mutants=1.0, xla_cache=True, flight_2shard=True, pty_sealed=True, settled=0.03488 USD, escrow=0.000000, dual_ci_green=True, cloud_run_v193=True, CONJ-AUTO-116 reserved=True.
+
+### `JRN-0670` — Frozen-Kernel Blind Collider & Lobe-4/5 Epistemic Thermodynamics L4 Flight Sealed — v19.4.0 (`WO-DRM-037-FROZEN-BLIND-ASTRO-COLLIDER-AND-LOBE45-THERMO-V194`)
+
+- **Cycle:** `WO-DRM-037-V194` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `670`
+- **Valid Time:** `2026-12-31T01:20:11Z` | **Tx Time:** `2026-12-31T01:20:11Z`
+- **Merkle Link:** `406a8fb553a9` → `9f9fbc6625bd`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"blind_thermo_mutant_kill_ratio":1.0,"blind_thermo_z3_traps_caught":10,"cloud_run_deployed_v194":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"flight_settled_usd":0.03488,"live_github_actions_main_and_tag_green":true,"multi_shard_65536_world_l4_flight_verified":true,"plan_id":"PLAN-99","pty_ring_terminal_quiescent_sealed":true,"self_requeue_work_orders_published":0,"wo_id":"WO-DRM-037-FROZEN-BLIND-ASTRO-COLLIDER-AND-LOBE45-THERMO-V194","xla_gcs_cache_sync_verified":true}`
+
+Completed PLAN-99: blind_laws=6/6, mirages_rejected=6/6, spurious=0, lobe4_lobe5_affinity=0.8267, CONJ-AUTO-128..129 certified (128 theorems, 0 sorry), z3_traps=10/10, mutants=1.0, daydream_decoll=True, higham_gate=True, xla_cache=True, flight_65k=True, pty_sealed=True, settled=0.03488 USD, escrow=0.000000, dual_ci_green=True, cloud_run_v194=True, CONJ-AUTO-116 reserved=True.
 
 ---
