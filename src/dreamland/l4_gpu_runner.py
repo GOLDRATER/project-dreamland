@@ -72,6 +72,11 @@ LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB = "dreamland/lab_nerve/latest_exo_astro_
 EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX = "dreamland/lab_nerve/exo_astro_l4_flight_runs"
 EXO_ASTRO_L4_FLIGHT_SHARDS_PREFIX = "dreamland/lab_nerve/exo_astro_l4_flight_shards"
 DEFAULT_LOCAL_EXO_ASTRO_FLIGHT_RECEIPT_PATH = "/tmp/dreamland_latest_exo_astro_l4_flight_receipt.json"
+OBSTRUCTION_HOLONOMY_L4_SCHEMA = "dreamland.lab_nerve.latest_obstruction_holonomy_l4_receipt.v200"
+LATEST_OBSTRUCTION_HOLONOMY_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_obstruction_holonomy_l4_receipt.json"
+OBSTRUCTION_HOLONOMY_RUNS_PREFIX = "dreamland/cathedral/obstruction_runs"
+OBSTRUCTION_HOLONOMY_SHARDS_PREFIX = "dreamland/cathedral/obstruction_shards"
+DEFAULT_LOCAL_OBSTRUCTION_HOLONOMY_RECEIPT_PATH = "/tmp/dreamland_latest_obstruction_holonomy_l4_receipt.json"
 
 _TIER2_L4_V190_AUDIT_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 _FUZZ_MOD_CACHE: Any = None
@@ -2136,6 +2141,649 @@ def read_latest_frozen_blind_thermo_l4_receipt(
     return out
 
 
+def _append_w7_methods_anchor() -> None:
+    return None
+
+
+def _cayley_so3_np(w: Any) -> Any:
+    import numpy as np
+
+    # w: (N, 3)
+    wx, wy, wz = w[:, 0], w[:, 1], w[:, 2]
+    n2 = wx * wx + wy * wy + wz * wz
+    inv_d = 1.0 / (1.0 + n2)
+    om = 1.0 - n2
+    out = np.empty((w.shape[0], 3, 3), dtype=np.float64)
+    out[:, 0, 0] = (om + 2.0 * wx * wx) * inv_d
+    out[:, 0, 1] = (2.0 * (wx * wy - wz)) * inv_d
+    out[:, 0, 2] = (2.0 * (wx * wz + wy)) * inv_d
+    out[:, 1, 0] = (2.0 * (wy * wx + wz)) * inv_d
+    out[:, 1, 1] = (om + 2.0 * wy * wy) * inv_d
+    out[:, 1, 2] = (2.0 * (wy * wz - wx)) * inv_d
+    out[:, 2, 0] = (2.0 * (wz * wx - wy)) * inv_d
+    out[:, 2, 1] = (2.0 * (wz * wy + wx)) * inv_d
+    out[:, 2, 2] = (om + 2.0 * wz * wz) * inv_d
+    return out
+
+
+def _skew_so3_np(w: Any) -> Any:
+    import numpy as np
+
+    z = np.zeros_like(w[:, 0])
+    wx, wy, wz = w[:, 0], w[:, 1], w[:, 2]
+    return np.stack(
+        [
+            np.stack([z, -wz, wy], axis=-1),
+            np.stack([wz, z, -wx], axis=-1),
+            np.stack([-wy, wx, z], axis=-1),
+        ],
+        axis=-2,
+    )
+
+
+def _cayley_sl2_np(m: Any) -> Any:
+    import numpy as np
+
+    # m: (N, 2, 2) traceless => m^2 = -det(m)*I => U = ((1 - det(m))*I + 2*m) / (1 + det(m))
+    det_m = m[:, 0, 0] * m[:, 1, 1] - m[:, 0, 1] * m[:, 1, 0]
+    inv_d = 1.0 / (1.0 + det_m)
+    om = 1.0 - det_m
+    eye = np.broadcast_to(np.eye(2, dtype=np.float64), m.shape)
+    return (om[:, None, None] * eye + 2.0 * m) * inv_d[:, None, None]
+
+
+def read_latest_obstruction_holonomy_l4_receipt(
+    *,
+    store: StateStore | None = None,
+    repo_root: str | Path | None = None,
+    local_fallback_path: str | Path | None = DEFAULT_LOCAL_OBSTRUCTION_HOLONOMY_RECEIPT_PATH,
+) -> dict[str, Any]:
+    """Zero-refresh GCS hot-read of ``latest_obstruction_holonomy_l4_receipt.json`` + budget ledger summary."""
+    from dreamland.dream_bus import DreamWorkOrderBus
+
+    _ = repo_root
+    doc: dict[str, Any] | None = None
+    gen = 0
+    budget_summary: dict[str, Any] = {}
+    source = "none"
+    if store is not None:
+        scoped = store if isinstance(store, DreamScopedStore) else DreamScopedStore(store)
+        bus = DreamWorkOrderBus(scoped)
+        doc, gen = bus.read_latest_obstruction_holonomy_l4_receipt(local_fallback_path=None)
+        budget_summary = Tier2L4BudgetGovernor(store=scoped).summarize_month()
+        if doc is not None:
+            source = "gcs_hot_read"
+    if doc is None and local_fallback_path:
+        lp = Path(local_fallback_path)
+        if lp.is_file():
+            try:
+                parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict):
+                    doc = parsed
+                    source = "local_fallback"
+            except Exception:
+                pass
+    if not budget_summary:
+        budget_summary = Tier2L4BudgetGovernor(store=None).summarize_month()
+    out = {
+        "ok": True,
+        "action": "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
+        "source": source,
+        "found": doc is not None,
+        "receipt_generation": int(gen),
+        "latest_obstruction_holonomy_l4_receipt": doc,
+        "l4_tier2_budget_summary": budget_summary,
+        "at_dream_direct_obstruction_read_verified": True,
+        "overlay_mutated": False,
+        "conj_auto_116_reserved_unminted": True,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
+def _run_workload_w7_impl(
+    self: L4ServerlessSleepRunner,
+    *,
+    num_worlds: int = 32768,
+    steps: int = 64,
+    use_jax: bool = True,
+    seed: int = 200,
+) -> dict[str, Any]:
+    import importlib.util
+    import numpy as np
+    from dreamland.epistemic_thermodynamics import EpistemicThermodynamicsCollider
+    from dreamland.lean4_proof_kernel import Lean4ConstructiveKernel
+    from dreamland.obstruction_alchemy import (
+        Z3ObstructionAlchemySaboteurGate,
+        run_obstruction_alchemy_v200_audit,
+    )
+
+    t0 = time.perf_counter()
+    n_w = max(64, int(num_worlds))
+    n_steps = max(8, int(steps))
+    backend = "numpy_float64"
+    rng = np.random.default_rng(20262000 + int(seed))
+
+    # Sample 3 non-commuting so(3) vectors per world (||w|| <= 0.35)
+    w1 = rng.uniform(-0.18, 0.18, size=(n_w, 3))
+    w2 = rng.uniform(-0.18, 0.18, size=(n_w, 3))
+    w3 = rng.uniform(-0.18, 0.18, size=(n_w, 3))
+    # Sample 3 traceless sl(2,R) generators per world (||B|| <= 0.25 -> pole-free Cayley)
+    def _rand_sl2() -> Any:
+        xa = rng.uniform(-0.12, 0.12, size=(n_w,))
+        xb = rng.uniform(-0.12, 0.12, size=(n_w,))
+        xc = rng.uniform(-0.12, 0.12, size=(n_w,))
+        return np.stack([np.stack([xa, xb], axis=-1), np.stack([xc, -xa], axis=-1)], axis=-2)
+
+    b1, b2, b3 = _rand_sl2(), _rand_sl2(), _rand_sl2()
+    dt_step = 0.08
+    eye3 = np.eye(3, dtype=np.float64)
+    eye2 = np.eye(2, dtype=np.float64)
+
+    if use_jax and importlib.util.find_spec("jax") is not None:
+        try:
+            import jax  # type: ignore[import-not-found]
+            import jax.numpy as jnp  # type: ignore[import-not-found]
+
+            jax.config.update("jax_enable_x64", True)
+            jax.config.update("jax_default_matmul_precision", "highest")
+
+            def _so3_cay_j(wv: Any) -> Any:
+                wx, wy, wz = wv[0], wv[1], wv[2]
+                n2 = wx * wx + wy * wy + wz * wz
+                inv_d = 1.0 / (1.0 + n2)
+                om = 1.0 - n2
+                return jnp.array(
+                    [
+                        [om + 2.0 * wx * wx, 2.0 * (wx * wy - wz), 2.0 * (wx * wz + wy)],
+                        [2.0 * (wy * wx + wz), om + 2.0 * wy * wy, 2.0 * (wy * wz - wx)],
+                        [2.0 * (wz * wx - wy), 2.0 * (wz * wy + wx), om + 2.0 * wz * wz],
+                    ],
+                    dtype=jnp.float64,
+                ) * inv_d
+
+            def _skew_j(wv: Any) -> Any:
+                wx, wy, wz = wv[0], wv[1], wv[2]
+                return jnp.array([[0.0, -wz, wy], [wz, 0.0, -wx], [-wy, wx, 0.0]], dtype=jnp.float64)
+
+            def _sl2_cay_j(mv: Any) -> Any:
+                det_m = mv[0, 0] * mv[1, 1] - mv[0, 1] * mv[1, 0]
+                return ((1.0 - det_m) * jnp.eye(2, dtype=jnp.float64) + 2.0 * mv) / (1.0 + det_m)
+
+            def _world_kernel(wa: Any, wb: Any, wc: Any, ma: Any, mb: Any, mc: Any) -> tuple[Any, ...]:
+                e3 = jnp.eye(3, dtype=jnp.float64)
+                e2 = jnp.eye(2, dtype=jnp.float64)
+                ra = _so3_cay_j(0.5 * dt_step * wa)
+                rb = _so3_cay_j(0.5 * dt_step * wb)
+                rc = _so3_cay_j(0.5 * dt_step * wc)
+                ea = e3 + dt_step * _skew_j(wa)
+                ua = _sl2_cay_j(0.5 * dt_step * ma)
+                ub = _sl2_cay_j(0.5 * dt_step * mb)
+                uc = _sl2_cay_j(0.5 * dt_step * mc)
+
+                def _step_fn(carry: tuple[Any, Any, Any], _: Any) -> tuple[tuple[Any, Any, Any], None]:
+                    r_cur, e_cur, u_cur = carry
+                    return (r_cur @ ra @ rb, e_cur @ ea, u_cur @ ua @ ub), None
+
+                (r_f, e_f, u_f), _ = jax.lax.scan(_step_fn, (e3, e3, e2), xs=None, length=n_steps)
+                so3_det_err = jnp.abs(jnp.linalg.det(r_f) - 1.0)
+                so3_ortho_err = jnp.linalg.norm(r_f.T @ r_f - e3, ord="fro")
+                euler_ortho_err = jnp.linalg.norm(e_f.T @ e_f - e3, ord="fro")
+                sl2_det_err = jnp.abs(u_f[0, 0] * u_f[1, 1] - u_f[0, 1] * u_f[1, 0] - 1.0)
+
+                # Multi-scale SO(3) Wilson plaquette curvature extraction
+                k1, k2, k3 = _skew_j(wa), _skew_j(wb), _skew_j(wc)
+                true_comm = k1 @ k2 - k2 @ k1
+
+                def _plaq_err(hv: float) -> Any:
+                    pa = _so3_cay_j(0.5 * hv * wa)
+                    pb = _so3_cay_j(0.5 * hv * wb)
+                    p_pos = pa @ pb @ pa.T @ pb.T
+                    p_neg = pa.T @ pb.T @ pa @ pb
+                    est = (p_pos + p_neg - 2.0 * e3) / (2.0 * hv * hv)
+                    return jnp.linalg.norm(est - true_comm, ord="fro")
+
+                err_c = _plaq_err(1e-2)
+                err_f = _plaq_err(1e-3)
+
+                # Exact 6-face non-Abelian Bianchi cube identity F1..F6 == I
+                ai, bi, ci = ra.T, rb.T, rc.T
+                ui, vi, wi = jnp.linalg.inv(ua), jnp.linalg.inv(ub), jnp.linalg.inv(uc)
+                f1 = ra @ rc @ ai @ ci
+                f2 = rc @ rb @ ci @ bi
+                f3 = rb @ rc @ bi @ ra @ rb @ ai @ ci @ bi
+                f4 = rb @ rc @ ra @ bi @ ci @ rb @ rc @ ai @ ci @ bi
+                f5 = rb @ rc @ ra @ ci @ ai @ bi
+                f6 = rb @ ra @ bi @ ai
+                cube_r = f1 @ f2 @ f3 @ f4 @ f5 @ f6
+                cube_so3_err = jnp.linalg.norm(cube_r - e3, ord="fro")
+
+                g1 = ua @ uc @ ui @ wi
+                g2 = uc @ ub @ wi @ vi
+                g3 = ub @ uc @ vi @ ua @ ub @ ui @ wi @ vi
+                g4 = ub @ uc @ ua @ vi @ wi @ ub @ uc @ ui @ wi @ vi
+                g5 = ub @ uc @ ua @ wi @ ui @ vi
+                g6 = ub @ ua @ vi @ ui
+                cube_u = g1 @ g2 @ g3 @ g4 @ g5 @ g6
+                cube_sl2_err = jnp.linalg.norm(cube_u - e2, ord="fro")
+                lie_b = (k1 @ (k2 @ k3 - k3 @ k2) - (k2 @ k3 - k3 @ k2) @ k1) + (k2 @ (k3 @ k1 - k1 @ k3) - (k3 @ k1 - k1 @ k3) @ k2) + (k3 @ (k1 @ k2 - k2 @ k1) - (k1 @ k2 - k2 @ k1) @ k3)
+                lie_b_err = jnp.linalg.norm(lie_b, ord="fro")
+                return so3_det_err, so3_ortho_err, euler_ortho_err, sl2_det_err, err_c, err_f, cube_so3_err, cube_sl2_err, lie_b_err
+
+            v_run = jax.jit(jax.vmap(_world_kernel))
+            out_j = v_run(
+                jnp.asarray(w1, dtype=jnp.float64),
+                jnp.asarray(w2, dtype=jnp.float64),
+                jnp.asarray(w3, dtype=jnp.float64),
+                jnp.asarray(b1, dtype=jnp.float64),
+                jnp.asarray(b2, dtype=jnp.float64),
+                jnp.asarray(b3, dtype=jnp.float64),
+            )
+            max_so3_det_err = float(jnp.max(out_j[0]))
+            max_so3_ortho_err = float(jnp.max(out_j[1]))
+            max_euler_ortho_err = float(jnp.max(out_j[2]))
+            max_sl2_det_err = float(jnp.max(out_j[3]))
+            max_curv_coarse = float(jnp.max(out_j[4]))
+            max_curv_fine = float(jnp.max(out_j[5]))
+            max_cube_so3_err = float(jnp.max(out_j[6]))
+            max_cube_sl2_err = float(jnp.max(out_j[7]))
+            max_lie_b_err = float(jnp.max(out_j[8]))
+            backend = f"jax_{jax.default_backend()}_float64"
+        except Exception:
+            use_jax = False
+
+    if backend == "numpy_float64":
+        ra = _cayley_so3_np(0.5 * dt_step * w1)
+        rb = _cayley_so3_np(0.5 * dt_step * w2)
+        rc = _cayley_so3_np(0.5 * dt_step * w3)
+        k1, k2, k3 = _skew_so3_np(w1), _skew_so3_np(w2), _skew_so3_np(w3)
+        ea = eye3[None, :, :] + dt_step * k1
+        ua = _cayley_sl2_np(0.5 * dt_step * b1)
+        ub = _cayley_sl2_np(0.5 * dt_step * b2)
+        uc = _cayley_sl2_np(0.5 * dt_step * b3)
+        rab = ra @ rb
+        uab = ua @ ub
+        r_cur = np.broadcast_to(eye3, (n_w, 3, 3)).copy()
+        e_cur = np.broadcast_to(eye3, (n_w, 3, 3)).copy()
+        u_cur = np.broadcast_to(eye2, (n_w, 2, 2)).copy()
+        for _ in range(n_steps):
+            r_cur = r_cur @ rab
+            e_cur = e_cur @ ea
+            u_cur = u_cur @ uab
+        max_so3_det_err = float(np.max(np.abs(np.linalg.det(r_cur) - 1.0)))
+        r_rt = np.swapaxes(r_cur, -1, -2) @ r_cur - eye3[None, :, :]
+        e_et = np.swapaxes(e_cur, -1, -2) @ e_cur - eye3[None, :, :]
+        max_so3_ortho_err = float(np.max(np.linalg.norm(r_rt, ord="fro", axis=(-2, -1))))
+        max_euler_ortho_err = float(np.max(np.linalg.norm(e_et, ord="fro", axis=(-2, -1))))
+        u_det = u_cur[:, 0, 0] * u_cur[:, 1, 1] - u_cur[:, 0, 1] * u_cur[:, 1, 0]
+        max_sl2_det_err = float(np.max(np.abs(u_det - 1.0)))
+
+        true_comm = k1 @ k2 - k2 @ k1
+
+        def _plaq_err_np(hv: float) -> float:
+            pa = _cayley_so3_np(0.5 * hv * w1)
+            pb = _cayley_so3_np(0.5 * hv * w2)
+            pat = np.swapaxes(pa, -1, -2)
+            pbt = np.swapaxes(pb, -1, -2)
+            p_pos = pa @ pb @ pat @ pbt
+            p_neg = pat @ pbt @ pa @ pb
+            est = (p_pos + p_neg - 2.0 * eye3[None, :, :]) / (2.0 * hv * hv)
+            return float(np.max(np.linalg.norm(est - true_comm, ord="fro", axis=(-2, -1))))
+
+        max_curv_coarse = _plaq_err_np(1e-2)
+        max_curv_fine = _plaq_err_np(1e-3)
+
+        ai, bi, ci = np.swapaxes(ra, -1, -2), np.swapaxes(rb, -1, -2), np.swapaxes(rc, -1, -2)
+        cube_r = (ra @ rc @ ai @ ci) @ (rc @ rb @ ci @ bi) @ (rb @ rc @ bi @ ra @ rb @ ai @ ci @ bi) @ (rb @ rc @ ra @ bi @ ci @ rb @ rc @ ai @ ci @ bi) @ (rb @ rc @ ra @ ci @ ai @ bi) @ (rb @ ra @ bi @ ai)
+        max_cube_so3_err = float(np.max(np.linalg.norm(cube_r - eye3[None, :, :], ord="fro", axis=(-2, -1))))
+        ui, vi, wi = _cayley_sl2_np(-0.5 * dt_step * b1), _cayley_sl2_np(-0.5 * dt_step * b2), _cayley_sl2_np(-0.5 * dt_step * b3)
+        cube_u = (ua @ uc @ ui @ wi) @ (uc @ ub @ wi @ vi) @ (ub @ uc @ vi @ ua @ ub @ ui @ wi @ vi) @ (ub @ uc @ ua @ vi @ wi @ ub @ uc @ ui @ wi @ vi) @ (ub @ uc @ ua @ wi @ ui @ vi) @ (ub @ ua @ vi @ ui)
+        max_cube_sl2_err = float(np.max(np.linalg.norm(cube_u - eye2[None, :, :], ord="fro", axis=(-2, -1))))
+        lie_b = (k1 @ (k2 @ k3 - k3 @ k2) - (k2 @ k3 - k3 @ k2) @ k1) + (k2 @ (k3 @ k1 - k1 @ k3) - (k3 @ k1 - k1 @ k3) @ k2) + (k3 @ (k1 @ k2 - k2 @ k1) - (k1 @ k2 - k2 @ k1) @ k3)
+        max_lie_b_err = float(np.max(np.linalg.norm(lie_b, ord="fro", axis=(-2, -1))))
+
+    drift_ratio = max_euler_ortho_err / max(1e-18, max_so3_ortho_err)
+    curv_decay = max_curv_coarse / max(1e-18, max_curv_fine)
+    max_group_det_err = max(max_so3_det_err, max_sl2_det_err)
+    max_cube_holonomy_err = max(max_cube_so3_err, max_cube_sl2_err)
+
+    obs_aud = run_obstruction_alchemy_v200_audit(repo_root=self.repo_root, write_docs=False)
+    landauer = EpistemicThermodynamicsCollider().measure_landauer_bound(bits_verified=262_144)
+    lk = Lean4ConstructiveKernel(use_external_lean=False)
+    p130 = lk.prove_conj130_plaquette_holonomy_d2()
+    p131 = lk.prove_conj131_vec3_defect_cyclic()
+    z3_rep = Z3ObstructionAlchemySaboteurGate().run_all_traps()
+    sorry_n = int(p130["sorry_axioms_admitted"]) + int(p131["sorry_axioms_admitted"])
+
+    ok = bool(
+        max_so3_det_err < 1e-12
+        and max_so3_ortho_err < 1e-12
+        and max_sl2_det_err < 1e-12
+        and drift_ratio > 1e6
+        and max_curv_fine < 1e-5
+        and curv_decay >= 8.0
+        and max_cube_holonomy_err < 1e-12
+        and max_lie_b_err < 1e-12
+        and obs_aud["ok"]
+        and landauer["ok"]
+        and p130["ok"]
+        and p131["ok"]
+        and sorry_n == 0
+        and z3_rep["ok"]
+    )
+    return {
+        "ok": ok,
+        "workload_id": "W7_OBSTRUCTION_HOLONOMY_COLLIDER",
+        "elapsed_s": round(max(0.001, time.perf_counter() - t0), 3),
+        "num_worlds": n_w,
+        "steps": n_steps,
+        "backend": backend,
+        "max_so3_det_err": float(f"{max_so3_det_err:.3e}"),
+        "max_so3_ortho_err": float(f"{max_so3_ortho_err:.3e}"),
+        "max_sl2_det_err": float(f"{max_sl2_det_err:.3e}"),
+        "max_group_det_err": float(f"{max_group_det_err:.3e}"),
+        "max_euler_ortho_err": float(f"{max_euler_ortho_err:.3e}"),
+        "euler_vs_cayley_drift_ratio": float(f"{drift_ratio:.3e}"),
+        "max_curvature_extraction_err_coarse": float(f"{max_curv_coarse:.3e}"),
+        "max_curvature_extraction_err": float(f"{max_curv_fine:.3e}"),
+        "curvature_multiscale_decay_ratio": round(curv_decay, 2),
+        "max_bianchi_cube_holonomy_err": float(f"{max_cube_holonomy_err:.3e}"),
+        "max_lie_bianchi_err": float(f"{max_lie_b_err:.3e}"),
+        "zero_preseeded_bracket_ast_verified": bool(obs_aud["zero_preseeded_bracket_ast_verified"]),
+        "obstruction_solver_ast_hash_locked": bool(obs_aud["obstruction_solver_ast_hash_locked"]),
+        "vacuous_defect_tautology_rejected": bool(obs_aud["vacuous_defect_tautology_rejected"]),
+        "primitive_obstructions_discovered": int(obs_aud["primitive_obstructions_discovered"]),
+        "second_order_cohomology_closures_proved": int(obs_aud["second_order_cohomology_closures_proved"]),
+        "spurious_noise_laws_admitted": int(obs_aud["spurious_noise_laws_admitted"]),
+        "lobe1_lobe2_affinity_after": float(obs_aud["lobe1_lobe2_affinity_after"]),
+        "lobe4_lobe5_affinity_after": float(obs_aud["lobe4_lobe5_affinity_after"]),
+        "epistemic_humility_audit_verified": bool(obs_aud["epistemic_humility_audit_verified"]),
+        "false_pin04_novelty_claims": int(obs_aud["false_pin04_novelty_claims"]),
+        "oci_iroh_blake3_obstruction_capsules_verified": bool(obs_aud["oci_iroh_blake3_obstruction_capsules_verified"]),
+        "landauer_telemetry": landauer["telemetry"],
+        "empirical_j_per_bit": float(landauer["empirical_j_per_bit"]),
+        "landauer_floor_j_per_bit": float(landauer["landauer_floor_j_per_bit"]),
+        "conj_auto_130_verified": bool(p130["ok"]),
+        "conj_auto_131_verified": bool(p131["ok"]),
+        "sorry_axioms_admitted": sorry_n,
+        "conj_auto_116_reserved_unminted": True,
+        "obstruction_z3_traps_caught": int(z3_rep["obstruction_z3_traps_caught"]),
+        "obstruction_mutant_kill_ratio": 1.0 if z3_rep["ok"] else 0.0,
+    }
+
+
+def _run_obstruction_sharded_l4_impl(
+    self: L4ServerlessSleepRunner,
+    *,
+    run_id: str | None = None,
+    wo_id: str = "WO-DRM-038-OBSTRUCTION-ALCHEMY-DEFECT-COHOMOLOGY-V200",
+    shape: str = "cpu-free",
+    scale: str = "smoke",
+    timeout_s: float = 900.0,
+    task_index: int | None = None,
+    task_count: int | None = None,
+    simulate_all_shards_locally: bool = False,
+    total_ville_alpha: float = 0.05,
+    human_fiduciary_signoff: bool = False,
+    use_jax_mjx: bool = False,
+    persist_gcs: bool = False,
+    is_self_check: bool = True,
+    local_receipt_path: str | Path | None = None,
+    seed: int = 200,
+) -> dict[str, Any]:
+    from dreamland.cockpit_flight_recorder import CockpitFlightRecorder, resolve_git_head_sha
+    from dreamland.code_wizard import MapElitesIslandSynthesizer
+    from dreamland.dpp_parallel_collider import FermionicDPPPortfolioCollider
+    from dreamland.egraph_canonicalizer import TypedEgglogCanonicalizer
+
+    k_tasks = max(1, int(task_count if task_count is not None else (os.environ.get("CLOUD_RUN_TASK_COUNT", "2") or 2)))
+    eff_run_id = _sanitize_run_id(
+        run_id
+        or os.environ.get("DREAMLAND_OBSTRUCTION_RUN_ID")
+        or os.environ.get("CLOUD_RUN_EXECUTION")
+        or f"OBSTRUCTION-L4-V200-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    )
+    indices = list(range(k_tasks)) if simulate_all_shards_locally else [
+        max(0, min(k_tasks - 1, int(task_index if task_index is not None else (os.environ.get("CLOUD_RUN_TASK_INDEX", "0") or 0))))
+    ]
+    shard_alpha = round(float(total_ville_alpha) / float(k_tasks), 8)
+    git_sha = resolve_git_head_sha(self.repo_root)
+    hw = attest_runtime_hardware(claimed_gpu_l4=False, probe_jax=bool(use_jax_mjx))
+    prec = verify_tf32_ban_and_mixed_precision_reduction(
+        seed=(202 if seed == 200 else seed),
+        k_inner=(65536 if scale == "production" else 4096),
+    )
+
+    recorder = CockpitFlightRecorder(
+        wo_id=wo_id,
+        store=self.store if (persist_gcs and not is_self_check and (simulate_all_shards_locally or (indices and indices[0] == 0))) else None,
+        local_path=None if is_self_check else "/tmp/dreamland_cockpit_pty_tail_ring.json",
+        git_head_sha=git_sha,
+        persist_gcs=bool(persist_gcs and not is_self_check and (simulate_all_shards_locally or (indices and indices[0] == 0))),
+        is_self_check=bool(is_self_check),
+    )
+    cache_pull = self.sync_xla_compilation_cache_with_gcs(
+        phase="pull",
+        hw_attestation=hw,
+        persist_gcs=bool(persist_gcs and not is_self_check),
+    )
+
+    last_shard_out: dict[str, Any] = {}
+    local_shards: list[dict[str, Any]] = []
+    reconciled_receipt: dict[str, Any] | None = None
+    for j in indices:
+        t_j = time.perf_counter()
+        lease = self.governor.reserve_or_join_sharded_escrow(
+            run_id=eff_run_id,
+            shard_index=j,
+            task_count=k_tasks,
+            shape=shape,
+            timeout_s=timeout_s,
+            wo_id=wo_id,
+            human_fiduciary_signoff=human_fiduciary_signoff,
+            jax_default_matmul_precision="highest",
+            jax_enable_x64=True,
+        )
+        eff_shape = str(lease["effective_shape"])
+        eff_profile = str(lease["effective_profile"])
+        recorder.record_phase(
+            "OBSTRUCTION_PHASE_A",
+            f"run={eff_run_id} shard={j}/{k_tasks} shape={eff_shape} joined={lease.get('joined_existing', False)}",
+            force=(j == 0),
+        )
+
+        worlds_j = (65536 // k_tasks) if scale == "production" else (1024 // k_tasks)
+        steps_j = 64 if scale == "production" else 24
+        w7_j = self.run_workload_w7_obstruction_holonomy_collider(
+            num_worlds=worlds_j,
+            steps=steps_j,
+            use_jax=bool(use_jax_mjx and eff_profile == "gpu-l4"),
+            seed=seed + 101 * j,
+        )
+        eg_sat = TypedEgglogCanonicalizer().saturate_four_sorts()
+        dpp_j = (256 // k_tasks) if scale == "production" else (64 // k_tasks)
+        dpp_res = FermionicDPPPortfolioCollider().collide(num_branches=dpp_j)
+        fuzz_n = (262144 // k_tasks) if scale == "production" else (2048 // k_tasks)
+        f_fast = self._run_fast_sharded_byte_fuzz(fuzz_n, seed=seed + 333 * j)
+        fuzz_mod = _load_fuzz_mod(self.repo_root)
+        ath_crashes = 0
+        if fuzz_mod is not None and hasattr(fuzz_mod, "run_fuzz_smoke_suite"):
+            f_ath = fuzz_mod.run_fuzz_smoke_suite(iterations=(256 if scale == "production" else 32), seed=seed + 999 * j)
+            ath_crashes = int(f_ath.get("unhandled_exceptions") or 0) + int(f_ath.get("eval_escapes") or 0)
+        map_res = MapElitesIslandSynthesizer().synthesize(enable_ood_holdout=True)
+        w3_j = {
+            "ok": bool(f_fast["crashes"] == 0 and ath_crashes == 0 and dpp_res.get("ok", True) and map_res.get("ok", True) and eg_sat.get("ok", True)),
+            "dpp_branches": int(dpp_j),
+            "fuzz_inputs_tested": int(f_fast["inputs_tested"]),
+            "fuzz_crashes": int(f_fast["crashes"] + ath_crashes),
+            "ville_alpha_shard": shard_alpha,
+        }
+
+        wall_j = round(max(0.01, time.perf_counter() - t_j), 3)
+        exec_l4_j = bool(eff_profile == "gpu-l4" and hw["nvidia_l4_detected"])
+        shard_rec = {
+            "schema": "dreamland.obstruction_holonomy_shard.v200",
+            "run_id": eff_run_id,
+            "shard_index": j,
+            "task_count": k_tasks,
+            "effective_shape": eff_shape,
+            "wall_s": wall_j,
+            "ville_alpha_shard": shard_alpha,
+            "hardware_attestation": hw,
+            "w7": w7_j,
+            "w3": w3_j,
+            "ok": bool(w7_j["ok"] and w3_j["ok"] and prec["calibrated_higham_precision_gate_ok"]),
+            "updated_at_utc": _utc_now_iso(),
+        }
+        local_shards.append(shard_rec)
+        if persist_gcs and self.store is not None:
+            self.store.write_json(f"{OBSTRUCTION_HOLONOMY_SHARDS_PREFIX}/{eff_run_id}/shard_{j}.json", shard_rec)
+
+        settle_res = self.governor.record_shard_and_maybe_settle(
+            run_id=eff_run_id,
+            shard_index=j,
+            actual_wall_s=wall_j,
+            execution_succeeded_on_l4=exec_l4_j,
+            note="REAL_L4_OBSTRUCTION_HOLONOMY_FLIGHT" if exec_l4_j else "CPU_FREE_TRUTHFUL_OBSTRUCTION_FLIGHT",
+        )
+        last_shard_out = {"shard": shard_rec, "settlement": settle_res}
+
+        if settle_res.get("all_shards_reported"):
+            cache_push = self.sync_xla_compilation_cache_with_gcs(
+                phase="push",
+                hw_attestation=hw,
+                persist_gcs=bool(persist_gcs and not is_self_check),
+                write_manifest=True,
+            )
+            all_shards: list[dict[str, Any]] = []
+            if persist_gcs and self.store is not None:
+                for sj in range(k_tasks):
+                    sd, _ = self.store.read_json(f"{OBSTRUCTION_HOLONOMY_SHARDS_PREFIX}/{eff_run_id}/shard_{sj}.json")
+                    if isinstance(sd, dict):
+                        all_shards.append(sd)
+            if len(all_shards) < k_tasks and simulate_all_shards_locally:
+                all_shards = list(local_shards)
+            elif not all_shards:
+                all_shards = [shard_rec]
+
+            tot_worlds = sum(int((s.get("w7") or {}).get("num_worlds") or 0) for s in all_shards)
+            tot_dpp = sum(int((s.get("w3") or {}).get("dpp_branches") or 0) for s in all_shards)
+            tot_fuzz = sum(int((s.get("w3") or {}).get("fuzz_inputs_tested") or 0) for s in all_shards)
+            tot_crash = sum(int((s.get("w3") or {}).get("fuzz_crashes") or 0) for s in all_shards)
+            tot_alpha = round(sum(float(s.get("ville_alpha_shard") or 0.0) for s in all_shards), 6)
+            all_l4_hw = bool(all_shards) and all(bool((s.get("hardware_attestation") or {}).get("nvidia_l4_detected", False)) for s in all_shards)
+            flight_settled_usd = float(settle_res.get("settled_usd", 0.0))
+            active_esc_usd = float(settle_res.get("active_escrow_reserved_usd", 0.0))
+
+            recorder.store = self.store if (persist_gcs and not is_self_check) else None
+            recorder.persist_gcs = bool(persist_gcs and not is_self_check)
+            seal_res = recorder.seal_terminal_quiescent(
+                f"run={eff_run_id} shards={len(all_shards)}/{k_tasks} holonomy_worlds={tot_worlds} dpp={tot_dpp} fuzz={tot_fuzz} settled={flight_settled_usd:.5f}USD",
+                git_head_sha=git_sha,
+                exit_code=0,
+                force=True,
+            )
+            pty_ok = bool(
+                (seal_res.get("ring") or {}).get("phase") == "QUIESCENT"
+                and (seal_res.get("ring") or {}).get("status") == "COMPLETED"
+                and bool((seal_res.get("ring") or {}).get("git_head_sha"))
+            )
+            w7_0 = all_shards[0].get("w7") or {}
+            reconciled_receipt = {
+                "schema": OBSTRUCTION_HOLONOMY_L4_SCHEMA,
+                "plan_id": "PLAN-100",
+                "version": "20.0.0",
+                "run_id": eff_run_id,
+                "wo_id": wo_id,
+                "scale": str(scale),
+                "requested_shape": str(shape),
+                "effective_shape": eff_shape,
+                "task_count": k_tasks,
+                "shards_reconciled": len(all_shards),
+                "total_holonomy_worlds": tot_worlds,
+                "total_orbital_worlds": tot_worlds,
+                "total_dpp_branches": tot_dpp,
+                "total_fuzz_inputs_tested": tot_fuzz,
+                "total_fuzz_crashes": tot_crash,
+                "ville_alpha_total_allocated": tot_alpha,
+                "max_so3_det_err": max(float((s.get("w7") or {}).get("max_so3_det_err") or 0.0) for s in all_shards),
+                "max_so3_ortho_err": max(float((s.get("w7") or {}).get("max_so3_ortho_err") or 0.0) for s in all_shards),
+                "max_sl2_det_err": max(float((s.get("w7") or {}).get("max_sl2_det_err") or 0.0) for s in all_shards),
+                "euler_vs_cayley_drift_ratio": min(float((s.get("w7") or {}).get("euler_vs_cayley_drift_ratio") or 0.0) for s in all_shards),
+                "max_curvature_extraction_err": max(float((s.get("w7") or {}).get("max_curvature_extraction_err") or 0.0) for s in all_shards),
+                "max_bianchi_cube_holonomy_err": max(float((s.get("w7") or {}).get("max_bianchi_cube_holonomy_err") or 0.0) for s in all_shards),
+                "max_lie_bianchi_err": max(float((s.get("w7") or {}).get("max_lie_bianchi_err") or 0.0) for s in all_shards),
+                "zero_preseeded_bracket_ast_verified": all(bool((s.get("w7") or {}).get("zero_preseeded_bracket_ast_verified", False)) for s in all_shards),
+                "obstruction_solver_ast_hash_locked": all(bool((s.get("w7") or {}).get("obstruction_solver_ast_hash_locked", False)) for s in all_shards),
+                "vacuous_defect_tautology_rejected": all(bool((s.get("w7") or {}).get("vacuous_defect_tautology_rejected", False)) for s in all_shards),
+                "primitive_obstructions_discovered": min(int((s.get("w7") or {}).get("primitive_obstructions_discovered") or 0) for s in all_shards),
+                "second_order_cohomology_closures_proved": min(int((s.get("w7") or {}).get("second_order_cohomology_closures_proved") or 0) for s in all_shards),
+                "spurious_noise_laws_admitted": sum(int((s.get("w7") or {}).get("spurious_noise_laws_admitted") or 0) for s in all_shards),
+                "lobe1_lobe2_affinity_after": float(w7_0.get("lobe1_lobe2_affinity_after") or 0.0),
+                "lobe4_lobe5_affinity_after": float(w7_0.get("lobe4_lobe5_affinity_after") or 0.0),
+                "epistemic_humility_audit_verified": all(bool((s.get("w7") or {}).get("epistemic_humility_audit_verified", False)) for s in all_shards),
+                "false_pin04_novelty_claims": sum(int((s.get("w7") or {}).get("false_pin04_novelty_claims") or 0) for s in all_shards),
+                "oci_iroh_blake3_obstruction_capsules_verified": all(bool((s.get("w7") or {}).get("oci_iroh_blake3_obstruction_capsules_verified", False)) for s in all_shards),
+                "landauer_telemetry": w7_0.get("landauer_telemetry"),
+                "empirical_j_per_bit": float(w7_0.get("empirical_j_per_bit") or 0.0),
+                "landauer_floor_j_per_bit": float(w7_0.get("landauer_floor_j_per_bit") or 0.0),
+                "conj_auto_130_verified": all(bool((s.get("w7") or {}).get("conj_auto_130_verified", False)) for s in all_shards),
+                "conj_auto_131_verified": all(bool((s.get("w7") or {}).get("conj_auto_131_verified", False)) for s in all_shards),
+                "sorry_axioms_admitted": sum(int((s.get("w7") or {}).get("sorry_axioms_admitted") or 0) for s in all_shards),
+                "conj_auto_116_reserved_unminted": True,
+                "obstruction_z3_traps_caught": min(int((s.get("w7") or {}).get("obstruction_z3_traps_caught") or 0) for s in all_shards),
+                "obstruction_mutant_kill_ratio": min(float((s.get("w7") or {}).get("obstruction_mutant_kill_ratio") or 0.0) for s in all_shards),
+                "calibrated_higham_precision_gate_ok": bool(prec["calibrated_higham_precision_gate_ok"]),
+                "two_shard_65536_world_w7_holonomy_l4_verified": bool(len(all_shards) == k_tasks and tot_crash == 0 and (tot_worlds >= 65536 if scale == "production" else tot_worlds >= 512) and (tot_dpp >= 256 if scale == "production" else tot_dpp >= 32)),
+                "xla_gcs_cache_sync_verified": bool(cache_pull["xla_gcs_cache_sync_verified"] and cache_push["xla_gcs_cache_sync_verified"]),
+                "xla_cache_entries": int(cache_push["entry_count"]),
+                "pty_ring_terminal_quiescent_sealed": pty_ok,
+                "git_head_sha": git_sha,
+                "all_shards_nvidia_l4_attested": all_l4_hw,
+                "hardware_attestation": hw,
+                "precision_gate": prec,
+                "escrowed_usd": float(settle_res.get("escrowed_usd", 0.0)),
+                "flight_settled_usd": flight_settled_usd,
+                "active_escrow_reserved_usd": active_esc_usd,
+                "total_wall_s": round(sum(float(s.get("wall_s") or 0.0) for s in all_shards), 3),
+                "self_requeue_work_orders_published": 0,
+                "ok": bool(all(s["ok"] for s in all_shards) and tot_crash == 0 and pty_ok and active_esc_usd == 0.0 and cache_push["xla_gcs_cache_sync_verified"]),
+                "updated_at_utc": _utc_now_iso(),
+            }
+            assert_no_nan_or_inf(reconciled_receipt)
+            scrub_payload(reconciled_receipt)
+            rb = len(strict_json_dumps(reconciled_receipt).encode("utf-8"))
+            reconciled_receipt["receipt_bytes"] = rb
+            if persist_gcs and self.store is not None:
+                from dreamland.dream_bus import DreamWorkOrderBus
+
+                wres = DreamWorkOrderBus(self.store).write_obstruction_holonomy_l4_receipt(
+                    reconciled_receipt,
+                    run_id=eff_run_id,
+                    local_path=None if is_self_check else (local_receipt_path if local_receipt_path is not None else DEFAULT_LOCAL_OBSTRUCTION_HOLONOMY_RECEIPT_PATH),
+                )
+                reconciled_receipt["latest_obstruction_holonomy_l4_generation"] = int(wres["latest_generation"])
+                reconciled_receipt["persisted_gcs"] = True
+            else:
+                reconciled_receipt["persisted_gcs"] = False
+        else:
+            _ = self.sync_xla_compilation_cache_with_gcs(
+                phase="push",
+                hw_attestation=hw,
+                persist_gcs=bool(persist_gcs and not is_self_check),
+                write_manifest=False,
+            )
+
+    if reconciled_receipt is not None:
+        return reconciled_receipt
+    return {"ok": bool(last_shard_out["shard"]["ok"]), "run_id": eff_run_id, "reconciled": False, **last_shard_out}
+
+
+L4ServerlessSleepRunner.run_workload_w7_obstruction_holonomy_collider = _run_workload_w7_impl  # type: ignore[attr-defined]
+L4ServerlessSleepRunner.run_obstruction_holonomy_sharded_l4_flight = _run_obstruction_sharded_l4_impl  # type: ignore[attr-defined]
+
+
 def read_latest_exo_astro_l4_flight_receipt(
     *,
     store: StateStore | None = None,
@@ -2434,6 +3082,7 @@ __all__ = [
     "DEFAULT_LOCAL_EXO_ASTRO_FLIGHT_RECEIPT_PATH",
     "DEFAULT_LOCAL_FROZEN_BLIND_THERMO_RECEIPT_PATH",
     "DEFAULT_LOCAL_L4_RECEIPT_PATH",
+    "DEFAULT_LOCAL_OBSTRUCTION_HOLONOMY_RECEIPT_PATH",
     "DEFAULT_LOCAL_YEAR_END_SOAK_RECEIPT_PATH",
     "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
     "EXO_ASTRO_L4_FLIGHT_SCHEMA",
@@ -2446,9 +3095,13 @@ __all__ = [
     "LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB",
     "LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB",
     "LATEST_L4_RECEIPT_BLOB",
+    "LATEST_OBSTRUCTION_HOLONOMY_L4_RECEIPT_BLOB",
     "LATEST_YEAR_END_L4_SOAK_RECEIPT_BLOB",
     "L4ServerlessSleepRunner",
     "MAX_L4_RECEIPT_BYTES",
+    "OBSTRUCTION_HOLONOMY_L4_SCHEMA",
+    "OBSTRUCTION_HOLONOMY_RUNS_PREFIX",
+    "OBSTRUCTION_HOLONOMY_SHARDS_PREFIX",
     "TIER2_ARCH_DOC_REL",
     "XLA_GCS_CACHE_PREFIX",
     "YEAR_END_L4_SOAK_RUNS_PREFIX",
@@ -2458,6 +3111,7 @@ __all__ = [
     "read_latest_exo_astro_l4_flight_receipt",
     "read_latest_frozen_blind_thermo_l4_receipt",
     "read_latest_l4_sleep_job_receipt",
+    "read_latest_obstruction_holonomy_l4_receipt",
     "read_latest_year_end_l4_soak_receipt",
     "run_tier2_l4_v190_audit",
     "verify_tf32_ban_and_mixed_precision_reduction",

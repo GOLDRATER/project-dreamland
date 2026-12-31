@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `187` · **Merkle Head:** `9f9fbc6625bd9709`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `188` · **Merkle Head:** `242b771f822bd831`
 
 ---
 
@@ -2096,5 +2096,16 @@ Exogenous astronomical discovery exposed three high-leverage mirages: Malmquist 
 - **Metadata:** `{"failure_mode":"BLIND_HINT_LEAKAGE_AND_TF32_HIGHAM_SEAMS","scar_id":"SCAR-BLIND-SOLVER-HINT-LEAKAGE-AND-TF32-HIGHAM-SEAMS-V194","unmined_tombstones":0,"witness":"6/6 mirage streams rejected (near-commensurate Kepler field, Gaia d^2*sigma_mu^2 dispersion inflation, Malmquist cut, 0.99726957 d Nyquist alias, chaotic Henon, ARMA/Levy); 0 hints in solver AST; 4/4 v19.3.0 seams repaired (DD-DRYRUN-CONJ-*, Higham 8*sqrt(K)*eps_fp32 >=50x TF32 sep, dynamic postcard, Omnibus H1 stamper); 10/10 Z3 traps caught","wo_id":"WO-DRM-037-FROZEN-BLIND-ASTRO-COLLIDER-AND-LOBE45-THERMO-V194"}`
 
 Zero-hint blind discovery locked solver_ast_sha256 pre-ingest and rejected all 6 mirage/decoy streams (near-commensurate Kepler field multiples, Gaia d^2*sigma_mu^2 parallax-dispersion inflation, Malmquist flux cut, 0.99726957 d sidereal Nyquist alias, chaotic Henon multi-lag, ARMA/Levy noise). Closed 4 v19.3.0 saboteur seams: dry-run DAYDREAM IDs prefixed DD-DRYRUN-CONJ-*, TF32 gate calibrated to Higham max(1e-5, 8*sqrt(K)*eps_fp32) with >=50x separation, dynamic nocturnal morning_postcard hydration, and Omnibus H1 banner stamper.
+
+---
+
+### `JRN-0672` — SCAR-VACUOUS-DEFECT-TAUTOLOGY-AND-FALSE-PIN04-NOVELTY-V200 — Vacuous LHS-RHS Tautologies, Scalar Duplicates & False PIN-04 Novelty
+
+- **Cycle:** `WO-DRM-038-V200` | **Volume:** `VOL-II_FAILURES` | **Seq:** `672`
+- **Valid Time:** `2026-12-31T06:03:47Z` | **Tx Time:** `2026-12-31T06:03:47Z`
+- **Merkle Link:** `99bb24727c21` → `33f8c57c22db`
+- **Metadata:** `{"failure_mode":"VACUOUS_DEFECT_TAUTOLOGY_AND_FALSE_NOVELTY","scar_id":"SCAR-VACUOUS-DEFECT-TAUTOLOGY-AND-FALSE-PIN04-NOVELTY-V200","unmined_tombstones":0,"witness":"Rejected vacuous LHS-RHS re-substitution tautology (A*B - A*B) and 2*(A*B - B*A) scalar duplicate; blocked false PIN-04 novelty claim on CONJ-AUTO-130..131; 0 pre-seeded lexemes; 10/10 Z3 saboteur traps caught","wo_id":"WO-DRM-038-OBSTRUCTION-ALCHEMY-DEFECT-COHOMOLOGY-V200"}`
+
+Obstruction synthesis rejected vacuous LHS - RHS re-substitution tautologies and scalar-multiple duplicates before promoting primitive coprime coboundary operators OBS_1(A,B) = A*B - B*A and OBS_2(u,v,w) = (u . v)*w - (v . w)*u. Zero pre-seeded bracket lexemes verified and locked via obstruction_solver_ast_sha256 pre-synthesis. EpistemicHumilityClassifier blocked inflated PIN-04 novelty claims, labeling CONJ-AUTO-130..131 honestly as CLASSICAL_STRUCTURAL_REDISCOVERY (OPEN_HORIZON_UNCLAIMED).
 
 ---

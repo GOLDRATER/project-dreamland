@@ -224,6 +224,30 @@ def _register_cross_lobe_concepts(library: ConceptLibrary) -> list[dict[str, Any
             "(s * a) * r + (a * r) - (s + 1) * (a * r)",
             "Lobe-4 to Lobe-5 PGL_2 Mobius S-shard Landauer-Escrow commutative monoid telescope",
         ),
+        (
+            "XLOBE_plaquette_holonomy_lhs",
+            ["a", "b", "c", "d"],
+            "((a + b) * (c - d)) + ((b + d) * (a - c))",
+            "Lobe-1 to Lobe-2 discrete plaquette holonomy defect factorization bridge LHS",
+        ),
+        (
+            "XLOBE_plaquette_holonomy_rhs",
+            ["a", "b", "c", "d"],
+            "a * c - a * d + b * c - b * d + b * a - b * c + d * a - d * c",
+            "Lobe-1 to Lobe-2 discrete plaquette holonomy defect factorization bridge RHS",
+        ),
+        (
+            "XLOBE_vec3_cross_assoc_lhs",
+            ["u0", "u1", "u2", "v0", "v1", "v2", "w0", "w1", "w2"],
+            "(u2 * v0 - u0 * v2) * w2 - (u0 * v1 - u1 * v0) * w1 - (u1 * (v0 * w1 - v1 * w0) - u2 * (v2 * w0 - v0 * w2))",
+            "Lobe-1 to Lobe-2 3D vector cross-associator x-axis LHS",
+        ),
+        (
+            "XLOBE_vec3_cross_assoc_rhs",
+            ["u0", "u1", "u2", "v0", "v1", "v2", "w0", "w1", "w2"],
+            "(u0 * v0 + u1 * v1 + u2 * v2) * w0 - (v0 * w0 + v1 * w1 + v2 * w2) * u0",
+            "Lobe-1 to Lobe-2 3D vector cross-associator inner-product RHS",
+        ),
     ]
     out: list[dict[str, Any]] = []
     for cid, args, expr, desc in defs:

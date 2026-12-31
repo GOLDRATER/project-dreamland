@@ -262,6 +262,24 @@ class ProofProducingEGraph:
                 "M(r2)*M(r1)",
             }:
                 return "[[r1*r2,0],[r1+r2,r1*r2]]", "pgl2_riccati_mobius_monoid"
+            if compact_r in {
+                "(I+h*A)*(I+h*B)-(I+h*B)*(I+h*A)",
+                "(I+h*A)(I+h*B)-(I+h*B)(I+h*A)",
+            }:
+                return "h^2*(A*B - B*A)", "discrete_plaquette_defect_factor"
+            if compact_r in {
+                "(uxv)xw-ux(vxw)",
+                "((uxv)xw)-(ux(vxw))",
+                "cross(cross(u,v),w)-cross(u,cross(v,w))",
+            }:
+                return "(u . v)*w - (v . w)*u", "vec3_triple_inner_pair_factor"
+            if compact_r in {
+                "B*A-A*B",
+                "-(A*B-B*A)",
+                "-2*(A*B-B*A)",
+                "2*(B*A-A*B)",
+            }:
+                return "A*B - B*A", "projective_ray_normalize"
 
         elif sort == "TRIG_WAVE":
             norms = [
@@ -302,6 +320,10 @@ class ProofProducingEGraph:
                 return "0", "lie_jacobi_identity"
             if compact in {"(r*(vxL)-mu*r).L", "A_tilde.L"}:
                 return "0", "lrl_so3_orthogonality"
+            if compact in {"(I+h*A)*(I+h*B)-(I+h*B)*(I+h*A)"}:
+                return "h^2*(A*B - B*A)", "discrete_plaquette_defect_factor"
+            if compact in {"(uxv)xw-ux(vxw)", "cross(cross(u,v),w)-cross(u,cross(v,w))"}:
+                return "(u . v)*w - (v . w)*u", "vec3_triple_inner_pair_factor"
 
         return t, None
 

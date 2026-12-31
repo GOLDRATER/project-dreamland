@@ -49,7 +49,7 @@ OWNER_PASSCODE = "dreamland-test-passcode-v13"
 
 
 def test_version_130_and_ten_sorted_tools() -> None:
-    assert VERSION == "19.4.0"
+    assert VERSION == "20.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -211,7 +211,7 @@ def test_health_console_and_sse_expose_5x5_sar_and_public_benchmarks() -> None:
     )
     client = TestClient(app)
     hd = client.get("/health").json()
-    assert hd["version"] == "19.4.0"
+    assert hd["version"] == "20.0.0"
     assert hd["metaphysical_v130_ready"] is True
     assert hd["public_benchmark_preset_count"] >= 10
     assert "self_agenda_ratio" in hd

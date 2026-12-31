@@ -61,7 +61,7 @@ def dreamland_session_acceleration(
     ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
     if ledger_path.exists():
         st = ledger_path.stat()
-        marker = cache_dir / f".merkle_ckpt_prewarm_v194_{st.st_size}_{st.st_mtime_ns}.ok"
+        marker = cache_dir / f".merkle_ckpt_prewarm_v200_{st.st_size}_{st.st_mtime_ns}.ok"
         if not marker.is_file():
             with open(cache_dir / "session_silicon_prewarm.lock", "a+", encoding="utf-8") as _sw_lock:
                 fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_EX)
@@ -358,6 +358,15 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.epistemic_thermodynamics", fromlist=["_V194_AUDIT_CACHE"])._V194_AUDIT_CACHE,
             lambda: __import__("dreamland.epistemic_thermodynamics", fromlist=["run_frozen_blind_thermo_v194_audit"]).run_frozen_blind_thermo_v194_audit(repo_root=REPO_ROOT, write_docs=False),
         ),
+        (
+            "obstruction_v200",
+            (
+                "src/dreamland/obstruction_alchemy.py",
+                "src/dreamland/epistemic_humility.py",
+            ),
+            lambda: __import__("dreamland.obstruction_alchemy", fromlist=["_V200_AUDIT_CACHE"])._V200_AUDIT_CACHE,
+            lambda: __import__("dreamland.obstruction_alchemy", fromlist=["run_obstruction_alchemy_v200_audit"]).run_obstruction_alchemy_v200_audit(repo_root=REPO_ROOT, write_docs=False),
+        ),
     )
 
     import fcntl
@@ -374,7 +383,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 sig_h.update(f"|{rel}:{st.st_mtime_ns}:{st.st_size}".encode("utf-8"))
             else:
                 sig_h.update(f"|{rel}:missing".encode("utf-8"))
-    bundle_path = cache_dir / f"audit_bundle_v194_{sig_h.hexdigest()[:24]}.json"
+    bundle_path = cache_dir / f"audit_bundle_v200_{sig_h.hexdigest()[:24]}.json"
     bundle_loaded = False
     if bundle_path.is_file():
         try:

@@ -244,6 +244,7 @@ def audit_hw_docs_pii_and_firewall(repo_root: str | Path) -> dict[str, Any]:
         "docs/dreamland/nocturnal",
         "docs/dreamland/code_wizard",
         "docs/dreamland/astronomy",
+        "docs/dreamland/cathedral",
         "data/public_benchmarks/blind_v194",
         "web",
         "firmware/include",

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project Dreamland v19.4.0 — Cloud Run Sleep Job Deploy Helper (CPU Free-Tier + Tier-2 NVIDIA L4 GPU)
+# Project Dreamland v20.0.0 — Cloud Run Sleep Job Deploy Helper (CPU Free-Tier + Tier-2 NVIDIA L4 GPU)
 # Hard Fiduciary Air-Gap: --profile gpu-l4 refuses deployment or execution unless
 # DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 is explicitly exported by the human custodian.
 set -euo pipefail
@@ -11,14 +11,15 @@ PROJECT_ID="${DREAMLAND_GCP_PROJECT:-goldrater-web}"
 REGION="${DREAMLAND_GCP_REGION:-us-central1}"
 BUCKET_NAME="${DREAMLAND_GCS_BUCKET:-goldrater-aurora-artifacts}"
 SA_EMAIL="${DREAMLAND_SERVICE_ACCOUNT:-gra-ops-mcp-sa@goldrater-web.iam.gserviceaccount.com}"
-CPU_IMAGE_URI="${DREAMLAND_CPU_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-cpu-sleep-job:v19.4.0}"
-L4_IMAGE_URI="${DREAMLAND_L4_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-l4-sleep-job:v19.4.0}"
+CPU_IMAGE_URI="${DREAMLAND_CPU_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-cpu-sleep-job:v20.0.0}"
+L4_IMAGE_URI="${DREAMLAND_L4_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-l4-sleep-job:v20.0.0}"
 PROFILE="cpu-free"
 SHAPE="cpu-free"
 GCS_XREAL_BATCH=""
 YEAR_END_SOAK=0
 EXO_ASTRO_FLIGHT=0
 BLIND_THERMO_FLIGHT=0
+OBSTRUCTION_FLIGHT=0
 TASKS="1"
 PARALLELISM=""
 RUN_ID=""
@@ -79,6 +80,13 @@ while [[ $# -gt 0 ]]; do
       fi
       shift
       ;;
+    --obstruction-flight)
+      OBSTRUCTION_FLIGHT=1
+      if [[ "${TASKS}" == "1" ]]; then
+        TASKS="2"
+      fi
+      shift
+      ;;
     --async-execute)
       ASYNC_EXEC=1
       shift
@@ -105,7 +113,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       cat <<'USAGE'
-Usage: deploy_dream_sleep_job.sh [--profile cpu-free|gpu-l4] [--shape cpu-free|l4-4c16g|l4-8c32g] [--year-end-soak|--exo-astro-flight|--blind-thermo-flight] [--tasks N] [--parallelism P] [--run-id ID] [--gcs-xreal-batch BATCH_ID] [--project ID] [--region REGION] [--dry-run|--apply] [--execute] [--async-execute]
+Usage: deploy_dream_sleep_job.sh [--profile cpu-free|gpu-l4] [--shape cpu-free|l4-4c16g|l4-8c32g] [--year-end-soak|--exo-astro-flight|--blind-thermo-flight|--obstruction-flight] [--tasks N] [--parallelism P] [--run-id ID] [--gcs-xreal-batch BATCH_ID] [--project ID] [--region REGION] [--dry-run|--apply] [--execute] [--async-execute]
 Hard Fiduciary Air-Gap: --profile gpu-l4 requires DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 when --apply or --execute is used.
 USAGE
       exit 0
@@ -156,7 +164,10 @@ if [[ -n "${RUN_ID}" ]]; then
 fi
 ACTION_NAME="run-tier2-burst"
 TASK_COUNT_ARG=""
-if [[ "${BLIND_THERMO_FLIGHT}" -eq 1 ]]; then
+if [[ "${OBSTRUCTION_FLIGHT}" -eq 1 ]]; then
+  ACTION_NAME="run-obstruction-flight"
+  TASK_COUNT_ARG=",--task-count=${TASKS}"
+elif [[ "${BLIND_THERMO_FLIGHT}" -eq 1 ]]; then
   ACTION_NAME="run-blind-thermo-flight"
   TASK_COUNT_ARG=",--task-count=${TASKS}"
 elif [[ "${EXO_ASTRO_FLIGHT}" -eq 1 ]]; then
@@ -175,13 +186,15 @@ if [[ -n "${GIT_HEAD_SHA}" ]]; then
   SHA_ENV=",DREAMLAND_GIT_HEAD_SHA=${GIT_HEAD_SHA}"
 fi
 RUN_ENV=""
-if [[ "${BLIND_THERMO_FLIGHT}" -eq 1 && -n "${RUN_ID}" ]]; then
+if [[ "${OBSTRUCTION_FLIGHT}" -eq 1 && -n "${RUN_ID}" ]]; then
+  RUN_ENV=",DREAMLAND_OBSTRUCTION_RUN_ID=${RUN_ID}"
+elif [[ "${BLIND_THERMO_FLIGHT}" -eq 1 && -n "${RUN_ID}" ]]; then
   RUN_ENV=",DREAMLAND_BLIND_THERMO_RUN_ID=${RUN_ID}"
 fi
 
 if [[ "${PROFILE}" == "cpu-free" ]]; then
   JOB_NAME="dream-cpu-sleep-job"
-  echo "Project Dreamland v19.4.0 — Cloud Run Sleep Job (${PROFILE} | free-tier 240k vCPU-s / 450k GiB-s)"
+  echo "Project Dreamland v20.0.0 — Cloud Run Sleep Job (${PROFILE} | free-tier 240k vCPU-s / 450k GiB-s)"
   run_or_preview gcloud run jobs deploy "${JOB_NAME}" \
     --project="${PROJECT_ID}" \
     "${BILLING_ARGS[@]}" \
@@ -196,7 +209,7 @@ if [[ "${PROFILE}" == "cpu-free" ]]; then
     "${PARALLEL_FLAGS[@]}" \
     --args="--action=${ACTION_NAME},--profile=cpu-free,--shape=cpu-free,--scale=production,--persist-gcs${TASK_COUNT_ARG}${RUN_ID_SUFFIX}${BATCH_ARG_SUFFIX},--json" \
     --set-env-vars="DREAMLAND_GCS_BUCKET=${BUCKET_NAME},XLA_PYTHON_CLIENT_PREALLOCATE=false,JAX_ENABLE_X64=1,JAX_DEFAULT_MATMUL_PRECISION=highest,JAX_COMPILATION_CACHE_DIR=/tmp/dreamland_xla_cache${SHA_ENV}${RUN_ENV}" \
-    --labels="managed-by=project-dreamland,version=v19-4-0,work-package=wp4,profile=cpu-free" \
+    --labels="managed-by=project-dreamland,version=v20-0-0,work-package=wp4,profile=cpu-free" \
     --quiet
 else
   JOB_NAME="dream-l4-sleep-job"
@@ -204,7 +217,7 @@ else
   if [[ "${SHAPE}" == "l4-8c32g" ]]; then
     L4_SHAPE_FLAGS=(--cpu=8 --memory=32Gi)
   fi
-  echo "Project Dreamland v19.4.0 — Cloud Run Sleep Job (${PROFILE} / ${SHAPE} | tasks=${TASKS} | non-zonal NVIDIA L4 GPU)"
+  echo "Project Dreamland v20.0.0 — Cloud Run Sleep Job (${PROFILE} / ${SHAPE} | tasks=${TASKS} | non-zonal NVIDIA L4 GPU)"
   run_or_preview gcloud run jobs deploy "${JOB_NAME}" \
     --project="${PROJECT_ID}" \
     "${BILLING_ARGS[@]}" \
@@ -221,7 +234,7 @@ else
     "${PARALLEL_FLAGS[@]}" \
     --args="--action=${ACTION_NAME},--profile=gpu-l4,--shape=${SHAPE},--scale=production,--use-jax-mjx,--persist-gcs${TASK_COUNT_ARG}${RUN_ID_SUFFIX}${BATCH_ARG_SUFFIX},--json" \
     --set-env-vars="DREAMLAND_GCS_BUCKET=${BUCKET_NAME},XLA_PYTHON_CLIENT_PREALLOCATE=false,JAX_ENABLE_X64=1,JAX_DEFAULT_MATMUL_PRECISION=highest,JAX_COMPILATION_CACHE_DIR=/tmp/dreamland_xla_cache,MUJOCO_GL=egl,DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF=true${SHA_ENV}${RUN_ENV}" \
-    --labels="managed-by=project-dreamland,version=v19-4-0,work-package=wp4,profile=gpu-l4" \
+    --labels="managed-by=project-dreamland,version=v20-0-0,work-package=wp4,profile=gpu-l4" \
     --quiet
 fi
 

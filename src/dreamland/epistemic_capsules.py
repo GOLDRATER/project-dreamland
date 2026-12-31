@@ -1457,11 +1457,105 @@ def run_capsule_webgpu_v171_audit(
     return out
 
 
+def bundle_and_verify_obstruction_cohomology_capsules() -> dict[str, Any]:
+    """Pack, tarball, unpack, and zero-trust verify OCI v1.1 + Iroh BLAKE3 obstruction capsules."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dream_obs_cap_") as tmp_s:
+        tmp = Path(tmp_s)
+        specs = [
+            (
+                "CONJECTURE_PROOF",
+                "cap-obs-conj-130-plaquette",
+                {
+                    "theorem_id": "CONJ-AUTO-130",
+                    "classification": "CLASSICAL_STRUCTURAL_REDISCOVERY",
+                    "lhs_expr": "(a + b) * (c - d) + (b + d) * (a - c)",
+                    "rhs_expr": "a * c - a * d + b * a + d * a - b * d - d * c",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-obs-conj-131-cross-assoc",
+                {
+                    "theorem_id": "CONJ-AUTO-131",
+                    "classification": "CLASSICAL_STRUCTURAL_REDISCOVERY",
+                    "lhs_expr": "(u2 * v0 - u0 * v2) * w2 - (u0 * v1 - u1 * v0) * w1 - (u1 * (v0 * w1 - v1 * w0) - u2 * (v2 * w0 - v0 * w2))",
+                    "rhs_expr": "(u0 * v0 + u1 * v1 + u2 * v2) * w0 - (v0 * w0 + v1 * w1 + v2 * w2) * u0",
+                },
+            ),
+            (
+                "VOL2_COUNTEREXAMPLE_WITNESS",
+                "cap-obs-vol2-refutation-witness",
+                {
+                    "residual_id": "RES-V130-MIRAGE-NAIVE-CROSS-PRODUCT-ASSOCIATIVITY",
+                    "lhs_expr": "x * x",
+                    "rhs_expr": "x + 1",
+                    "witness_point": {"x": 2},
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v200-cathedral",
+                claimed_taint_level=0 if kind == "CONJECTURE_PROOF" else 1,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and (
+                    ingested["taint_out"] == int(TaintLevel.TRUSTED_USER)
+                    if kind == "CONJECTURE_PROOF"
+                    else ingested["taint_out"] <= int(TaintLevel.VERIFIED_WORKSPACE)
+                )
+            )
+            if not ok_item:
+                all_ok = False
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_sha256": packed["manifest_sha256"],
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "payload_iroh_blake3_256": packed["payload_iroh_blake3_256"],
+                    "tar_iroh_blake3_256": tar_info["iroh_blake3_256"],
+                    "taint_in": ingested["taint_in"],
+                    "taint_out": ingested["taint_out"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_obstruction_capsules_verified": all_ok,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
     "Z3FederationAndBQGate",
     "ZeroTrustPeerFalsifier",
+    "bundle_and_verify_obstruction_cohomology_capsules",
     "iroh_blake3_256",
     "run_capsule_webgpu_v171_audit",
     "verify_webgpu_observatory_asset",

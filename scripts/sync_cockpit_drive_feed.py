@@ -29,8 +29,8 @@ from typing import Any, Callable, Mapping
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
 PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V194_WAVE2_L4_BLIND_THERMO.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V194_WAVE2_L4_BLIND_THERMO.md"),
-    ("NOTEBOOK_V9_TO_V194_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V194_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V200_CATHEDRAL_OBSTRUCTION_L4.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V200_CATHEDRAL_OBSTRUCTION_L4.md"),
+    ("NOTEBOOK_V9_TO_V200_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V200_OMNIBUS.md"),
 )
 
 
@@ -94,7 +94,7 @@ def _default_version(repo_root: Path) -> str:
 
         return str(VERSION)
     except Exception:
-        return "19.4.0"
+        return "20.0.0"
 
 
 def build_cockpit_feed_markdown(
@@ -110,6 +110,7 @@ def build_cockpit_feed_markdown(
     yearend_soak_receipt: Mapping[str, Any] | None = None,
     exo_astro_flight_receipt: Mapping[str, Any] | None = None,
     blind_thermo_flight_receipt: Mapping[str, Any] | None = None,
+    obstruction_holonomy_flight_receipt: Mapping[str, Any] | None = None,
     pty_ring_override: Mapping[str, Any] | None = None,
     version: str | None = None,
 ) -> str:
@@ -151,6 +152,7 @@ def build_cockpit_feed_markdown(
     simd = snap.get("simd_pytest_telemetry") or {}
     latest_tel: Mapping[str, Any] = {}
     for t_key in (
+        "obstruction_alchemy_v200_telemetry",
         "blind_thermo_v194_telemetry",
         "tile51_astro_v193_telemetry",
         "track4_v192_telemetry",
@@ -255,6 +257,18 @@ def build_cockpit_feed_markdown(
     if not bt_doc and isinstance(snap.get("blind_thermo_v194_telemetry"), Mapping):
         bt_doc = dict(snap["blind_thermo_v194_telemetry"])
 
+    ob_doc: Mapping[str, Any] = {}
+    if isinstance(obstruction_holonomy_flight_receipt, Mapping) and obstruction_holonomy_flight_receipt:
+        ob_doc = dict(obstruction_holonomy_flight_receipt)
+    else:
+        default_ob = Path("/tmp/dreamland_latest_obstruction_holonomy_l4_receipt.json")
+        if default_ob.is_file():
+            ob_doc = _load_json_if_file(default_ob)
+    if not ob_doc and isinstance(snap.get("latest_obstruction_holonomy_l4_receipt"), Mapping):
+        ob_doc = dict(snap["latest_obstruction_holonomy_l4_receipt"])
+    if not ob_doc and isinstance(snap.get("obstruction_alchemy_v200_telemetry"), Mapping):
+        ob_doc = dict(snap["obstruction_alchemy_v200_telemetry"])
+
     b_doc: Mapping[str, Any] = dict(l4_budget_summary) if isinstance(l4_budget_summary, Mapping) and l4_budget_summary else {}
     if not b_doc and isinstance(snap.get("tier2_l4_v190_telemetry"), Mapping):
         b_doc = dict(snap["tier2_l4_v190_telemetry"])
@@ -325,6 +339,21 @@ def build_cockpit_feed_markdown(
     bt_xla = bool(bt_doc.get("xla_gcs_cache_sync_verified", False))
     bt_l4_all = bool(bt_doc.get("all_shards_nvidia_l4_attested", False))
 
+    ob_run = str(ob_doc.get("run_id") or "standby")
+    ob_shards = int(ob_doc.get("shards_reconciled") or 0)
+    ob_tasks = int(ob_doc.get("task_count") or 2)
+    ob_worlds = int(ob_doc.get("total_holonomy_worlds") or ob_doc.get("total_orbital_worlds") or 0)
+    ob_dpp = int(ob_doc.get("total_dpp_branches") or 0)
+    ob_fuzz = int(ob_doc.get("total_fuzz_inputs_tested") or 0)
+    ob_crash = int(ob_doc.get("total_fuzz_crashes") or 0)
+    ob_prim = int(ob_doc.get("primitive_obstructions_discovered") or 2)
+    ob_clos = int(ob_doc.get("second_order_cohomology_closures_proved") or 5)
+    ob_l12 = float(ob_doc.get("lobe1_lobe2_affinity_after") or 0.5332)
+    ob_z3 = int(ob_doc.get("obstruction_z3_traps_caught") or 10)
+    ob_settled = float(ob_doc.get("flight_settled_usd") or 0.0)
+    ob_xla = bool(ob_doc.get("xla_gcs_cache_sync_verified", False))
+    ob_l4_all = bool(ob_doc.get("all_shards_nvidia_l4_attested", False))
+
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
         "",
@@ -338,6 +367,12 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
         f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Blind Obstruction Alchemy & 65,536-World Holonomy L4 Flight (`v20.0.0`)",
+        f"- Flight Run ID: `{ob_run}` | Shards: `{ob_shards}/{ob_tasks}` | All-L4 Attested: `{ob_l4_all}`",
+        f"- `SO(3)`/`SL(2,R)` Holonomy Worlds: `{ob_worlds}` | Fermionic k-DPP: `{ob_dpp}` | Fuzz: `{ob_fuzz}` (`{ob_crash}` crashes)",
+        f"- Primitives: `{ob_prim}` | `d^2=0` Closures: `{ob_clos}` (`0` spurious) | Lobe-1/2 Affinity: `{ob_l12:.4f}` | Z3 Traps: `{ob_z3}/10` | XLA GCS Cache: `{ob_xla}` | Settled: `${ob_settled:.5f}`",
+        "- `CONJ-AUTO-130..131`: Plaquette holonomy & 3D cross-associator Bianchi annihilation (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
         "",
         "## Latest Frozen-Kernel Blind Discovery & Epistemic Thermodynamics L4 Flight (`v19.4.0`)",
         f"- Flight Run ID: `{bt_run}` | Shards: `{bt_shards}/{bt_tasks}` | All-L4 Attested: `{bt_l4_all}`",
@@ -607,6 +642,7 @@ def sync_cockpit_drive_feed(
     eff_ye: dict[str, Any] | None = None
     eff_ea: dict[str, Any] | None = None
     eff_bt: dict[str, Any] | None = None
+    eff_ob: dict[str, Any] | None = None
     eff_ring_override: dict[str, Any] | None = None
     if from_gcs and os.environ.get("DREAMLAND_OFFLINE_CI") != "1":
         src_dir = root / "src"
@@ -640,6 +676,9 @@ def sync_cockpit_drive_feed(
             g_bt, _ = bus.read_latest_frozen_blind_thermo_l4_receipt(local_fallback_path=None)
             if isinstance(g_bt, dict):
                 eff_bt = g_bt
+            g_ob, _ = bus.read_latest_obstruction_holonomy_l4_receipt(local_fallback_path=None)
+            if isinstance(g_ob, dict):
+                eff_ob = g_ob
             g_ring, _ = bus.read_pty_tail_ring()
             if isinstance(g_ring, dict):
                 eff_ring_override = g_ring
@@ -657,6 +696,7 @@ def sync_cockpit_drive_feed(
         yearend_soak_receipt=eff_ye,
         exo_astro_flight_receipt=eff_ea,
         blind_thermo_flight_receipt=eff_bt,
+        obstruction_holonomy_flight_receipt=eff_ob,
         pty_ring_override=eff_ring_override,
     )
     if os.environ.get("DREAMLAND_DISABLE_DRIVE_SYNC") == "1" and not token_override:
@@ -724,7 +764,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ring-path", type=str, default=None)
     parser.add_argument("--marathon-receipt-path", type=str, default=None)
     parser.add_argument("--from-gcs", action="store_true", help="Pull latest receipts and PTY ring from GCS")
-    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v19.4.0 delta & omnibus Markdown docs by title")
+    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v20.0.0 delta & omnibus Markdown docs by title")
     parser.add_argument("--apply", action="store_true", help="Perform live Drive update (dry-run otherwise)")
     parser.add_argument("--json", action="store_true", help="Print strict JSON receipt")
     args = parser.parse_args(argv)

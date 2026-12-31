@@ -41,9 +41,9 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def test_v192_version_and_gemini_line_budget() -> None:
-    assert VERSION == "19.4.0"
+    assert VERSION == "20.0.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "19.4.0"' in pp
+    assert 'version = "20.0.0"' in pp
     g_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert 180 <= len(g_lines) <= 300
     assert len(DREAM_TOOL_NAMES) == 10
@@ -220,7 +220,7 @@ def test_http_health_console_and_observatory_panel9() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "19.4.0"
+    assert hd["version"] == "20.0.0"
     assert hd["tool_count"] == 10
     assert hd["track4_v192_ready"] is True
     assert "track4_v192_telemetry" in hd
@@ -246,7 +246,7 @@ def test_deploy_dream_sleep_job_year_end_dry_run() -> None:
         capture_output=True, text=True, check=False,
     )
     assert proc.returncode == 0
-    assert "dream-l4-sleep-job:v19.4.0" in proc.stdout
+    assert "dream-l4-sleep-job:v20.0.0" in proc.stdout
     assert "--action=run-year-end-soak" in proc.stdout
     assert "--tasks=2" in proc.stdout
     assert "--parallelism=2" in proc.stdout

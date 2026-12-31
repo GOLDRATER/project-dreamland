@@ -2154,6 +2154,8 @@ class AtDreamSovereignEngine:
         self._last_fractal_cls_v165_telemetry: Optional[Dict[str, Any]] = None
         self._last_mjx_pubsub_v170_telemetry: Optional[Dict[str, Any]] = None
         self._last_bq_webgpu_v171_telemetry: Optional[Dict[str, Any]] = None
+        self._hydrated_merkle_head_sha256: str = ""
+        self._last_obstruction_alchemy_v200_telemetry: Optional[Dict[str, Any]] = None
         self.microkernel = FederatedCognitiveMicrokernel(self.store)
         self._seed_canonical_notebook_memories()
 
@@ -2318,6 +2320,7 @@ class AtDreamSovereignEngine:
         v192_doc = svd_doc.get("track4_v192_telemetry") or capsule_doc.get("track4_v192_telemetry")
         v193_doc = svd_doc.get("tile51_astro_v193_telemetry") or capsule_doc.get("tile51_astro_v193_telemetry")
         v194_doc = svd_doc.get("blind_thermo_v194_telemetry") or capsule_doc.get("blind_thermo_v194_telemetry")
+        v200_doc = svd_doc.get("obstruction_alchemy_v200_telemetry") or capsule_doc.get("obstruction_alchemy_v200_telemetry")
         pareto_thm_n = int(pareto_doc.get("total_theorems_indexed") or 0) if isinstance(pareto_doc, dict) else 0
         meta_thm_n = int(meta_doc.get("total_theorems_indexed") or 0) if isinstance(meta_doc, dict) else 0
         mm140_thm_n = int(mm140_doc.get("total_theorems_indexed") or 0) if isinstance(mm140_doc, dict) else 0
@@ -2342,6 +2345,13 @@ class AtDreamSovereignEngine:
         v192_thm_n = int(v192_doc.get("total_theorems_indexed") or 0) if isinstance(v192_doc, dict) else 0
         v193_thm_n = int(v193_doc.get("total_theorems_indexed") or 0) if isinstance(v193_doc, dict) else 0
         v194_thm_n = int(v194_doc.get("total_theorems_indexed") or 0) if isinstance(v194_doc, dict) else 0
+        v200_thm_n = int(v200_doc.get("total_theorems_indexed") or 0) if isinstance(v200_doc, dict) else 0
+        self._hydrated_merkle_head_sha256 = str(
+            capsule_doc.get("journal_merkle_head_sha256")
+            or capsule_doc.get("merkle_head_sha256")
+            or svd_doc.get("journal_merkle_head_sha256")
+            or ""
+        ).strip()
         self._hydrated_theorem_count = max(
             len(unique_thm_ids),
             pareto_thm_n,
@@ -2368,6 +2378,7 @@ class AtDreamSovereignEngine:
             v192_thm_n,
             v193_thm_n,
             v194_thm_n,
+            v200_thm_n,
         )
         from dreamland.daydream import extract_max_persisted_conj_id
 
@@ -2436,6 +2447,8 @@ class AtDreamSovereignEngine:
             self._last_tile51_astro_v193_telemetry = dict(v193_doc)
         if isinstance(v194_doc, dict):
             self._last_blind_thermo_v194_telemetry = dict(v194_doc)
+        if isinstance(v200_doc, dict):
+            self._last_obstruction_alchemy_v200_telemetry = dict(v200_doc)
 
         h_key = (
             str(capsule_doc.get("capsule_sha256") or ""),
@@ -3538,6 +3551,8 @@ class AtDreamSovereignEngine:
             "READ_LATEST_EXO_ASTRO_L4_FLIGHT",
             "FROZEN_BLIND_THERMO_AUDIT",
             "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT",
+            "OBSTRUCTION_ALCHEMY_AUDIT",
+            "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
         }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
@@ -3993,6 +4008,9 @@ class AtDreamSovereignEngine:
             if oc_act in {"FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
                 oc_bt_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_blind_thermo_v194(action=oc_act, **oc_bt_kw)
+            if oc_act in {"OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
+                oc_ob_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_obstruction_v200(action=oc_act, **oc_ob_kw)
             return self.run_open_collider(**kwargs)
         if m in ("CROSS_LOBE_SYNTHESIS", "SYNTHESIZE", "CROSS_LOBE"):
             cl_act = str(kwargs.get("action") or "").strip().upper()
@@ -4001,6 +4019,11 @@ class AtDreamSovereignEngine:
                 res_cl = self.run_blind_thermo_v194(action=cl_act, **cl_bt_kw)
                 res_cl["mode"] = "CROSS_LOBE_SYNTHESIS"
                 return res_cl
+            if cl_act in {"OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
+                cl_ob_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                res_cl_ob = self.run_obstruction_v200(action=cl_act, **cl_ob_kw)
+                res_cl_ob["mode"] = "CROSS_LOBE_SYNTHESIS"
+                return res_cl_ob
             return self.run_cross_lobe_synthesis(**kwargs)
         if m in ("PUBLIC_BENCHMARKS", "BENCHMARKS", "PUBLIC_AUDIT"):
             return self.run_public_benchmarks_audit(**kwargs)
@@ -4851,6 +4874,104 @@ class AtDreamSovereignEngine:
         scrub_payload(aud_bt)
         return aud_bt
 
+    def _resolve_authoritative_live_merkle_head(self, root: Path) -> str:
+        """Read-only resolution of the latest authoritative Chronicle/capsule Merkle head SHA-256."""
+        import json
+
+        best_head = str(getattr(self, "_hydrated_merkle_head_sha256", "") or "").strip()
+        best_entries = -1
+        for blob in ("dreamland/capsules/latest_capsule.json", "dreamland/sidecars/latest_capsule.json"):
+            try:
+                gdoc, _ = self.store.read_json(blob)
+                if isinstance(gdoc, dict):
+                    ghead = str(gdoc.get("journal_merkle_head_sha256") or gdoc.get("merkle_head_sha256") or "").strip()
+                    gentries = int(
+                        gdoc.get("total_journal_entries")
+                        or (gdoc.get("journal_manifest") or {}).get("total_entries")
+                        or 0
+                    )
+                    if len(ghead) == 64 and gentries >= best_entries:
+                        best_head = ghead
+                        best_entries = gentries
+            except Exception:
+                pass
+        ledger_p = root / "docs" / "dreamland" / "journals" / "chronicles_ledger.jsonl"
+        if ledger_p.is_file():
+            try:
+                lines = [ln.strip() for ln in ledger_p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+                if lines:
+                    last = json.loads(lines[-1])
+                    lhead = str(last.get("entry_sha256") or "").strip()
+                    if len(lhead) == 64 and len(lines) >= best_entries:
+                        best_head = lhead
+                        best_entries = len(lines)
+            except Exception:
+                pass
+        if len(best_head) != 64:
+            cap_p = root / "docs" / "dreamland" / "sidecars" / "latest_capsule.json"
+            if cap_p.is_file():
+                try:
+                    cdoc = json.loads(cap_p.read_text(encoding="utf-8"))
+                    chead = str(cdoc.get("journal_merkle_head_sha256") or cdoc.get("merkle_head_sha256") or "").strip()
+                    if len(chead) == 64:
+                        best_head = chead
+                except Exception:
+                    pass
+        if len(best_head) == 64:
+            self._hydrated_merkle_head_sha256 = best_head
+        return best_head
+
+    def run_obstruction_v200(
+        self,
+        *,
+        action: str = "OBSTRUCTION_ALCHEMY_AUDIT",
+        repo_root: Optional[str] = None,
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v20.0.0 blind obstruction alchemy & defect cohomology audit or L4 flight hot-read."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.l4_gpu_runner import read_latest_obstruction_holonomy_l4_receipt
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "OBSTRUCTION_ALCHEMY_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT":
+            res_ob = read_latest_obstruction_holonomy_l4_receipt(store=self.store, repo_root=root)
+            res_ob["mode"] = "OPEN_COLLIDER"
+            res_ob["plan_id"] = "PLAN-100"
+            res_ob["dream_tool_count"] = 10
+            res_ob["overlay_mutated"] = False
+            self._last_obstruction_alchemy_v200_telemetry = {
+                **dict(getattr(self, "_last_obstruction_alchemy_v200_telemetry", None) or {}),
+                "latest_obstruction_holonomy_l4_generation": int(res_ob.get("receipt_generation") or 0),
+                "at_dream_direct_obstruction_read_verified": True,
+            }
+            assert_no_nan_or_inf(res_ob)
+            scrub_payload(res_ob)
+            return res_ob
+        from dreamland.obstruction_alchemy import run_obstruction_alchemy_v200_audit
+
+        aud_ob = run_obstruction_alchemy_v200_audit(repo_root=root, write_docs=bool(write_docs))
+        live_ob = read_latest_obstruction_holonomy_l4_receipt(store=self.store, repo_root=root)
+        aud_ob["mode"] = "OPEN_COLLIDER"
+        aud_ob["action"] = act
+        aud_ob["plan_id"] = "PLAN-100"
+        aud_ob["dream_tool_count"] = 10
+        aud_ob["overlay_mutated"] = False
+        aud_ob["at_dream_direct_obstruction_read_verified"] = True
+        aud_ob["latest_obstruction_holonomy_l4_receipt"] = live_ob.get("latest_obstruction_holonomy_l4_receipt")
+        aud_ob["latest_obstruction_holonomy_l4_generation"] = int(live_ob.get("receipt_generation") or 0)
+        self._last_obstruction_alchemy_v200_telemetry = {
+            k: v
+            for k, v in aud_ob.items()
+            if k not in {"latest_obstruction_holonomy_l4_receipt", "capsules"}
+        }
+        assert_no_nan_or_inf(aud_ob)
+        scrub_payload(aud_ob)
+        return aud_ob
+
     def run_pin01_v184(
         self,
         *,
@@ -4860,7 +4981,7 @@ class AtDreamSovereignEngine:
         write_docs: bool = False,
         **_: Any,
     ) -> Dict[str, Any]:
-        """Run zero-refresh v18.4.0 PIN-01 assay or v19.1.0–v19.4.0 routes."""
+        """Run zero-refresh v18.4.0 PIN-01 assay or v19.1.0–v20.0.0 routes."""
         from dream_mcp.json_strict import assert_no_nan_or_inf
         from dream_mcp.scrubber import scrub_payload
         from dreamland.xreal_aura_dock import XRealAuraDock
@@ -4869,6 +4990,10 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PIN01_ASSAY_AUDIT").strip().upper()
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act in {"OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
+            return self.run_obstruction_v200(action=act, repo_root=str(root), write_docs=bool(write_docs))
+        if act in {"OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
+            return self.run_obstruction_v200(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
             return self.run_blind_thermo_v194(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
@@ -5296,7 +5421,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         raw_act = str(action or "PMEL_GUM_AUDIT").strip().upper().replace("-", "_")
-        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"):
+        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"):
             res_pm = self.run_pin01_v184(action=raw_act, write_docs=bool(write_docs))
             res_pm["mode"] = "PMEL_METROLOGY"
             return res_pm
@@ -5760,7 +5885,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PUBSUB_L4_JOB_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "PUBSUB_SLEEP_JOBS"
             return res_p01
@@ -5867,6 +5992,8 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "BQ_PUBLIC_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act in {"OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
+            return self.run_obstruction_v200(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
             return self.run_blind_thermo_v194(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT"}:
@@ -6038,7 +6165,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "NOCTURNAL_ODYSSEY"
             return res_p01
@@ -6169,9 +6296,13 @@ class AtDreamSovereignEngine:
             payload = _fast_json_clone(cached)
         from dreamland.nocturnal_odyssey import hydrate_nocturnal_postcard_from_sidecars
 
+        auth_head = self._resolve_authoritative_live_merkle_head(root)
         hydrate_nocturnal_postcard_from_sidecars(
             payload,
             repo_root=str(root),
+            journals_dir=str(root / "docs" / "dreamland" / "journals"),
+            store=self.store,
+            merkle_head_sha256=auth_head or None,
             total_theorems_indexed=max(118, int(getattr(self, "_hydrated_theorem_count", 118) or 118)),
         )
 
@@ -6219,7 +6350,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act_pre = str(action or "").strip().upper()
-        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT"}:
+        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
             return self.run_pin01_v184(action=act_pre, repo_root=repo_root)
         eff_root = repo_root if repo_root is not None else (str(self.repo_root) if getattr(self, "repo_root", None) else None)
         res = XRealAuraDock().dispatch(
