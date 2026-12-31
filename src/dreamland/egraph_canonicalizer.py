@@ -189,6 +189,34 @@ class ProofProducingEGraph:
             soundness_guard=guard,
         )
 
+    def canonicalize_positivstellensatz_sos_identity(self, lhs_expr: str, rhs_sos_expr: str) -> dict[str, Any]:
+        """Canonicalize a rational SOS equality in the e-graph and verify exact Q[x] difference is zero."""
+        import ast as _ast
+        from dreamland.positivstellensatz_collider import QPoly
+
+        rec_l = self.canonicalize_expr(lhs_expr, "RATIONAL_ALG")
+        rec_r = self.canonicalize_expr(rhs_sos_expr, "RATIONAL_ALG")
+        vars_found = sorted(
+            {
+                n.id
+                for ex in (lhs_expr, rhs_sos_expr)
+                for n in _ast.walk(_ast.parse(ex, mode="eval"))
+                if isinstance(n, _ast.Name)
+            }
+        )
+        diff = QPoly.from_expr(lhs_expr, vars_found) - QPoly.from_expr(rhs_sos_expr, vars_found)
+        ok = diff.is_zero()
+        if ok:
+            self.union(rec_l.canonical_expr, rec_r.canonical_expr, rule_id="exact_qpoly_sos_identity", sort="RATIONAL_ALG")
+        return {
+            "ok": ok,
+            "lhs_canonical": rec_l.canonical_expr,
+            "rhs_canonical": rec_r.canonical_expr,
+            "vars": vars_found,
+            "residual_is_zero": ok,
+            "rule_id": "exact_qpoly_sos_identity",
+        }
+
     def _rewrite_once(self, expr: str, sort: str) -> tuple[str, str | None]:
         t = expr.strip()
         while t.startswith("(") and t.endswith(")") and _balanced_outer_parens(t):

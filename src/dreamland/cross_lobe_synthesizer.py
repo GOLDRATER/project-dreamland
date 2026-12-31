@@ -248,6 +248,42 @@ def _register_cross_lobe_concepts(library: ConceptLibrary) -> list[dict[str, Any
             "(u0 * v0 + u1 * v1 + u2 * v2) * w0 - (v0 * w0 + v1 * w1 + v2 * w2) * u0",
             "Lobe-1 to Lobe-2 3D vector cross-associator inner-product RHS",
         ),
+        (
+            "XLOBE_pos_obs1_cov_lhs",
+            ["x0", "y0", "a0", "a1", "b0", "b1"],
+            "4 * (x0 * x0 + a0 * a0 + a1 * a1) * (y0 * y0 + b0 * b0 + b1 * b1) - (4 * (x0 * y0 + a0 * b0 + a1 * b1) * (x0 * y0 + a0 * b0 + a1 * b1) + 4 * (a0 * b1 - a1 * b0) * (a0 * b1 - a1 * b0))",
+            "Lobe-2 to Lobe-4 OBS_1 matrix commutator-anticommutator uncertainty bridge LHS",
+        ),
+        (
+            "XLOBE_pos_obs1_cov_rhs",
+            ["x0", "y0", "a0", "a1", "b0", "b1"],
+            "4 * (x0 * b0 - y0 * a0) * (x0 * b0 - y0 * a0) + 4 * (x0 * b1 - y0 * a1) * (x0 * b1 - y0 * a1)",
+            "Lobe-2 to Lobe-4 OBS_1 matrix uncertainty exact 2-square RHS",
+        ),
+        (
+            "XLOBE_pos_artin_deg6_lhs",
+            ["x", "y"],
+            "(x * x + y * y) * (x**4 * y**2 + x**2 * y**4 + 1 - 3 * x**2 * y**2)",
+            "Lobe-2 to Lobe-5 Artin multiplier degree-6 non-SOS Positivstellensatz LHS",
+        ),
+        (
+            "XLOBE_pos_artin_deg6_rhs",
+            ["x", "y"],
+            "x * x * (y * y - 1) * (y * y - 1) + y * y * (x * x - 1) * (x * x - 1) + x * x * y * y * (x * x + y * y - 2) * (x * x + y * y - 2)",
+            "Lobe-2 to Lobe-5 Artin multiplier degree-6 exact 3-square RHS",
+        ),
+        (
+            "XLOBE_pos_lyap_var_lhs",
+            ["lo", "hi", "p", "x1", "x2"],
+            "(hi - (p * x1 + (1 - p) * x2)) * ((p * x1 + (1 - p) * x2) - lo) - p * (1 - p) * (x2 - x1) * (x2 - x1)",
+            "Lobe-2 to Lobe-4 bounded-support variance envelope bridge LHS",
+        ),
+        (
+            "XLOBE_pos_lyap_var_rhs",
+            ["lo", "hi", "p", "x1", "x2"],
+            "p * (hi - x1) * (x1 - lo) + (1 - p) * (hi - x2) * (x2 - lo)",
+            "Lobe-2 to Lobe-4 bounded-support convex cone envelope RHS",
+        ),
     ]
     out: list[dict[str, Any]] = []
     for cid, args, expr, desc in defs:

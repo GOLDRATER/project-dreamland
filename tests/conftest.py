@@ -61,7 +61,7 @@ def dreamland_session_acceleration(
     ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
     if ledger_path.exists():
         st = ledger_path.stat()
-        marker = cache_dir / f".merkle_ckpt_prewarm_v200_{st.st_size}_{st.st_mtime_ns}.ok"
+        marker = cache_dir / f".merkle_ckpt_prewarm_v210_{st.st_size}_{st.st_mtime_ns}.ok"
         if not marker.is_file():
             with open(cache_dir / "session_silicon_prewarm.lock", "a+", encoding="utf-8") as _sw_lock:
                 fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_EX)
@@ -367,6 +367,18 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.obstruction_alchemy", fromlist=["_V200_AUDIT_CACHE"])._V200_AUDIT_CACHE,
             lambda: __import__("dreamland.obstruction_alchemy", fromlist=["run_obstruction_alchemy_v200_audit"]).run_obstruction_alchemy_v200_audit(repo_root=REPO_ROOT, write_docs=False),
         ),
+        (
+            "nocturnal_rem_v210",
+            (
+                "src/dreamland/nocturnal_rem_mission.py",
+                "src/dreamland/positivstellensatz_collider.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/cortical_512.py",
+                "src/dreamland/hippocampus.py",
+            ),
+            lambda: __import__("dreamland.nocturnal_rem_mission", fromlist=["_V210_REM_AUDIT_CACHE"])._V210_REM_AUDIT_CACHE,
+            lambda: __import__("dreamland.nocturnal_rem_mission", fromlist=["run_nocturnal_rem_v210_audit"]).run_nocturnal_rem_v210_audit(repo_root=REPO_ROOT, write_docs=False),
+        ),
     )
 
     import fcntl
@@ -668,17 +680,20 @@ def v51_active_mpc_bundle(
     )
     if slot_file.exists():
         doc = strict_json_loads(slot_file.read_text(encoding="utf-8"))
-        traj_c = doc["traj"]
-        active_mpc_mod._ACTIVE_MPC_CACHE[(100, 32, 1536, 512, 4, 42)] = traj_c
-        return {"traj": traj_c, "wm_out": _wm_from_json(doc["wm_out"]), "ttt_roll": doc["ttt_roll"]}
+        ttt_c = doc.get("ttt_roll") or {}
+        if float(ttt_c.get("ttt_multistep_mse_reduction_pct", -1.0)) > 0.0:
+            traj_c = doc["traj"]
+            active_mpc_mod._ACTIVE_MPC_CACHE[(100, 32, 1536, 512, 4, 42)] = traj_c
+            return {"traj": traj_c, "wm_out": _wm_from_json(doc["wm_out"]), "ttt_roll": ttt_c}
 
     shield = repo_contrastive_encoder_bundle["shield"]
     mpc = ActiveFisherMPCController(horizon_steps=4, lambda_safe=0.45)
     traj: dict[str, object] | None = None
     wm_out: dict[str, object] | None = None
+    ttt_roll: dict[str, object] | None = None
     last_exc: Exception | None = None
 
-    for _att in range(3):
+    for _att in range(6):
         if _att > 0:
             active_mpc_mod._ACTIVE_MPC_CACHE.clear()
             for p in dreamland_session_acceleration.glob("active_mpc_traj_v1_*.json"):
@@ -701,8 +716,18 @@ def v51_active_mpc_bundle(
                 generation=12,
                 warmup=32,
             )
+            cand_ttt = shield.evaluate_multistep_ttt_rollout(  # type: ignore[attr-defined]
+                cand_traj,
+                repo_contrastive_encoder_bundle["u_core"],
+                repo_contrastive_encoder_bundle["x_core"],
+                horizon=4,
+                seed=cur_seed,
+            )
+            if float(cand_ttt.get("ttt_multistep_mse_reduction_pct", -1.0)) <= 0.0:
+                raise RuntimeError(f"Non-positive TTT rollout reduction: {cand_ttt.get('ttt_multistep_mse_reduction_pct')}")
             traj = cand_traj
             wm_out = cand_wm
+            ttt_roll = cand_ttt
             if cur_seed != 42:
                 alias_file = dreamland_session_acceleration / "active_mpc_traj_v1_100_32_1536_512_4_42.json"
                 alias_file.write_text(strict_json_dumps(traj), encoding="utf-8")
@@ -711,16 +736,9 @@ def v51_active_mpc_bundle(
         except RuntimeError as exc:
             last_exc = exc
 
-    if traj is None or wm_out is None:
-        raise last_exc or RuntimeError("v51_active_mpc_bundle failed after 3 attempts")
+    if traj is None or wm_out is None or ttt_roll is None:
+        raise last_exc or RuntimeError("v51_active_mpc_bundle failed after 6 attempts")
 
-    ttt_roll = shield.evaluate_multistep_ttt_rollout(  # type: ignore[attr-defined]
-        traj,
-        repo_contrastive_encoder_bundle["u_core"],
-        repo_contrastive_encoder_bundle["x_core"],
-        horizon=4,
-        seed=42,
-    )
     slot_file.write_text(
         strict_json_dumps({"traj": traj, "wm_out": _wm_to_json(wm_out), "ttt_roll": ttt_roll}),
         encoding="utf-8",

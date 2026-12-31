@@ -44,6 +44,7 @@ _V2_SUBCOMMANDS = frozenset(
         "exo-astro-flight",
         "blind-thermo-flight",
         "obstruction-flight",
+        "nocturnal-rem",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2066,10 +2067,12 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission"],
         default="audit",
         help="Sleep job action to execute",
     )
+    p_sj.add_argument("--seed", type=int, default=210, help="Deterministic seed for W8 REM burst")
+    p_sj.add_argument("--stratum-id", type=str, default="C4", help="Curriculum stratum ID for W8 REM burst")
     p_sj.add_argument(
         "--profile",
         choices=["cpu-free", "gpu-l4"],
@@ -2235,6 +2238,28 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_ob.add_argument("--repo-root", type=str, default=None)
     p_ob.add_argument("--out", type=str, default=None)
     p_ob.add_argument("--json", action="store_true")
+
+    p_rem = subs.add_parser(
+        "nocturnal-rem",
+        help="Zero-Hint Positivstellensatz, Artin Multiplier & Sustained <180m Ultradian NREM<->REM Mission v21.0 CLI",
+    )
+    p_rem.add_argument(
+        "--action",
+        choices=["audit", "z3-gate", "mutant-kill", "run", "status"],
+        default="audit",
+    )
+    p_rem.add_argument("--profile", choices=["smoke", "sustained-rem", "full-180m"], default="smoke")
+    p_rem.add_argument("--mission-id", type=str, default="NOCTURNAL-MISSION-REM-V210")
+    p_rem.add_argument("--resume-mission-id", type=str, default=None)
+    p_rem.add_argument("--cycles-per-invocation", type=int, default=8)
+    p_rem.add_argument("--l4-burst-mode", choices=["local-sim", "cloud-run-l4"], default="local-sim")
+    p_rem.add_argument("--target-active-s", type=float, default=None)
+    p_rem.add_argument("--persist-gcs", action="store_true")
+    p_rem.add_argument("--no-self-check", action="store_true")
+    p_rem.add_argument("--write-docs", action="store_true")
+    p_rem.add_argument("--repo-root", type=str, default=None)
+    p_rem.add_argument("--out", type=str, default=None)
+    p_rem.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -4250,7 +4275,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "tier2-audit"
             res_sj["profile"] = profile
-        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight"}:
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission"}:
             import shutil
 
             def _resolve_tier2_store(persist_gcs: bool) -> Any:
@@ -4301,6 +4326,39 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
                 res_sj = read_latest_frozen_blind_thermo_l4_receipt(store=eff_store, repo_root=root)
                 res_sj["action"] = "read-latest-blind-thermo-flight"
+            elif sj_act == "read-latest-rem-mission":
+                from dreamland.l4_gpu_runner import read_latest_nocturnal_rem_mission_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_nocturnal_rem_mission_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-rem-mission"
+            elif sj_act == "run-rem-burst":
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_positivstellensatz_rem_sharded_l4_burst(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count) if args.task_count else None,
+                    simulate_all_shards_locally=not bool(args.persist_gcs),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    use_jax_mjx=bool(args.use_jax_mjx or profile == "gpu-l4"),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                    seed=int(args.seed),
+                    stratum_id=str(args.stratum_id or "C4"),
+                )
+                res_sj["action"] = "run-rem-burst"
             elif sj_act == "read-latest-obstruction-flight":
                 from dreamland.l4_gpu_runner import read_latest_obstruction_holonomy_l4_receipt
 
@@ -4752,6 +4810,68 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print(f"DREAMLAND OBSTRUCTION-FLIGHT v20.0 | action={ob_act} | ok={res_ob.get('ok')}")
         return 0 if res_ob.get("ok") else 1
+
+    if args.command == "nocturnal-rem":
+        import os
+        import shutil
+
+        from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+        from dreamland.l4_gpu_runner import read_latest_nocturnal_rem_mission_receipt
+        from dreamland.nocturnal_rem_mission import (
+            NocturnalRemMissionOrchestrator,
+            Z3NocturnalRemMissionGate,
+            run_nocturnal_rem_mutant_kill_audit,
+            run_nocturnal_rem_v210_audit,
+        )
+
+        root_rem = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        rem_act = str(args.action or "audit").strip().lower()
+
+        def _resolve_rem_store(persist_gcs: bool) -> Any:
+            if not persist_gcs:
+                return DreamScopedStore(InMemoryGcsStore())
+            bucket = os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip() or "goldrater-aurora-artifacts"
+            if shutil.which("gcloud") and (
+                os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+            ):
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket))
+            return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+        if rem_act == "status":
+            eff_store = _resolve_rem_store(True) if args.persist_gcs else None
+            res_rem = read_latest_nocturnal_rem_mission_receipt(store=eff_store, repo_root=root_rem)
+        elif rem_act == "z3-gate":
+            res_rem = Z3NocturnalRemMissionGate().run_all_traps()
+        elif rem_act == "mutant-kill":
+            res_rem = run_nocturnal_rem_mutant_kill_audit()
+        elif rem_act == "run":
+            eff_store = _resolve_rem_store(bool(args.persist_gcs))
+            orch = NocturnalRemMissionOrchestrator(repo_root=root_rem, store=eff_store)
+            res_rem = orch.run_mission(
+                mission_id=str(args.mission_id or "NOCTURNAL-MISSION-REM-V210"),
+                resume_mission_id=args.resume_mission_id,
+                profile=str(args.profile or "smoke"),
+                cycles_per_invocation=int(args.cycles_per_invocation or 8),
+                l4_burst_mode=str(args.l4_burst_mode or "local-sim"),
+                persist_gcs=bool(args.persist_gcs),
+                is_self_check=not bool(args.persist_gcs or args.no_self_check),
+                target_active_s_per_cycle=args.target_active_s,
+            )
+        else:
+            res_rem = run_nocturnal_rem_v210_audit(repo_root=root_rem, write_docs=bool(args.write_docs))
+        res_rem["action"] = rem_act
+        rendered_rem = json.dumps(res_rem, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_rem, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_rem)
+        else:
+            print(f"DREAMLAND NOCTURNAL-REM v21.0 | action={rem_act} | ok={res_rem.get('ok')}")
+        return 0 if res_rem.get("ok") else 1
 
     if args.command == "pin01-l4":
         import os

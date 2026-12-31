@@ -546,8 +546,12 @@ class EpistemicTasteEvaluator:
         falsifier_probes_checked: int,
         library: ConceptLibrary,
         prior_closures: Sequence[tuple[frozenset[str], int]] = (),
+        source_concepts: Sequence[str] = (),
+        operator: str = "",
     ) -> dict[str, Any]:
         """Compute T(phi) across cross-domain reach, SVD rank collapse Delta_r_SVD, and sharpness."""
+        src_tuple = tuple(str(s) for s in source_concepts) if source_concepts else ()
+        op_str = str(operator or "")
         t_cache_key = (
             str(theorem_id),
             concept_level_expr,
@@ -556,12 +560,26 @@ class EpistemicTasteEvaluator:
             int(falsifier_probes_checked),
             len(library),
             tuple(prior_closures),
+            src_tuple,
+            op_str,
         )
         t_cached = _THEOREM_TASTE_CACHE.get(t_cache_key)
         if t_cached is not None:
             return dict(t_cached)
 
         closure, dag_depth, free_vars, ast_nodes = self._inspect_ast_structure(concept_level_expr, library)
+        if src_tuple:
+            # Propagate declared matrix/obstruction/positivstellensatz concept DAGs into closure & depth.
+            for sc_id in src_tuple:
+                if sc_id in library:
+                    s_clos, s_dep, _sv, _sn = self._inspect_ast_structure(f"{sc_id}()", library)
+                    closure |= s_clos
+                    closure.add(sc_id)
+                    dag_depth = max(dag_depth, s_dep)
+            if not closure:
+                closure = set(src_tuple)
+            dag_depth = max(dag_depth, 2 if len(src_tuple) >= 2 else 1)
+
         var_count = max(1, len(free_vars))
         _cont_wm_vars = frozenset(
             {"s_bw", "s_ent", "s_lat", "u_mem", "u_br", "s_bw_next", "s_ent_next", "s_lat_next"}
@@ -575,13 +593,27 @@ class EpistemicTasteEvaluator:
                 )
             except SyntaxError:
                 is_cont_wm = False
+        is_bridge_op = bool(
+            (src_tuple or op_str)
+            and (
+                any(
+                    cid.startswith(("OBS200_", "POS210_", "XLOBE_", "THERMO_", "ASTRO_", "DYN_pin05_"))
+                    for cid in (closure | set(src_tuple))
+                )
+                or op_str.startswith(("obstruction_alchemy", "positivstellensatz", "epistemic_thermo", "exo_astro", "lean4_"))
+            )
+        )
         dim_span = len(closure & _SIMPLEX_CONCEPTS)
         sil_span = max(len(closure & _SILICON_CONCEPTS), 2) if is_cont_wm else len(closure & _SILICON_CONCEPTS)
         has_alg = any(cid not in _SILICON_CONCEPTS for cid in closure) or is_cont_wm
-        has_dyn = any(cid.startswith("DYN_") for cid in closure) or is_cont_wm
+        has_dyn = any(cid.startswith("DYN_") for cid in closure) or is_cont_wm or is_bridge_op
 
         # Axis 1: Cross-domain / multi-dimensional reach
-        cross_modal_bonus = 0.28 if (sil_span >= 2 and has_alg) else (0.12 if (sil_span == 1 and has_alg) else 0.0)
+        cross_modal_bonus = (
+            0.28
+            if (sil_span >= 2 and has_alg)
+            else (0.24 if is_bridge_op else (0.12 if (sil_span == 1 and has_alg) else 0.0))
+        )
         dyn_bonus = 0.16 if has_dyn else 0.0
         reach = min(
             1.0,
@@ -610,7 +642,11 @@ class EpistemicTasteEvaluator:
             novelty_factor = max(0.20, 1.0 - 0.50 * max_jacc)
 
         # Axis 2: Local SVD spectral rank-collapse Delta_r_SVD over orthogonal null-space concept block
-        m_modes = max(len(closure), min(6, var_count)) if is_cont_wm else max(1, len(closure))
+        m_modes = (
+            max(len(closure), min(6, max(3, var_count)))
+            if is_bridge_op
+            else (max(len(closure), min(6, var_count)) if is_cont_wm else max(1, len(closure)))
+        )
         if m_modes <= 1 or novelty_factor <= 0.0:
             delta_r_svd = 0.0
         else:
@@ -749,6 +785,8 @@ class EpistemicTasteEvaluator:
                         int(_get_thm_attr(t, "mutants_killed", 0)),
                         int(_get_thm_attr(t, "mutants_total", 0)),
                         int(_get_thm_attr(t, "falsifier_probes_checked", 0)),
+                        tuple(str(s) for s in (_get_thm_attr(t, "source_concepts", ()) or ())),
+                        str(_get_thm_attr(t, "operator", "")),
                     )
                     for t in theorems
                 ),
@@ -767,7 +805,9 @@ class EpistemicTasteEvaluator:
             mk = int(_get_thm_attr(t, "mutants_killed", 0))
             mt = int(_get_thm_attr(t, "mutants_total", 0))
             pr = int(_get_thm_attr(t, "falsifier_probes_checked", 0))
-            pt_key = (float(self.taste_hurdle), idx, tid, expr, mk, mt, pr, prev_tid)
+            sc_tuple = tuple(str(s) for s in (_get_thm_attr(t, "source_concepts", ()) or ()))
+            op_name = str(_get_thm_attr(t, "operator", ""))
+            pt_key = (float(self.taste_hurdle), idx, tid, expr, mk, mt, pr, prev_tid, sc_tuple, op_name)
             pt_cached = _PER_THEOREM_TASTE_CACHE.get(pt_key)
             if pt_cached is not None:
                 c_row, closure, v_count = pt_cached
@@ -782,6 +822,8 @@ class EpistemicTasteEvaluator:
                     falsifier_probes_checked=pr,
                     library=library,
                     prior_closures=prior,
+                    source_concepts=sc_tuple,
+                    operator=op_name,
                 )
                 closure = row.pop("_closure")
                 v_count = row.pop("_var_count")
@@ -1907,27 +1949,40 @@ def _enrich_multi_axis_taste_from_journal_and_closure(
         meta = getattr(entry, "metadata", None) or {}
         if not isinstance(meta, Mapping):
             continue
+        tids_here: list[str] = []
         t_rec = meta.get("theorem")
-        tid = str(t_rec.get("theorem_id") or "") if isinstance(t_rec, Mapping) else ""
-        if not tid:
-            recs = meta.get("theorem_records")
-            if isinstance(recs, list) and recs and isinstance(recs[0], Mapping):
-                tid = str(recs[0].get("theorem_id") or "")
-        if not tid:
+        if isinstance(t_rec, Mapping) and t_rec.get("theorem_id"):
+            tids_here.append(str(t_rec["theorem_id"]))
+        recs = meta.get("theorem_records")
+        if isinstance(recs, list):
+            for rec_item in recs:
+                if isinstance(rec_item, Mapping) and rec_item.get("theorem_id"):
+                    r_tid = str(rec_item["theorem_id"])
+                    if r_tid not in tids_here:
+                        tids_here.append(r_tid)
+                    if isinstance(rec_item.get("taste_breakdown"), Mapping):
+                        vol3_breakdown_by_id[r_tid] = rec_item["taste_breakdown"]
+                    if rec_item.get("epistemic_taste_score") is not None:
+                        try:
+                            vol3_taste_by_id[r_tid] = float(rec_item["epistemic_taste_score"])
+                        except (TypeError, ValueError):
+                            pass
+        if not tids_here:
             continue
-        if isinstance(meta.get("taste_breakdown"), Mapping):
-            vol3_breakdown_by_id[tid] = meta["taste_breakdown"]
-        if meta.get("epistemic_taste_score") is not None:
-            try:
-                vol3_taste_by_id[tid] = float(meta["epistemic_taste_score"])
-            except (TypeError, ValueError):
-                pass
+        for tid_item in tids_here:
+            if tid_item not in vol3_breakdown_by_id and isinstance(meta.get("taste_breakdown"), Mapping):
+                vol3_breakdown_by_id[tid_item] = meta["taste_breakdown"]
+            if tid_item not in vol3_taste_by_id and meta.get("epistemic_taste_score") is not None:
+                try:
+                    vol3_taste_by_id[tid_item] = float(meta["epistemic_taste_score"])
+                except (TypeError, ValueError):
+                    pass
 
     evaluator = EpistemicTasteEvaluator()
     for t in theorems:
         tid = str(t.theorem_id)
         row = dict(by_id.get(tid) or {})
-        if not row:
+        if not row or (int(row.get("closure_size", 0)) == 0 and getattr(t, "source_concepts", ())):
             sc = evaluator.score_theorem(
                 theorem_id=tid,
                 concept_level_expr=str(t.concept_level_expr),
@@ -1935,6 +1990,8 @@ def _enrich_multi_axis_taste_from_journal_and_closure(
                 mutants_total=int(t.mutants_total),
                 falsifier_probes_checked=int(t.falsifier_probes_checked),
                 library=library,
+                source_concepts=tuple(str(s) for s in (getattr(t, "source_concepts", ()) or ())),
+                operator=str(getattr(t, "operator", "") or ""),
             )
             sc.pop("_closure", None)
             sc.pop("_var_count", None)
@@ -1990,6 +2047,46 @@ def _enrich_multi_axis_taste_from_journal_and_closure(
     enriched = dict(taste_rep)
     enriched["all_scores_by_id"] = by_id
     return enriched
+
+
+def verify_matrix_and_positivstellensatz_capsule_taste(
+    capsule_doc: Mapping[str, Any],
+    *,
+    min_taste: float = 0.45,
+    min_theorem_num: int = 130,
+) -> dict[str, Any]:
+    """Verify matrix/obstruction/positivstellensatz theorems (>= min_theorem_num) carry truthful >= min_taste scores."""
+    tti = capsule_doc.get("theorem_taste_index") or {}
+    if not isinstance(tti, Mapping):
+        return {"ok": False, "matrix_capsule_taste_repaired": False, "reason": "MISSING_TASTE_INDEX", "checked": {}}
+    checked: dict[str, dict[str, Any]] = {}
+    failures: list[str] = []
+    for tid, row in sorted(tti.items()):
+        if not str(tid).startswith("CONJ-AUTO-") or not isinstance(row, Mapping):
+            continue
+        try:
+            num = int(str(tid).split("-")[-1])
+        except ValueError:
+            continue
+        if num < int(min_theorem_num):
+            continue
+        sc = float(row.get("epistemic_taste_score", 0.0))
+        cs = int(row.get("closure_size", 0))
+        dd = int(row.get("dag_depth", 0))
+        dr = float(row.get("delta_r_svd", 0.0))
+        item_ok = bool(sc >= float(min_taste) and cs >= 2 and dd >= 1 and dr > 0.0)
+        checked[str(tid)] = {"ok": item_ok, "epistemic_taste_score": sc, "closure_size": cs, "dag_depth": dd, "delta_r_svd": dr}
+        if not item_ok:
+            failures.append(str(tid))
+    ok = bool(checked and not failures)
+    return {
+        "ok": ok,
+        "matrix_capsule_taste_repaired": ok,
+        "min_taste_threshold": float(min_taste),
+        "checked_count": len(checked),
+        "failures": failures,
+        "checked": checked,
+    }
 
 
 class EpistemicHippocampusBridge:

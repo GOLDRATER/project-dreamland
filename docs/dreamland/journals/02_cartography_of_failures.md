@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `188` · **Merkle Head:** `242b771f822bd831`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `189` · **Merkle Head:** `50f5f09c543376c3`
 
 ---
 
@@ -2107,5 +2107,16 @@ Zero-hint blind discovery locked solver_ast_sha256 pre-ingest and rejected all 6
 - **Metadata:** `{"failure_mode":"VACUOUS_DEFECT_TAUTOLOGY_AND_FALSE_NOVELTY","scar_id":"SCAR-VACUOUS-DEFECT-TAUTOLOGY-AND-FALSE-PIN04-NOVELTY-V200","unmined_tombstones":0,"witness":"Rejected vacuous LHS-RHS re-substitution tautology (A*B - A*B) and 2*(A*B - B*A) scalar duplicate; blocked false PIN-04 novelty claim on CONJ-AUTO-130..131; 0 pre-seeded lexemes; 10/10 Z3 saboteur traps caught","wo_id":"WO-DRM-038-OBSTRUCTION-ALCHEMY-DEFECT-COHOMOLOGY-V200"}`
 
 Obstruction synthesis rejected vacuous LHS - RHS re-substitution tautologies and scalar-multiple duplicates before promoting primitive coprime coboundary operators OBS_1(A,B) = A*B - B*A and OBS_2(u,v,w) = (u . v)*w - (v . w)*u. Zero pre-seeded bracket lexemes verified and locked via obstruction_solver_ast_sha256 pre-synthesis. EpistemicHumilityClassifier blocked inflated PIN-04 novelty claims, labeling CONJ-AUTO-130..131 honestly as CLASSICAL_STRUCTURAL_REDISCOVERY (OPEN_HORIZON_UNCLAIMED).
+
+---
+
+### `JRN-0677` — SCAR-DEG6-NON-SOS-GRAM-GAP-V210 — Degree-6 Non-SOS Newton-Polytope Cage Gap & Loose-Bound Trophies
+
+- **Cycle:** `WO-DRM-039-V210` | **Volume:** `VOL-II_FAILURES` | **Seq:** `677`
+- **Valid Time:** `2026-12-31T07:50:30Z` | **Tx Time:** `2026-12-31T07:50:30Z`
+- **Merkle Link:** `c8cedb1a1aba` → `d90aa4aebbc6`
+- **Metadata:** `{"failure_mode":"DEG6_NON_SOS_GRAM_GAP_AND_LOOSE_BOUND","scar_id":"SCAR-DEG6-NON-SOS-GRAM-GAP-V210","unmined_tombstones":0,"witness":"Newton cage basis [1, x*y, x^2*y, x*y^2] yields coeff(x^2*y^2)=-3 < 0 contradicting G[1,1] >= 0; resolved via D(x,y)=x^2+y^2; 0 pre-seeded lexemes; 10/10 Z3 traps caught","wo_id":"WO-DRM-039-NOCTURNAL-MISSION-REM-V210"}`
+
+Direct SOS search failed on the degree-6 non-SOS form x^4*y^2 + x^2*y^4 + 1 - 3*x^2*y^2 >= 0 because the halved Newton-polytope cage basis [1, x*y, x^2*y, x*y^2] forces target coeff(x^2*y^2) == -3 < 0 against G[1,1] >= 0. ArtinRationalMultiplierSynthesizer synthesized D(x,y) = x^2 + y^2 to yield an exact Q[x] sum-of-squares proof; Dual Tightness Gate rejected loose-bound trophies lacking breaking witnesses.
 
 ---

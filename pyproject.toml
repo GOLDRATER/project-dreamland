@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "20.0.0"
-description = "Project Dreamland v20.0.0 — Centennial PLAN-100: Blind Obstruction Alchemy & Second-Order Defect Cohomology, CONJ-AUTO-130..131, Chasm-1 Lobe-1/2 Bridge, 3-Gate PIN-04 Epistemic Humility Classifier & 2-Shard 65,536-World NVIDIA L4 W7 Holonomy Flight atop v19.4.0 Blind Manifold Collider, Lobe-4/5 Epistemic Thermodynamics, Deep-Astronomy, Lean 4, Egglog & Scale-to-Zero @Dream MCP Cortex"
+version = "21.0.0"
+description = "Project Dreamland v21.0.0 — PLAN-101: Zero-Hint Positivstellensatz, Exact Q[x] SOS & Artin Multiplier Collider, CONJ-AUTO-132..134, Chasms 2 & 3 Lobe-2<->Lobe-4/5 Bridges, Matrix/Positivstellensatz Capsule Taste Repair & Sustained <180-min Ultradian NREM<->REM Nocturnal Mission with Live Multi-Wave NVIDIA L4 W8 Bursts atop v20.0.0 Blind Obstruction Alchemy, v19.4.0 Blind Manifold Collider, Lean 4, Egglog & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

@@ -63,6 +63,7 @@ CAPSULE_MEDIA_TYPES: dict[str, str] = {
     "CONJECTURE_PROOF": "application/vnd.dreamland.conjecture.proof.v1+json",
     "FISHER_TORTURE_CHALLENGE": "application/vnd.dreamland.fisher.challenge.v1+json",
     "VOL2_COUNTEREXAMPLE_WITNESS": "application/vnd.dreamland.vol2.counterexample.v1+json",
+    "POSITIVSTELLENSATZ_INEQUALITY_PROOF": "application/vnd.dreamland.positivstellensatz-proof.v1+json",
 }
 _OCI_EMPTY_CONFIG_MEDIA = "application/vnd.oci.empty.v1+json"
 _OCI_MANIFEST_MEDIA = "application/vnd.oci.image.manifest.v1+json"
@@ -1070,6 +1071,42 @@ class ZeroTrustPeerFalsifier:
                         violations.append("COUNTEREXAMPLE_WITNESS_FAILED_TO_REFUTE")
                 except Exception as exc:
                     violations.append(f"COUNTEREXAMPLE_EVAL_ERROR:{exc}")
+        elif kind == "POSITIVSTELLENSATZ_INEQUALITY_PROOF":
+            from dreamland.positivstellensatz_collider import verify_sos_certificate_exact
+
+            vo = payload.get("vars_order")
+            p_ex = str(payload.get("p_expr") or "").strip()
+            q_ex = str(payload.get("q_expr") or "").strip()
+            c_st = payload.get("c_star")
+            ws = payload.get("weights")
+            sqs = payload.get("square_exprs")
+            if not (isinstance(vo, list) and vo and p_ex and q_ex and c_st is not None and isinstance(ws, list) and isinstance(sqs, list)):
+                violations.append("MISSING_POSITIVSTELLENSATZ_FIELDS")
+            else:
+                try:
+                    ver = verify_sos_certificate_exact(
+                        vars_order=[str(x) for x in vo],
+                        p_expr=p_ex,
+                        q_expr=q_ex,
+                        c_star=str(c_st),
+                        weights=ws,
+                        square_exprs=[str(s) for s in sqs],
+                        multiplier_expr=str(payload.get("multiplier_expr") or "1"),
+                        cone_g_exprs=[str(g) for g in (payload.get("cone_g_exprs") or ())],
+                        cone_terms=list(payload.get("cone_terms") or ()),
+                        tight_witness=payload.get("tight_witness"),
+                        break_witness=payload.get("break_witness"),
+                    )
+                    verification_detail = ver
+                    if ver["ok"]:
+                        local_z3_proved = True
+                        mutant_kill_ratio = 1.0
+                        admitted = True
+                        taint_out = int(TaintLevel.TRUSTED_USER)
+                    else:
+                        violations.append(f"POSITIVSTELLENSATZ_REJECTED:{ver.get('reason')}")
+                except Exception as exc:
+                    violations.append(f"POSITIVSTELLENSATZ_VERIFY_ERROR:{exc}")
         else:
             violations.append(f"UNSUPPORTED_CAPSULE_KIND:{kind}")
 
@@ -1550,12 +1587,163 @@ def bundle_and_verify_obstruction_cohomology_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_positivstellensatz_capsules() -> dict[str, Any]:
+    """Pack, tarball, unpack, and zero-trust verify v21.0.0 Positivstellensatz proof + dual-impossibility capsules."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dream_pos_cap_") as tmp_s:
+        tmp = Path(tmp_s)
+        valid_specs = [
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-pos-conj-132-mat-uncert",
+                {
+                    "theorem_id": "CONJ-AUTO-132",
+                    "classification": "CLASSICAL_STRUCTURAL_REDISCOVERY",
+                    "vars_order": ["x0", "y0", "a0", "a1", "b0", "b1"],
+                    "p_expr": "4 * (x0**2 + a0**2 + a1**2) * (y0**2 + b0**2 + b1**2)",
+                    "q_expr": "4 * (x0*y0 + a0*b0 + a1*b1)**2 + 4 * (a0*b1 - a1*b0)**2",
+                    "c_star": "1",
+                    "multiplier_expr": "1",
+                    "weights": ["4", "4"],
+                    "square_exprs": ["x0*b0 - y0*a0", "x0*b1 - y0*a1"],
+                    "tight_witness": {"x0": "1", "y0": "1", "a0": "1", "a1": "0", "b0": "1", "b1": "0"},
+                    "break_witness": {"x0": "1", "y0": "1", "a0": "1", "a1": "0", "b0": "1", "b1": "0"},
+                },
+            ),
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-pos-conj-133-deg6-artin",
+                {
+                    "theorem_id": "CONJ-AUTO-133",
+                    "classification": "CLASSICAL_STRUCTURAL_REDISCOVERY",
+                    "vars_order": ["x", "y"],
+                    "p_expr": "x**4*y**2 + x**2*y**4 + 1",
+                    "q_expr": "x**2*y**2",
+                    "c_star": "3",
+                    "multiplier_expr": "x**2 + y**2",
+                    "weights": ["1", "1", "1"],
+                    "square_exprs": ["x*(y**2 - 1)", "y*(x**2 - 1)", "x*y*(x**2 + y**2 - 2)"],
+                    "tight_witness": {"x": "1", "y": "1"},
+                    "break_witness": {"x": "1", "y": "1"},
+                },
+            ),
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-pos-conj-134-var-env",
+                {
+                    "theorem_id": "CONJ-AUTO-134",
+                    "classification": "CLASSICAL_STRUCTURAL_REDISCOVERY",
+                    "vars_order": ["lo", "hi", "p", "x1", "x2"],
+                    "p_expr": "(hi - (p*x1 + (1 - p)*x2)) * ((p*x1 + (1 - p)*x2) - lo)",
+                    "q_expr": "p*(1 - p)*(x2 - x1)**2",
+                    "c_star": "1",
+                    "multiplier_expr": "1",
+                    "weights": ["1"],
+                    "square_exprs": ["0"],
+                    "cone_g_exprs": ["p*(hi - x1)*(x1 - lo)", "(1 - p)*(hi - x2)*(x2 - lo)"],
+                    "cone_terms": [
+                        {"cone_index": 0, "weight": "1", "poly_expr": "1"},
+                        {"cone_index": 1, "weight": "1", "poly_expr": "1"},
+                    ],
+                    "tight_witness": {"lo": "0", "hi": "2", "p": "1/2", "x1": "0", "x2": "2"},
+                    "break_witness": {"lo": "0", "hi": "2", "p": "1/2", "x1": "0", "x2": "2"},
+                },
+            ),
+            (
+                "VOL2_COUNTEREXAMPLE_WITNESS",
+                "cap-pos-scar-deg6-gap",
+                {
+                    "residual_id": "SCAR-DEG6-NON-SOS-GRAM-GAP-V210",
+                    "lhs_expr": "g11",
+                    "rhs_expr": "-3",
+                    "witness_point": {"g11": 0},
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v210-positivstellensatz",
+                claimed_taint_level=0 if kind == "POSITIVSTELLENSATZ_INEQUALITY_PROOF" else 1,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            exp_taint = int(TaintLevel.TRUSTED_USER) if kind == "POSITIVSTELLENSATZ_INEQUALITY_PROOF" else int(TaintLevel.VERIFIED_WORKSPACE)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= exp_taint
+            )
+            if not ok_item:
+                all_ok = False
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_sha256": packed["manifest_sha256"],
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "payload_iroh_blake3_256": packed["payload_iroh_blake3_256"],
+                    "tar_iroh_blake3_256": tar_info["iroh_blake3_256"],
+                    "taint_in": ingested["taint_in"],
+                    "taint_out": ingested["taint_out"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+        # Adversarial spoof check: negative SOS weight MUST stay quarantined at TaintLevel=3.
+        spoof_dir = tmp / "cap-pos-spoof-neg-weight"
+        bundler.pack_capsule_dir(
+            kind="POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+            capsule_id="cap-pos-spoof-neg-weight",
+            payload={
+                "vars_order": ["x", "y"],
+                "p_expr": "x**2 + y**2",
+                "q_expr": "x*y",
+                "c_star": "2",
+                "weights": ["-1"],
+                "square_exprs": ["x - y"],
+                "tight_witness": {"x": "1", "y": "1"},
+                "break_witness": {"x": "1", "y": "1"},
+            },
+            out_dir=spoof_dir,
+            author_peer_id="untrusted-spoof",
+            claimed_taint_level=0,
+        )
+        spoof_res = falsifier.verify_and_ingest_capsule(spoof_dir)
+        spoof_blocked = bool((not spoof_res["admitted"]) and spoof_res["taint_out"] == int(TaintLevel.UNTRUSTED_WEB))
+        if not spoof_blocked:
+            all_ok = False
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_positivstellensatz_capsules_verified": all_ok,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "negative_weight_spoof_blocked": spoof_blocked,
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
     "Z3FederationAndBQGate",
     "ZeroTrustPeerFalsifier",
     "bundle_and_verify_obstruction_cohomology_capsules",
+    "bundle_and_verify_positivstellensatz_capsules",
     "iroh_blake3_256",
     "run_capsule_webgpu_v171_audit",
     "verify_webgpu_observatory_asset",

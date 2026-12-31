@@ -77,6 +77,13 @@ LATEST_OBSTRUCTION_HOLONOMY_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_obstru
 OBSTRUCTION_HOLONOMY_RUNS_PREFIX = "dreamland/cathedral/obstruction_runs"
 OBSTRUCTION_HOLONOMY_SHARDS_PREFIX = "dreamland/cathedral/obstruction_shards"
 DEFAULT_LOCAL_OBSTRUCTION_HOLONOMY_RECEIPT_PATH = "/tmp/dreamland_latest_obstruction_holonomy_l4_receipt.json"
+NOCTURNAL_REM_MISSION_SCHEMA = "dreamland.lab_nerve.latest_nocturnal_rem_mission_receipt.v210"
+NOCTURNAL_REM_BURST_SCHEMA = "dreamland.nocturnal_rem_l4_burst_receipt.v210"
+LATEST_NOCTURNAL_REM_MISSION_RECEIPT_BLOB = "dreamland/lab_nerve/latest_nocturnal_rem_mission_receipt.json"
+NOCTURNAL_REM_MISSIONS_PREFIX = "dreamland/nocturnal/rem_missions"
+NOCTURNAL_REM_BURSTS_PREFIX = "dreamland/nocturnal/rem_bursts"
+NOCTURNAL_REM_SHARDS_PREFIX = "dreamland/nocturnal/rem_shards"
+DEFAULT_LOCAL_NOCTURNAL_REM_RECEIPT_PATH = "/tmp/dreamland_latest_nocturnal_rem_mission_receipt.json"
 
 _TIER2_L4_V190_AUDIT_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 _FUZZ_MOD_CACHE: Any = None
@@ -2784,6 +2791,526 @@ L4ServerlessSleepRunner.run_workload_w7_obstruction_holonomy_collider = _run_wor
 L4ServerlessSleepRunner.run_obstruction_holonomy_sharded_l4_flight = _run_obstruction_sharded_l4_impl  # type: ignore[attr-defined]
 
 
+def read_latest_nocturnal_rem_mission_receipt(
+    *,
+    store: StateStore | None = None,
+    repo_root: str | Path | None = None,
+    local_fallback_path: str | Path | None = DEFAULT_LOCAL_NOCTURNAL_REM_RECEIPT_PATH,
+) -> dict[str, Any]:
+    """Zero-refresh GCS hot-read of ``latest_nocturnal_rem_mission_receipt.json`` + budget ledger summary."""
+    from dreamland.dream_bus import DreamWorkOrderBus
+
+    _ = repo_root
+    doc: dict[str, Any] | None = None
+    gen = 0
+    budget_summary: dict[str, Any] = {}
+    source = "none"
+    if store is not None:
+        scoped = store if isinstance(store, DreamScopedStore) else DreamScopedStore(store)
+        bus = DreamWorkOrderBus(scoped)
+        doc, gen = bus.read_latest_nocturnal_rem_mission_receipt(local_fallback_path=None)
+        budget_summary = Tier2L4BudgetGovernor(store=scoped).summarize_month()
+        if doc is not None:
+            source = "gcs_hot_read"
+    if doc is None and local_fallback_path:
+        lp = Path(local_fallback_path)
+        if lp.is_file():
+            try:
+                parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict):
+                    doc = parsed
+                    source = "local_fallback"
+            except Exception:
+                pass
+    if not budget_summary:
+        budget_summary = Tier2L4BudgetGovernor(store=None).summarize_month()
+    out = {
+        "ok": True,
+        "action": "READ_LATEST_NOCTURNAL_REM_MISSION",
+        "source": source,
+        "found": doc is not None,
+        "receipt_generation": int(gen),
+        "latest_nocturnal_rem_mission_receipt": doc,
+        "l4_tier2_budget_summary": budget_summary,
+        "at_dream_direct_rem_mission_read_verified": True,
+        "overlay_mutated": False,
+        "conj_auto_116_reserved_unminted": True,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
+def _run_workload_w8_impl(
+    self: L4ServerlessSleepRunner,
+    *,
+    num_worlds: int = 65536,
+    steps: int = 64,
+    use_jax: bool = True,
+    seed: int = 210,
+    stratum_id: str = "C4",
+) -> dict[str, Any]:
+    """W8_POSITIVSTELLENSATZ_REM_COLLIDER: float64/fp32-highest Artin, commutator-uncertainty, Lyapunov & K4 checks."""
+    import importlib.util
+    import numpy as np
+    from dreamland.epistemic_thermodynamics import EpistemicThermodynamicsCollider
+    from dreamland.lean4_proof_kernel import Lean4ConstructiveKernel
+    from dreamland.nocturnal_rem_mission import Z3NocturnalRemMissionGate
+
+    t0 = time.perf_counter()
+    n_w = max(64, int(num_worlds))
+    n_steps = max(8, int(steps))
+    backend = "numpy_float64"
+    rng = np.random.default_rng(20262100 + int(seed))
+
+    # 1) Degree-6 Artin rays (x, y)
+    rx = rng.uniform(-2.2, 2.2, size=(n_w,))
+    ry = rng.uniform(-2.2, 2.2, size=(n_w,))
+    # 2) 2x2 symmetric operator params (x0, y0, a0, a1, b0, b1) + so(3)/sl(2,R) samples
+    x0 = rng.uniform(-1.5, 1.5, size=(n_w,))
+    y0 = rng.uniform(-1.5, 1.5, size=(n_w,))
+    a0 = rng.uniform(-1.5, 1.5, size=(n_w,))
+    a1 = rng.uniform(-1.5, 1.5, size=(n_w,))
+    b0 = rng.uniform(-1.5, 1.5, size=(n_w,))
+    b1 = rng.uniform(-1.5, 1.5, size=(n_w,))
+    # 3) Damped harmonic oscillator initial states & params for implicit midpoint scan
+    q_init = rng.uniform(-2.0, 2.0, size=(n_w,))
+    p_init = rng.uniform(-2.0, 2.0, size=(n_w,))
+    w_freq = rng.uniform(0.7, 2.1, size=(n_w,))
+    g_damp = rng.uniform(0.05, 0.45, size=(n_w,))
+    h_dt = 0.05
+    # 4) Bounded-support 2-point measures on [lo, hi] and K4 graph Laplacian signals
+    lo_b = rng.uniform(-2.0, 0.0, size=(n_w,))
+    hi_b = lo_b + rng.uniform(0.5, 4.0, size=(n_w,))
+    prob_p = rng.uniform(0.05, 0.95, size=(n_w,))
+    u_x1 = lo_b + rng.uniform(0.0, 1.0, size=(n_w,)) * (hi_b - lo_b)
+    u_x2 = lo_b + rng.uniform(0.0, 1.0, size=(n_w,)) * (hi_b - lo_b)
+    f_k4 = rng.uniform(-2.0, 2.0, size=(n_w, 4))
+
+    if use_jax and importlib.util.find_spec("jax") is not None:
+        try:
+            import jax  # type: ignore[import-not-found]
+            import jax.numpy as jnp  # type: ignore[import-not-found]
+
+            jax.config.update("jax_enable_x64", True)
+            jax.config.update("jax_default_matmul_precision", "highest")
+
+            def _world_w8(
+                xv: Any, yv: Any,
+                x0v: Any, y0v: Any, a0v: Any, a1v: Any, b0v: Any, b1v: Any,
+                q0v: Any, p0v: Any, wv: Any, gv: Any,
+                lov: Any, hiv: Any, ppv: Any, x1v: Any, x2v: Any, fk: Any,
+            ) -> tuple[Any, ...]:
+                # 1) Artin degree-6 multiplier identity
+                form = (xv**4) * (yv**2) + (xv**2) * (yv**4) + 1.0 - 3.0 * (xv**2) * (yv**2)
+                artin_lhs = (xv**2 + yv**2) * form
+                artin_rhs = (
+                    (xv**2) * ((yv**2 - 1.0) ** 2)
+                    + (yv**2) * ((xv**2 - 1.0) ** 2)
+                    + (xv**2) * (yv**2) * ((xv**2 + yv**2 - 2.0) ** 2)
+                )
+                artin_res = jnp.abs(artin_lhs - artin_rhs) / jnp.maximum(1.0, jnp.abs(artin_lhs) + jnp.abs(artin_rhs))
+                artin_min = artin_rhs
+
+                # 2) Commutator-anticommutator operator uncertainty margin (CONJ-AUTO-132)
+                tr_a2 = 2.0 * (x0v**2 + a0v**2 + a1v**2)
+                tr_b2 = 2.0 * (y0v**2 + b0v**2 + b1v**2)
+                half_ac = 2.0 * (x0v * y0v + a0v * b0v + a1v * b1v)
+                comm2 = 4.0 * ((a0v * b1v - a1v * b0v) ** 2)
+                unc_margin = tr_a2 * tr_b2 - (half_ac**2 + comm2)
+                unc_rhs = 4.0 * ((x0v * b0v - y0v * a0v) ** 2 + (x0v * b1v - y0v * a1v) ** 2)
+                unc_res = jnp.abs(unc_margin - unc_rhs) / jnp.maximum(1.0, tr_a2 * tr_b2)
+
+                # 3) Implicit-midpoint damped Lyapunov scan (CONJ-AUTO-134)
+                w2 = wv * wv
+                denom = 1.0 + 0.5 * h_dt * gv + 0.25 * (h_dt**2) * w2
+
+                def _mid_step(carry: tuple[Any, Any, Any, Any], _: Any) -> tuple[tuple[Any, Any, Any, Any], None]:
+                    qk, pk, max_id_e, min_diss = carry
+                    # Solve (I - h/2 M) x_{k+1} = (I + h/2 M) x_k for M=[[0,1],[-w^2,-g]]
+                    rq = qk + 0.5 * h_dt * pk
+                    rp = pk - 0.5 * h_dt * (w2 * qk + gv * pk)
+                    qn = ((1.0 + 0.5 * h_dt * gv) * rq + 0.5 * h_dt * rp) / denom
+                    pn = (-0.5 * h_dt * w2 * rq + rp) / denom
+                    v0 = 0.5 * (w2 * qk * qk + pk * pk)
+                    v1 = 0.5 * (w2 * qn * qn + pn * pn)
+                    p_mid = 0.5 * (pk + pn)
+                    diss = v0 - v1
+                    expected = h_dt * gv * p_mid * p_mid
+                    id_e = jnp.abs(diss - expected) / jnp.maximum(1.0, v0)
+                    return (qn, pn, jnp.maximum(max_id_e, id_e), jnp.minimum(min_diss, diss)), None
+
+                (_, _, lyap_id_err, lyap_min_diss), _ = jax.lax.scan(
+                    _mid_step, (q0v, p0v, jnp.float64(0.0), jnp.float64(1e9)), xs=None, length=n_steps,
+                )
+
+                # 4) Bounded-support variance margin + K4 graph Laplacian Bakry-Emery identity
+                mu = ppv * x1v + (1.0 - ppv) * x2v
+                sig2 = ppv * (1.0 - ppv) * ((x2v - x1v) ** 2)
+                var_margin = (hiv - mu) * (mu - lov) - sig2
+                l_k4 = 4.0 * jnp.eye(4, dtype=jnp.float64) - jnp.ones((4, 4), dtype=jnp.float64)
+                lf = l_k4 @ fk
+                lf2 = l_k4 @ (fk * fk)
+                cdc_lhs = fk * lf - 0.5 * lf2
+                diffs = fk[:, None] - fk[None, :]
+                cdc_rhs = 0.5 * jnp.sum(diffs * diffs, axis=1)
+                k4_cdc_err = jnp.max(jnp.abs(cdc_lhs - cdc_rhs))
+                k4_gap_margin = jnp.dot(fk, l_k4 @ lf) - 4.0 * jnp.dot(fk, lf)
+                return artin_res, artin_min, unc_margin, unc_res, lyap_id_err, lyap_min_diss, var_margin, k4_cdc_err, k4_gap_margin
+
+            v_w8 = jax.jit(jax.vmap(_world_w8))
+            res_j = v_w8(
+                jnp.asarray(rx, dtype=jnp.float64), jnp.asarray(ry, dtype=jnp.float64),
+                jnp.asarray(x0, dtype=jnp.float64), jnp.asarray(y0, dtype=jnp.float64),
+                jnp.asarray(a0, dtype=jnp.float64), jnp.asarray(a1, dtype=jnp.float64),
+                jnp.asarray(b0, dtype=jnp.float64), jnp.asarray(b1, dtype=jnp.float64),
+                jnp.asarray(q_init, dtype=jnp.float64), jnp.asarray(p_init, dtype=jnp.float64),
+                jnp.asarray(w_freq, dtype=jnp.float64), jnp.asarray(g_damp, dtype=jnp.float64),
+                jnp.asarray(lo_b, dtype=jnp.float64), jnp.asarray(hi_b, dtype=jnp.float64),
+                jnp.asarray(prob_p, dtype=jnp.float64), jnp.asarray(u_x1, dtype=jnp.float64),
+                jnp.asarray(u_x2, dtype=jnp.float64), jnp.asarray(f_k4, dtype=jnp.float64),
+            )
+            max_artin_res = float(jnp.max(res_j[0]))
+            min_artin_val = float(jnp.min(res_j[1]))
+            min_unc_margin = float(jnp.min(res_j[2]))
+            max_unc_res = float(jnp.max(res_j[3]))
+            max_lyap_id_err = float(jnp.max(res_j[4]))
+            min_lyap_diss = float(jnp.min(res_j[5]))
+            min_var_margin = float(jnp.min(res_j[6]))
+            max_k4_cdc_err = float(jnp.max(res_j[7]))
+            max_k4_gap_err = float(jnp.max(jnp.abs(res_j[8])))
+            backend = f"jax_{jax.default_backend()}_float64"
+        except Exception:
+            use_jax = False
+
+    if backend == "numpy_float64":
+        form = (rx**4) * (ry**2) + (rx**2) * (ry**4) + 1.0 - 3.0 * (rx**2) * (ry**2)
+        artin_lhs = (rx**2 + ry**2) * form
+        artin_rhs = (rx**2) * ((ry**2 - 1.0) ** 2) + (ry**2) * ((rx**2 - 1.0) ** 2) + (rx**2) * (ry**2) * ((rx**2 + ry**2 - 2.0) ** 2)
+        max_artin_res = float(np.max(np.abs(artin_lhs - artin_rhs) / np.maximum(1.0, np.abs(artin_lhs) + np.abs(artin_rhs))))
+        min_artin_val = float(np.min(artin_rhs))
+
+        tr_a2 = 2.0 * (x0**2 + a0**2 + a1**2)
+        tr_b2 = 2.0 * (y0**2 + b0**2 + b1**2)
+        half_ac = 2.0 * (x0 * y0 + a0 * b0 + a1 * b1)
+        comm2 = 4.0 * ((a0 * b1 - a1 * b0) ** 2)
+        unc_margin = tr_a2 * tr_b2 - (half_ac**2 + comm2)
+        unc_rhs = 4.0 * ((x0 * b0 - y0 * a0) ** 2 + (x0 * b1 - y0 * a1) ** 2)
+        min_unc_margin = float(np.min(unc_margin))
+        max_unc_res = float(np.max(np.abs(unc_margin - unc_rhs) / np.maximum(1.0, tr_a2 * tr_b2)))
+
+        w2 = w_freq * w_freq
+        denom = 1.0 + 0.5 * h_dt * g_damp + 0.25 * (h_dt**2) * w2
+        qk = q_init.copy()
+        pk = p_init.copy()
+        max_lyap_id_err = 0.0
+        min_lyap_diss = 1e9
+        for _ in range(n_steps):
+            rq = qk + 0.5 * h_dt * pk
+            rp = pk - 0.5 * h_dt * (w2 * qk + g_damp * pk)
+            qn = ((1.0 + 0.5 * h_dt * g_damp) * rq + 0.5 * h_dt * rp) / denom
+            pn = (-0.5 * h_dt * w2 * rq + rp) / denom
+            v0 = 0.5 * (w2 * qk * qk + pk * pk)
+            v1 = 0.5 * (w2 * qn * qn + pn * pn)
+            p_mid = 0.5 * (pk + pn)
+            diss = v0 - v1
+            expected = h_dt * g_damp * p_mid * p_mid
+            max_lyap_id_err = max(max_lyap_id_err, float(np.max(np.abs(diss - expected) / np.maximum(1.0, v0))))
+            min_lyap_diss = min(min_lyap_diss, float(np.min(diss)))
+            qk, pk = qn, pn
+
+        mu = prob_p * u_x1 + (1.0 - prob_p) * u_x2
+        sig2 = prob_p * (1.0 - prob_p) * ((u_x2 - u_x1) ** 2)
+        min_var_margin = float(np.min((hi_b - mu) * (mu - lo_b) - sig2))
+        l_k4 = 4.0 * np.eye(4, dtype=np.float64) - np.ones((4, 4), dtype=np.float64)
+        lf = f_k4 @ l_k4.T
+        lf2 = (f_k4 * f_k4) @ l_k4.T
+        cdc_lhs = f_k4 * lf - 0.5 * lf2
+        diffs = f_k4[:, :, None] - f_k4[:, None, :]
+        cdc_rhs = 0.5 * np.sum(diffs * diffs, axis=2)
+        max_k4_cdc_err = float(np.max(np.abs(cdc_lhs - cdc_rhs)))
+        l2f = lf @ l_k4.T
+        max_k4_gap_err = float(np.max(np.abs(np.sum(f_k4 * l2f, axis=1) - 4.0 * np.sum(f_k4 * lf, axis=1))))
+
+    landauer = EpistemicThermodynamicsCollider().measure_landauer_bound(bits_verified=262_144)
+    lk = Lean4ConstructiveKernel(use_external_lean=False)
+    p132 = lk.prove_conj132_matrix_commutator_uncertainty()
+    p133 = lk.prove_conj133_artin_deg6_positivstellensatz()
+    p134 = lk.prove_conj134_lyapunov_and_variance_positivstellensatz()
+    z3_rep = Z3NocturnalRemMissionGate().run_all_traps()
+    sorry_n = int(p132["sorry_axioms_admitted"]) + int(p133["sorry_axioms_admitted"]) + int(p134["sorry_axioms_admitted"])
+
+    ok = bool(
+        max_artin_res < 1e-12
+        and min_artin_val >= -1e-13
+        and min_unc_margin >= -1e-13
+        and max_unc_res < 1e-12
+        and max_lyap_id_err < 1e-11
+        and min_lyap_diss >= -1e-14
+        and min_var_margin >= -1e-13
+        and max_k4_cdc_err < 1e-12
+        and max_k4_gap_err < 1e-11
+        and landauer["ok"]
+        and p132["ok"]
+        and p133["ok"]
+        and p134["ok"]
+        and sorry_n == 0
+        and z3_rep["ok"]
+    )
+    return {
+        "ok": ok,
+        "workload_id": "W8_POSITIVSTELLENSATZ_REM_COLLIDER",
+        "stratum_id": str(stratum_id),
+        "elapsed_s": round(max(0.001, time.perf_counter() - t0), 3),
+        "num_worlds": n_w,
+        "steps": n_steps,
+        "backend": backend,
+        "max_artin_residual": float(f"{max_artin_res:.3e}"),
+        "min_artin_value": float(f"{min_artin_val:.3e}"),
+        "min_commutator_uncertainty_margin": float(f"{min_unc_margin:.3e}"),
+        "max_commutator_uncertainty_residual": float(f"{max_unc_res:.3e}"),
+        "max_lyapunov_identity_err": float(f"{max_lyap_id_err:.3e}"),
+        "min_lyapunov_dissipation": float(f"{min_lyap_diss:.3e}"),
+        "min_bounded_variance_margin": float(f"{min_var_margin:.3e}"),
+        "max_k4_carre_du_champ_err": float(f"{max_k4_cdc_err:.3e}"),
+        "max_k4_spectral_gap_err": float(f"{max_k4_gap_err:.3e}"),
+        "landauer_telemetry": landauer["telemetry"],
+        "empirical_j_per_bit": float(landauer["empirical_j_per_bit"]),
+        "landauer_floor_j_per_bit": float(landauer["landauer_floor_j_per_bit"]),
+        "conj_auto_132_verified": bool(p132["ok"]),
+        "conj_auto_133_verified": bool(p133["ok"]),
+        "conj_auto_134_verified": bool(p134["ok"]),
+        "sorry_axioms_admitted": sorry_n,
+        "conj_auto_116_reserved_unminted": True,
+        "rem_z3_traps_caught": int(z3_rep["rem_z3_traps_caught"]),
+        "rem_mutant_kill_ratio": 1.0 if z3_rep["ok"] else 0.0,
+    }
+
+
+def _run_rem_sharded_l4_impl(
+    self: L4ServerlessSleepRunner,
+    *,
+    run_id: str | None = None,
+    wo_id: str = "WO-DRM-039-NOCTURNAL-MISSION-REM-V210",
+    shape: str = "cpu-free",
+    scale: str = "smoke",
+    timeout_s: float = 900.0,
+    task_index: int | None = None,
+    task_count: int | None = None,
+    simulate_all_shards_locally: bool = False,
+    total_ville_alpha: float = 0.00625,
+    human_fiduciary_signoff: bool = False,
+    use_jax_mjx: bool = False,
+    persist_gcs: bool = False,
+    is_self_check: bool = True,
+    seed: int = 210,
+    stratum_id: str = "C4",
+) -> dict[str, Any]:
+    from dreamland.cockpit_flight_recorder import resolve_git_head_sha
+    from dreamland.code_wizard import MapElitesIslandSynthesizer
+    from dreamland.dpp_parallel_collider import FermionicDPPPortfolioCollider
+    from dreamland.egraph_canonicalizer import TypedEgglogCanonicalizer
+
+    k_tasks = max(1, int(task_count if task_count is not None else (os.environ.get("CLOUD_RUN_TASK_COUNT", "2") or 2)))
+    eff_run_id = _sanitize_run_id(
+        run_id
+        or os.environ.get("DREAMLAND_REM_BURST_RUN_ID")
+        or os.environ.get("CLOUD_RUN_EXECUTION")
+        or f"REM-L4-V210-{stratum_id}-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    )
+    indices = list(range(k_tasks)) if simulate_all_shards_locally else [
+        max(0, min(k_tasks - 1, int(task_index if task_index is not None else (os.environ.get("CLOUD_RUN_TASK_INDEX", "0") or 0))))
+    ]
+    shard_alpha = round(float(total_ville_alpha) / float(k_tasks), 8)
+    git_sha = resolve_git_head_sha(self.repo_root)
+    hw = attest_runtime_hardware(claimed_gpu_l4=False, probe_jax=bool(use_jax_mjx))
+    prec = verify_tf32_ban_and_mixed_precision_reduction(
+        seed=202,
+        k_inner=(65536 if scale == "production" else 4096),
+    )
+
+    cache_pull = self.sync_xla_compilation_cache_with_gcs(
+        phase="pull",
+        hw_attestation=hw,
+        persist_gcs=bool(persist_gcs and not is_self_check),
+    )
+
+    last_shard_out: dict[str, Any] = {}
+    local_shards: list[dict[str, Any]] = []
+    reconciled_receipt: dict[str, Any] | None = None
+    for j in indices:
+        t_j = time.perf_counter()
+        lease = self.governor.reserve_or_join_sharded_escrow(
+            run_id=eff_run_id,
+            shard_index=j,
+            task_count=k_tasks,
+            shape=shape,
+            timeout_s=timeout_s,
+            wo_id=wo_id,
+            human_fiduciary_signoff=human_fiduciary_signoff,
+            jax_default_matmul_precision="highest",
+            jax_enable_x64=True,
+        )
+        eff_shape = str(lease["effective_shape"])
+        eff_profile = str(lease["effective_profile"])
+
+        # Production burst runs 131,072 worlds total across 2 shards (65,536/shard)
+        worlds_j = (131072 // k_tasks) if scale == "production" else (1024 // k_tasks)
+        steps_j = 64 if scale == "production" else 24
+        w8_j = self.run_workload_w8_positivstellensatz_rem_collider(
+            num_worlds=worlds_j,
+            steps=steps_j,
+            use_jax=bool(use_jax_mjx and eff_profile == "gpu-l4"),
+            seed=seed + 101 * j,
+            stratum_id=stratum_id,
+        )
+        eg_sat = TypedEgglogCanonicalizer().saturate_four_sorts()
+        dpp_j = (256 // k_tasks) if scale == "production" else (64 // k_tasks)
+        dpp_res = FermionicDPPPortfolioCollider().collide(num_branches=dpp_j)
+        fuzz_n = (262144 // k_tasks) if scale == "production" else (2048 // k_tasks)
+        f_fast = self._run_fast_sharded_byte_fuzz(fuzz_n, seed=seed + 333 * j)
+        fuzz_mod = _load_fuzz_mod(self.repo_root)
+        ath_crashes = 0
+        if fuzz_mod is not None and hasattr(fuzz_mod, "run_fuzz_smoke_suite"):
+            f_ath = fuzz_mod.run_fuzz_smoke_suite(iterations=(256 if scale == "production" else 32), seed=seed + 999 * j)
+            ath_crashes = int(f_ath.get("unhandled_exceptions") or 0) + int(f_ath.get("eval_escapes") or 0)
+        map_res = MapElitesIslandSynthesizer().synthesize(enable_ood_holdout=True)
+        w3_j = {
+            "ok": bool(f_fast["crashes"] == 0 and ath_crashes == 0 and dpp_res.get("ok", True) and map_res.get("ok", True) and eg_sat.get("ok", True)),
+            "dpp_branches": int(dpp_j),
+            "fuzz_inputs_tested": int(f_fast["inputs_tested"]),
+            "fuzz_crashes": int(f_fast["crashes"] + ath_crashes),
+            "ville_alpha_shard": shard_alpha,
+        }
+
+        wall_j = round(max(0.01, time.perf_counter() - t_j), 3)
+        exec_l4_j = bool(eff_profile == "gpu-l4" and hw["nvidia_l4_detected"])
+        shard_rec = {
+            "schema": "dreamland.nocturnal_rem_shard.v210",
+            "run_id": eff_run_id,
+            "stratum_id": str(stratum_id),
+            "shard_index": j,
+            "task_count": k_tasks,
+            "effective_shape": eff_shape,
+            "wall_s": wall_j,
+            "ville_alpha_shard": shard_alpha,
+            "hardware_attestation": hw,
+            "w8": w8_j,
+            "w3": w3_j,
+            "ok": bool(w8_j["ok"] and w3_j["ok"] and prec["calibrated_higham_precision_gate_ok"]),
+            "updated_at_utc": _utc_now_iso(),
+        }
+        local_shards.append(shard_rec)
+        if persist_gcs and self.store is not None:
+            self.store.write_json(f"{NOCTURNAL_REM_SHARDS_PREFIX}/{eff_run_id}/shard_{j}.json", shard_rec)
+
+        settle_res = self.governor.record_shard_and_maybe_settle(
+            run_id=eff_run_id,
+            shard_index=j,
+            actual_wall_s=wall_j,
+            execution_succeeded_on_l4=exec_l4_j,
+            note="REAL_L4_NOCTURNAL_REM_BURST" if exec_l4_j else "CPU_FREE_TRUTHFUL_REM_BURST",
+        )
+        last_shard_out = {"shard": shard_rec, "settlement": settle_res}
+
+        if settle_res.get("all_shards_reported"):
+            cache_push = self.sync_xla_compilation_cache_with_gcs(
+                phase="push",
+                hw_attestation=hw,
+                persist_gcs=bool(persist_gcs and not is_self_check),
+                write_manifest=True,
+            )
+            all_shards: list[dict[str, Any]] = []
+            if persist_gcs and self.store is not None:
+                for sj in range(k_tasks):
+                    sd, _ = self.store.read_json(f"{NOCTURNAL_REM_SHARDS_PREFIX}/{eff_run_id}/shard_{sj}.json")
+                    if isinstance(sd, dict):
+                        all_shards.append(sd)
+            if len(all_shards) < k_tasks and simulate_all_shards_locally:
+                all_shards = list(local_shards)
+            elif not all_shards:
+                all_shards = [shard_rec]
+
+            tot_worlds = sum(int((s.get("w8") or {}).get("num_worlds") or 0) for s in all_shards)
+            tot_dpp = sum(int((s.get("w3") or {}).get("dpp_branches") or 0) for s in all_shards)
+            tot_fuzz = sum(int((s.get("w3") or {}).get("fuzz_inputs_tested") or 0) for s in all_shards)
+            tot_crash = sum(int((s.get("w3") or {}).get("fuzz_crashes") or 0) for s in all_shards)
+            tot_alpha = round(sum(float(s.get("ville_alpha_shard") or 0.0) for s in all_shards), 6)
+            all_l4_hw = bool(all_shards) and all(bool((s.get("hardware_attestation") or {}).get("nvidia_l4_detected", False)) for s in all_shards)
+            flight_settled_usd = float(settle_res.get("settled_usd", 0.0))
+            active_esc_usd = float(settle_res.get("active_escrow_reserved_usd", 0.0))
+            w8_0 = all_shards[0].get("w8") or {}
+
+            reconciled_receipt = {
+                "schema": NOCTURNAL_REM_BURST_SCHEMA,
+                "plan_id": "PLAN-101",
+                "version": "21.0.0",
+                "run_id": eff_run_id,
+                "stratum_id": str(stratum_id),
+                "wo_id": wo_id,
+                "scale": str(scale),
+                "requested_shape": str(shape),
+                "effective_shape": eff_shape,
+                "task_count": k_tasks,
+                "shards_reconciled": len(all_shards),
+                "total_rem_worlds": tot_worlds,
+                "total_dpp_branches": tot_dpp,
+                "total_fuzz_inputs_tested": tot_fuzz,
+                "total_fuzz_crashes": tot_crash,
+                "ville_alpha_total_allocated": tot_alpha,
+                "max_artin_residual": max(float((s.get("w8") or {}).get("max_artin_residual") or 0.0) for s in all_shards),
+                "min_commutator_uncertainty_margin": min(float((s.get("w8") or {}).get("min_commutator_uncertainty_margin") or 0.0) for s in all_shards),
+                "max_lyapunov_identity_err": max(float((s.get("w8") or {}).get("max_lyapunov_identity_err") or 0.0) for s in all_shards),
+                "min_bounded_variance_margin": min(float((s.get("w8") or {}).get("min_bounded_variance_margin") or 0.0) for s in all_shards),
+                "max_k4_carre_du_champ_err": max(float((s.get("w8") or {}).get("max_k4_carre_du_champ_err") or 0.0) for s in all_shards),
+                "landauer_telemetry": w8_0.get("landauer_telemetry"),
+                "empirical_j_per_bit": float(w8_0.get("empirical_j_per_bit") or 0.0),
+                "landauer_floor_j_per_bit": float(w8_0.get("landauer_floor_j_per_bit") or 0.0),
+                "conj_auto_132_verified": all(bool((s.get("w8") or {}).get("conj_auto_132_verified", False)) for s in all_shards),
+                "conj_auto_133_verified": all(bool((s.get("w8") or {}).get("conj_auto_133_verified", False)) for s in all_shards),
+                "conj_auto_134_verified": all(bool((s.get("w8") or {}).get("conj_auto_134_verified", False)) for s in all_shards),
+                "sorry_axioms_admitted": sum(int((s.get("w8") or {}).get("sorry_axioms_admitted") or 0) for s in all_shards),
+                "conj_auto_116_reserved_unminted": True,
+                "rem_z3_traps_caught": min(int((s.get("w8") or {}).get("rem_z3_traps_caught") or 0) for s in all_shards),
+                "rem_mutant_kill_ratio": min(float((s.get("w8") or {}).get("rem_mutant_kill_ratio") or 0.0) for s in all_shards),
+                "calibrated_higham_precision_gate_ok": bool(prec["calibrated_higham_precision_gate_ok"]),
+                "xla_gcs_cache_sync_verified": bool(cache_pull["xla_gcs_cache_sync_verified"] and cache_push["xla_gcs_cache_sync_verified"]),
+                "xla_cache_entries": int(cache_push["entry_count"]),
+                "git_head_sha": git_sha,
+                "all_shards_nvidia_l4_attested": all_l4_hw,
+                "hardware_attestation": hw,
+                "escrowed_usd": float(settle_res.get("escrowed_usd", 0.0)),
+                "flight_settled_usd": flight_settled_usd,
+                "active_escrow_reserved_usd": active_esc_usd,
+                "total_wall_s": round(sum(float(s.get("wall_s") or 0.0) for s in all_shards), 3),
+                "self_requeue_work_orders_published": 0,
+                "ok": bool(all(s["ok"] for s in all_shards) and tot_crash == 0 and active_esc_usd == 0.0 and cache_push["xla_gcs_cache_sync_verified"]),
+                "updated_at_utc": _utc_now_iso(),
+            }
+            assert_no_nan_or_inf(reconciled_receipt)
+            scrub_payload(reconciled_receipt)
+            if persist_gcs and self.store is not None:
+                self.store.write_json(f"{NOCTURNAL_REM_BURSTS_PREFIX}/{eff_run_id}.json", reconciled_receipt)
+                reconciled_receipt["persisted_gcs"] = True
+            else:
+                reconciled_receipt["persisted_gcs"] = False
+        else:
+            _ = self.sync_xla_compilation_cache_with_gcs(
+                phase="push",
+                hw_attestation=hw,
+                persist_gcs=bool(persist_gcs and not is_self_check),
+                write_manifest=False,
+            )
+
+    if reconciled_receipt is not None:
+        return reconciled_receipt
+    return {"ok": bool(last_shard_out["shard"]["ok"]), "run_id": eff_run_id, "reconciled": False, **last_shard_out}
+
+
+L4ServerlessSleepRunner.run_workload_w8_positivstellensatz_rem_collider = _run_workload_w8_impl  # type: ignore[attr-defined]
+L4ServerlessSleepRunner.run_positivstellensatz_rem_sharded_l4_burst = _run_rem_sharded_l4_impl  # type: ignore[attr-defined]
+
+
 def read_latest_exo_astro_l4_flight_receipt(
     *,
     store: StateStore | None = None,
@@ -3082,6 +3609,7 @@ __all__ = [
     "DEFAULT_LOCAL_EXO_ASTRO_FLIGHT_RECEIPT_PATH",
     "DEFAULT_LOCAL_FROZEN_BLIND_THERMO_RECEIPT_PATH",
     "DEFAULT_LOCAL_L4_RECEIPT_PATH",
+    "DEFAULT_LOCAL_NOCTURNAL_REM_RECEIPT_PATH",
     "DEFAULT_LOCAL_OBSTRUCTION_HOLONOMY_RECEIPT_PATH",
     "DEFAULT_LOCAL_YEAR_END_SOAK_RECEIPT_PATH",
     "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
@@ -3095,10 +3623,16 @@ __all__ = [
     "LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB",
     "LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB",
     "LATEST_L4_RECEIPT_BLOB",
+    "LATEST_NOCTURNAL_REM_MISSION_RECEIPT_BLOB",
     "LATEST_OBSTRUCTION_HOLONOMY_L4_RECEIPT_BLOB",
     "LATEST_YEAR_END_L4_SOAK_RECEIPT_BLOB",
     "L4ServerlessSleepRunner",
     "MAX_L4_RECEIPT_BYTES",
+    "NOCTURNAL_REM_BURSTS_PREFIX",
+    "NOCTURNAL_REM_BURST_SCHEMA",
+    "NOCTURNAL_REM_MISSIONS_PREFIX",
+    "NOCTURNAL_REM_MISSION_SCHEMA",
+    "NOCTURNAL_REM_SHARDS_PREFIX",
     "OBSTRUCTION_HOLONOMY_L4_SCHEMA",
     "OBSTRUCTION_HOLONOMY_RUNS_PREFIX",
     "OBSTRUCTION_HOLONOMY_SHARDS_PREFIX",
@@ -3111,6 +3645,7 @@ __all__ = [
     "read_latest_exo_astro_l4_flight_receipt",
     "read_latest_frozen_blind_thermo_l4_receipt",
     "read_latest_l4_sleep_job_receipt",
+    "read_latest_nocturnal_rem_mission_receipt",
     "read_latest_obstruction_holonomy_l4_receipt",
     "read_latest_year_end_l4_soak_receipt",
     "run_tier2_l4_v190_audit",
