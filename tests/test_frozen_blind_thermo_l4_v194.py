@@ -105,14 +105,14 @@ def test_blind_v194_manifest_and_open_collider_routing() -> None:
     streams = manifest["streams"]
     assert len(streams) == 12
     assert len(BLIND_V194_PRESETS) == 12
-    for st in streams:
-        assert st["taint_level"] == 3
-        csv_p = mdir / st["filename"]
+    for item in streams:
+        assert item["taint_level"] == 3
+        csv_p = mdir / item["filename"]
         assert csv_p.is_file()
         header = csv_p.read_text(encoding="utf-8").splitlines()[0].split(",")
         assert all(col.startswith("col_") and col[4:].isdigit() for col in header)
-        assert len(st["sha256"]) == 64
-        assert len(st["iroh_blake3"]) == 64
+        assert len(item["sha256"]) == 64
+        assert len(item["iroh_blake3"]) == 64
     loaded = load_blind_v194_stream_anonymized("blind_v194:stream_02", repo_root=REPO_ROOT)
     assert loaded["taint_level"] == 3 and Path(loaded["csv_path"]).is_file()
     res = CompositionalMCTSDiscoverer().discover_from_table(dataset_id="blind_v194:stream_02")
