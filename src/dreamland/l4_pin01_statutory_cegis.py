@@ -1540,6 +1540,245 @@ def run_l4_pin01_statutory_v191_audit(
     return out
 
 
+class MultiTiltZhangFocalAutoLocker:
+    """Empirical multi-tilt Zhang homography focal auto-locker with flat-batch abstention."""
+
+    MIN_MULTITILT_POSES: int = 3
+    MIN_TILT_DEG: float = 15.0
+    FLAT_ABSTAIN_TILT_DEG: float = 10.0
+    MAX_V_COND: float = 500.0
+
+    @staticmethod
+    def _v_row(h: Any, i: int, j: int) -> Any:
+        import numpy as np
+
+        return np.array(
+            [
+                h[0, i] * h[0, j],
+                h[0, i] * h[1, j] + h[1, i] * h[0, j],
+                h[1, i] * h[1, j],
+                h[2, i] * h[0, j] + h[0, i] * h[2, j],
+                h[2, i] * h[1, j] + h[1, i] * h[2, j],
+                h[2, i] * h[2, j],
+            ],
+            dtype=np.float64,
+        )
+
+    def calibrate_from_homographies(
+        self,
+        homographies: Sequence[Any],
+        *,
+        tilt_angles_deg: Sequence[float],
+        nominal_f_px: float = 1380.0,
+        image_center: tuple[float, float] = (960.0, 540.0),
+    ) -> dict[str, Any]:
+        """Solve Zhang orthogonality system V*b = 0; abstain cleanly on degenerate flat batches."""
+        import numpy as np
+
+        tilts = [abs(float(a)) for a in tilt_angles_deg]
+        max_tilt = max(tilts) if tilts else 0.0
+        n_poses = min(len(homographies), len(tilts))
+        if n_poses < self.MIN_MULTITILT_POSES or max_tilt < self.FLAT_ABSTAIN_TILT_DEG:
+            return {
+                "ok": False,
+                "focal_px_used": float(nominal_f_px),
+                "focal_source": "NOMINAL_BEAM_PRO_1080P_PRIOR",
+                "zhang_well_conditioned": False,
+                "f_rel_half_width": 0.10,
+                "u_d_inf_px": 0.08,
+                "pin01_verdict": "GUARDBAND_INDETERMINATE_RESCAN",
+                "kappa_v": float("inf") if n_poses == 0 else -1.0,
+                "max_tilt_deg": round(max_tilt, 3),
+                "pose_count": n_poses,
+                "reason": "DEGENERATE_FLAT_FRONTO_PARALLEL_RESCAN_REQUIRED",
+            }
+        if max_tilt < self.MIN_TILT_DEG:
+            return {
+                "ok": False,
+                "focal_px_used": float(nominal_f_px),
+                "focal_source": "NOMINAL_BEAM_PRO_1080P_PRIOR",
+                "zhang_well_conditioned": False,
+                "f_rel_half_width": 0.10,
+                "u_d_inf_px": 0.08,
+                "pin01_verdict": "GUARDBAND_INDETERMINATE_RESCAN",
+                "kappa_v": -1.0,
+                "max_tilt_deg": round(max_tilt, 3),
+                "pose_count": n_poses,
+                "reason": "INSUFFICIENT_MULTITILT_EXCITATION",
+            }
+
+        # Normalize pixel coordinates by image center & scale for conditioning (Hartley-like scaling).
+        cx, cy = float(image_center[0]), float(image_center[1])
+        sc = max(1.0, max(cx, cy))
+        t_norm = np.array([[1.0 / sc, 0.0, -cx / sc], [0.0, 1.0 / sc, -cy / sc], [0.0, 0.0, 1.0]], dtype=np.float64)
+        rows: list[Any] = []
+        for idx in range(n_poses):
+            h_raw = np.asarray(homographies[idx], dtype=np.float64)
+            if h_raw.shape != (3, 3) or not np.all(np.isfinite(h_raw)):
+                continue
+            h_n = t_norm @ h_raw
+            if abs(h_n[2, 2]) > 1e-12:
+                h_n = h_n / h_n[2, 2]
+            rows.append(self._v_row(h_n, 0, 1))
+            rows.append(self._v_row(h_n, 0, 0) - self._v_row(h_n, 1, 1))
+
+        if len(rows) < 6:
+            return {
+                "ok": False,
+                "focal_px_used": float(nominal_f_px),
+                "focal_source": "NOMINAL_BEAM_PRO_1080P_PRIOR",
+                "zhang_well_conditioned": False,
+                "f_rel_half_width": 0.10,
+                "u_d_inf_px": 0.08,
+                "pin01_verdict": "GUARDBAND_INDETERMINATE_RESCAN",
+                "kappa_v": -1.0,
+                "max_tilt_deg": round(max_tilt, 3),
+                "pose_count": n_poses,
+                "reason": "INSUFFICIENT_VALID_HOMOGRAPHIES",
+            }
+        v_mat = np.vstack(rows)
+        # Condition number over the 5 leading non-null singular values for homogeneous V*b = 0.
+        _u, svals, vt = np.linalg.svd(v_mat, full_matrices=True)
+        kappa_v = float(svals[0] / max(1e-15, svals[4])) if svals.size >= 5 else float("inf")
+        b = vt[-1]
+        b11, b12, b22, b13, b23, b33 = (float(x) for x in b)
+        denom = b11 * b22 - b12 * b12
+        if abs(denom) <= 1e-15 or kappa_v > self.MAX_V_COND:
+            return {
+                "ok": False,
+                "focal_px_used": float(nominal_f_px),
+                "focal_source": "NOMINAL_BEAM_PRO_1080P_PRIOR",
+                "zhang_well_conditioned": False,
+                "f_rel_half_width": 0.10,
+                "u_d_inf_px": 0.08,
+                "pin01_verdict": "GUARDBAND_INDETERMINATE_RESCAN",
+                "kappa_v": round(min(1e9, kappa_v), 3),
+                "max_tilt_deg": round(max_tilt, 3),
+                "pose_count": n_poses,
+                "reason": "ILL_CONDITIONED_ZHANG_MATRIX",
+            }
+        v0 = (b12 * b13 - b11 * b23) / denom
+        lam = b33 - (b13 * b13 + v0 * (b12 * b13 - b11 * b23)) / (b11 if abs(b11) > 1e-15 else 1e-15)
+        alpha_sq = lam / (b11 if abs(b11) > 1e-15 else 1e-15)
+        beta_sq = lam * b11 / denom
+        if alpha_sq <= 0.0 or beta_sq <= 0.0 or (not math.isfinite(alpha_sq)) or (not math.isfinite(beta_sq)):
+            return {
+                "ok": False,
+                "focal_px_used": float(nominal_f_px),
+                "focal_source": "NOMINAL_BEAM_PRO_1080P_PRIOR",
+                "zhang_well_conditioned": False,
+                "f_rel_half_width": 0.10,
+                "u_d_inf_px": 0.08,
+                "pin01_verdict": "GUARDBAND_INDETERMINATE_RESCAN",
+                "kappa_v": round(kappa_v, 3),
+                "max_tilt_deg": round(max_tilt, 3),
+                "pose_count": n_poses,
+                "reason": "NON_POSITIVE_CHOLESKY_INTRINSICS",
+            }
+        fx = math.sqrt(alpha_sq) * sc
+        fy = math.sqrt(beta_sq) * sc
+        f_est = 0.5 * (fx + fy)
+        return {
+            "ok": True,
+            "focal_px_used": round(f_est, 4),
+            "fx_px": round(fx, 4),
+            "fy_px": round(fy, 4),
+            "focal_source": "EMPIRICAL_MULTITILT_ZHANG_HOMOGRAPHY",
+            "zhang_well_conditioned": True,
+            "f_rel_half_width": 0.005,
+            "u_d_inf_px": 0.015,
+            "pin01_verdict": "EMPIRICAL_FOCAL_LOCKED_PENDING_OPTICAL_BATCH",
+            "kappa_v": round(kappa_v, 3),
+            "max_tilt_deg": round(max_tilt, 3),
+            "pose_count": n_poses,
+            "reason": "OK",
+        }
+
+
+def _synth_board_homography(
+    f_px: float,
+    cx: float,
+    cy: float,
+    rx_deg: float,
+    ry_deg: float,
+    rz_deg: float,
+    tz_mm: float = 1200.0,
+) -> Any:
+    import numpy as np
+
+    rx, ry, rz = math.radians(rx_deg), math.radians(ry_deg), math.radians(rz_deg)
+    rxm = np.array([[1.0, 0.0, 0.0], [0.0, math.cos(rx), -math.sin(rx)], [0.0, math.sin(rx), math.cos(rx)]])
+    rym = np.array([[math.cos(ry), 0.0, math.sin(ry)], [0.0, 1.0, 0.0], [-math.sin(ry), 0.0, math.cos(ry)]])
+    rzm = np.array([[math.cos(rz), -math.sin(rz), 0.0], [math.sin(rz), math.cos(rz), 0.0], [0.0, 0.0, 1.0]])
+    rot = rzm @ rym @ rxm
+    kmat = np.array([[f_px, 0.0, cx], [0.0, f_px, cy], [0.0, 0.0, 1.0]])
+    tvec = np.array([[15.0], [-10.0], [tz_mm]])
+    return kmat @ np.hstack([rot[:, :2], tvec])
+
+
+def verify_w4_multitilt_zhang_autolock_and_flat_abstention() -> dict[str, Any]:
+    """Verify multi-tilt Zhang auto-lock reduces GUM U_95 while flat Batch-1 stays indeterminate."""
+    locker = MultiTiltZhangFocalAutoLocker()
+    true_f = 1412.5
+    tilts = [
+        (24.0, -18.0, 8.0),
+        (-22.0, 20.0, -14.0),
+        (18.0, 25.0, 22.0),
+        (-16.0, -24.0, -19.0),
+    ]
+    h_multi = [_synth_board_homography(true_f, 960.0, 540.0, rx, ry, rz, 1100.0 + 90.0 * i) for i, (rx, ry, rz) in enumerate(tilts)]
+    multi_res = locker.calibrate_from_homographies(
+        h_multi,
+        tilt_angles_deg=[max(abs(a), abs(b)) for a, b, _ in tilts],
+    )
+
+    h_flat = [_synth_board_homography(true_f, 960.0, 540.0, 1.2, -0.8, 2.0 * i, 1200.0) for i in range(4)]
+    flat_res = locker.calibrate_from_homographies(
+        h_flat,
+        tilt_angles_deg=[1.2, 1.5, 2.0, 1.8],
+    )
+
+    bridge = StatutoryGeometricCEGISBridge(nominal_f_px=multi_res["focal_px_used"], image_width_px=1920)
+    suite_locked = bridge.evaluate_canonical_five_rule_suite(
+        f_px=multi_res["focal_px_used"],
+        f_rel_half_width=multi_res["f_rel_half_width"],
+        u_d_inf_px=multi_res["u_d_inf_px"],
+    )
+    suite_prior = bridge.evaluate_canonical_five_rule_suite(
+        f_px=1380.0,
+        f_rel_half_width=flat_res["f_rel_half_width"],
+        u_d_inf_px=flat_res["u_d_inf_px"],
+    )
+    u95_locked = float(suite_locked["rules"][0]["u_95_mm"])
+    u95_prior = float(suite_prior["rules"][0]["u_95_mm"])
+    f_err_px = abs(float(multi_res["focal_px_used"]) - true_f)
+    ok = bool(
+        multi_res["ok"]
+        and multi_res["focal_source"] == "EMPIRICAL_MULTITILT_ZHANG_HOMOGRAPHY"
+        and multi_res["zhang_well_conditioned"] is True
+        and f_err_px < 1.0
+        and u95_locked < u95_prior
+        and (not flat_res["ok"])
+        and flat_res["zhang_well_conditioned"] is False
+        and flat_res["pin01_verdict"] == "GUARDBAND_INDETERMINATE_RESCAN"
+        and suite_locked["statutory_five_rules_correlated_gum_verified"]
+    )
+    out = {
+        "ok": ok,
+        "w4_multitilt_zhang_autolock_verified": ok,
+        "multi_tilt": multi_res,
+        "flat_abstention": flat_res,
+        "focal_recovery_err_px": round(f_err_px, 4),
+        "u95_locked_mm": round(u95_locked, 4),
+        "u95_prior_mm": round(u95_prior, 4),
+        "u95_reduction_mm": round(u95_prior - u95_locked, 4),
+        "conj_auto_116_reserved_unminted": True,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
     "CANONICAL_STATUTORY_RULES",
     "CEGIS_B_EFF_GRID_MM",
@@ -1554,6 +1793,7 @@ __all__ = [
     "LATEST_L4_PIN01_STATUTORY_RECEIPT_BLOB",
     "LocalPreUploadMediaScrubberStager",
     "MAX_L4_PIN01_STATUTORY_RECEIPT_BYTES",
+    "MultiTiltZhangFocalAutoLocker",
     "STAGED_BATCH_MANIFEST_SCHEMA",
     "StatutoryGeometricCEGISBridge",
     "StatutoryRuleSpec",
@@ -1561,4 +1801,5 @@ __all__ = [
     "read_latest_l4_pin01_statutory_receipt",
     "run_l4_pin01_statutory_v191_audit",
     "run_statutory_cegis_mutant_kill_audit",
+    "verify_w4_multitilt_zhang_autolock_and_flat_abstention",
 ]

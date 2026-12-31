@@ -60,12 +60,12 @@ def _load_sync_module():
 
 
 def test_v200_version_and_docs_alignment() -> None:
-    assert VERSION == "21.0.0"
+    assert VERSION == "21.1.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "21.0.0"' in pp
+    assert 'version = "21.1.0"' in pp
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert 180 <= len(gemini_lines) <= 300
-    assert "v21.0.0" in gemini_lines[0]
+    assert "v21.1.0" in gemini_lines[0]
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v20.0.0" in readme and "PLAN-100" in readme and "v19.4.0" in readme
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
@@ -291,7 +291,7 @@ def test_health_console_sse_and_observatory_panel12() -> None:
     r_health = client.get("/health")
     assert r_health.status_code == 200
     hd = r_health.json()
-    assert hd["version"] == "21.0.0"
+    assert hd["version"] == "21.1.0"
     assert hd["obstruction_v200_ready"] is True
     assert "obstruction_alchemy_v200_telemetry" in hd
     assert "latest_obstruction_holonomy_l4_receipt" in hd
@@ -335,10 +335,10 @@ def test_deploy_dream_sleep_job_obstruction_flight_dry_run() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
-    assert "dream-l4-sleep-job:v21.0.0" in proc.stdout
+    assert "dream-l4-sleep-job:v21.1.0" in proc.stdout
     assert "run-obstruction-flight" in proc.stdout
     assert "DREAMLAND_OBSTRUCTION_RUN_ID=OB-DRYRUN-01" in proc.stdout
-    assert "version=v21-0-0" in proc.stdout
+    assert "version=v21-1-0" in proc.stdout
 
 
 def test_sync_cockpit_drive_feed_v200_ordering_and_zero_ids() -> None:
@@ -362,8 +362,8 @@ def test_sync_cockpit_drive_feed_v200_ordering_and_zero_ids() -> None:
     i192 = md.index("`v19.2.0`")
     assert i200 < i194 < i193 < i192
     assert "OB-FEED-CHECK" in md
-    assert "NOTEBOOK_DELTA_V180_TO_V210_REM_POSITIVSTELLENSATZ.md" in dict(smod.NOTEBOOK_SYNC_TARGETS)
-    assert "NOTEBOOK_V9_TO_V210_OMNIBUS.md" in dict(smod.NOTEBOOK_SYNC_TARGETS)
+    assert "NOTEBOOK_DELTA_V180_TO_V211_EXO_POS_AND_SEED_GYM.md" in dict(smod.NOTEBOOK_SYNC_TARGETS)
+    assert "NOTEBOOK_V9_TO_V211_OMNIBUS.md" in dict(smod.NOTEBOOK_SYNC_TARGETS)
 
 
 def test_w7_obstruction_holonomy_collider_smoke_rollout() -> None:
@@ -552,7 +552,7 @@ def test_deep_server_health_after_in_memory_flight() -> None:
     assert fl["ok"] is True
     client = TestClient(create_dream_app(store=mem))
     hd = client.get("/health").json()
-    assert hd["version"] == "21.0.0"
+    assert hd["version"] == "21.1.0"
     assert hd["latest_obstruction_holonomy_l4_receipt"]["run_id"] == "OB-HEALTH-LIVE"
     assert int(hd["latest_obstruction_holonomy_l4_generation"]) >= 1
 

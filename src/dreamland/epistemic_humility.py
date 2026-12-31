@@ -36,6 +36,31 @@ BANNED_PRESEEDED_INEQUALITY_LEXEMES: tuple[str, ...] = (
     "minkowski",
 )
 
+BANNED_EXO_ENVELOPE_LEXEMES: tuple[str, ...] = (
+    *BANNED_PRESEEDED_INEQUALITY_LEXEMES,
+    "jensen",
+    "young_ineq",
+    "kepler",
+    "exoplanet",
+    "perihelion",
+    "aphelion",
+    "apsidal",
+    "tisserand",
+    "jupiter",
+    "schwarzschild",
+    "malmquist",
+    "nyquist",
+    "sidereal",
+    "ocean",
+    "buoy",
+    "wave_speed",
+    "group_speed",
+    "barometric",
+    "ideal_gas",
+    "wise_htm",
+    "celestial",
+)
+
 CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
     {
         "classical_id": "CLASSICAL_COMMUTATOR_PLAQUETTE_JACOBI",
@@ -66,6 +91,18 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "literature_name": "Implicit-Midpoint Quadratic Lyapunov Dissipation & Bhatia-Davis / Popoviciu Bounded-Support Variance Envelope",
         "tokens": ("conj-auto-134", "(hi - mu)*(mu - lo)", "midpoint", "lyapunov", "pos210_var_env", "pos210_lyap"),
         "carrier": "DYN_BOUNDED_VARIANCE",
+    },
+    {
+        "classical_id": "CLASSICAL_LAGRANGE_RADIAL_TRANSVERSE_AND_APSIDAL_AM_GM",
+        "literature_name": "3D Lagrange Vector Identity (r^2*v^2 - ||r x v||^2 = (r.v)^2) & Apsidal AM-GM Envelope",
+        "tokens": ("conj-auto-135", "radial-transverse", "apsidal", "r_max", "r_min", "exopos211_orb"),
+        "carrier": "DYN_ORBITAL_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_GUM_SCHUR_COMPLEMENT_AND_POSITIVE_COVARIANCE_DOMINANCE",
+        "literature_name": "2x2 Schur-Complement PSD Determinant & Positive Cross-Covariance Variance Dominance",
+        "tokens": ("conj-auto-136", "schur-complement", "s11*s22 - s12", "cross-covariance", "exopos211_gum"),
+        "carrier": "STAT_COVARIANCE_SOS",
     },
 )
 
@@ -274,6 +311,69 @@ class EpistemicHumilityClassifier:
             "gate3_capsules": g3,
             "oci_iroh_blake3_positivstellensatz_capsules_verified": bool(
                 g3["oci_iroh_blake3_positivstellensatz_capsules_verified"]
+            ),
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
+    def audit_exogenous_positivstellensatz_theorems(
+        self,
+        *,
+        existing_registry_ids: Sequence[str] = (),
+        claim_pin04_novelty_test: bool = False,
+    ) -> dict[str, Any]:
+        """Run all 3 PIN-04 humility gates on CONJ-AUTO-135 and CONJ-AUTO-136."""
+        from dreamland.epistemic_capsules import bundle_and_verify_exogenous_positivstellensatz_capsules
+
+        specs = [
+            (
+                "CONJ-AUTO-135",
+                "r2*v2 - L2 - rdotv**2 + (rmax + rmin)**2 - 4*rmax*rmin - (rmax - rmin)**2",
+                "3D Orbital Radial-Transverse Kinetic & Apsidal Sum-Product Positivstellensatz",
+                "lagrange_radial_transverse_and_apsidal_am_gm",
+            ),
+            (
+                "CONJ-AUTO-136",
+                "(s11*s22 - s12**2) + ((j1*s1 + j2*s2)**2 - (j1**2*s1**2 + j2**2*s2**2) - 2*j1*j2*s1*s2)",
+                "Correlated-GUM Schur-Complement & Positive Cross-Covariance Precision Dominance",
+                "schur_complement_covariance_dominance",
+            ),
+        ]
+        g1_map: dict[str, Any] = {}
+        g2_map: dict[str, Any] = {}
+        cls_map: dict[str, str] = {}
+        false_claims = 0
+        all_honest = True
+        for tid, expr, title, sym_k in specs:
+            g1 = self.normalize_structural_signature(expr, sort="RATIONAL_ALG", symmetry_kind=sym_k)
+            g2 = self.cross_check_registry_and_classical_catalog(
+                theorem_id=tid,
+                expr=g1["canonical_expr"],
+                title=title,
+                existing_registry_ids=existing_registry_ids,
+                claim_pin04_novelty=claim_pin04_novelty_test,
+            )
+            g1_map[tid] = g1
+            g2_map[tid] = g2
+            cls_map[tid] = str(g2["classification"])
+            false_claims += int(g2["false_pin04_novelty_claims"])
+            if g2["classification"] != "CLASSICAL_STRUCTURAL_REDISCOVERY" or not g2["ok"]:
+                all_honest = False
+
+        g3 = bundle_and_verify_exogenous_positivstellensatz_capsules()
+        hum_ok = bool(all_honest and false_claims == 0)
+        out: dict[str, Any] = {
+            "ok": bool(hum_ok and g3["ok"]),
+            "epistemic_humility_audit_verified": hum_ok,
+            "false_pin04_novelty_claims": false_claims,
+            "pin04_status": "OPEN_HORIZON_UNCLAIMED",
+            "theorem_classifications": cls_map,
+            "gate1_signatures": g1_map,
+            "gate2_checks": g2_map,
+            "gate3_capsules": g3,
+            "oci_iroh_blake3_exogenous_pos_capsules_verified": bool(
+                g3["oci_iroh_blake3_exogenous_pos_capsules_verified"]
             ),
         }
         assert_no_nan_or_inf(out)
@@ -511,10 +611,169 @@ def compute_lobe2_lobe45_chasm_lift(*, repo_root: str | Path | None = None) -> d
     }
 
 
+def compute_lobe3_lobe45_chasm_lift(*, repo_root: str | Path | None = None) -> dict[str, Any]:
+    """Measure full 5-lobe graph closure (LOBE_3 <-> LOBE_4 and LOBE_3 <-> LOBE_5 >= 0.35) with U_core drift < 1e-12."""
+    from dreamland.cortical_512 import (
+        Cortical5LobeAtlas,
+        project_lobe1_lobe2_bridge_into_512,
+        project_lobe2_lobe4_bridge_into_512,
+        project_lobe2_lobe5_bridge_into_512,
+        project_lobe3_lobe4_bridge_into_512,
+        project_lobe3_lobe5_bridge_into_512,
+        project_lobe4_lobe5_bridge_into_512,
+    )
+
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    sdir = root / "docs" / "dreamland" / "sidecars"
+    cap_p = sdir / "latest_capsule.json"
+    svd_p = sdir / "latest_svd_core.json"
+    using_real_sidecars = cap_p.is_file() and svd_p.is_file()
+
+    if using_real_sidecars:
+        cap = json.loads(cap_p.read_text(encoding="utf-8"))
+        svd = json.loads(svd_p.read_text(encoding="utf-8"))
+        u_core = np.asarray(svd["u_core"], dtype=np.float64)
+        b_r = np.asarray(svd["b_r"], dtype=np.float64)
+        a_r = np.asarray(svd["a_r"], dtype=np.float64)
+        thms = list(cap.get("theorem_index") or cap.get("endogenous_theorems") or svd.get("theorem_index") or [])
+        ops = list(cap.get("applicable_meta_operators") or svd.get("operator_index") or [])
+        base_items = thms + ops
+    else:
+        rng = np.random.default_rng(20262110)
+        u_core, _ = np.linalg.qr(rng.normal(size=(512, 32)))
+        q_perp = Cortical5LobeAtlas().build_null_space_basis(u_core)
+        b_r = q_perp[:, :64] * 1.2
+        a_r = q_perp[:, :64].T
+        base_items = [
+            {"theorem_id": "CONJ-AUTO-128", "title": "epistemic_thermo_v194:joseph_riccati_fisher"},
+            {"theorem_id": "CONJ-AUTO-129", "title": "epistemic_thermo_v194:pgl2_landauer_escrow"},
+            {"theorem_id": "CONJ-AUTO-130", "title": "obstruction_alchemy_v200:obs_1_plaquette_holonomy"},
+            {"theorem_id": "CONJ-AUTO-131", "title": "obstruction_alchemy_v200:obs_2_cross_triple"},
+            {"theorem_id": "CONJ-AUTO-132", "title": "positivstellensatz_v210:matrix_commutator_anticommutator_uncertainty"},
+            {"theorem_id": "CONJ-AUTO-133", "title": "positivstellensatz_v210:deg6_rational_multiplier_sos"},
+            {"theorem_id": "CONJ-AUTO-134", "title": "positivstellensatz_v210:midpoint_lyapunov_and_bounded_variance_envelope"},
+            {"theorem_id": "XLOBE_pos_obs1_cov_lhs", "title": "positivstellensatz_v210:xlobe_pos_obs1_cov"},
+        ]
+
+    atlas_before = Cortical5LobeAtlas().compute_atlas(u_core_512=u_core, b_r_512=b_r, a_r_512=a_r, items=base_items)
+    lorder = list(atlas_before["lobe_order_5"])
+    i1 = lorder.index("LOBE_1_DISCRETE")
+    i2 = lorder.index("LOBE_2_LIE_PROJECTIVE")
+    i3 = lorder.index("LOBE_3_HAMILTONIAN_DYNAMICAL")
+    i4 = lorder.index("LOBE_4_SILICON_POMDP")
+    i5 = lorder.index("LOBE_5_CROSS_LOBE_ISOMORPHISMS")
+    aff12_before = float(atlas_before["cross_lobe_affinity_5x5"][i1][i2])
+    aff24_before = float(atlas_before["cross_lobe_affinity_5x5"][i2][i4])
+    aff25_before = float(atlas_before["cross_lobe_affinity_5x5"][i2][i5])
+    aff34_before = float(atlas_before["cross_lobe_affinity_5x5"][i3][i4])
+    aff35_before = float(atlas_before["cross_lobe_affinity_5x5"][i3][i5])
+    aff45_before = float(atlas_before["cross_lobe_affinity_5x5"][i4][i5])
+    pre_drift = float(np.linalg.norm(b_r @ (a_r @ u_core), ord="fro"))
+
+    already_bridged = bool(
+        using_real_sidecars
+        and aff12_before >= 0.50
+        and aff24_before >= 0.35
+        and aff25_before >= 0.35
+        and aff34_before >= 0.35
+        and aff35_before >= 0.35
+        and aff45_before >= 0.50
+        and pre_drift < 1e-12
+    )
+    if already_bridged:
+        b_post, a_post = b_r, a_r
+        aff12_after, aff24_after, aff25_after = aff12_before, aff24_before, aff25_before
+        aff34_after, aff35_after, aff45_after = aff34_before, aff35_before, aff45_before
+        core_drift_fro = pre_drift
+        proj34 = {"added_modes": 0, "core_drift_fro": pre_drift, "other_lobes_drift_fro": 0.0, "orthogonal_verified": True, "already_bridged_in_sidecar": True}
+        proj35 = {"added_modes": 0, "core_drift_fro": pre_drift, "other_lobes_drift_fro": 0.0, "orthogonal_verified": True, "already_bridged_in_sidecar": True}
+    else:
+        exo_bridge_items = list(base_items) + [
+            {
+                "theorem_id": "CONJ-AUTO-135",
+                "title": "exo_pos_v211:lagrange_radial_transverse_and_apsidal_envelope",
+                "source_lobe": "LOBE_3_HAMILTONIAN_DYNAMICAL",
+                "target_lobe": "LOBE_4_SILICON_POMDP",
+            },
+            {
+                "theorem_id": "CONJ-AUTO-136",
+                "title": "exo_pos_v211:schur_complement_covariance_precision_dominance",
+                "source_lobe": "LOBE_3_HAMILTONIAN_DYNAMICAL",
+                "target_lobe": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
+            },
+            {
+                "theorem_id": "XLOBE_exo_pos_v211_orb_gum",
+                "title": "exo_pos_v211:xlobe_exo_pos_hamiltonian_precision_bridge",
+                "source_lobe": "LOBE_3_HAMILTONIAN_DYNAMICAL",
+                "target_lobe": "LOBE_5_CROSS_LOBE_ISOMORPHISMS",
+            },
+        ]
+        b_45, a_45, proj45 = project_lobe4_lobe5_bridge_into_512(
+            u_core_512=u_core, b_r_512=b_r, a_r_512=a_r,
+            bridge_blobs=["CONJ-AUTO-128:joseph_fisher", "CONJ-AUTO-129:pgl2_landauer_escrow"],
+        )
+        b_12, a_12, proj12 = project_lobe1_lobe2_bridge_into_512(
+            u_core_512=u_core, b_r_512=b_45, a_r_512=a_45,
+            bridge_blobs=["CONJ-AUTO-130:plaquette_holonomy_d2", "CONJ-AUTO-131:vec3_cross_assoc_cyclic"],
+        )
+        b_24, a_24, proj24 = project_lobe2_lobe4_bridge_into_512(
+            u_core_512=u_core, b_r_512=b_12, a_r_512=a_12,
+            bridge_blobs=["CONJ-AUTO-132:obs1_matrix_uncertainty", "CONJ-AUTO-134:midpoint_lyapunov_var"],
+        )
+        b_25, a_25, proj25 = project_lobe2_lobe5_bridge_into_512(
+            u_core_512=u_core, b_r_512=b_24, a_r_512=a_24,
+            bridge_blobs=["CONJ-AUTO-133:deg6_artin_rational_sos", "CONJ-AUTO-132:cross_lobe_pos_bridge"],
+        )
+        b_34, a_34, proj34 = project_lobe3_lobe4_bridge_into_512(
+            u_core_512=u_core, b_r_512=b_25, a_r_512=a_25,
+            bridge_blobs=["CONJ-AUTO-135:radial_transverse_apsidal_sos", "CONJ-AUTO-136:gum_schur_dominance"],
+        )
+        b_post, a_post, proj35 = project_lobe3_lobe5_bridge_into_512(
+            u_core_512=u_core, b_r_512=b_34, a_r_512=a_34,
+            bridge_blobs=["CONJ-AUTO-135:hamiltonian_cross_lobe", "CONJ-AUTO-136:schur_cross_lobe"],
+        )
+        atlas_after = Cortical5LobeAtlas().compute_atlas(u_core_512=u_core, b_r_512=b_post, a_r_512=a_post, items=exo_bridge_items)
+        aff12_after = float(atlas_after["cross_lobe_affinity_5x5"][i1][i2])
+        aff24_after = float(atlas_after["cross_lobe_affinity_5x5"][i2][i4])
+        aff25_after = float(atlas_after["cross_lobe_affinity_5x5"][i2][i5])
+        aff34_after = float(atlas_after["cross_lobe_affinity_5x5"][i3][i4])
+        aff35_after = float(atlas_after["cross_lobe_affinity_5x5"][i3][i5])
+        aff45_after = float(atlas_after["cross_lobe_affinity_5x5"][i4][i5])
+        core_drift_fro = float(np.linalg.norm(b_post @ (a_post @ u_core), ord="fro"))
+    ok = bool(
+        aff34_after >= 0.35
+        and aff35_after >= 0.35
+        and aff12_after >= 0.50
+        and aff24_after >= 0.35
+        and aff25_after >= 0.35
+        and aff45_after >= 0.50
+        and proj34["orthogonal_verified"]
+        and proj35["orthogonal_verified"]
+        and core_drift_fro < 1e-12
+    )
+    return {
+        "ok": ok,
+        "used_real_sidecars": using_real_sidecars,
+        "lobe3_lobe4_affinity_before": round(aff34_before, 4),
+        "lobe3_lobe4_affinity_after": round(aff34_after, 4),
+        "lobe3_lobe5_affinity_before": round(aff35_before, 4),
+        "lobe3_lobe5_affinity_after": round(aff35_after, 4),
+        "lobe1_lobe2_affinity_after": round(aff12_after, 4),
+        "lobe2_lobe4_affinity_after": round(aff24_after, 4),
+        "lobe2_lobe5_affinity_after": round(aff25_after, 4),
+        "lobe4_lobe5_affinity_after": round(aff45_after, 4),
+        "core_drift_fro": core_drift_fro,
+        "bridge_projection_34": proj34,
+        "bridge_projection_35": proj35,
+    }
+
+
 __all__ = [
+    "BANNED_EXO_ENVELOPE_LEXEMES",
     "BANNED_PRESEEDED_INEQUALITY_LEXEMES",
     "CLASSICAL_FINGERPRINT_CATALOG",
     "EpistemicHumilityClassifier",
     "compute_lobe1_lobe2_chasm_lift",
     "compute_lobe2_lobe45_chasm_lift",
+    "compute_lobe3_lobe45_chasm_lift",
 ]

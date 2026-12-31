@@ -3559,6 +3559,8 @@ class AtDreamSovereignEngine:
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
             "POSITIVSTELLENSATZ_REM_AUDIT",
             "READ_LATEST_NOCTURNAL_REM_MISSION",
+            "YEAREND_HARVEST_V211_AUDIT",
+            "READ_LATEST_YEAREND_HARVEST_L4",
         }
         if m in ("WAKE", "RECALL", "WAKE_RECALL"):
             wk_act = str(kwargs.get("action") or "").strip().upper()
@@ -4020,6 +4022,9 @@ class AtDreamSovereignEngine:
             if oc_act in {"POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION"}:
                 oc_rem_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_nocturnal_rem_v210(action=oc_act, **oc_rem_kw)
+            if oc_act in {"YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4"}:
+                oc_yh_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                return self.run_yearend_harvest_v211(action=oc_act, **oc_yh_kw)
             return self.run_open_collider(**kwargs)
         if m in ("CROSS_LOBE_SYNTHESIS", "SYNTHESIZE", "CROSS_LOBE"):
             cl_act = str(kwargs.get("action") or "").strip().upper()
@@ -4038,6 +4043,11 @@ class AtDreamSovereignEngine:
                 res_cl_rem = self.run_nocturnal_rem_v210(action=cl_act, **cl_rem_kw)
                 res_cl_rem["mode"] = "CROSS_LOBE_SYNTHESIS"
                 return res_cl_rem
+            if cl_act in {"YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4"}:
+                cl_yh_kw = {k: v for k, v in kwargs.items() if k != "action"}
+                res_cl_yh = self.run_yearend_harvest_v211(action=cl_act, **cl_yh_kw)
+                res_cl_yh["mode"] = "CROSS_LOBE_SYNTHESIS"
+                return res_cl_yh
             return self.run_cross_lobe_synthesis(**kwargs)
         if m in ("PUBLIC_BENCHMARKS", "BENCHMARKS", "PUBLIC_AUDIT"):
             return self.run_public_benchmarks_audit(**kwargs)
@@ -5037,6 +5047,58 @@ class AtDreamSovereignEngine:
         scrub_payload(aud_rem)
         return aud_rem
 
+    def run_yearend_harvest_v211(
+        self,
+        *,
+        action: str = "YEAREND_HARVEST_V211_AUDIT",
+        repo_root: Optional[str] = None,
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v21.1.0 Year-End Harvest audit or W9 L4 receipt hot-read (zero overlay writes)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.l4_gpu_runner import read_latest_yearend_harvest_l4_receipt
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "YEAREND_HARVEST_V211_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "READ_LATEST_YEAREND_HARVEST_L4":
+            res_yh = read_latest_yearend_harvest_l4_receipt(store=self.store, repo_root=root)
+            res_yh["mode"] = "NOCTURNAL_ODYSSEY"
+            res_yh["plan_id"] = "PLAN-102"
+            res_yh["dream_tool_count"] = 10
+            res_yh["overlay_mutated"] = False
+            res_yh["at_dream_direct_harvest_read_verified"] = True
+            self._last_yearend_harvest_v211_telemetry = {
+                **dict(getattr(self, "_last_yearend_harvest_v211_telemetry", None) or {}),
+                "latest_yearend_harvest_l4_generation": int(res_yh.get("receipt_generation") or 0),
+                "at_dream_direct_harvest_read_verified": True,
+            }
+            assert_no_nan_or_inf(res_yh)
+            scrub_payload(res_yh)
+            return res_yh
+        from dreamland.self_play_seed_gym import run_yearend_harvest_v211_audit
+
+        aud_yh = run_yearend_harvest_v211_audit(repo_root=root, write_docs=bool(write_docs))
+        live_yh = read_latest_yearend_harvest_l4_receipt(store=self.store, repo_root=root)
+        aud_yh["mode"] = "NOCTURNAL_ODYSSEY"
+        aud_yh["action"] = act
+        aud_yh["plan_id"] = "PLAN-102"
+        aud_yh["dream_tool_count"] = 10
+        aud_yh["overlay_mutated"] = False
+        aud_yh["at_dream_direct_harvest_read_verified"] = True
+        aud_yh["latest_yearend_harvest_l4_receipt"] = live_yh.get("latest_yearend_harvest_l4_receipt")
+        aud_yh["latest_yearend_harvest_l4_generation"] = int(live_yh.get("receipt_generation") or 0)
+        self._last_yearend_harvest_v211_telemetry = {
+            k: v
+            for k, v in aud_yh.items()
+            if k not in {"latest_yearend_harvest_l4_receipt", "exo_pos", "crucible_capsules"}
+        }
+        assert_no_nan_or_inf(aud_yh)
+        scrub_payload(aud_yh)
+        return aud_yh
+
     def run_pin01_v184(
         self,
         *,
@@ -5055,6 +5117,8 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PIN01_ASSAY_AUDIT").strip().upper()
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act in {"YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4"}:
+            return self.run_yearend_harvest_v211(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION"}:
             return self.run_nocturnal_rem_v210(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
@@ -5486,7 +5550,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         raw_act = str(action or "PMEL_GUM_AUDIT").strip().upper().replace("-", "_")
-        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION"):
+        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4"):
             res_pm = self.run_pin01_v184(action=raw_act, write_docs=bool(write_docs))
             res_pm["mode"] = "PMEL_METROLOGY"
             return res_pm
@@ -5950,7 +6014,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PUBSUB_L4_JOB_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "PUBSUB_SLEEP_JOBS"
             return res_p01
@@ -6057,6 +6121,8 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "BQ_PUBLIC_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
+        if act in {"YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4"}:
+            return self.run_yearend_harvest_v211(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION"}:
             return self.run_nocturnal_rem_v210(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT"}:
@@ -6232,7 +6298,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "NOCTURNAL_ODYSSEY"
             return res_p01
@@ -6417,7 +6483,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act_pre = str(action or "").strip().upper()
-        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION"}:
+        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4"}:
             return self.run_pin01_v184(action=act_pre, repo_root=repo_root)
         eff_root = repo_root if repo_root is not None else (str(self.repo_root) if getattr(self, "repo_root", None) else None)
         res = XRealAuraDock().dispatch(

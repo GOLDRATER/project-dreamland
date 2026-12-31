@@ -1615,12 +1615,12 @@ class PhysicalPhotonProvenanceGate:
 
     @staticmethod
     def _estimate_ptc(stack: np.ndarray) -> tuple[float, float, float, int]:
-        """Estimate Poisson-Gaussian PTC slope Var[I|mu] = g*mu + sigma_read^2 on flat pixels."""
+        """Estimate Poisson-Gaussian PTC slope Var[I|mu] = g*mu + sigma_read^2 on unsaturated mid-tone flat pixels."""
         n, h, w = stack.shape
         mean_img = np.mean(stack, axis=0)
         gy, gx = np.gradient(mean_img)
         grad_mag = np.hypot(gx, gy)
-        flat_mask = (grad_mag < 3.0) & (mean_img >= 5.0) & (mean_img <= 248.0)
+        flat_mask = (grad_mag < 3.0) & (mean_img >= 15.0) & (mean_img <= 230.0)
 
         if n >= 6:
             var_img = np.var(stack, axis=0, ddof=1)
@@ -1676,6 +1676,14 @@ class PhysicalPhotonProvenanceGate:
         std_prod = math.sqrt(max(0.0, denom * float(np.dot(dy, dy))))
         corr_r = float(np.dot(dx, dy) / std_prod) if std_prod > 1e-12 else 0.0
         return slope, corr_r, span, int(mu_vals.size)
+
+    @staticmethod
+    def _estimate_glare_pct(frames: np.ndarray, *, sat_dn: float = 240.0) -> float:
+        """Percentage of pixels clipped at or above ``sat_dn`` (default 240 DN glare diagnostic)."""
+        arr = np.asarray(frames, dtype=np.float64)
+        if arr.size == 0:
+            return 0.0
+        return float(100.0 * np.mean(arr >= float(sat_dn)))
 
     @staticmethod
     def _estimate_lr_noise_corr(left_stack: np.ndarray, right_stack: np.ndarray) -> tuple[float, float]:
@@ -1735,7 +1743,7 @@ class PhysicalPhotonProvenanceGate:
         return best_abs_corr, mean_abs_diff
 
     @staticmethod
-    def _estimate_frame_ptc_spatial(frame: np.ndarray, *, lo_dn: float = 5.0, hi_dn: float = 248.0) -> tuple[float, float, float, int]:
+    def _estimate_frame_ptc_spatial(frame: np.ndarray, *, lo_dn: float = 15.0, hi_dn: float = 230.0) -> tuple[float, float, float, int]:
         """Single-frame spatially flat-pixel Poisson-Gaussian PTC using 5-point Laplacian variance."""
         img = np.asarray(frame, dtype=np.float64)
         gy, gx = np.gradient(img)
@@ -1847,9 +1855,15 @@ class PhysicalPhotonProvenanceGate:
         psf_sigma: float,
         motion_rms_dn: float = 0.0,
         motion_safe_mode_used: bool = False,
+        glare_saturated_patch_pct: float = 0.0,
     ) -> dict[str, Any]:
-        """Apply unchanged physical-photon provenance thresholds to pooled/per-frame scalars."""
-        ptc_ok = bool(ptc_slope >= self.min_ptc_slope_dn and ptc_corr_r >= self.min_ptc_corr_r)
+        """Apply unchanged physical-photon provenance thresholds plus unsaturated glare gating."""
+        glare_pct = max(0.0, float(glare_saturated_patch_pct))
+        ptc_ok = bool(
+            ptc_slope >= self.min_ptc_slope_dn
+            and ptc_corr_r >= self.min_ptc_corr_r
+            and glare_pct <= 35.0
+        )
         lr_ok = bool(lr_corr <= self.max_abs_lr_noise_corr and mean_abs_lr_diff > 0.01)
         psf_ok = bool(self.min_psf_sigma_px <= psf_sigma <= self.max_psf_sigma_px)
         passed = bool(ptc_ok and lr_ok and psf_ok)
@@ -1860,6 +1874,8 @@ class PhysicalPhotonProvenanceGate:
             "ptc_corr_r": round(float(ptc_corr_r), 6),
             "ptc_intensity_span_dn": round(float(ptc_span_dn), 3),
             "ptc_flat_pixel_count": int(ptc_flat_pixel_count),
+            "ptc_midtone_window_dn": [15.0, 230.0],
+            "glare_saturated_patch_pct": round(glare_pct, 4),
             "ptc_shot_noise_ok": ptc_ok,
             "lr_flat_noise_max_abs_corr": round(float(lr_corr), 6),
             "mean_abs_lr_diff_dn": round(float(mean_abs_lr_diff), 6),
@@ -1887,6 +1903,7 @@ class PhysicalPhotonProvenanceGate:
         if l_stack.shape != r_stack.shape:
             raise ValueError(f"Stereo stack shape mismatch: {l_stack.shape} vs {r_stack.shape}")
 
+        glare_pct = max(self._estimate_glare_pct(l_stack), self._estimate_glare_pct(r_stack))
         motion_rms = 0.0
         if l_stack.shape[0] >= 2:
             _n, _h, _w = l_stack.shape
@@ -1922,6 +1939,7 @@ class PhysicalPhotonProvenanceGate:
                 psf_sigma=float(np.median(psfs)),
                 motion_rms_dn=motion_rms,
                 motion_safe_mode_used=True,
+                glare_saturated_patch_pct=glare_pct,
             )
 
         ptc_slope_l, ptc_r_l, span_l, n_flat_l = self._estimate_ptc(l_stack)
@@ -1942,6 +1960,7 @@ class PhysicalPhotonProvenanceGate:
             psf_sigma=psf_sigma,
             motion_rms_dn=motion_rms,
             motion_safe_mode_used=False,
+            glare_saturated_patch_pct=glare_pct,
         )
 
 

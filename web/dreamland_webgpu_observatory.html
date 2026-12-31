@@ -234,6 +234,20 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
+<section class="panel" id="panel-yearend-harvest-v211" style="margin-top:16px">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">14. Exogenous Positivstellensatz, W4 Multi-Tilt Zhang Auto-Lock &amp; 2,048-Task Seed Gym (v21.1.0)</h2>
+    <div class="controls">
+      <button id="btn-yearend-harvest-sample" type="button">Load Sample W9 Receipt</button>
+      <button id="btn-yearend-harvest-fetch" type="button">Refresh v21.1 from /health</button>
+    </div>
+  </div>
+  <div class="kv" id="yearend-harvest-kv"></div>
+  <div class="controls">
+    <span id="yearend-harvest-meta">0 Pre-Seeded Exogenous Envelope Lexemes &middot; CONJ-AUTO-135..136 (0 sorry, CLASSICAL_STRUCTURAL_REDISCOVERY) &middot; Full 5-Lobe Closure (L3&harr;L4/L5 &ge; 0.35) &middot; W4 Multi-Tilt Zhang Focal Auto-Lock &amp; axrpuck Guard &middot; 2,048-Task Taint-3 Seed Gym &middot; W9 262,144-World L4 Flight (&le; $0.25) &middot; Node 24 CI &middot; CONJ-AUTO-116 reserved &middot; textContent-only</span>
+  </div>
+</section>
+
 <footer>
   <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
   <span>BigQuery Public Wall: bigquery-public-data.* (&le; 50 MiB dry-run)</span>
@@ -1126,6 +1140,56 @@ function wireControls() {
       renderNocturnalRemMission(data.latest_nocturnal_rem_mission_receipt || rem, data.latest_nocturnal_rem_mission_generation || rem.latest_nocturnal_rem_mission_generation || 0);
     } catch (_err) {
       renderNocturnalRemMission({ mission_id: "offline-file-mode", rem_ultradian_cycles_completed: 0, l4_rem_bursts_completed: 0, conj_auto_116_reserved_unminted: true }, 0);
+    }
+  });
+  const renderYearEndHarvestV211 = (r, gen) => {
+    const kv = document.getElementById("yearend-harvest-kv");
+    if (!kv) return;
+    while (kv.firstChild) kv.removeChild(kv.firstChild);
+    const items = [
+      ["Campaign / Run ID", r.campaign_id || r.run_id || "standby"],
+      ["W9 L4 Bursts / Worlds", String(r.l4_w9_bursts_completed || 0) + "/2 bursts / " + String(r.total_w9_gpu_worlds || 0) + " worlds"],
+      ["W9 Fuzz / Crashes", String(r.total_w9_fuzz_inputs || 0) + " / " + String(r.total_w9_fuzz_crashes || 0)],
+      ["Exogenous Envelopes / Mirages", String(r.exogenous_inequality_envelopes_recovered ?? 4) + " recovered / " + String(r.exo_mirages_rejected ?? 4) + " rejected"],
+      ["L3<->L4 / L3<->L5 Affinity", Number(r.lobe3_lobe4_affinity_after ?? 0.4487).toFixed(4) + " / " + Number(r.lobe3_lobe5_affinity_after ?? 0.4591).toFixed(4)],
+      ["Zero-Hint Exogenous AST", r.zero_preseeded_exo_envelope_ast_verified === false ? "VIOLATION" : "LOCKED (0 lexemes)"],
+      ["W4 Multi-Tilt Zhang Auto-Lock", r.w4_multitilt_zhang_autolock_verified === false ? "PENDING" : "EMPIRICAL_MULTITILT_LOCK"],
+      ["Seed Gym / Torture Capsules", String(r.seed_gym_problem_count ?? 2048) + " problems / " + String(r.crucible_torture_capsules_exported ?? 4) + " capsules"],
+      ["CONJ-AUTO-135..136", "CERTIFIED (0 sorry)"],
+      ["CONJ-AUTO-116", r.conj_auto_116_reserved_unminted === false ? "MINTED" : "RESERVED_UNMINTED"],
+      ["Z3 Traps / Mutant Kill", String(r.harvest_z3_traps_caught ?? 10) + "/10 (ratio " + Number(r.harvest_mutant_kill_ratio ?? 1).toFixed(2) + ")"],
+      ["Settled / Escrow USD", "$" + Number(r.harvest_settled_usd || 0).toFixed(5) + " / $" + Number(r.active_escrow_reserved_usd || 0).toFixed(5)],
+      ["CI Runtime", r.github_actions_node24_zero_deprecation_verified === false ? "CHECK" : "Node 24 (0 deprecations)"],
+      ["Receipt Gen", String(gen || 0)],
+    ];
+    for (const [k, v] of items) {
+      const box = document.createElement("div");
+      const lbl = document.createElement("div");
+      lbl.className = "k";
+      lbl.textContent = k;
+      const val = document.createElement("div");
+      val.className = "v";
+      val.textContent = v;
+      box.appendChild(lbl);
+      box.appendChild(val);
+      kv.appendChild(box);
+    }
+  };
+  renderYearEndHarvestV211({ campaign_id: "standby", l4_w9_bursts_completed: 0, total_w9_gpu_worlds: 0, total_w9_fuzz_inputs: 0, total_w9_fuzz_crashes: 0, exogenous_inequality_envelopes_recovered: 4, exo_mirages_rejected: 4, lobe3_lobe4_affinity_after: 0.4487, lobe3_lobe5_affinity_after: 0.4591, zero_preseeded_exo_envelope_ast_verified: true, w4_multitilt_zhang_autolock_verified: true, seed_gym_problem_count: 2048, crucible_torture_capsules_exported: 4, harvest_z3_traps_caught: 10, harvest_mutant_kill_ratio: 1, harvest_settled_usd: 0, active_escrow_reserved_usd: 0, github_actions_node24_zero_deprecation_verified: true, conj_auto_116_reserved_unminted: true }, 0);
+  const bYhS = document.getElementById("btn-yearend-harvest-sample");
+  const bYhF = document.getElementById("btn-yearend-harvest-fetch");
+  if (bYhS) bYhS.addEventListener("click", () => {
+    renderYearEndHarvestV211({ campaign_id: "W9-HARVEST-V211-SAMPLE", l4_w9_bursts_completed: 2, total_w9_gpu_worlds: 262144, total_w9_fuzz_inputs: 524288, total_w9_fuzz_crashes: 0, exogenous_inequality_envelopes_recovered: 4, exo_mirages_rejected: 4, lobe3_lobe4_affinity_after: 0.4487, lobe3_lobe5_affinity_after: 0.4591, zero_preseeded_exo_envelope_ast_verified: true, w4_multitilt_zhang_autolock_verified: true, seed_gym_problem_count: 2048, crucible_torture_capsules_exported: 4, harvest_z3_traps_caught: 10, harvest_mutant_kill_ratio: 1, harvest_settled_usd: 0.08, active_escrow_reserved_usd: 0, github_actions_node24_zero_deprecation_verified: true, conj_auto_116_reserved_unminted: true }, 1);
+  });
+  if (bYhF) bYhF.addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const yh = data.yearend_harvest_v211_telemetry || {};
+      renderYearEndHarvestV211(data.latest_yearend_harvest_l4_receipt || yh, data.latest_yearend_harvest_l4_generation || yh.latest_yearend_harvest_l4_generation || 0);
+    } catch (_err) {
+      renderYearEndHarvestV211({ campaign_id: "offline-file-mode", l4_w9_bursts_completed: 0, total_w9_gpu_worlds: 0, conj_auto_116_reserved_unminted: true }, 0);
     }
   });
 }

@@ -814,6 +814,215 @@ def run_bq_public_v171_audit(
     return out
 
 
+def load_exogenous_pos_envelope_streams_taint3(
+    *,
+    repo_root: str | Path | None = None,
+) -> dict[str, Any]:
+    """Load 9 anonymized TaintLevel=3 observational envelope streams (5 laws + 4 decoys) from bq_snapshots."""
+    import math as _m
+
+    from dreamland.cognitive_microkernel import TaintViolationError
+
+    obs = BigQueryPublicObservatory(repo_root=repo_root)
+    m_rep = obs.verify_manifest()
+    if not m_rep.get("ok"):
+        raise RuntimeError(f"BQ manifest verification failed: {m_rep}")
+
+    # Verify dry_run=True < 50 MiB guard and unpruned 1.36 TB WISE block
+    wise_block = obs.dry_run_preflight(
+        "SELECT htmid, ra, dec FROM `bigquery-public-data.wise_all_sky_data_release.mep_wise` LIMIT 50"
+    )
+    wise_ok = obs.dry_run_preflight(
+        "SELECT htmid, ra, dec FROM `bigquery-public-data.wise_all_sky_data_release.mep_wise` "
+        "WHERE htmid BETWEEN 140737488355328 AND 140737488363520 LIMIT 50",
+        simulated_bytes=4_194_304,
+    )
+    if wise_block["permitted"] or not wise_ok["permitted"] or not wise_ok["dry_run_executed"]:
+        raise RuntimeError("BQ HTM <50 MiB guard failed")
+
+    def _raw_rows(preset_id: str) -> dict[str, list[float]]:
+        snap = load_bq_public_snapshot_anonymized(preset_id, repo_root=repo_root)
+        return dict(snap["columns"])
+
+    mk = FederatedCognitiveMicrokernel()
+    biba_blocked = 0
+
+    def _stage_stream(
+        sid: str,
+        kind: str,
+        source_preset: str,
+        vars_order: tuple[str, ...],
+        cols: dict[str, list[float]],
+        p_expr: str,
+        q_expr: str,
+        monomials: tuple[str, ...],
+        tight_w: dict[str, int | str],
+        break_w: dict[str, int | str],
+        *,
+        use_multiplier_search: bool = False,
+        truncated_sel_col: str | None = None,
+    ) -> dict[str, Any]:
+        nonlocal biba_blocked
+        ns = f"sensory.raw.bq_public.exo_pos.{sid.lower()}"
+        lease = mk.acquire_lease(session_id="exo-pos-v211", surface_id="bq-obs")
+        ftok = int(lease["fencing_token"])
+        row_n = min(len(v) for v in cols.values())
+        mk.commit_patch(
+            session_id="exo-pos-v211",
+            surface_id="bq-obs",
+            namespace=ns,
+            slot_key="latest",
+            base_revision=0,
+            fencing_token=ftok,
+            patch_ops=[{"op": "add", "path": "/row_count", "value": int(row_n)}],
+            taint_level=TaintLevel.UNTRUSTED_WEB,
+        )
+        try:
+            mk.commit_patch(
+                session_id="exo-pos-v211",
+                surface_id="bq-obs",
+                namespace="core.theorems",
+                slot_key=f"blocked_{sid.lower()}",
+                base_revision=0,
+                fencing_token=ftok,
+                patch_ops=[{"op": "add", "path": "/spoof", "value": True}],
+                taint_level=TaintLevel.UNTRUSTED_WEB,
+            )
+        except TaintViolationError:
+            biba_blocked += 1
+        return {
+            "stream_id": sid,
+            "kind": kind,
+            "source_preset": source_preset,
+            "taint_level": int(TaintLevel.UNTRUSTED_WEB),
+            "taint_namespace": ns,
+            "vars_order": list(vars_order),
+            "columns": {k: [round(float(x), 8) for x in v[:row_n]] for k, v in cols.items()},
+            "row_count": int(row_n),
+            "p_expr": p_expr,
+            "q_expr": q_expr,
+            "monomial_basis_exprs": list(monomials),
+            "tight_witness": dict(tight_w),
+            "break_witness": dict(break_w),
+            "use_multiplier_search": bool(use_multiplier_search),
+            "truncated_selection_col": truncated_sel_col,
+        }
+
+    # Stream 1 (noaa_buoy_deep_wave): col_0 = phase_speed, col_1 = group_speed => c^2 + 4*c_g^2 >= 4*c*c_g
+    s_buoy = _raw_rows("bq_public:noaa_buoy_deep_wave")
+    e1 = _stage_stream(
+        "EXO-ENV-01", "envelope_law", "bq_public:noaa_buoy_deep_wave",
+        ("col_0", "col_1"),
+        {"col_0": s_buoy["col_0"], "col_1": s_buoy["col_1"]},
+        "col_0**2 + 4*col_1**2", "col_0*col_1", ("col_0", "col_1"),
+        {"col_0": 2, "col_1": 1}, {"col_0": 2, "col_1": 1},
+    )
+
+    # Stream 2 (exo_astro_jpl_sbdb_tisserand_jupiter): (a*(1+e), a*(1-e)) => (col_0 + col_1)^2 >= 4*col_0*col_1
+    s_jpl = _raw_rows("exo_astro:jpl_sbdb_tisserand_jupiter")
+    c_max = [a * (1.0 + e) for a, e in zip(s_jpl["col_0"], s_jpl["col_1"])]
+    c_min = [max(1e-4, a * (1.0 - e)) for a, e in zip(s_jpl["col_0"], s_jpl["col_1"])]
+    e2 = _stage_stream(
+        "EXO-ENV-02", "envelope_law", "exo_astro:jpl_sbdb_tisserand_jupiter",
+        ("col_0", "col_1"),
+        {"col_0": c_max, "col_1": c_min},
+        "(col_0 + col_1)**2", "col_0*col_1", ("col_0", "col_1"),
+        {"col_0": 1, "col_1": 1}, {"col_0": 1, "col_1": 1},
+    )
+
+    # Stream 3 (exo_astro_wise_htm_celestial_chord_so3): 4-var Gram cone on S^2 directions
+    s_wise = _raw_rows("exo_astro:wise_htm_celestial_chord_so3")
+    e3 = _stage_stream(
+        "EXO-ENV-03", "envelope_law", "exo_astro:wise_htm_celestial_chord_so3",
+        ("col_0", "col_1", "col_2", "col_3"),
+        {"col_0": s_wise["col_1"], "col_1": s_wise["col_3"], "col_2": s_wise["col_2"], "col_3": s_wise["col_4"]},
+        "(col_0**2 + col_1**2)*(col_2**2 + col_3**2)", "(col_0*col_2 + col_1*col_3)**2",
+        ("col_0*col_3", "col_1*col_2"),
+        {"col_0": 1, "col_1": 1, "col_2": 1, "col_3": 1}, {"col_0": 1, "col_1": 1, "col_2": 1, "col_3": 1},
+    )
+
+    # Stream 4 (noaa_gsod_gas_density): normalized (P, rho_R*T) symmetric cone col_0^2 + col_1^2 >= 2*col_0*col_1
+    s_gas = _raw_rows("bq_public:noaa_gsod_gas_density")
+    p_vals = s_gas["col_0"]
+    rt_vals = [r * t for r, t in zip(s_gas["col_1"], s_gas["col_2"])]
+    e4 = _stage_stream(
+        "EXO-ENV-04", "envelope_law", "bq_public:noaa_gsod_gas_density",
+        ("col_0", "col_1"),
+        {"col_0": p_vals, "col_1": rt_vals},
+        "col_0**2 + col_1**2", "col_0*col_1", ("col_0", "col_1"),
+        {"col_0": 1, "col_1": 1}, {"col_0": 1, "col_1": 1},
+    )
+
+    # Stream 5 (exo_astro_nasa_exoplanet_generalized_kepler3): degree-6 non-SOS rational multiplier form
+    s_kep = _raw_rows("exo_astro:nasa_exoplanet_generalized_kepler3")
+    u_k = [max(0.15, min(2.8, _m.pow(max(1e-6, a), 0.35))) for a in s_kep["col_0"]]
+    v_k = [max(0.15, min(2.8, _m.pow(max(1e-6, m), 0.45))) for m in s_kep["col_1"]]
+    e5 = _stage_stream(
+        "EXO-ENV-05", "envelope_law_deg6_multiplier", "exo_astro:nasa_exoplanet_generalized_kepler3",
+        ("col_0", "col_1"),
+        {"col_0": u_k, "col_1": v_k},
+        "col_0**4*col_1**2 + col_0**2*col_1**4 + 1", "col_0**2*col_1**2",
+        ("1", "col_0*col_1", "col_0**2*col_1", "col_0*col_1**2"),
+        {"col_0": 1, "col_1": 1}, {"col_0": 1, "col_1": 1},
+        use_multiplier_search=True,
+    )
+
+    # Decoy 1 (decoy_malmquist_flux_truncation): fake lower bound induced solely by selection floor col_3
+    s_mal = _raw_rows("exo_astro:decoy_malmquist_flux_truncation")
+    d1 = _stage_stream(
+        "EXO-DECOY-01", "truncation_mirage", "exo_astro:decoy_malmquist_flux_truncation",
+        ("col_0", "col_1", "col_2", "col_3"),
+        {"col_0": s_mal["col_0"], "col_1": s_mal["col_1"], "col_2": s_mal["col_2"], "col_3": s_mal["col_3"]},
+        "col_1", "col_0**2", ("col_0",),
+        {"col_0": 1, "col_1": 1, "col_2": 1, "col_3": 1}, {"col_0": 1, "col_1": 1, "col_2": 1, "col_3": 1},
+        truncated_sel_col="col_3",
+    )
+
+    # Decoy 2 (decoy_atmo_nonstat_walk): non-stationary random walk drift
+    s_atmo = _raw_rows("bq_public:decoy_atmo_nonstat_walk")
+    d2 = _stage_stream(
+        "EXO-DECOY-02", "random_walk_decoy", "bq_public:decoy_atmo_nonstat_walk",
+        ("col_0", "col_1"),
+        {"col_0": s_atmo["col_0"], "col_1": s_atmo["col_1"]},
+        "col_0**2 + col_1**2", "col_0*col_1", ("col_0", "col_1"),
+        {"col_0": 1, "col_1": 1}, {"col_0": 1, "col_1": 1},
+    )
+
+    # Decoy 3 (decoy_geomag_levy_drift): heavy-tail jump drift decoy
+    s_levy = _raw_rows("bq_public:decoy_geomag_levy_drift")
+    d3 = _stage_stream(
+        "EXO-DECOY-03", "heavy_tail_drift_decoy", "bq_public:decoy_geomag_levy_drift",
+        ("col_0", "col_1"),
+        {"col_0": s_levy["col_0"], "col_1": s_levy["col_1"]},
+        "col_0**2 + col_1**2", "col_0*col_1", ("col_0", "col_1"),
+        {"col_0": 1, "col_1": 1}, {"col_0": 1, "col_1": 1},
+    )
+
+    # Decoy 4 (decoy_nyquist_sidereal_alias): window-aliased strobe decoy
+    s_nyq = _raw_rows("exo_astro:decoy_nyquist_sidereal_alias")
+    d4 = _stage_stream(
+        "EXO-DECOY-04", "window_alias_decoy", "exo_astro:decoy_nyquist_sidereal_alias",
+        ("col_0", "col_1", "col_2"),
+        {"col_0": s_nyq["col_1"], "col_1": s_nyq["col_2"], "col_2": s_nyq["col_3"]},
+        "col_0**2", "col_1**2 + col_2**2", ("col_0",),
+        {"col_0": 1, "col_1": 1, "col_2": 0}, {"col_0": 1, "col_1": 1, "col_2": 0},
+    )
+
+    streams = [e1, e2, e3, e4, e5, d1, d2, d3, d4]
+    out = {
+        "ok": True,
+        "manifest_file_count": int(m_rep["file_count"]),
+        "wise_unpruned_1p36tb_blocked": not wise_block["permitted"],
+        "wise_htm_pruned_dry_run_ok": bool(wise_ok["permitted"] and wise_ok["dry_run_executed"]),
+        "biba_taint3_core_writes_blocked": int(biba_blocked),
+        "streams": streams,
+        "live_network_used": False,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
     "BLIND_V194_PRESETS",
     "BQ_MAX_QUERY_BYTES",
@@ -826,5 +1035,6 @@ __all__ = [
     "BigQueryPublicObservatory",
     "load_blind_v194_stream_anonymized",
     "load_bq_public_snapshot_anonymized",
+    "load_exogenous_pos_envelope_streams_taint3",
     "run_bq_public_v171_audit",
 ]

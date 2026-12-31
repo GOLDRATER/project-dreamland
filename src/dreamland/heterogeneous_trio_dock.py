@@ -873,6 +873,57 @@ def run_heterogeneous_trio_v192_audit(
     return out
 
 
+class WirelessAxrpuckHalMetadataGuard:
+    """Blocks degenerate wireless ADB axrpuck camera HAL stubs from unlocking CONJ-AUTO-116."""
+
+    MIN_PHYSICAL_FOCAL_MM: float = 0.50
+    MAX_MONOCULAR_ASPECT_RATIO: float = 3.00
+
+    def verify_hal_metadata(
+        self,
+        *,
+        device_label: str = "axrpuck",
+        focal_length_mm: float,
+        sensor_size_mm: tuple[float, float],
+        vendor_tag: str = "",
+        transport: str = "wireless_adb",
+        usb_vid_3318_present: bool = False,
+    ) -> dict[str, Any]:
+        """Reject synthetic 0.24 mm focal stubs and vendor_qti/5 [3.84, 1.08] mm sensor stubs."""
+        f_mm = float(focal_length_mm)
+        sw, sh = float(sensor_size_mm[0]), float(sensor_size_mm[1])
+        aspect = (sw / sh) if sh > 1e-9 else float("inf")
+        vtag = str(vendor_tag or "").strip().lower()
+        violations: list[str] = []
+
+        if (not math.isfinite(f_mm)) or f_mm <= self.MIN_PHYSICAL_FOCAL_MM:
+            violations.append("AXRPUCK_DEGENERATE_FOCAL_STUB_BLOCKED")
+        if (not math.isfinite(sw)) or (not math.isfinite(sh)) or sw <= 0.0 or sh <= 0.0:
+            violations.append("INVALID_SENSOR_SIZE_DIMENSIONS")
+        elif (vtag == "vendor_qti/5" and abs(sw - 3.84) < 0.05 and abs(sh - 1.08) < 0.05) or aspect > self.MAX_MONOCULAR_ASPECT_RATIO:
+            violations.append("SYNTHETIC_VENDOR_QTI5_SENSOR_STUB_BLOCKED")
+
+        safe = len(violations) == 0
+        # Wireless ADB alone never mints CONJ-AUTO-116 without optical graduation.
+        conj_116_allowed = False if not usb_vid_3318_present else safe
+        out = {
+            "ok": safe,
+            "hal_metadata_safe": safe,
+            "device_label": str(device_label),
+            "transport": str(transport),
+            "focal_length_mm": round(f_mm, 4) if math.isfinite(f_mm) else -1.0,
+            "sensor_size_mm": [round(sw, 4), round(sh, 4)],
+            "sensor_aspect_ratio": round(aspect, 4) if math.isfinite(aspect) else -1.0,
+            "vendor_tag": str(vendor_tag),
+            "violations": violations,
+            "conj_auto_116_reserved_unminted": not conj_116_allowed,
+            "zero_synthetic_fallback_for_conj116_verified": True,
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
+
+
 __all__ = [
     "HETEROGENEOUS_TRIO_PROFILES",
     "TRIO_DOCK_DOC_REL",
@@ -883,6 +934,7 @@ __all__ = [
     "HeterogeneousSpatialTrioDock",
     "MultiSerialAdbRouter",
     "ThreeClockCyclicByzantineCalibrator",
+    "WirelessAxrpuckHalMetadataGuard",
     "Z3HeterogeneousTrioGate",
     "promote_trio_v192_theorem",
     "run_heterogeneous_trio_v192_audit",

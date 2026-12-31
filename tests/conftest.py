@@ -61,7 +61,7 @@ def dreamland_session_acceleration(
     ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
     if ledger_path.exists():
         st = ledger_path.stat()
-        marker = cache_dir / f".merkle_ckpt_prewarm_v210_{st.st_size}_{st.st_mtime_ns}.ok"
+        marker = cache_dir / f".merkle_ckpt_prewarm_v211_{st.st_size}_{st.st_mtime_ns}.ok"
         if not marker.is_file():
             with open(cache_dir / "session_silicon_prewarm.lock", "a+", encoding="utf-8") as _sw_lock:
                 fcntl.flock(_sw_lock.fileno(), fcntl.LOCK_EX)
@@ -378,6 +378,21 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: __import__("dreamland.nocturnal_rem_mission", fromlist=["_V210_REM_AUDIT_CACHE"])._V210_REM_AUDIT_CACHE,
             lambda: __import__("dreamland.nocturnal_rem_mission", fromlist=["run_nocturnal_rem_v210_audit"]).run_nocturnal_rem_v210_audit(repo_root=REPO_ROOT, write_docs=False),
+        ),
+        (
+            "yearend_harvest_v211",
+            (
+                "src/dreamland/self_play_seed_gym.py",
+                "src/dreamland/exogenous_positivstellensatz.py",
+                "src/dreamland/bq_public_observatory.py",
+                "src/dreamland/l4_pin01_statutory_cegis.py",
+                "src/dreamland/heterogeneous_trio_dock.py",
+                "src/dreamland/xreal_dropzone_ingestor.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/cortical_512.py",
+            ),
+            lambda: __import__("dreamland.self_play_seed_gym", fromlist=["_V211_HARVEST_AUDIT_CACHE"])._V211_HARVEST_AUDIT_CACHE,
+            lambda: __import__("dreamland.self_play_seed_gym", fromlist=["run_yearend_harvest_v211_audit"]).run_yearend_harvest_v211_audit(repo_root=REPO_ROOT, write_docs=False),
         ),
     )
 

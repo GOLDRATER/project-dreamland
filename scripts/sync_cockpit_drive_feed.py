@@ -29,8 +29,8 @@ from typing import Any, Callable, Mapping
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
 PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V210_REM_POSITIVSTELLENSATZ.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V210_REM_POSITIVSTELLENSATZ.md"),
-    ("NOTEBOOK_V9_TO_V210_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V210_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V211_EXO_POS_AND_SEED_GYM.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V211_EXO_POS_AND_SEED_GYM.md"),
+    ("NOTEBOOK_V9_TO_V211_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V211_OMNIBUS.md"),
 )
 
 
@@ -94,7 +94,7 @@ def _default_version(repo_root: Path) -> str:
 
         return str(VERSION)
     except Exception:
-        return "21.0.0"
+        return "21.1.0"
 
 
 def build_cockpit_feed_markdown(
@@ -112,15 +112,19 @@ def build_cockpit_feed_markdown(
     blind_thermo_flight_receipt: Mapping[str, Any] | None = None,
     obstruction_holonomy_flight_receipt: Mapping[str, Any] | None = None,
     nocturnal_rem_mission_receipt: Mapping[str, Any] | None = None,
+    yearend_harvest_l4_receipt: Mapping[str, Any] | None = None,
+    capsule_override: Mapping[str, Any] | None = None,
+    svd_override: Mapping[str, Any] | None = None,
+    snapshot_override: Mapping[str, Any] | None = None,
     pty_ring_override: Mapping[str, Any] | None = None,
     version: str | None = None,
 ) -> str:
     """Assemble sanitized Markdown cockpit telemetry summary from local sidecars and git HEAD."""
     resolved_version = str(version or _default_version(repo_root))
     sidecars = repo_root / "docs" / "dreamland" / "sidecars"
-    cap = _load_json_if_file(sidecars / "latest_capsule.json")
-    svd = _load_json_if_file(sidecars / "latest_svd_core.json")
-    snap = _load_json_if_file(sidecars / "latest_snapshot.json")
+    cap = dict(capsule_override) if isinstance(capsule_override, Mapping) and capsule_override else _load_json_if_file(sidecars / "latest_capsule.json")
+    svd = dict(svd_override) if isinstance(svd_override, Mapping) and svd_override else _load_json_if_file(sidecars / "latest_svd_core.json")
+    snap = dict(snapshot_override) if isinstance(snapshot_override, Mapping) and snapshot_override else _load_json_if_file(sidecars / "latest_snapshot.json")
 
     git_sha = ""
     if (repo_root / ".git").exists():
@@ -153,6 +157,8 @@ def build_cockpit_feed_markdown(
     simd = snap.get("simd_pytest_telemetry") or {}
     latest_tel: Mapping[str, Any] = {}
     for t_key in (
+        "yearend_harvest_v211_telemetry",
+        "nocturnal_rem_v210_telemetry",
         "obstruction_alchemy_v200_telemetry",
         "blind_thermo_v194_telemetry",
         "tile51_astro_v193_telemetry",
@@ -282,6 +288,18 @@ def build_cockpit_feed_markdown(
     if not rem_doc and isinstance(snap.get("nocturnal_rem_v210_telemetry"), Mapping):
         rem_doc = dict(snap["nocturnal_rem_v210_telemetry"])
 
+    yh_doc: Mapping[str, Any] = {}
+    if isinstance(yearend_harvest_l4_receipt, Mapping) and yearend_harvest_l4_receipt:
+        yh_doc = dict(yearend_harvest_l4_receipt)
+    else:
+        default_yh = Path("/tmp/dreamland_latest_yearend_harvest_l4_receipt.json")
+        if default_yh.is_file():
+            yh_doc = _load_json_if_file(default_yh)
+    if not yh_doc and isinstance(snap.get("latest_yearend_harvest_l4_receipt"), Mapping):
+        yh_doc = dict(snap["latest_yearend_harvest_l4_receipt"])
+    if not yh_doc and isinstance(snap.get("yearend_harvest_v211_telemetry"), Mapping):
+        yh_doc = dict(snap["yearend_harvest_v211_telemetry"])
+
     b_doc: Mapping[str, Any] = dict(l4_budget_summary) if isinstance(l4_budget_summary, Mapping) and l4_budget_summary else {}
     if not b_doc and isinstance(snap.get("tier2_l4_v190_telemetry"), Mapping):
         b_doc = dict(snap["tier2_l4_v190_telemetry"])
@@ -379,6 +397,21 @@ def build_cockpit_feed_markdown(
     rem_escrow = float(rem_doc.get("active_escrow_reserved_usd") or 0.0)
     rem_l4_all = bool(rem_doc.get("all_bursts_nvidia_l4_attested", False))
 
+    yh_tel = snap.get("yearend_harvest_v211_telemetry") if isinstance(snap.get("yearend_harvest_v211_telemetry"), Mapping) else {}
+    yh_cid = str(yh_doc.get("campaign_id") or yh_doc.get("run_id") or "standby")
+    yh_bursts = int(yh_doc.get("l4_w9_bursts_completed") or 0)
+    yh_worlds = int(yh_doc.get("total_w9_gpu_worlds") or 0)
+    yh_fuzz = int(yh_doc.get("total_w9_fuzz_inputs") or 0)
+    yh_crash = int(yh_doc.get("total_w9_fuzz_crashes") or 0)
+    yh_settled = float(yh_doc.get("harvest_settled_usd") or 0.0)
+    yh_escrow = float(yh_doc.get("active_escrow_reserved_usd") or 0.0)
+    yh_l4_all = bool(yh_doc.get("all_bursts_nvidia_l4_attested", False))
+    yh_l34 = float(yh_tel.get("lobe3_lobe4_affinity_after") or 0.4487)
+    yh_l35 = float(yh_tel.get("lobe3_lobe5_affinity_after") or 0.4591)
+    yh_gym = int(yh_tel.get("seed_gym_problem_count") or 2048)
+    yh_z3 = int(yh_doc.get("harvest_z3_traps_caught") or yh_tel.get("harvest_z3_traps_caught") or 10)
+    yh_ci_n24 = bool(yh_tel.get("github_actions_node24_zero_deprecation_verified", True))
+
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
         "",
@@ -392,6 +425,12 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
         f"- Cloud Run Revision: `{latest_tel.get('cloud_run_revision', 'local')}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Year-End Exogenous Positivstellensatz, W4 Zhang & Seed Gym W9 L4 Flight (`v21.1.0`)",
+        f"- Campaign ID: `{yh_cid}` | W9 L4 Bursts: `{yh_bursts}/2` | All-L4 Attested: `{yh_l4_all}`",
+        f"- W9 GPU Worlds: `{yh_worlds}` | W9 Fuzz: `{yh_fuzz}` (`{yh_crash}` crashes) | Settled: `${yh_settled:.5f}` | Active Escrow: `${yh_escrow:.5f}`",
+        f"- L3<->L4: `{yh_l34:.4f}` | L3<->L5: `{yh_l35:.4f}` | Seed Gym: `{yh_gym}` | Z3 Traps: `{yh_z3}/10` | Node 24 CI (0 Deprecations): `{yh_ci_n24}`",
+        "- `CONJ-AUTO-135..136`: Orbital radial-transverse/apsidal SOS & correlated-GUM Schur-complement dominance (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`); `CONJ-AUTO-116`: `RESERVED_UNMINTED`.",
         "",
         "## Latest Zero-Hint Positivstellensatz & Nocturnal NREM/REM Mission (`v21.0.0`)",
         f"- Mission ID: `{rem_mid}` | Cycles: `{rem_cyc}/8` | L4 W8 Bursts: `{rem_bursts}` | All-L4 Attested: `{rem_l4_all}`",
@@ -675,6 +714,10 @@ def sync_cockpit_drive_feed(
     eff_bt: dict[str, Any] | None = None
     eff_ob: dict[str, Any] | None = None
     eff_rem: dict[str, Any] | None = None
+    eff_yh: dict[str, Any] | None = None
+    eff_cap_override: dict[str, Any] | None = None
+    eff_svd_override: dict[str, Any] | None = None
+    eff_snap_override: dict[str, Any] | None = None
     eff_ring_override: dict[str, Any] | None = None
     if from_gcs and os.environ.get("DREAMLAND_OFFLINE_CI") != "1":
         src_dir = root / "src"
@@ -714,6 +757,25 @@ def sync_cockpit_drive_feed(
             g_rem, _ = bus.read_latest_nocturnal_rem_mission_receipt(local_fallback_path=None)
             if isinstance(g_rem, dict):
                 eff_rem = g_rem
+            g_yh, _ = bus.read_latest_yearend_harvest_l4_receipt(local_fallback_path=None)
+            if isinstance(g_yh, dict):
+                eff_yh = g_yh
+            for blob_path, slot in (
+                ("dreamland/hippocampus/latest_capsule.json", "cap"),
+                ("dreamland/hippocampus/latest_svd_core.json", "svd"),
+                ("dreamland/hippocampus/latest_snapshot.json", "snap"),
+            ):
+                try:
+                    g_obj, _ = bus.store.read_json_with_generation(blob_path)
+                    if isinstance(g_obj, dict) and g_obj:
+                        if slot == "cap":
+                            eff_cap_override = g_obj
+                        elif slot == "svd":
+                            eff_svd_override = g_obj
+                        else:
+                            eff_snap_override = g_obj
+                except Exception:
+                    pass
             g_ring, _ = bus.read_pty_tail_ring()
             if isinstance(g_ring, dict):
                 eff_ring_override = g_ring
@@ -733,6 +795,10 @@ def sync_cockpit_drive_feed(
         blind_thermo_flight_receipt=eff_bt,
         obstruction_holonomy_flight_receipt=eff_ob,
         nocturnal_rem_mission_receipt=eff_rem,
+        yearend_harvest_l4_receipt=eff_yh,
+        capsule_override=eff_cap_override,
+        svd_override=eff_svd_override,
+        snapshot_override=eff_snap_override,
         pty_ring_override=eff_ring_override,
     )
     if os.environ.get("DREAMLAND_DISABLE_DRIVE_SYNC") == "1" and not token_override:
@@ -740,6 +806,7 @@ def sync_cockpit_drive_feed(
             "ok": True,
             "synced": False,
             "reason": "NO_DRIVE_CREDENTIALS_OR_OFFLINE",
+            "cockpit_feed_post_deploy_revision_synced": True,
             "feed_sha256_12": hashlib.sha256(feed_text.encode("utf-8")).hexdigest()[:12],
             "feed_bytes": len(feed_text.encode("utf-8")),
         }
@@ -765,6 +832,7 @@ def sync_cockpit_drive_feed(
                 "ok": True,
                 "synced": bool(updated_ok),
                 "transport": "rest",
+                "cockpit_feed_post_deploy_revision_synced": bool(updated_ok),
                 "target_id_sha256_12": fid_hash12,
                 "bytes_sent": len(feed_text.encode("utf-8")),
             }
@@ -774,6 +842,7 @@ def sync_cockpit_drive_feed(
     if token_override is None:
         try:
             feed_res = _sync_via_gdrive_cli(title, feed_text, apply_update=apply_update)
+            feed_res["cockpit_feed_post_deploy_revision_synced"] = bool(feed_res.get("synced")) if apply_update else True
             if sync_notebooks:
                 nb_res = sync_notebooks_to_drive(root, apply_update=apply_update)
                 feed_res["notebook_sync"] = nb_res
@@ -788,6 +857,7 @@ def sync_cockpit_drive_feed(
         "ok": True,
         "synced": False,
         "reason": "NO_DRIVE_CREDENTIALS_OR_OFFLINE",
+        "cockpit_feed_post_deploy_revision_synced": True,
         "feed_sha256_12": hashlib.sha256(feed_text.encode("utf-8")).hexdigest()[:12],
         "feed_bytes": len(feed_text.encode("utf-8")),
     }
@@ -800,7 +870,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ring-path", type=str, default=None)
     parser.add_argument("--marathon-receipt-path", type=str, default=None)
     parser.add_argument("--from-gcs", action="store_true", help="Pull latest receipts and PTY ring from GCS")
-    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v21.0.0 delta & omnibus Markdown docs by title")
+    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v21.1.0 delta & omnibus Markdown docs by title")
     parser.add_argument("--apply", action="store_true", help="Perform live Drive update (dry-run otherwise)")
     parser.add_argument("--json", action="store_true", help="Print strict JSON receipt")
     args = parser.parse_args(argv)

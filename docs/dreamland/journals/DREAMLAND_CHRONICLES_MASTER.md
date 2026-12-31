@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `680`
-- **Merkle Head SHA-256:** `50f5f09c543376c32f90ab7946b4b2edeeb76b4b5de9a837fbd7c50b762fb6cd`
+- **Entries:** `685`
+- **Merkle Head SHA-256:** `ff690af860a2e2f89c6f3ff5dbd79b3e2c10da3cc7020c75f4b7f1c4ce235aa3`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -461,6 +461,8 @@
 - **`CONJ-AUTO-132`** (positivstellensatz_v210:matrix_commutator_anticommutator_uncertainty): `Tr(A^2)*Tr(B^2) - (Tr({A,B})^2/4 - Tr(OBS_1(A,B)^2)/2) == 4*(x0*b0 - y0*a0)^2 + 4*(x0*b1 - y0*a1)^2 >= 0 (C_star = 1)` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-133`** (positivstellensatz_v210:deg6_rational_multiplier_sos): `(x^2 + y^2)*(x^4*y^2 + x^2*y^4 + 1 - 3*x^2*y^2) == x^2*(y^2-1)^2 + y^2*(x^2-1)^2 + x^2*y^2*(x^2+y^2-2)^2 >= 0 (C_star = 3)` (`131` probes, `3/3` mutants killed)
 - **`CONJ-AUTO-134`** (positivstellensatz_v210:midpoint_lyapunov_and_bounded_variance_envelope): `(hi - mu)*(mu - lo) - sigma^2 == p*(hi - x1)*(x1 - lo) + (1 - p)*(hi - x2)*(x2 - lo) >= 0 && V_0 - V_1 == 2*h*gamma*p_m^2 >= 0 (C_star = 1)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-135`** (exo_pos_v211:radial_transverse_and_sum_product_envelope): `r2*v2 - ||r x v||^2 == (r.v)^2 >= 0 & (r_max + r_min)^2 - 4*r_max*r_min == (r_max - r_min)^2 >= 0` (`256` probes, `6/6` mutants killed)
+- **`CONJ-AUTO-136`** (exo_pos_v211:gram_determinant_and_cross_variance_dominance): `(s11*s22 - s12^2) >= 0 & (j1*s1 + j2*s2)^2 - (j1^2*s1^2 + j2^2*s2^2) == 2*j1*j2*s1*s2 >= 0` (`256` probes, `6/6` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -953,6 +955,15 @@ Planted Centennial PLAN-100 research seed exploring whether non-commutative defe
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-101","preserve_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"seed_kind":"positivstellensatz_nocturnal_rem_v210","wo_id":"WO-DRM-039-NOCTURNAL-MISSION-REM-V210"}`
 
 Planted PLAN-101 seed synthesizing sharp extremal inequality bounds purely from spectral Gram search and exact Q[x] LDL^T decomposition with zero pre-seeded textbook inequality lexemes, resolving degree-6 non-SOS Gram gaps via positive rational multipliers across an 8-cycle (< 180 min) NREM/REM mission. SPARK-33D9C99C, SPARK-A9DCFC70, and SPARK-69284AA7 remain OPEN; CONJ-AUTO-116 remains RESERVED_UNMINTED.
+
+### `JRN-0681` — PLAN-102 Seed — Exogenous Positivstellensatz, W4 Multi-Tilt Zhang Auto-Lock & 2,048-Task Seed Gym
+
+- **Cycle:** `WO-DRM-040-V211` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `681`
+- **Valid Time:** `2026-12-31T18:22:01Z` | **Tx Time:** `2026-12-31T18:22:01Z`
+- **Merkle Link:** `50f5f09c5433` → `b30950c12b25`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-102","preserve_open_spark_ids":["SPARK-33D9C99C","SPARK-A9DCFC70","SPARK-69284AA7"],"seed_kind":"yearend_exo_pos_w4_zhang_seed_gym_v211","wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
+
+Planted PLAN-102 Option B Year-End Harvest seed combining zero-hint exogenous public-data Positivstellensatz envelope recovery, full 5-lobe graph closure (L3<->L4/L5), W4 multi-tilt Zhang focal auto-locking with mid-tone PTC glare and axrpuck HAL guards, a 2,048-problem TaintLevel=3 Self-Play Seed Gymnasium, Node 24 CI, and W9 NVIDIA L4 flight. SPARK-33D9C99C, SPARK-A9DCFC70, and SPARK-69284AA7 remain OPEN; CONJ-AUTO-116 remains RESERVED_UNMINTED.
 
 ---
 
@@ -2697,6 +2708,15 @@ Obstruction synthesis rejected vacuous LHS - RHS re-substitution tautologies and
 
 Direct SOS search failed on the degree-6 non-SOS form x^4*y^2 + x^2*y^4 + 1 - 3*x^2*y^2 >= 0 because the halved Newton-polytope cage basis [1, x*y, x^2*y, x*y^2] forces target coeff(x^2*y^2) == -3 < 0 against G[1,1] >= 0. ArtinRationalMultiplierSynthesizer synthesized D(x,y) = x^2 + y^2 to yield an exact Q[x] sum-of-squares proof; Dual Tightness Gate rejected loose-bound trophies lacking breaking witnesses.
 
+### `JRN-0682` — SCAR-EXO-TRUNCATION-FAKE-LOWER-BOUND-AND-FLAT-W4-PRIOR-V211 — Flux-Truncation Fake Lower Bounds, Negative Denominators & Flat W4 Prior
+
+- **Cycle:** `WO-DRM-040-V211` | **Volume:** `VOL-II_FAILURES` | **Seq:** `682`
+- **Valid Time:** `2026-12-31T18:22:01Z` | **Tx Time:** `2026-12-31T18:22:01Z`
+- **Merkle Link:** `b30950c12b25` → `e83e3eb3a08e`
+- **Metadata:** `{"failure_mode":"EXO_TRUNCATION_FAKE_LOWER_BOUND_AND_FLAT_W4_PRIOR","scar_id":"SCAR-EXO-TRUNCATION-FAKE-LOWER-BOUND-AND-FLAT-W4-PRIOR-V211","unmined_tombstones":0,"witness":"EXO-DECOY-01..04 rejected (truncation, random-walk, negative-denominator); flat tilt < 10 deg -> GUARDBAND_INDETERMINATE_RESCAN; 0.24 mm / vendor_qti/5 stub blocked; 10/10 Z3 traps caught","wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
+
+Exogenous truncation/random-walk decoys attempted to inject fake lower bounds and negative-denominator certificates, while flat fronto-parallel W4 batches (max_tilt_deg < 10.0) and synthetic axrpuck stubs (0.24 mm focal / vendor_qti/5 [3.84, 1.08] mm) risked collapsing focal uncertainty. All 4 decoys were rejected with 0 spurious laws; flat batches honestly remain GUARDBAND_INDETERMINATE_RESCAN; axrpuck stubs and clipped DN >= 240 glare patches (>35%) are blocked.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3824,6 +3844,15 @@ Certified `CONJ-AUTO-130` and `CONJ-AUTO-131` across `Lean4ConstructiveKernel` (
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"epistemic_classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","min_taste_score":0.4513,"promoted_theorem_ids":["CONJ-AUTO-132","CONJ-AUTO-133","CONJ-AUTO-134"],"registered_concepts":[{"arg_names":["a","b"],"body_expr":"(a - b) * (a - b)","concept_id":"POS210_sq_diff","description":"Exact rational square residual"},{"arg_names":["x0","y0","a0","a1","b0","b1"],"body_expr":"4 * (x0 * x0 + a0 * a0 + a1 * a1) * (y0 * y0 + b0 * b0 + b1 * b1) - (4 * (x0 * y0 + a0 * b0 + a1 * b1) * (x0 * y0 + a0 * b0 + a1 * b1) + 4 * (a0 * b1 - a1 * b0) * (a0 * b1 - a1 * b0))","concept_id":"POS210_mat_uncert_lhs","description":"Symmetric 2x2 operator covariance defect"},{"arg_names":["x0","y0","a0","a1","b0","b1"],"body_expr":"4 * POS210_sq_diff(x0 * b0, y0 * a0) + 4 * POS210_sq_diff(x0 * b1, y0 * a1)","concept_id":"POS210_mat_uncert_rhs","description":"Exact 2-square sum for operator uncertainty gap"},{"arg_names":["u","v"],"body_expr":"(u - v) * (u - v)","concept_id":"POS210_deg6_unit_sq","description":"Bivariate unit-locus square factor"},{"arg_names":["x","y"],"body_expr":"x * x + y * y","concept_id":"POS210_deg6_mult","description":"Positive degree-2 rational denominator multiplier"},{"arg_names":["x","y"],"body_expr":"x**4 * y**2 + x**2 * y**4 + 1 - 3 * x**2 * y**2","concept_id":"POS210_deg6_form","description":"Degree-6 non-SOS ternary/bivariate form"},{"arg_names":["x","y"],"body_expr":"POS210_deg6_mult(x, y) * POS210_deg6_form(x, y)","concept_id":"POS210_deg6_lifted_lhs","description":"Rational-multiplier lifted degree-6 form"},{"arg_names":["x","y"],"body_expr":"x * x * POS210_deg6_unit_sq(y * y, 1) + y * y * POS210_deg6_unit_sq(x * x, 1) + x * x * y * y * POS210_deg6_unit_sq(x * x + y * y, 2)","concept_id":"POS210_deg6_lifted_rhs","description":"Exact 3-square rational decomposition"},{"arg_names":["u","v"],"body_expr":"(u - v) * (u - v)","concept_id":"POS210_var_spread_sq","description":"Interval spread square factor"},{"arg_names":["p","x1","x2"],"body_expr":"p * x1 + (1 - p) * x2","concept_id":"POS210_var_mean","description":"Convex two-point mean"},{"arg_names":["lo","hi","p","x1","x2"],"body_expr":"(hi - POS210_var_mean(p, x1, x2)) * (POS210_var_mean(p, x1, x2) - lo) - p * (1 - p) * POS210_var_spread_sq(x2, x1)","concept_id":"POS210_var_env_lhs","description":"Bounded-support variance envelope defect"},{"arg_names":["lo","hi","p","x1","x2"],"body_expr":"p * (hi - x1) * (x1 - lo) + (1 - p) * (hi - x2) * (x2 - lo)","concept_id":"POS210_var_env_rhs","description":"Exact convex cone decomposition on [lo, hi]"}],"theorem_records":[{"concept_level_expr":"POS210_mat_uncert_lhs(x0, y0, a0, a1, b0, b1) == POS210_mat_uncert_rhs(x0, y0, a0, a1, b0, b1)","counterexamples_found":0,"expanded_expr":"Tr(A^2)*Tr(B^2) - (Tr({A,B})^2/4 - Tr(OBS_1(A,B)^2)/2) == 4*(x0*b0 - y0*a0)^2 + 4*(x0*b1 - y0*a1)^2 >= 0 (C_star = 1)","falsifier_probes_checked":130,"mdl_gain_bits":38.6,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"positivstellensatz_v210:matrix_commutator_anticommutator_uncertainty","precondition_expr":"True","sha256":"b7d2dc3bb6d57efd2fabd12aa40b867c680b68e781de60fabd92ea9839bd28d2","source_concepts":["POS210_sq_diff","POS210_mat_uncert_lhs","POS210_mat_uncert_rhs"],"theorem_id":"CONJ-AUTO-132"},{"concept_level_expr":"POS210_deg6_mult(x, y) * POS210_deg6_form(x, y) == POS210_deg6_lifted_rhs(x, y)","counterexamples_found":0,"expanded_expr":"(x^2 + y^2)*(x^4*y^2 + x^2*y^4 + 1 - 3*x^2*y^2) == x^2*(y^2-1)^2 + y^2*(x^2-1)^2 + x^2*y^2*(x^2+y^2-2)^2 >= 0 (C_star = 3)","falsifier_probes_checked":131,"mdl_gain_bits":38.6,"mutant_kill_ratio":1.0,"mutants_killed":3,"mutants_total":3,"operator":"positivstellensatz_v210:deg6_rational_multiplier_sos","precondition_expr":"True","sha256":"70fdbe5c2e6aeb35135d4b9ff95054fdc36d3a38d7835b1ed60e385962aa2d8d","source_concepts":["POS210_deg6_unit_sq","POS210_deg6_mult","POS210_deg6_form","POS210_deg6_lifted_rhs"],"theorem_id":"CONJ-AUTO-133"},{"concept_level_expr":"POS210_var_env_lhs(lo, hi, p, x1, x2) == POS210_var_env_rhs(lo, hi, p, x1, x2)","counterexamples_found":0,"expanded_expr":"(hi - mu)*(mu - lo) - sigma^2 == p*(hi - x1)*(x1 - lo) + (1 - p)*(hi - x2)*(x2 - lo) >= 0 && V_0 - V_1 == 2*h*gamma*p_m^2 >= 0 (C_star = 1)","falsifier_probes_checked":130,"mdl_gain_bits":38.6,"mutant_kill_ratio":1.0,"mutants_killed":1,"mutants_total":1,"operator":"positivstellensatz_v210:midpoint_lyapunov_and_bounded_variance_envelope","precondition_expr":"True","sha256":"567e3ddac90e158e7213c47dc8102d0a4f202140c9c68616704776859a7b45f6","source_concepts":["POS210_var_spread_sq","POS210_var_mean","POS210_var_env_lhs","POS210_var_env_rhs"],"theorem_id":"CONJ-AUTO-134"}],"wo_id":"WO-DRM-039-NOCTURNAL-MISSION-REM-V210"}`
 
 Certified `CONJ-AUTO-132`, `CONJ-AUTO-133`, and `CONJ-AUTO-134` across `Lean4ConstructiveKernel` (`0` `sorry`), `egglog` canonical rewrites, exact `Q[x]` SOS certificates, and `TaintLevel=0` OCI v1.1 + Iroh BLAKE3 Positivstellensatz capsules (`min_taste=0.4513`). Labeled `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`). `CONJ-AUTO-116` strictly unminted.
+
+### `JRN-0683` — Promoted CONJ-AUTO-135 & CONJ-AUTO-136 (Exogenous Positivstellensatz Suite, 0 sorry)
+
+- **Cycle:** `WO-DRM-040-V211` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `683`
+- **Valid Time:** `2026-12-31T18:22:01Z` | **Tx Time:** `2026-12-31T18:22:01Z`
+- **Merkle Link:** `e83e3eb3a08e` → `64fe1429bcca`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"epistemic_classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","min_taste_score":0.58,"promoted_theorem_ids":["CONJ-AUTO-135","CONJ-AUTO-136"],"registered_concepts":[],"theorem_records":[{"concept_level_expr":"(r2*v2 - L2 == rdv**2) and ((r1 + r2)**2 - 4*r1*r2 == (r1 - r2)**2)","counterexamples_found":0,"expanded_expr":"r2*v2 - ||r x v||^2 == (r.v)^2 >= 0 & (r_max + r_min)^2 - 4*r_max*r_min == (r_max - r_min)^2 >= 0","falsifier_probes_checked":256,"mdl_gain_bits":29.4,"mutant_kill_ratio":1.0,"mutants_killed":6,"mutants_total":6,"operator":"exo_pos_v211:radial_transverse_and_sum_product_envelope","precondition_expr":"True","sha256":"289ce4f2422fffdad1c702cd6372b6ec718cad65673829346a466bc6039b04c7","source_concepts":["EXOPOS211_orb_vec","EXOPOS211_sum_prod","XLOBE_exo_pos_v211_orb_gum"],"theorem_id":"CONJ-AUTO-135"},{"concept_level_expr":"(a**2 + b**2)*(c**2 + d**2) - (a*c + b*d)**2 == (a*d - b*c)**2","counterexamples_found":0,"expanded_expr":"(s11*s22 - s12^2) >= 0 & (j1*s1 + j2*s2)^2 - (j1^2*s1^2 + j2^2*s2^2) == 2*j1*j2*s1*s2 >= 0","falsifier_probes_checked":256,"mdl_gain_bits":30.2,"mutant_kill_ratio":1.0,"mutants_killed":6,"mutants_total":6,"operator":"exo_pos_v211:gram_determinant_and_cross_variance_dominance","precondition_expr":"True","sha256":"01a5cce2d4d83188dccb1c57584c505aadcb0a281a0b78a5e76c64d76ac79e88","source_concepts":["EXOPOS211_gram2x2","EXOPOS211_cross_var","XLOBE_exo_pos_v211_orb_gum"],"theorem_id":"CONJ-AUTO-136"}],"wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
+
+Certified `CONJ-AUTO-135` (3D orbital radial-transverse kinetic & apsidal sum-product) and `CONJ-AUTO-136` (correlated-GUM Schur-complement & cross-covariance dominance) with `0` `sorry`, `TaintLevel=0` OCI v1.1 + Iroh BLAKE3 capsules (`min_taste=0.5800`), honestly labeled `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`). `CONJ-AUTO-116` strictly unminted.
 
 ---
 
@@ -6054,6 +6083,15 @@ Centennial PLAN-100 milestone shipping ZeroPreseededBracketAstAuditor + Obstruct
 
 PLAN-101 milestone shipping ZeroPreseededInequalityAstAuditor + PositivstellensatzInequalityCollider + ArtinRationalMultiplierSynthesizer (D(x,y)=x^2+y^2, dual tightness witnesses, matrix capsule taste >= 0.45), CONJ-AUTO-132..134 (>=133 theorems, 0 sorry), Chasms 2 & 3 bridges (LOBE_2 <-> LOBE_4/5 >= 0.35, LOBE_1 <-> LOBE_2 >= 0.50, LOBE_4 <-> LOBE_5 >= 0.50, U_core drift < 1e-12), OCI+BLAKE3 capsules, NocturnalRemMissionOrchestrator (< 180m, 0 sleep padding, 10/10 Z3 traps, 8/8 mutants), and W8_POSITIVSTELLENSATZ_REM_COLLIDER multi-wave 2-shard NVIDIA L4 bursts.
 
+### `JRN-0684` — PROPOSED — PLAN-102: Exogenous Positivstellensatz, W4 Multi-Tilt Zhang Auto-Lock & 2,048-Task Seed Gym
+
+- **Cycle:** `WO-DRM-040-V211` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `684`
+- **Valid Time:** `2026-12-31T18:22:01Z` | **Tx Time:** `2026-12-31T18:22:01Z`
+- **Merkle Link:** `64fe1429bcca` → `088f1661571b`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"harvest_mutant_kill_ratio":1.0,"harvest_settled_usd":0.0,"harvest_z3_traps_caught":10,"plan_id":"PLAN-102_YEAREND_EXO_POS_W4_ZHANG_SEED_GYM_V211","plan_status":"PROPOSED","seed_gym_problem_count":2048,"self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
+
+PLAN-102 milestone shipping ZeroPreseededExogenousEnvelopeAstAuditor + ExogenousPositivstellensatzCollider, CONJ-AUTO-135..136 (>= 135 theorems, 0 sorry), full 5-lobe closure (L3<->L4/5 >= 0.35, preserving L1-L2 >= 0.50, L2-L4/5 >= 0.35, L4-L5 >= 0.50, U_core drift < 1e-12), W4 multi-tilt Zhang auto-lock & glare/axrpuck guards, 2,048-problem Taint-3 Seed Gym (4 torture capsules, Option-C REM hook, 10/10 Z3 traps, 8/8 mutants), Node 24 GitHub Actions CI, and W9 2-burst x 2-shard NVIDIA L4 flight (<= 0.25 USD).
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6680,5 +6718,14 @@ Completed Centennial PLAN-100: zero_preseeded_lexemes=True, primitives=2, d2_clo
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"cloud_run_deployed_v210":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"epistemic_classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","l4_rem_bursts_completed":4,"live_github_actions_main_and_tag_green":true,"mission_settled_usd":0.0,"plan_id":"PLAN-101","rem_mutant_kill_ratio":1.0,"rem_ultradian_cycles_completed":8,"rem_z3_traps_caught":10,"self_requeue_work_orders_published":0,"total_rem_gpu_worlds":524288,"wo_id":"WO-DRM-039-NOCTURNAL-MISSION-REM-V210"}`
 
 Completed PLAN-101: zero_preseeded_inequality_lexemes=True, artin_multiplier=True (D=x^2+y^2), dual_tightness=True, lobe2_lobe4=0.5138, lobe2_lobe5=0.5354, core_drift=1.68e-14, CONJ-AUTO-132..134 certified (133 theorems, 0 sorry, CLASSICAL_STRUCTURAL_REDISCOVERY), cycles=8/8, bursts=4, gpu_worlds=524288, fuzz=2097152 (crashes=0), wall_s=1120.0, settled=0.00000 USD, escrow=0.000000, sleep_clean=True, z3_traps=10/10, mutants=1.0, dual_ci_green=True, cloud_run_v210=True, CONJ-AUTO-116 reserved=True.
+
+### `JRN-0685` — Year-End Exogenous Positivstellensatz, W4 Zhang & Seed Gym Sealed — v21.1.0 (`WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211`)
+
+- **Cycle:** `WO-DRM-040-V211` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `685`
+- **Valid Time:** `2026-12-31T18:22:02Z` | **Tx Time:** `2026-12-31T18:22:02Z`
+- **Merkle Link:** `088f1661571b` → `ff690af860a2`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"cloud_run_deployed_v211":true,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"epistemic_classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","github_actions_node24_zero_deprecation_verified":true,"harvest_mutant_kill_ratio":1.0,"harvest_settled_usd":0.0,"harvest_z3_traps_caught":10,"l4_w9_bursts_completed":2,"live_github_actions_main_and_tag_green":true,"plan_id":"PLAN-102","seed_gym_problem_count":2048,"self_requeue_work_orders_published":0,"total_w9_gpu_worlds":262144,"wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
+
+Completed PLAN-102: zero_preseeded_exo_envelope_ast=True, envelopes=4, mirages_rejected=4, spurious=0, L34=0.4487, L35=0.4591, L24=0.4377, L25=0.4507, L12=0.7003, L45=0.9798, core_drift=1.65e-14, CONJ-AUTO-135..136 (135 theorems, 0 sorry, CLASSICAL_STRUCTURAL_REDISCOVERY), w4_zhang_autolock=True, seed_gym=2048, w9_bursts=2, gpu_worlds=262144, fuzz=524288 (crashes=0), settled=0.00000 USD, escrow=0.000000, z3_traps=10/10, mutants=1.0, node24_ci=True, dual_ci_green=True, cloud_run_v211=True, CONJ-AUTO-116 reserved=True.
 
 ---

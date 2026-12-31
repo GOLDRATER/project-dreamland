@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `247` · **Merkle Head:** `50f5f09c543376c3`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `248` · **Merkle Head:** `ff690af860a2e2f8`
 
 ---
 
@@ -2720,5 +2720,16 @@ Centennial PLAN-100 milestone shipping ZeroPreseededBracketAstAuditor + Obstruct
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"mission_settled_usd":0.0,"plan_id":"PLAN-101_NOCTURNAL_MISSION_REM_V210","plan_status":"PROPOSED","rem_mutant_kill_ratio":1.0,"rem_z3_traps_caught":10,"self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-039-NOCTURNAL-MISSION-REM-V210"}`
 
 PLAN-101 milestone shipping ZeroPreseededInequalityAstAuditor + PositivstellensatzInequalityCollider + ArtinRationalMultiplierSynthesizer (D(x,y)=x^2+y^2, dual tightness witnesses, matrix capsule taste >= 0.45), CONJ-AUTO-132..134 (>=133 theorems, 0 sorry), Chasms 2 & 3 bridges (LOBE_2 <-> LOBE_4/5 >= 0.35, LOBE_1 <-> LOBE_2 >= 0.50, LOBE_4 <-> LOBE_5 >= 0.50, U_core drift < 1e-12), OCI+BLAKE3 capsules, NocturnalRemMissionOrchestrator (< 180m, 0 sleep padding, 10/10 Z3 traps, 8/8 mutants), and W8_POSITIVSTELLENSATZ_REM_COLLIDER multi-wave 2-shard NVIDIA L4 bursts.
+
+---
+
+### `JRN-0684` — PROPOSED — PLAN-102: Exogenous Positivstellensatz, W4 Multi-Tilt Zhang Auto-Lock & 2,048-Task Seed Gym
+
+- **Cycle:** `WO-DRM-040-V211` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `684`
+- **Valid Time:** `2026-12-31T18:22:01Z` | **Tx Time:** `2026-12-31T18:22:01Z`
+- **Merkle Link:** `64fe1429bcca` → `088f1661571b`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"enr_zero_leakage_verified":true,"harvest_mutant_kill_ratio":1.0,"harvest_settled_usd":0.0,"harvest_z3_traps_caught":10,"plan_id":"PLAN-102_YEAREND_EXO_POS_W4_ZHANG_SEED_GYM_V211","plan_status":"PROPOSED","seed_gym_problem_count":2048,"self_requeue_work_orders_published":0,"status":"PROPOSED","wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
+
+PLAN-102 milestone shipping ZeroPreseededExogenousEnvelopeAstAuditor + ExogenousPositivstellensatzCollider, CONJ-AUTO-135..136 (>= 135 theorems, 0 sorry), full 5-lobe closure (L3<->L4/5 >= 0.35, preserving L1-L2 >= 0.50, L2-L4/5 >= 0.35, L4-L5 >= 0.50, U_core drift < 1e-12), W4 multi-tilt Zhang auto-lock & glare/axrpuck guards, 2,048-problem Taint-3 Seed Gym (4 torture capsules, Option-C REM hook, 10/10 Z3 traps, 8/8 mutants), Node 24 GitHub Actions CI, and W9 2-burst x 2-shard NVIDIA L4 flight (<= 0.25 USD).
 
 ---

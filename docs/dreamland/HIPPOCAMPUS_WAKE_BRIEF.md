@@ -1,36 +1,36 @@
 # Epistemic Hippocampus — Wake Intuition Brief (`v4.0`)
 
-- **Query:** `PLAN-101 v21.0.0 zero-hint positivstellensatz Artin rational multiplier degree-6 non-SOS CONJ-AUTO-132 CONJ-AUTO-133 CONJ-AUTO-134 Chasm-2 Chasm-3 nocturnal REM mission`
-- **Journal Merkle Head:** `50f5f09c543376c3`
-- **Capsule SHA-256:** `40319f55a1b43263` (prev `fc02b70d44c5`)
+- **Query:** `PLAN-102 v21.1.0 exogenous positivstellensatz CONJ-AUTO-135 CONJ-AUTO-136 W4 multi-tilt Zhang auto-lock axrpuck 2048 seed gym W9 L4 flight`
+- **Journal Merkle Head:** `ff690af860a2e2f8`
+- **Capsule SHA-256:** `3cddfacb591c7000` (prev `2552c9adea19`)
 - **Elapsed Silence Since Calibration:** `0.00` hr
-- **SVD Null-Space Core:** `d_in=512`, `892` writes → rank `64` (`-93.5%`, energy `100.0000%`, `core_drift=1.37e-14`, `leak=2.87e-16`)
+- **SVD Null-Space Core:** `d_in=512`, `894` writes → rank `64` (`-93.5%`, energy `100.0000%`, `core_drift=1.40e-14`, `leak=2.56e-16`)
 
 ## 1. Taste-Weighted Structural Analogies
 
 | Theorem | Wake Score | Taste `T(phi)` | `Delta_r_SVD` | Expression |
 | :--- | ---: | ---: | ---: | :--- |
-| **`CONJ-AUTO-117`** | `0.8563` | `0.8494` | `3.5117` | `DYN_noc_v_step_num(alpha_p, n, k0) / DYN_noc_v_full_den(n, k0) == alpha_p / (DYN_noc_v_d1(n, k0) * DYN_noc_v_d2(n, k0))` |
-| **`CONJ-AUTO-102`** | `0.8500` | `0.8486` | `3.5117` | `((ay*bz - az*by)**2 + (az*bx - ax*bz)**2 + (ax*by - ay*bx)**2) + (ax*bx + ay*by + az*bz)**2 == (ax*ax + ay*ay + az*az) * (bx*bx + by*by + bz*bz)` |
-| **`CONJ-AUTO-87`** | `0.8342` | `0.7902` | `5.8699` | `DYN_cayley_spin_sq(wx, wy, wz, vx, vy, vz) == VEC3_norm_sq(vx, vy, vz) + 2 * ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz))) + ((VEC3_norm_sq(wx, wy, wz) ** 2) * VEC3_norm_sq(vx, vy, vz))` |
-| **`CONJ-AUTO-112`** | `0.8231` | `0.7762` | `2.8625` | `FAB_kelvin_diff(i_load, r_shunt, r_lead_n, v_gnd) == i_load * r_shunt` |
-| **`CONJ-AUTO-94`** | `0.8229` | `0.7990` | `3.0592` | `DYN_verlet_ang_mom(next_x, next_y, next_vx, next_vy) == DYN_verlet_ang_mom(x, y, vx, vy)` |
+| **`CONJ-AUTO-117`** | `0.8753` | `0.8494` | `3.5117` | `DYN_noc_v_step_num(alpha_p, n, k0) / DYN_noc_v_full_den(n, k0) == alpha_p / (DYN_noc_v_d1(n, k0) * DYN_noc_v_d2(n, k0))` |
+| **`CONJ-AUTO-109`** | `0.8749` | `0.8550` | `3.5117` | `DD_bidir_diff(b0, omega, dt) * SO3_cayley_den(wx, wy, wz) == 2 * omega * dt * SO3_cayley_den(wx, wy, wz)` |
+| **`CONJ-AUTO-126`** | `0.8574` | `0.8152` | `3.5117` | `DYN_astro_lrl_syz_lhs(x, y, vx, vy, mu, r) == DYN_astro_lrl_syz_rhs(x, y, vx, vy, mu, r)` |
+| **`CONJ-AUTO-87`** | `0.8515` | `0.7902` | `5.8699` | `DYN_cayley_spin_sq(wx, wy, wz, vx, vy, vz) == VEC3_norm_sq(vx, vy, vz) + 2 * ((VEC3_norm_sq(wx, wy, wz) * VEC3_norm_sq(vx, vy, vz))) + ((VEC3_norm_sq(wx, wy, wz) ** 2) * VEC3_norm_sq(vx, vy, vz))` |
+| **`CONJ-AUTO-102`** | `0.8401` | `0.8486` | `3.5117` | `((ay*bz - az*by)**2 + (az*bx - ax*bz)**2 + (ax*by - ay*bx)**2) + (ax*bx + ay*by + az*bz)**2 == (ax*ax + ay*ay + az*az) * (bx*bx + by*by + bz*bz)` |
 
 ## 2. Applicable Callable Meta-Operators
 
-- **`MOP_67_DC_MACRO_407B45`** (`gen=22`, res=`0.9480`): `DC_macro_407b45(_v0, _v1, _v2, _v3)`
-- **`MOP_76_DC_MACRO_ADF15D`** (`gen=26`, res=`0.9443`): `DC_macro_adf15d(_v0)`
-- **`MOP_77_DC_MACRO_097E89`** (`gen=26`, res=`0.9231`): `DC_macro_097e89(_v0)`
-- **`MOP_71_ACTIVE_FISHER_WORK_ENERGY_BRIDGE`** (`gen=24`, res=`0.9180`): `DYN_rotary_energy(q, w, J, k)`
-- **`MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE`** (`gen=31`, res=`0.9028`): `M_MOP_87_KELVIN_COULOMB_VISCOUS_BALANCE(tau_c, b_visc, omega, r_sh, r_lead, v_gnd)`
+- **`MOP_77_DC_MACRO_097E89`** (`gen=26`, res=`0.9209`): `DC_macro_097e89(_v0)`
+- **`MOP_70_DC_MACRO_58425F`** (`gen=23`, res=`0.9209`): `DC_macro_58425f(_v0)`
+- **`MOP_79_DC_MACRO_4A6130`** (`gen=27`, res=`0.9181`): `DC_macro_4a6130(_v0, _v1)`
+- **`MOP_75_DC_MACRO_64A0F6`** (`gen=26`, res=`0.9027`): `DC_macro_64a0f6(_v0, _v1, _v2, _v3, _v4)`
+- **`MOP_71_ACTIVE_FISHER_WORK_ENERGY_BRIDGE`** (`gen=24`, res=`0.8979`): `DYN_rotary_energy(q, w, J, k)`
 
 ## 3. Volume II Scar-Tissue Traps to Avoid Before Speaking
 
-- **`SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183`** (sim=`0.8823`): SCAR-FPGA-CDC-LATCH-WRAPAROUND-V183 — Hardware Safety & Formal RTL Guards — witness `unwrapped 24-bit cnt wraps to 0 at 2^24; 32-bit sum overflows; direct async CDC blocked; TaintLevel=3 rejected`
-- **`SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841`** (sim=`0.8791`): SCAR-CI-UNPINNED-LOCKFILE-AND-MISSING-PYTEST-V1841 — Unpinned requirements.txt OSV Advisories & --no-deps Missing pytest — witness `v18.4.0 CI: pytest exit 127 (--no-deps) + osv-scanner exit 1 (unpinned >= & pytest 8.4.2 GHSA-6w46-j5rx-g56g)`
-- **`SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741`** (sim=`0.8742`): SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741 — Zero-Length JPEG Segment Spin, Deep ISOBMFF Recursion & A2A Taint-0 Spoof — witness `jpeg=FFD8FFE10000FFD9 => ValueError(seg_len<2); a2a_claimed_taint=0,expr='eval(a)' => verified_taint=3`
-- **`SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180`** (sim=`0.8681`): SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180 — Finite-Dimension Prefix Mirages & Comment-Disguised Sorry Spoofs — witness `d=4 => (d-1)*(d-2)*(d-3)=6 != 0; d=1,n=1 => sum=3 != 4; so/-x-/rry blocked (7/7 traps, 0 sorry)`
-- **`SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192`** (sim=`0.8658`): SCAR-XREAL-EYE-PROPRIETARY-BRIDGE-NO-STANDALONE-USB-V192 — XREAL Eye Proprietary Bridge Exclusion & Multi-Serial ADB Routing — witness `XREAL Eye X7011 has 0 standalone USB-C/UVC host interfaces (requires proprietary glasses bridge)...`
+- **`SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731`** (sim=`0.9170`): SCAR-CAPSULE-DUPLICATE-MOP-AND-PLACEHOLDER-WITNESS-V1731 — Repeated MOP Concatenation, 'recorded' Placeholder Witness & Stale Chronos — witness `prev_svd.operator_index had 203 rows (25 unique) and 22 Vol-II scars exported witness=='recorded'`
+- **`PLAN-50_RANK42_TREADMILL_VETO`** (sim=`0.9045`): Vetoed PLAN-50_RECURSIVE_CHAIN6_SEMIGROUP_CLOSURE (Rank-42 Spectral Treadmill) — witness `Rank-42 plateau across 275->342 writes; E_innov(Gen-11)=0.0164 < tau_innov=0.1595 < E_innov(pivot)=1.0000`
+- **`SCAR-DROPPED-CORRELATED-JACOBIAN-AND-UNSCRUBBED-GCS-V191`** (sim=`0.8558`): SCAR-DROPPED-CORRELATED-JACOBIAN-AND-UNSCRUBBED-GCS-V191 — Dropped Stereo Jacobian Cross-Covariance & Unscrubbed Cloud Media Upload — witness `ADA_405_2 u_c_naive_diagonal_mm=25.18488 vs u_c_correlated_mm=31.35219; Z3 traps 9/9 caught`
+- **`SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180`** (sim=`0.8302`): SCAR-FINITE-DIM-PREFIX-MIRAGES-AND-SORRY-SPOOF-V180 — Finite-Dimension Prefix Mirages & Comment-Disguised Sorry Spoofs — witness `d=4 => (d-1)*(d-2)*(d-3)=6 != 0; d=1,n=1 => sum=3 != 4; so/-x-/rry blocked (7/7 traps, 0 sorry)`
+- **`SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741`** (sim=`0.8247`): SCAR-MEDIA-ZERO-LEN-JPEG-AND-A2A-TAINT0-SPOOF-V1741 — Zero-Length JPEG Segment Spin, Deep ISOBMFF Recursion & A2A Taint-0 Spoof — witness `jpeg=FFD8FFE10000FFD9 => ValueError(seg_len<2); a2a_claimed_taint=0,expr='eval(a)' => verified_taint=3`
 
 ## 4. Chronos Proper-Time Belief-Decay Uncertainty Intervals
 
@@ -38,4 +38,4 @@
 | :--- | ---: | ---: | ---: | :---: |
 | `BEL-01_DEDUCTIVE_THEOREMS` | `0.000` | `0.0001` | `0.0196` | `False` |
 | `BEL-02_SILICON_CLIFF_CALIBRATION` | `0.008` | `0.0075` | `0.1697` | `False` |
-| `BEL-03_VOLATILE_HOST_TIMING` | `0.350` | `0.0104` | `0.2000` | `False` |
+| `BEL-03_VOLATILE_HOST_TIMING` | `0.350` | `0.0136` | `0.2288` | `False` |

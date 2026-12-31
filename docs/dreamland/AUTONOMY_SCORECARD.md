@@ -1,9 +1,9 @@
-# Project Dreamland v21.0.0 Autonomy Scorecard (`WO-DRM-039-V210`)
+# Project Dreamland v21.1.0 Autonomy Scorecard (`WO-DRM-040-V211`)
 
-- **Merkle Head:** `50f5f09c543376c32f90ab7946b4b2edeeb76b4b5de9a837fbd7c50b762fb6cd` (`680` entries)
-- **Zero-Hint Positivstellensatz & Sustained Ultradian NREM/REM Mission (`PLAN-101`):** `zero_preseeded_inequality_lexemes=True`, `artin_multiplier=True`, `dual_tightness=True`, `taste_repaired=True`, `lobe2_lobe4=0.4388`, `lobe2_lobe5=0.4707`, `lobe1_lobe2=0.6674`, `lobe4_lobe5=0.9480`, `core_drift=1.57e-14`, `theorems=133` (`CONJ-AUTO-132..134`, `0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `CONJ-AUTO-116` reserved=`True`), `cycles=8/8`, `bursts=4`, `gpu_worlds=524288`, `fuzz=2097152` (`0` crashes), `wall_s=1120.0`, `settled=0.00000 USD`, `escrow=0.000000`, `z3_traps=10/10`, `mutants=1.0`, `dual_ci_green=True`, `cloud_run_v210=True`
+- **Merkle Head:** `ff690af860a2e2f89c6f3ff5dbd79b3e2c10da3cc7020c75f4b7f1c4ce235aa3` (`685` entries)
+- **Year-End Exogenous Positivstellensatz, W4 Zhang & Seed Gym (`PLAN-102`):** `zero_preseeded_exo_envelope_ast=True`, `envelopes=4`, `mirages_rejected=4`, `spurious=0`, `L34=0.3851`, `L35=0.4048`, `L24=0.4766`, `L25=0.4874`, `L12=0.7003`, `L45=0.9781`, `core_drift=1.65e-14`, `theorems=135` (`CONJ-AUTO-135..136`, `0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `CONJ-AUTO-116` reserved=`True`), `w4_zhang_autolock=True`, `seed_gym=2048`, `w9_bursts=2`, `gpu_worlds=262144`, `fuzz=524288` (`0` crashes), `settled=0.00000 USD`, `escrow=0.000000`, `z3_traps=10/10`, `mutants=1.0`, `node24_ci=True`, `dual_ci_green=True`, `cloud_run_v211=True`
 
-<!-- DREAMLAND_V210_HEADER_END -->
+<!-- DREAMLAND_V211_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -322,6 +322,8 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
+
 
 
 

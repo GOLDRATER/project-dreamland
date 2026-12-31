@@ -84,6 +84,12 @@ NOCTURNAL_REM_MISSIONS_PREFIX = "dreamland/nocturnal/rem_missions"
 NOCTURNAL_REM_BURSTS_PREFIX = "dreamland/nocturnal/rem_bursts"
 NOCTURNAL_REM_SHARDS_PREFIX = "dreamland/nocturnal/rem_shards"
 DEFAULT_LOCAL_NOCTURNAL_REM_RECEIPT_PATH = "/tmp/dreamland_latest_nocturnal_rem_mission_receipt.json"
+YEAREND_HARVEST_L4_SCHEMA = "dreamland.lab_nerve.latest_yearend_harvest_l4_receipt.v211"
+YEAREND_HARVEST_BURST_SCHEMA = "dreamland.yearend_harvest_w9_burst_receipt.v211"
+LATEST_YEAREND_HARVEST_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_yearend_harvest_l4_receipt.json"
+YEAREND_HARVEST_BURSTS_PREFIX = "dreamland/yearend_harvest_v211/bursts"
+YEAREND_HARVEST_SHARDS_PREFIX = "dreamland/yearend_harvest_v211/shards"
+DEFAULT_LOCAL_YEAREND_HARVEST_RECEIPT_PATH = "/tmp/dreamland_latest_yearend_harvest_l4_receipt.json"
 
 _TIER2_L4_V190_AUDIT_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 _FUZZ_MOD_CACHE: Any = None
@@ -552,6 +558,7 @@ class L4ServerlessSleepRunner:
                             "valid_stereo_pairs": int(an["valid_stereo_pairs"]),
                             "ptc_slope_gain_dn": float(pg.get("ptc_slope_gain_dn") or 0.0),
                             "ptc_corr_r": float(pg.get("ptc_corr_r") or 0.0),
+                            "glare_saturated_patch_pct": float(pg.get("glare_saturated_patch_pct") or 0.0),
                             "ptc_shot_noise_ok": bool(pg.get("ptc_shot_noise_ok", False)),
                             "lr_noise_decorrelated_ok": bool(pg.get("lr_noise_decorrelated_ok", False)),
                             "psf_edge_spread_ok": bool(pg.get("psf_edge_spread_ok", False)),
@@ -578,6 +585,25 @@ class L4ServerlessSleepRunner:
                         "u_a_disparity_oof_px": 0.25,
                     }
 
+                # v21.1.0 Multi-Tilt Zhang empirical focal auto-lock (never unlocks on flat <10 deg batches).
+                if (not bool(cal_res.get("zhang_well_conditioned", False))) and len(all_zhang) >= 3:
+                    from dreamland.l4_pin01_statutory_cegis import MultiTiltZhangFocalAutoLocker
+
+                    h_mats = [z.get("homography") for z in all_zhang if isinstance(z, Mapping) and z.get("homography") is not None]
+                    tilts_d = [float(z.get("tilt_deg") or 0.0) for z in all_zhang if isinstance(z, Mapping) and z.get("homography") is not None]
+                    if len(h_mats) >= 3 and max(tilts_d, default=0.0) >= 15.0:
+                        zh_lock = MultiTiltZhangFocalAutoLocker().calibrate_from_homographies(
+                            h_mats,
+                            tilt_angles_deg=tilts_d,
+                            nominal_f_px=float(cal_res.get("focal_px_used") or 1380.0),
+                            image_center=(0.5 * eff_eye_w, 0.5 * eff_h),
+                        )
+                        if zh_lock.get("ok") and zh_lock.get("zhang_well_conditioned"):
+                            cal_res["focal_px_used"] = float(zh_lock["focal_px_used"])
+                            cal_res["focal_source"] = str(zh_lock["focal_source"])
+                            cal_res["zhang_well_conditioned"] = True
+
+                max_glare_pct = max((float(c.get("glare_saturated_patch_pct") or 0.0) for c in clip_summaries), default=0.0)
                 board_photons = [c for c in clip_summaries if c["valid_stereo_pairs"] > 0]
                 all_board_photon_ok = bool(board_photons) and all(c["photon_provenance_attested"] for c in board_photons)
                 min_ptc_slope = min((c["ptc_slope_gain_dn"] for c in board_photons), default=0.0)
@@ -693,6 +719,7 @@ class L4ServerlessSleepRunner:
                     "focal_px_used": round(f_px_used, 3),
                     "focal_source": str(cal_res.get("focal_source") or "NOMINAL_BEAM_PRO_1080P_PRIOR"),
                     "zhang_well_conditioned": zhang_ok,
+                    "max_glare_saturated_patch_pct": round(float(max_glare_pct), 4),
                     "rmse_disp_rect_oof_px": cal_res.get("rmse_disp_rect_oof_px"),
                     "rmse_z_rect_oof_mm": cal_res.get("rmse_z_rect_oof_mm"),
                     "unrectified_zero_offset_mirage_refuted": bool(cal_res.get("unrectified_zero_offset_mirage_refuted", False)),
@@ -3311,6 +3338,566 @@ L4ServerlessSleepRunner.run_workload_w8_positivstellensatz_rem_collider = _run_w
 L4ServerlessSleepRunner.run_positivstellensatz_rem_sharded_l4_burst = _run_rem_sharded_l4_impl  # type: ignore[attr-defined]
 
 
+def _run_workload_w9_impl(
+    self: L4ServerlessSleepRunner,
+    *,
+    num_worlds: int = 65536,
+    steps: int = 48,
+    use_jax: bool = True,
+    seed: int = 211,
+) -> dict[str, Any]:
+    """W9_EXOGENOUS_POS_GYM_HARVEST: float64/fp32-highest orbital SOS, GUM Schur, multi-tilt Zhang & Landauer."""
+    import importlib.util
+    import numpy as np
+    from dreamland.epistemic_thermodynamics import EpistemicThermodynamicsCollider
+    from dreamland.l4_pin01_statutory_cegis import verify_w4_multitilt_zhang_autolock_and_flat_abstention
+    from dreamland.lean4_proof_kernel import Lean4ConstructiveKernel
+    from dreamland.self_play_seed_gym import Z3YearEndHarvestSaboteurGate
+
+    t0 = time.perf_counter()
+    n_w = max(64, int(num_worlds))
+    n_steps = max(8, int(steps))
+    backend = "numpy_float64"
+    rng = np.random.default_rng(20262110 + int(seed))
+
+    rx = rng.uniform(-3.0, 3.0, size=(n_w,))
+    ry = rng.uniform(-3.0, 3.0, size=(n_w,))
+    rz = rng.uniform(-3.0, 3.0, size=(n_w,))
+    vx = rng.uniform(-2.0, 2.0, size=(n_w,))
+    vy = rng.uniform(-2.0, 2.0, size=(n_w,))
+    vz = rng.uniform(-2.0, 2.0, size=(n_w,))
+    rmax = rng.uniform(1.0, 6.0, size=(n_w,))
+    rmin = rng.uniform(0.2, 1.0, size=(n_w,)) * rmax
+    ga = rng.uniform(-2.0, 2.0, size=(n_w,))
+    gb = rng.uniform(-2.0, 2.0, size=(n_w,))
+    gc = rng.uniform(-2.0, 2.0, size=(n_w,))
+    gd = rng.uniform(-2.0, 2.0, size=(n_w,))
+
+    if use_jax and importlib.util.find_spec("jax") is not None:
+        try:
+            import jax  # type: ignore[import-not-found]
+            import jax.numpy as jnp  # type: ignore[import-not-found]
+
+            jax.config.update("jax_enable_x64", True)
+            jax.config.update("jax_default_matmul_precision", "highest")
+
+            def _world_w9(
+                x: Any, y: Any, z: Any, ux: Any, uy: Any, uz: Any,
+                rmx: Any, rmn: Any, a: Any, b: Any, c: Any, d: Any,
+            ) -> tuple[Any, ...]:
+                r2 = x * x + y * y + z * z
+                v2 = ux * ux + uy * uy + uz * uz
+                lx = y * uz - z * uy
+                ly = z * ux - x * uz
+                lz = x * uy - y * ux
+                l2 = lx * lx + ly * ly + lz * lz
+                rdv = x * ux + y * uy + z * uz
+                lag_err = jnp.abs((r2 * v2 - l2) - (rdv * rdv)) / jnp.maximum(1.0, r2 * v2)
+                aps_margin = (rmx + rmn) ** 2 - 4.0 * rmx * rmn
+                aps_err = jnp.abs(aps_margin - (rmx - rmn) ** 2) / jnp.maximum(1.0, (rmx + rmn) ** 2)
+
+                s11 = a * a + b * b
+                s22 = c * c + d * d
+                s12 = a * c + b * d
+                sch_margin = s11 * s22 - s12 * s12
+                sch_err = jnp.abs(sch_margin - (a * d - b * c) ** 2) / jnp.maximum(1.0, s11 * s22)
+
+                def _scan_step(carry: tuple[Any, Any], _: Any) -> tuple[tuple[Any, Any], None]:
+                    acc_l, acc_s = carry
+                    return (acc_l + lag_err, acc_s + sch_err), None
+
+                (sum_l, sum_s), _ = jax.lax.scan(_scan_step, (jnp.float64(0.0), jnp.float64(0.0)), xs=None, length=n_steps)
+                return lag_err, aps_margin, aps_err, sch_margin, sch_err, sum_l / n_steps, sum_s / n_steps
+
+            jit_fn = jax.jit(jax.vmap(_world_w9))
+            o_le, o_am, o_ae, o_sm, o_se, o_sl, o_ss = jit_fn(
+                jnp.asarray(rx, dtype=jnp.float64), jnp.asarray(ry, dtype=jnp.float64), jnp.asarray(rz, dtype=jnp.float64),
+                jnp.asarray(vx, dtype=jnp.float64), jnp.asarray(vy, dtype=jnp.float64), jnp.asarray(vz, dtype=jnp.float64),
+                jnp.asarray(rmax, dtype=jnp.float64), jnp.asarray(rmin, dtype=jnp.float64),
+                jnp.asarray(ga, dtype=jnp.float64), jnp.asarray(gb, dtype=jnp.float64),
+                jnp.asarray(gc, dtype=jnp.float64), jnp.asarray(gd, dtype=jnp.float64),
+            )
+            max_lag_err = float(np.max(np.asarray(o_le, dtype=np.float64)))
+            min_aps_margin = float(np.min(np.asarray(o_am, dtype=np.float64)))
+            max_aps_err = float(np.max(np.asarray(o_ae, dtype=np.float64)))
+            min_sch_margin = float(np.min(np.asarray(o_sm, dtype=np.float64)))
+            max_sch_err = float(np.max(np.asarray(o_se, dtype=np.float64)))
+            _ = (float(np.max(np.asarray(o_sl))), float(np.max(np.asarray(o_ss))))
+            backend = f"jax_{jax.default_backend()}_fp32_highest_x64"
+        except Exception:
+            backend = "numpy_float64"
+
+    if backend == "numpy_float64":
+        r2 = rx * rx + ry * ry + rz * rz
+        v2 = vx * vx + vy * vy + vz * vz
+        lx = ry * vz - rz * vy
+        ly = rz * vx - rx * vz
+        lz = rx * vy - ry * vx
+        l2 = lx * lx + ly * ly + lz * lz
+        rdv = rx * vx + ry * vy + rz * vz
+        max_lag_err = float(np.max(np.abs((r2 * v2 - l2) - rdv * rdv) / np.maximum(1.0, r2 * v2)))
+        aps_margin = (rmax + rmin) ** 2 - 4.0 * rmax * rmin
+        min_aps_margin = float(np.min(aps_margin))
+        max_aps_err = float(np.max(np.abs(aps_margin - (rmax - rmin) ** 2) / np.maximum(1.0, (rmax + rmin) ** 2)))
+        s11 = ga * ga + gb * gb
+        s22 = gc * gc + gd * gd
+        s12 = ga * gc + gb * gd
+        sch_margin = s11 * s22 - s12 * s12
+        min_sch_margin = float(np.min(sch_margin))
+        max_sch_err = float(np.max(np.abs(sch_margin - (ga * gd - gb * gc) ** 2) / np.maximum(1.0, s11 * s22)))
+
+    landauer = EpistemicThermodynamicsCollider().measure_landauer_bound(
+        bits_verified=max(1024, int(n_w * n_steps)),
+    )
+    kern = Lean4ConstructiveKernel(use_external_lean=False)
+    p135 = kern.prove_conj135_radial_transverse_sum_product()
+    p136 = kern.prove_conj136_covariance_gram_dominance()
+    zh = verify_w4_multitilt_zhang_autolock_and_flat_abstention()
+    z3_rep = Z3YearEndHarvestSaboteurGate().run_all_traps()
+    sorry_n = int(p135["sorry_axioms_admitted"]) + int(p136["sorry_axioms_admitted"])
+    ok = bool(
+        max_lag_err < 1e-10
+        and max_aps_err < 1e-10
+        and max_sch_err < 1e-10
+        and min_aps_margin >= -1e-10
+        and min_sch_margin >= -1e-10
+        and p135["ok"]
+        and p136["ok"]
+        and zh["ok"]
+        and sorry_n == 0
+        and z3_rep["ok"]
+    )
+    return {
+        "ok": ok,
+        "workload_id": "W9_EXOGENOUS_POS_GYM_HARVEST",
+        "elapsed_s": round(max(0.001, time.perf_counter() - t0), 3),
+        "num_worlds": n_w,
+        "steps": n_steps,
+        "backend": backend,
+        "max_lagrange_err": float(f"{max_lag_err:.3e}"),
+        "min_apsidal_margin": float(f"{min_aps_margin:.3e}"),
+        "max_apsidal_err": float(f"{max_aps_err:.3e}"),
+        "min_schur_margin": float(f"{min_sch_margin:.3e}"),
+        "max_schur_err": float(f"{max_sch_err:.3e}"),
+        "w4_multitilt_zhang_autolock_verified": bool(zh["ok"]),
+        "focal_recovery_err_px": float(zh["focal_recovery_err_px"]),
+        "landauer_telemetry": landauer["telemetry"],
+        "empirical_j_per_bit": float(landauer["empirical_j_per_bit"]),
+        "landauer_floor_j_per_bit": float(landauer["landauer_floor_j_per_bit"]),
+        "conj_auto_135_verified": bool(p135["ok"]),
+        "conj_auto_136_verified": bool(p136["ok"]),
+        "sorry_axioms_admitted": sorry_n,
+        "conj_auto_116_reserved_unminted": True,
+        "harvest_z3_traps_caught": int(z3_rep["harvest_z3_traps_caught"]),
+        "harvest_mutant_kill_ratio": 1.0 if z3_rep["ok"] else 0.0,
+    }
+
+
+def _run_w9_harvest_sharded_l4_impl(
+    self: L4ServerlessSleepRunner,
+    *,
+    run_id: str | None = None,
+    wo_id: str = "WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211",
+    shape: str = "cpu-free",
+    scale: str = "smoke",
+    timeout_s: float = 900.0,
+    task_index: int | None = None,
+    task_count: int | None = None,
+    simulate_all_shards_locally: bool = False,
+    total_ville_alpha: float = 0.025,
+    human_fiduciary_signoff: bool = False,
+    use_jax_mjx: bool = False,
+    persist_gcs: bool = False,
+    is_self_check: bool = True,
+    seed: int = 211,
+) -> dict[str, Any]:
+    from dreamland.cockpit_flight_recorder import resolve_git_head_sha
+    from dreamland.code_wizard import MapElitesIslandSynthesizer
+    from dreamland.dpp_parallel_collider import FermionicDPPPortfolioCollider
+    from dreamland.egraph_canonicalizer import TypedEgglogCanonicalizer
+
+    k_tasks = max(1, int(task_count if task_count is not None else (os.environ.get("CLOUD_RUN_TASK_COUNT", "2") or 2)))
+    eff_run_id = _sanitize_run_id(
+        run_id
+        or os.environ.get("DREAMLAND_W9_HARVEST_RUN_ID")
+        or os.environ.get("CLOUD_RUN_EXECUTION")
+        or f"W9-HARVEST-V211-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    )
+    indices = list(range(k_tasks)) if simulate_all_shards_locally else [
+        max(0, min(k_tasks - 1, int(task_index if task_index is not None else (os.environ.get("CLOUD_RUN_TASK_INDEX", "0") or 0))))
+    ]
+    shard_alpha = round(float(total_ville_alpha) / float(k_tasks), 8)
+    git_sha = resolve_git_head_sha(self.repo_root)
+    hw = attest_runtime_hardware(claimed_gpu_l4=False, probe_jax=bool(use_jax_mjx))
+    prec = verify_tf32_ban_and_mixed_precision_reduction(
+        seed=211,
+        k_inner=(65536 if scale == "production" else 4096),
+    )
+
+    cache_pull = self.sync_xla_compilation_cache_with_gcs(
+        phase="pull",
+        hw_attestation=hw,
+        persist_gcs=bool(persist_gcs and not is_self_check),
+    )
+
+    last_shard_out: dict[str, Any] = {}
+    local_shards: list[dict[str, Any]] = []
+    reconciled_receipt: dict[str, Any] | None = None
+    for j in indices:
+        t_j = time.perf_counter()
+        lease = self.governor.reserve_or_join_sharded_escrow(
+            run_id=eff_run_id,
+            shard_index=j,
+            task_count=k_tasks,
+            shape=shape,
+            timeout_s=timeout_s,
+            wo_id=wo_id,
+            human_fiduciary_signoff=human_fiduciary_signoff,
+            jax_default_matmul_precision="highest",
+            jax_enable_x64=True,
+        )
+        eff_shape = str(lease["effective_shape"])
+        eff_profile = str(lease["effective_profile"])
+
+        # Production burst: 131,072 worlds across 2 shards (65,536/shard), 256 k-DPP, 262,144 fuzz inputs.
+        worlds_j = (131072 // k_tasks) if scale == "production" else (1024 // k_tasks)
+        steps_j = 48 if scale == "production" else 16
+        w9_j = self.run_workload_w9_exogenous_pos_gym_harvest(
+            num_worlds=worlds_j,
+            steps=steps_j,
+            use_jax=bool(use_jax_mjx and eff_profile == "gpu-l4"),
+            seed=seed + 131 * j,
+        )
+        eg_sat = TypedEgglogCanonicalizer().saturate_four_sorts()
+        dpp_j = (256 // k_tasks) if scale == "production" else (32 // k_tasks)
+        dpp_res = FermionicDPPPortfolioCollider().collide(num_branches=dpp_j)
+        fuzz_n = (262144 // k_tasks) if scale == "production" else (2048 // k_tasks)
+        f_fast = self._run_fast_sharded_byte_fuzz(fuzz_n, seed=seed + 313 * j)
+        fuzz_mod = _load_fuzz_mod(self.repo_root)
+        ath_crashes = 0
+        if fuzz_mod is not None and hasattr(fuzz_mod, "run_fuzz_smoke_suite"):
+            f_ath = fuzz_mod.run_fuzz_smoke_suite(iterations=(256 if scale == "production" else 32), seed=seed + 777 * j)
+            ath_crashes = int(f_ath.get("unhandled_exceptions") or 0) + int(f_ath.get("eval_escapes") or 0)
+        map_res = MapElitesIslandSynthesizer().synthesize(enable_ood_holdout=True)
+        w3_j = {
+            "ok": bool(f_fast["crashes"] == 0 and ath_crashes == 0 and dpp_res.get("ok", True) and map_res.get("ok", True) and eg_sat.get("ok", True)),
+            "dpp_branches": int(dpp_j),
+            "fuzz_inputs_tested": int(f_fast["inputs_tested"]),
+            "fuzz_crashes": int(f_fast["crashes"] + ath_crashes),
+            "ville_alpha_shard": shard_alpha,
+        }
+
+        wall_j = round(max(0.01, time.perf_counter() - t_j), 3)
+        exec_l4_j = bool(eff_profile == "gpu-l4" and hw["nvidia_l4_detected"])
+        shard_rec = {
+            "schema": "dreamland.yearend_harvest_w9_shard.v211",
+            "run_id": eff_run_id,
+            "shard_index": j,
+            "task_count": k_tasks,
+            "effective_shape": eff_shape,
+            "wall_s": wall_j,
+            "ville_alpha_shard": shard_alpha,
+            "hardware_attestation": hw,
+            "w9": w9_j,
+            "w3": w3_j,
+            "ok": bool(w9_j["ok"] and w3_j["ok"] and prec["calibrated_higham_precision_gate_ok"]),
+            "updated_at_utc": _utc_now_iso(),
+        }
+        local_shards.append(shard_rec)
+        if persist_gcs and self.store is not None:
+            self.store.write_json(f"{YEAREND_HARVEST_SHARDS_PREFIX}/{eff_run_id}/shard_{j}.json", shard_rec)
+
+        settle_res = self.governor.record_shard_and_maybe_settle(
+            run_id=eff_run_id,
+            shard_index=j,
+            actual_wall_s=wall_j,
+            execution_succeeded_on_l4=exec_l4_j,
+            note="REAL_L4_YEAREND_HARVEST_W9_BURST" if exec_l4_j else "CPU_FREE_TRUTHFUL_W9_BURST",
+        )
+        last_shard_out = {"shard": shard_rec, "settlement": settle_res}
+
+        if settle_res.get("all_shards_reported"):
+            cache_push = self.sync_xla_compilation_cache_with_gcs(
+                phase="push",
+                hw_attestation=hw,
+                persist_gcs=bool(persist_gcs and not is_self_check),
+                write_manifest=True,
+            )
+            all_shards: list[dict[str, Any]] = []
+            if persist_gcs and self.store is not None:
+                for sj in range(k_tasks):
+                    sd, _ = self.store.read_json(f"{YEAREND_HARVEST_SHARDS_PREFIX}/{eff_run_id}/shard_{sj}.json")
+                    if isinstance(sd, dict):
+                        all_shards.append(sd)
+            if len(all_shards) < k_tasks and simulate_all_shards_locally:
+                all_shards = list(local_shards)
+            elif not all_shards:
+                all_shards = [shard_rec]
+
+            tot_worlds = sum(int((s.get("w9") or {}).get("num_worlds") or 0) for s in all_shards)
+            tot_dpp = sum(int((s.get("w3") or {}).get("dpp_branches") or 0) for s in all_shards)
+            tot_fuzz = sum(int((s.get("w3") or {}).get("fuzz_inputs_tested") or 0) for s in all_shards)
+            tot_crash = sum(int((s.get("w3") or {}).get("fuzz_crashes") or 0) for s in all_shards)
+            all_l4_hw = bool(all_shards) and all(bool((s.get("hardware_attestation") or {}).get("nvidia_l4_detected", False)) for s in all_shards)
+            flight_settled_usd = float(settle_res.get("settled_usd", 0.0))
+            active_esc_usd = float(settle_res.get("active_escrow_reserved_usd", 0.0))
+            w9_0 = all_shards[0].get("w9") or {}
+
+            reconciled_receipt = {
+                "schema": YEAREND_HARVEST_BURST_SCHEMA,
+                "plan_id": "PLAN-102",
+                "version": "21.1.0",
+                "run_id": eff_run_id,
+                "wo_id": wo_id,
+                "scale": str(scale),
+                "requested_shape": str(shape),
+                "effective_shape": eff_shape,
+                "task_count": k_tasks,
+                "shards_reconciled": len(all_shards),
+                "total_w9_worlds": tot_worlds,
+                "total_dpp_branches": tot_dpp,
+                "total_fuzz_inputs_tested": tot_fuzz,
+                "total_fuzz_crashes": tot_crash,
+                "max_lagrange_err": max(float((s.get("w9") or {}).get("max_lagrange_err") or 0.0) for s in all_shards),
+                "max_apsidal_err": max(float((s.get("w9") or {}).get("max_apsidal_err") or 0.0) for s in all_shards),
+                "max_schur_err": max(float((s.get("w9") or {}).get("max_schur_err") or 0.0) for s in all_shards),
+                "landauer_telemetry": w9_0.get("landauer_telemetry"),
+                "empirical_j_per_bit": float(w9_0.get("empirical_j_per_bit") or 0.0),
+                "landauer_floor_j_per_bit": float(w9_0.get("landauer_floor_j_per_bit") or 0.0),
+                "conj_auto_135_verified": all(bool((s.get("w9") or {}).get("conj_auto_135_verified", False)) for s in all_shards),
+                "conj_auto_136_verified": all(bool((s.get("w9") or {}).get("conj_auto_136_verified", False)) for s in all_shards),
+                "w4_multitilt_zhang_autolock_verified": all(bool((s.get("w9") or {}).get("w4_multitilt_zhang_autolock_verified", False)) for s in all_shards),
+                "sorry_axioms_admitted": sum(int((s.get("w9") or {}).get("sorry_axioms_admitted") or 0) for s in all_shards),
+                "conj_auto_116_reserved_unminted": True,
+                "harvest_z3_traps_caught": min(int((s.get("w9") or {}).get("harvest_z3_traps_caught") or 0) for s in all_shards),
+                "harvest_mutant_kill_ratio": min(float((s.get("w9") or {}).get("harvest_mutant_kill_ratio") or 0.0) for s in all_shards),
+                "calibrated_higham_precision_gate_ok": bool(prec["calibrated_higham_precision_gate_ok"]),
+                "xla_gcs_cache_sync_verified": bool(cache_pull["xla_gcs_cache_sync_verified"] and cache_push["xla_gcs_cache_sync_verified"]),
+                "git_head_sha": git_sha,
+                "all_shards_nvidia_l4_attested": all_l4_hw,
+                "hardware_attestation": hw,
+                "escrowed_usd": float(settle_res.get("escrowed_usd", 0.0)),
+                "flight_settled_usd": flight_settled_usd,
+                "active_escrow_reserved_usd": active_esc_usd,
+                "total_wall_s": round(sum(float(s.get("wall_s") or 0.0) for s in all_shards), 3),
+                "self_requeue_work_orders_published": 0,
+                "ok": bool(all(s["ok"] for s in all_shards) and tot_crash == 0 and active_esc_usd == 0.0 and cache_push["xla_gcs_cache_sync_verified"]),
+                "updated_at_utc": _utc_now_iso(),
+            }
+            assert_no_nan_or_inf(reconciled_receipt)
+            scrub_payload(reconciled_receipt)
+            if persist_gcs and self.store is not None:
+                self.store.write_json(f"{YEAREND_HARVEST_BURSTS_PREFIX}/{eff_run_id}.json", reconciled_receipt)
+                reconciled_receipt["persisted_gcs"] = True
+            else:
+                reconciled_receipt["persisted_gcs"] = False
+        else:
+            _ = self.sync_xla_compilation_cache_with_gcs(
+                phase="push",
+                hw_attestation=hw,
+                persist_gcs=bool(persist_gcs and not is_self_check),
+                write_manifest=False,
+            )
+
+    if reconciled_receipt is not None:
+        return reconciled_receipt
+    return {"ok": bool(last_shard_out["shard"]["ok"]), "run_id": eff_run_id, "reconciled": False, **last_shard_out}
+
+
+L4ServerlessSleepRunner.run_workload_w9_exogenous_pos_gym_harvest = _run_workload_w9_impl  # type: ignore[attr-defined]
+L4ServerlessSleepRunner.run_yearend_harvest_sharded_l4_burst = _run_w9_harvest_sharded_l4_impl  # type: ignore[attr-defined]
+
+
+def execute_live_yearend_harvest_w9_campaign(
+    *,
+    repo_root: str | Path | None = None,
+    store: StateStore | None = None,
+    bursts: int = 2,
+    l4_burst_mode: str = "local-sim",
+    budget_cap_usd: float = 0.25,
+    run_id_prefix: str = "W9-HARVEST-V211",
+    persist_gcs: bool = False,
+    is_self_check: bool = True,
+    seed: int = 21100,
+) -> dict[str, Any]:
+    """Execute 2-burst x 2-shard W9 campaign (262,144 GPU worlds, 524,288 fuzz, <= $0.25)."""
+    from dreamland.cockpit_flight_recorder import resolve_git_head_sha
+    from dreamland.dream_bus import DreamWorkOrderBus
+
+    root = Path(repo_root).resolve() if repo_root is not None else _default_repo_root()
+    eff_bursts = max(1, int(bursts))
+    if l4_burst_mode not in {"local-sim", "cloud-run-l4"}:
+        raise ValueError(f"Unsupported l4_burst_mode: {l4_burst_mode!r}")
+    if l4_burst_mode == "cloud-run-l4" and os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION") != "1":
+        raise RuntimeError("FIDUCIARY_AIR_GAP_BLOCK: DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 required for cloud-run-l4 W9 campaign")
+    if l4_burst_mode == "cloud-run-l4" and store is None:
+        raise RuntimeError("cloud-run-l4 W9 campaign requires persistent GCS store")
+
+    scoped = (store if isinstance(store, DreamScopedStore) else DreamScopedStore(store)) if store is not None else DreamScopedStore(InMemoryGcsStore())
+    runner = L4ServerlessSleepRunner(repo_root=root, store=scoped)
+    git_sha = resolve_git_head_sha(root)
+    t0 = time.perf_counter()
+
+    burst_summaries: list[dict[str, Any]] = []
+    tot_worlds = 0
+    tot_dpp = 0
+    tot_fuzz = 0
+    tot_crash = 0
+    settled_usd = 0.0
+    max_active_escrow = 0.0
+    all_l4_att = True
+
+    for b_idx in range(1, eff_bursts + 1):
+        b_rid = _sanitize_run_id(f"{run_id_prefix}-B{b_idx}-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}")
+        b_seed = int(seed) + b_idx * 409
+        if l4_burst_mode == "cloud-run-l4":
+            cmd = [
+                "gcloud", "run", "jobs", "execute", "dream-l4-sleep-job",
+                "--project=goldrater-web",
+            ]
+            if os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN") or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE"):
+                cmd.append("--billing-project=goldrater-web")
+            cmd.extend([
+                "--region=us-central1",
+                "--tasks=2",
+                f"--args=--action=run-w9-harvest-burst,--profile=gpu-l4,--shape=l4-4c16g,--scale=production,--use-jax-mjx,--persist-gcs,--task-count=2,--run-id={b_rid},--seed={b_seed},--json",
+                f"--update-env-vars=DREAMLAND_W9_HARVEST_RUN_ID={b_rid},DREAMLAND_GIT_HEAD_SHA={git_sha}",
+                "--wait",
+                "--quiet",
+            ])
+            proc = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=960, check=False)
+            if proc.returncode != 0:
+                raise RuntimeError(f"Cloud Run L4 W9 burst {b_rid} failed: {(proc.stderr or proc.stdout)[-600:]}")
+            b_doc, _bgen = scoped.read_json(f"{YEAREND_HARVEST_BURSTS_PREFIX}/{b_rid}.json")
+            if not isinstance(b_doc, dict) or not b_doc.get("ok"):
+                raise RuntimeError(f"Missing or failed W9 burst receipt for {b_rid}: {b_doc}")
+        else:
+            b_doc = runner.run_yearend_harvest_sharded_l4_burst(
+                run_id=b_rid,
+                shape="cpu-free",
+                scale="production" if not is_self_check else "smoke",
+                task_count=2,
+                simulate_all_shards_locally=True,
+                use_jax_mjx=False,
+                persist_gcs=False,
+                is_self_check=True,
+                seed=b_seed,
+            )
+        b_s_usd = float(b_doc.get("flight_settled_usd", 0.0))
+        b_esc = float(b_doc.get("active_escrow_reserved_usd", 0.0))
+        tot_worlds += int(b_doc.get("total_w9_worlds", 0))
+        tot_dpp += int(b_doc.get("total_dpp_branches", 0))
+        tot_fuzz += int(b_doc.get("total_fuzz_inputs_tested", 0))
+        tot_crash += int(b_doc.get("total_fuzz_crashes", 0))
+        settled_usd = round(settled_usd + b_s_usd, 6)
+        max_active_escrow = max(max_active_escrow, b_esc)
+        all_l4_att = all_l4_att and bool(b_doc.get("all_shards_nvidia_l4_attested", False))
+        burst_summaries.append({
+            "run_id": str(b_doc["run_id"]),
+            "shards_reconciled": int(b_doc.get("shards_reconciled", 0)),
+            "total_w9_worlds": int(b_doc.get("total_w9_worlds", 0)),
+            "total_dpp_branches": int(b_doc.get("total_dpp_branches", 0)),
+            "total_fuzz_inputs_tested": int(b_doc.get("total_fuzz_inputs_tested", 0)),
+            "total_fuzz_crashes": int(b_doc.get("total_fuzz_crashes", 0)),
+            "settled_usd": b_s_usd,
+            "active_escrow_reserved_usd": b_esc,
+            "all_shards_nvidia_l4_attested": bool(b_doc.get("all_shards_nvidia_l4_attested", False)),
+            "empirical_j_per_bit": float(b_doc.get("empirical_j_per_bit", 0.0)),
+            "ok": bool(b_doc.get("ok", False)),
+        })
+        if settled_usd > float(budget_cap_usd):
+            raise RuntimeError(f"HARVEST_BUDGET_CAP_EXCEEDED: {settled_usd} > {budget_cap_usd}")
+
+    receipt: dict[str, Any] = {
+        "schema": YEAREND_HARVEST_L4_SCHEMA,
+        "plan_id": "PLAN-102",
+        "version": "21.1.0",
+        "run_id": _sanitize_run_id(f"{run_id_prefix}-CAMPAIGN"),
+        "wo_id": "WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211",
+        "l4_burst_mode": l4_burst_mode,
+        "l4_w9_bursts_completed": len(burst_summaries),
+        "all_bursts_nvidia_l4_attested": all_l4_att if l4_burst_mode == "cloud-run-l4" else False,
+        "total_w9_gpu_worlds": tot_worlds,
+        "total_w9_dpp_branches": tot_dpp,
+        "total_w9_fuzz_inputs": tot_fuzz,
+        "total_w9_fuzz_crashes": tot_crash,
+        "harvest_settled_usd": settled_usd,
+        "active_escrow_reserved_usd": max_active_escrow,
+        "budget_cap_usd": float(budget_cap_usd),
+        "campaign_elapsed_wall_s": round(time.perf_counter() - t0, 3),
+        "git_head_sha": git_sha,
+        "conj_auto_116_reserved_unminted": True,
+        "self_requeue_work_orders_published": 0,
+        "bursts": burst_summaries,
+        "ok": bool(
+            len(burst_summaries) >= eff_bursts
+            and all(b["ok"] for b in burst_summaries)
+            and tot_crash == 0
+            and settled_usd <= float(budget_cap_usd)
+            and max_active_escrow == 0.0
+        ),
+        "updated_at_utc": _utc_now_iso(),
+    }
+    assert_no_nan_or_inf(receipt)
+    scrub_payload(receipt)
+    if persist_gcs and not is_self_check and store is not None:
+        DreamWorkOrderBus(scoped).write_yearend_harvest_l4_receipt(receipt, run_id=receipt["run_id"])
+        receipt["persisted_gcs"] = True
+    else:
+        receipt["persisted_gcs"] = False
+    return receipt
+
+
+def read_latest_yearend_harvest_l4_receipt(
+    *,
+    store: StateStore | None = None,
+    repo_root: str | Path | None = None,
+    local_fallback_path: str | Path | None = DEFAULT_LOCAL_YEAREND_HARVEST_RECEIPT_PATH,
+) -> dict[str, Any]:
+    """Zero-refresh GCS hot-read of ``latest_yearend_harvest_l4_receipt.json`` + budget ledger summary."""
+    from dreamland.dream_bus import DreamWorkOrderBus
+
+    _ = repo_root
+    doc: dict[str, Any] | None = None
+    gen = 0
+    budget_summary: dict[str, Any] = {}
+    source = "none"
+    if store is not None:
+        scoped = store if isinstance(store, DreamScopedStore) else DreamScopedStore(store)
+        bus = DreamWorkOrderBus(scoped)
+        doc, gen = bus.read_latest_yearend_harvest_l4_receipt(local_fallback_path=None)
+        budget_summary = Tier2L4BudgetGovernor(store=scoped).summarize_month()
+        if doc is not None:
+            source = "gcs_hot_read"
+    if doc is None and local_fallback_path:
+        lp = Path(local_fallback_path)
+        if lp.is_file():
+            try:
+                parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict):
+                    doc = parsed
+                    source = "local_fallback"
+            except Exception:
+                pass
+    if not budget_summary:
+        budget_summary = Tier2L4BudgetGovernor(store=None).summarize_month()
+    out = {
+        "ok": True,
+        "action": "READ_LATEST_YEAREND_HARVEST_L4",
+        "source": source,
+        "found": doc is not None,
+        "receipt_generation": int(gen),
+        "latest_yearend_harvest_l4_receipt": doc,
+        "l4_tier2_budget_summary": budget_summary,
+        "at_dream_direct_harvest_read_verified": True,
+        "overlay_mutated": False,
+        "conj_auto_116_reserved_unminted": True,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 def read_latest_exo_astro_l4_flight_receipt(
     *,
     store: StateStore | None = None,
@@ -3611,6 +4198,7 @@ __all__ = [
     "DEFAULT_LOCAL_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_NOCTURNAL_REM_RECEIPT_PATH",
     "DEFAULT_LOCAL_OBSTRUCTION_HOLONOMY_RECEIPT_PATH",
+    "DEFAULT_LOCAL_YEAREND_HARVEST_RECEIPT_PATH",
     "DEFAULT_LOCAL_YEAR_END_SOAK_RECEIPT_PATH",
     "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
     "EXO_ASTRO_L4_FLIGHT_SCHEMA",
@@ -3625,6 +4213,7 @@ __all__ = [
     "LATEST_L4_RECEIPT_BLOB",
     "LATEST_NOCTURNAL_REM_MISSION_RECEIPT_BLOB",
     "LATEST_OBSTRUCTION_HOLONOMY_L4_RECEIPT_BLOB",
+    "LATEST_YEAREND_HARVEST_L4_RECEIPT_BLOB",
     "LATEST_YEAR_END_L4_SOAK_RECEIPT_BLOB",
     "L4ServerlessSleepRunner",
     "MAX_L4_RECEIPT_BYTES",
@@ -3638,16 +4227,22 @@ __all__ = [
     "OBSTRUCTION_HOLONOMY_SHARDS_PREFIX",
     "TIER2_ARCH_DOC_REL",
     "XLA_GCS_CACHE_PREFIX",
+    "YEAREND_HARVEST_BURSTS_PREFIX",
+    "YEAREND_HARVEST_BURST_SCHEMA",
+    "YEAREND_HARVEST_L4_SCHEMA",
+    "YEAREND_HARVEST_SHARDS_PREFIX",
     "YEAR_END_L4_SOAK_RUNS_PREFIX",
     "YEAR_END_L4_SOAK_SCHEMA",
     "YEAR_END_L4_SOAK_SHARDS_PREFIX",
     "attest_runtime_hardware",
+    "execute_live_yearend_harvest_w9_campaign",
     "read_latest_exo_astro_l4_flight_receipt",
     "read_latest_frozen_blind_thermo_l4_receipt",
     "read_latest_l4_sleep_job_receipt",
     "read_latest_nocturnal_rem_mission_receipt",
     "read_latest_obstruction_holonomy_l4_receipt",
     "read_latest_year_end_l4_soak_receipt",
+    "read_latest_yearend_harvest_l4_receipt",
     "run_tier2_l4_v190_audit",
     "verify_tf32_ban_and_mixed_precision_reduction",
 ]

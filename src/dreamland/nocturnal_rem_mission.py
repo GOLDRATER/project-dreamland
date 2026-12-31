@@ -535,6 +535,7 @@ class NocturnalRemMissionOrchestrator:
         is_self_check: bool = True,
         target_active_s_per_cycle: float | None = None,
         wo_id: str = "WO-DRM-039-NOCTURNAL-MISSION-REM-V210",
+        enable_seed_gym: bool | None = None,
     ) -> dict[str, Any]:
         """Run or resume NREM <-> REM mission waves under strict < 180m ceiling."""
         from dreamland.cockpit_flight_recorder import CockpitFlightRecorder, resolve_git_head_sha
@@ -548,6 +549,12 @@ class NocturnalRemMissionOrchestrator:
             raise ValueError(f"Unsupported l4_burst_mode: {l4_burst_mode!r}")
 
         is_prod = eff_profile in {"sustained-rem", "full-180m"}
+        use_seed_gym = (eff_profile == "full-180m") if enable_seed_gym is None else bool(enable_seed_gym)
+        seed_gym_provider = None
+        if use_seed_gym:
+            from dreamland.self_play_seed_gym import RotatingStratumSeedGymProvider
+
+            seed_gym_provider = RotatingStratumSeedGymProvider()
         if target_active_s_per_cycle is None:
             eff_target_s = 120.0 if eff_profile == "sustained-rem" else (240.0 if eff_profile == "full-180m" else 0.0)
         else:
@@ -599,6 +606,7 @@ class NocturnalRemMissionOrchestrator:
             c_t0 = time.perf_counter()
             c_seed = 21000 + c_num * 137
 
+            gym_batch = seed_gym_provider.next_batch(cycle_num=c_num, count=16) if seed_gym_provider is not None else None
             cpu_rep = self._run_active_stratum_cpu_compute(
                 stratum=st,
                 profile=eff_profile,
@@ -659,6 +667,7 @@ class NocturnalRemMissionOrchestrator:
                 "wall_s": c_wall,
                 "ville_alpha_allocated": cycle_alpha,
                 "cpu_compute": cpu_rep,
+                "seed_gym_batch": gym_batch,
                 "l4_burst": burst_summary,
                 "effective_svd_rank": rank_val,
                 "ok": bool(cpu_rep["w8_cpu_ok"] and cpu_rep["fuzz_crashes"] == 0 and (burst_summary is None or burst_summary["ok"])),

@@ -1737,11 +1737,124 @@ def bundle_and_verify_positivstellensatz_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_exogenous_positivstellensatz_capsules() -> dict[str, Any]:
+    """Pack, tarball, unpack, and zero-trust verify OCI v1.1 + Iroh BLAKE3 exogenous Positivstellensatz capsules."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_exopos_v211_") as td:
+        tmp = Path(td)
+        valid_specs = [
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-exopos-conj135-lagrange",
+                {
+                    "vars_order": ["rx", "ry", "rz", "vx", "vy", "vz"],
+                    "p_expr": "(rx**2 + ry**2 + rz**2)*(vx**2 + vy**2 + vz**2)",
+                    "q_expr": "(ry*vz - rz*vy)**2 + (rz*vx - rx*vz)**2 + (rx*vy - ry*vx)**2",
+                    "c_star": "1",
+                    "weights": ["1"],
+                    "square_exprs": ["rx*vx + ry*vy + rz*vz"],
+                    "tight_witness": {"rx": "1", "ry": "0", "rz": "0", "vx": "0", "vy": "1", "vz": "0"},
+                    "break_witness": {"rx": "1", "ry": "0", "rz": "0", "vx": "0", "vy": "1", "vz": "0"},
+                },
+            ),
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-exopos-conj135-apsidal",
+                {
+                    "vars_order": ["rmax", "rmin"],
+                    "p_expr": "(rmax + rmin)**2",
+                    "q_expr": "rmax*rmin",
+                    "c_star": "4",
+                    "weights": ["1"],
+                    "square_exprs": ["rmax - rmin"],
+                    "tight_witness": {"rmax": "1", "rmin": "1"},
+                    "break_witness": {"rmax": "1", "rmin": "1"},
+                },
+            ),
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-exopos-conj136-schur",
+                {
+                    "vars_order": ["a", "b", "c", "d"],
+                    "p_expr": "(a**2 + b**2)*(c**2 + d**2)",
+                    "q_expr": "(a*c + b*d)**2",
+                    "c_star": "1",
+                    "weights": ["1"],
+                    "square_exprs": ["a*d - b*c"],
+                    "tight_witness": {"a": "1", "b": "0", "c": "1", "d": "0"},
+                    "break_witness": {"a": "1", "b": "0", "c": "1", "d": "0"},
+                },
+            ),
+            (
+                "VOL2_COUNTEREXAMPLE_WITNESS",
+                "cap-exopos-scar-truncation-v211",
+                {
+                    "residual_id": "SCAR-EXO-TRUNCATION-FAKE-LOWER-BOUND-AND-FLAT-W4-PRIOR-V211",
+                    "lhs_expr": "c_flux_cut",
+                    "rhs_expr": "c_true_lower",
+                    "witness_point": {"c_flux_cut": "5/2", "c_true_lower": "1"},
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v211-exo-pos",
+                claimed_taint_level=0 if kind == "POSITIVSTELLENSATZ_INEQUALITY_PROOF" else 1,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            exp_taint = int(TaintLevel.TRUSTED_USER) if kind == "POSITIVSTELLENSATZ_INEQUALITY_PROOF" else int(TaintLevel.VERIFIED_WORKSPACE)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= exp_taint
+            )
+            if not ok_item:
+                all_ok = False
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_sha256": packed["manifest_sha256"],
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "payload_iroh_blake3_256": packed["payload_iroh_blake3_256"],
+                    "tar_iroh_blake3_256": tar_info["iroh_blake3_256"],
+                    "taint_in": ingested["taint_in"],
+                    "taint_out": ingested["taint_out"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_exogenous_pos_capsules_verified": all_ok,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
     "Z3FederationAndBQGate",
     "ZeroTrustPeerFalsifier",
+    "bundle_and_verify_exogenous_positivstellensatz_capsules",
     "bundle_and_verify_obstruction_cohomology_capsules",
     "bundle_and_verify_positivstellensatz_capsules",
     "iroh_blake3_256",

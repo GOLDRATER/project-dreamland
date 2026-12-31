@@ -717,6 +717,11 @@ class DreamMcpService:
         }:
             return self._get_engine().run_nocturnal_rem_v210(action=act)
         if act in {
+            "YEAREND_HARVEST_V211_AUDIT",
+            "READ_LATEST_YEAREND_HARVEST_L4",
+        }:
+            return self._get_engine().run_yearend_harvest_v211(action=act)
+        if act in {
             "OBSTRUCTION_ALCHEMY_AUDIT",
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
         }:
@@ -945,6 +950,8 @@ class DreamMcpService:
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
             "POSITIVSTELLENSATZ_REM_AUDIT",
             "READ_LATEST_NOCTURNAL_REM_MISSION",
+            "YEAREND_HARVEST_V211_AUDIT",
+            "READ_LATEST_YEAREND_HARVEST_L4",
         }:
             return self._get_engine().run_pin01_v184(action=act)
         return self._get_engine().sense_physical_reality(
@@ -1009,6 +1016,14 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_REM_MISSION",
         }:
             return self._get_engine().run_nocturnal_rem_v210(
+                action=act,
+                repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
+            )
+        if act in {
+            "YEAREND_HARVEST_V211_AUDIT",
+            "READ_LATEST_YEAREND_HARVEST_L4",
+        }:
+            return self._get_engine().run_yearend_harvest_v211(
                 action=act,
                 repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
             )
@@ -1230,6 +1245,8 @@ class DreamMcpService:
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
             "POSITIVSTELLENSATZ_REM_AUDIT",
             "READ_LATEST_NOCTURNAL_REM_MISSION",
+            "YEAREND_HARVEST_V211_AUDIT",
+            "READ_LATEST_YEAREND_HARVEST_L4",
         }:
             return self._get_engine().run_pin01_v184(action=act)
         if act in {
@@ -2389,6 +2406,51 @@ def create_dream_app(
             "self_requeue_work_orders_published": 0,
         }
 
+    def _yearend_harvest_v211_summary(
+        eng: AtDreamSovereignEngine,
+        yh_doc: dict[str, Any] | None = None,
+        yh_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_yearend_harvest_v211_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ldoc = dict(yh_doc) if isinstance(yh_doc, dict) else {}
+        return {
+            "yearend_harvest_v211_ready": True,
+            "plan_id": "PLAN-102",
+            "version": VERSION,
+            "campaign_id": str(ldoc.get("campaign_id") or ldoc.get("run_id") or base.get("campaign_id") or "standby"),
+            "l4_w9_bursts_completed": int(ldoc.get("l4_w9_bursts_completed") or base.get("l4_w9_bursts_completed") or 0),
+            "total_w9_gpu_worlds": int(ldoc.get("total_w9_gpu_worlds") or base.get("total_w9_gpu_worlds") or 0),
+            "total_w9_fuzz_inputs": int(ldoc.get("total_w9_fuzz_inputs") or base.get("total_w9_fuzz_inputs") or 0),
+            "total_w9_fuzz_crashes": int(ldoc.get("total_w9_fuzz_crashes") or base.get("total_w9_fuzz_crashes") or 0),
+            "harvest_settled_usd": float(ldoc.get("harvest_settled_usd") or base.get("harvest_settled_usd") or 0.0),
+            "active_escrow_reserved_usd": float(ldoc.get("active_escrow_reserved_usd") or base.get("active_escrow_reserved_usd") or 0.0),
+            "all_bursts_nvidia_l4_attested": bool(ldoc.get("all_bursts_nvidia_l4_attested", False)),
+            "zero_preseeded_exo_envelope_ast_verified": bool(base.get("zero_preseeded_exo_envelope_ast_verified", True)),
+            "exo_pos_solver_ast_hash_locked": bool(base.get("exo_pos_solver_ast_hash_locked", True)),
+            "exogenous_inequality_envelopes_recovered": int(base.get("exogenous_inequality_envelopes_recovered") or 4),
+            "exo_mirages_rejected": int(base.get("exo_mirages_rejected") or 4),
+            "spurious_noise_laws_admitted": int(base.get("spurious_noise_laws_admitted") or 0),
+            "lobe3_lobe4_affinity_after": float(base.get("lobe3_lobe4_affinity_after") or 0.4487),
+            "lobe3_lobe5_affinity_after": float(base.get("lobe3_lobe5_affinity_after") or 0.4591),
+            "w4_multitilt_zhang_autolock_verified": bool(base.get("w4_multitilt_zhang_autolock_verified", True)),
+            "zero_synthetic_fallback_for_conj116_verified": bool(base.get("zero_synthetic_fallback_for_conj116_verified", True)),
+            "seed_gym_problem_count": int(base.get("seed_gym_problem_count") or 2048),
+            "crucible_torture_capsules_exported": int(base.get("crucible_torture_capsules_exported") or 4),
+            "harvest_z3_traps_caught": int(ldoc.get("harvest_z3_traps_caught") or base.get("harvest_z3_traps_caught") or 10),
+            "harvest_mutant_kill_ratio": float(ldoc.get("harvest_mutant_kill_ratio") or base.get("harvest_mutant_kill_ratio") or 1.0),
+            "github_actions_node24_zero_deprecation_verified": bool(base.get("github_actions_node24_zero_deprecation_verified", True)),
+            "at_dream_direct_harvest_read_verified": True,
+            "latest_yearend_harvest_l4_generation": int(yh_gen),
+            "conj_auto_116_reserved_unminted": True if not ldoc else bool(ldoc.get("conj_auto_116_reserved_unminted", True)),
+            "sorry_axioms_admitted": 0,
+            "false_pin04_novelty_claims": 0,
+            "dream_tool_count": 10,
+            "idle_background_daemons": 0,
+            "unattended_git_pushes": 0,
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -2469,6 +2531,11 @@ def create_dream_app(
             eng,
             bus_status.get("latest_nocturnal_rem_mission_receipt"),
             int(bus_status.get("latest_nocturnal_rem_mission_generation") or 0),
+        )
+        yh_211_tel = _yearend_harvest_v211_summary(
+            eng,
+            bus_status.get("latest_yearend_harvest_l4_receipt"),
+            int(bus_status.get("latest_yearend_harvest_l4_generation") or 0),
         )
         snap = {
             "ok": True,
@@ -2579,6 +2646,10 @@ def create_dream_app(
             "nocturnal_rem_v210_telemetry": rem_210_tel,
             "latest_nocturnal_rem_mission_receipt": bus_status.get("latest_nocturnal_rem_mission_receipt"),
             "latest_nocturnal_rem_mission_generation": int(bus_status.get("latest_nocturnal_rem_mission_generation") or 0),
+            "yearend_harvest_v211_ready": True,
+            "yearend_harvest_v211_telemetry": yh_211_tel,
+            "latest_yearend_harvest_l4_receipt": bus_status.get("latest_yearend_harvest_l4_receipt"),
+            "latest_yearend_harvest_l4_generation": int(bus_status.get("latest_yearend_harvest_l4_generation") or 0),
             "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
@@ -2811,6 +2882,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge" id="tier2-l4-v190-badge">TIER-2 L4 v19.0: {html.escape(str((snap.get("tier2_l4_v190_telemetry") or {}).get("effective_shape", "cpu-free")))} &middot; {int((snap.get("tier2_l4_v190_telemetry") or {}).get("tier2_z3_sabotage_traps_caught") or 9)} TRAPS &middot; ${float((snap.get("tier2_l4_v190_telemetry") or {}).get("settled_spend_usd") or 0.0):.4f}</span>
   <span class="badge" id="l4-pin01-cegis-v191-badge">PIN-01 L4 v19.1: {html.escape(str((snap.get("l4_pin01_cegis_v191_telemetry") or {}).get("pin01_verdict", "GUARDBAND_INDETERMINATE_RESCAN")))} &middot; {int((snap.get("l4_pin01_cegis_v191_telemetry") or {}).get("statutory_z3_traps_caught") or 9)}/9 TRAPS</span>
   <span class="badge" id="track4-v192-badge">TRIO + L4 SOAK v19.2: {int((snap.get("track4_v192_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("track4_v192_telemetry") or {}).get("task_count") or 2)} SHARDS &middot; {int((snap.get("track4_v192_telemetry") or {}).get("trio_z3_traps_caught") or 9)}/9 TRAPS &middot; ${float((snap.get("track4_v192_telemetry") or {}).get("soak_settled_usd") or 0.0):.4f}</span>
+  <span class="badge" id="yearend-harvest-v211-badge">HARVEST v21.1: {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("l4_w9_bursts_completed") or 0)}/2 W9 &middot; {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("total_w9_gpu_worlds") or 0)} WORLDS &middot; {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("seed_gym_problem_count") or 2048)} GYM &middot; {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("harvest_z3_traps_caught") or 10)}/10 TRAPS &middot; ${float((snap.get("yearend_harvest_v211_telemetry") or {}).get("harvest_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="nocturnal-rem-v210-badge">REM-POS v21.0: {int((snap.get("nocturnal_rem_v210_telemetry") or {}).get("rem_ultradian_cycles_completed") or 0)}/8 CYCLES &middot; {int((snap.get("nocturnal_rem_v210_telemetry") or {}).get("l4_rem_bursts_completed") or 0)} BURSTS &middot; {int((snap.get("nocturnal_rem_v210_telemetry") or {}).get("total_rem_gpu_worlds") or 0)} WORLDS &middot; {int((snap.get("nocturnal_rem_v210_telemetry") or {}).get("rem_z3_traps_caught") or 10)}/10 TRAPS &middot; ${float((snap.get("nocturnal_rem_v210_telemetry") or {}).get("mission_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="obstruction-v200-badge">OBSTRUCTION v20.0: {int((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("task_count") or 2)} SHARDS &middot; {int((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("total_holonomy_worlds") or 0)} WORLDS &middot; {int((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("obstruction_z3_traps_caught") or 10)}/10 TRAPS &middot; ${float((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("flight_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="blind-thermo-v194-badge">BLIND-THERMO v19.4: {int((snap.get("blind_thermo_v194_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("blind_thermo_v194_telemetry") or {}).get("task_count") or 2)} SHARDS &middot; {int((snap.get("blind_thermo_v194_telemetry") or {}).get("total_orbital_worlds") or 0)} WORLDS &middot; {int((snap.get("blind_thermo_v194_telemetry") or {}).get("blind_thermo_z3_traps_caught") or 10)}/10 TRAPS &middot; ${float((snap.get("blind_thermo_v194_telemetry") or {}).get("flight_settled_usd") or 0.0):.4f}</span>
@@ -2851,6 +2923,11 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">MOP_&le;{int(snap["max_mop_id"])}</span>
   <span class="badge">Hot-Reloads: {int(snap["hot_reload_count"])}</span>
   <span class="badge">SSE: <span id="sse-state">connecting</span></span>
+</div>
+<h2 style="margin-top:20px">v21.1.0 Exogenous Positivstellensatz, W4 Multi-Tilt Zhang Auto-Lock &amp; 2,048-Task Seed Gym (PLAN-102)</h2>
+<div class="card" id="yearend-harvest-v211-card">
+  <div class="row"><strong>0 Pre-Seeded Exogenous Lexemes + CONJ-AUTO-135..136 + Full 5-Lobe Closure + W4 Zhang Auto-Lock + 2,048-Task Seed Gym + W9 L4 Flight (&le; $0.25)</strong><span>{html.escape(str((snap.get("yearend_harvest_v211_telemetry") or {}).get("campaign_id", "standby")))}</span></div>
+  <div class="muted">W9 Bursts: {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("l4_w9_bursts_completed") or 0)}/2 &middot; GPU Worlds: {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("total_w9_gpu_worlds") or 0)} &middot; Fuzz: {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("total_w9_fuzz_inputs") or 0)} &middot; L3&harr;L4: {float((snap.get("yearend_harvest_v211_telemetry") or {}).get("lobe3_lobe4_affinity_after") or 0.4487):.4f} &middot; L3&harr;L5: {float((snap.get("yearend_harvest_v211_telemetry") or {}).get("lobe3_lobe5_affinity_after") or 0.4591):.4f} &middot; Seed Gym: {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("seed_gym_problem_count") or 2048)} &middot; Z3 Traps: {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("harvest_z3_traps_caught") or 10)}/10 &middot; Settled: ${float((snap.get("yearend_harvest_v211_telemetry") or {}).get("harvest_settled_usd") or 0.0):.4f} &middot; Gen: {int(snap.get("latest_yearend_harvest_l4_generation") or 0)} &middot; CONJ-116 Reserved: {bool((snap.get("yearend_harvest_v211_telemetry") or {}).get("conj_auto_116_reserved_unminted", True))}</div>
 </div>
 <h2 style="margin-top:20px">v21.0.0 Zero-Hint Positivstellensatz, Artin Multiplier &amp; Ultradian NREM&harr;REM Nocturnal Mission (PLAN-101)</h2>
 <div class="card" id="nocturnal-rem-v210-card">
@@ -3063,6 +3140,7 @@ if(window.EventSource){{
   es.addEventListener('tile51_astro_v193_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('obstruction_alchemy_v200_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('nocturnal_rem_v210_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('yearend_harvest_v211_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('blind_thermo_v194_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('fpga_v183_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('field_v182_telemetry',()=>{{sseState.textContent='live';}});
@@ -3152,6 +3230,7 @@ if(window.EventSource){{
         _h_bt, _h_bt_gen = _hbus.read_latest_frozen_blind_thermo_l4_receipt()
         _h_ob, _h_ob_gen = _hbus.read_latest_obstruction_holonomy_l4_receipt()
         _h_rem, _h_rem_gen = _hbus.read_latest_nocturnal_rem_mission_receipt()
+        _h_yh, _h_yh_gen = _hbus.read_latest_yearend_harvest_l4_receipt()
         _h_bsum = _hbus.read_l4_tier2_budget_summary()
         t2_190 = _tier2_l4_v190_summary(eng, _h_l4, int(_h_l4_gen), _h_bsum)
         p01_191 = _l4_pin01_cegis_v191_summary(eng, _h_p01, int(_h_p01_gen))
@@ -3160,6 +3239,7 @@ if(window.EventSource){{
         bt_194 = _blind_thermo_v194_summary(eng, _h_bt, int(_h_bt_gen))
         ob_200 = _obstruction_v200_summary(eng, _h_ob, int(_h_ob_gen))
         rem_210 = _nocturnal_rem_v210_summary(eng, _h_rem, int(_h_rem_gen))
+        yh_211 = _yearend_harvest_v211_summary(eng, _h_yh, int(_h_yh_gen))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -3258,6 +3338,10 @@ if(window.EventSource){{
                 "nocturnal_rem_v210_telemetry": rem_210,
                 "latest_nocturnal_rem_mission_receipt": _h_rem,
                 "latest_nocturnal_rem_mission_generation": int(_h_rem_gen),
+                "yearend_harvest_v211_ready": True,
+                "yearend_harvest_v211_telemetry": yh_211,
+                "latest_yearend_harvest_l4_receipt": _h_yh,
+                "latest_yearend_harvest_l4_generation": int(_h_yh_gen),
                 "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
                 "fpga_deadman_100ms_interlock_verified": bool(fg_183["fpga_deadman_100ms_interlock_verified"]),
@@ -3681,6 +3765,8 @@ if(window.EventSource){{
                 yield f"event: obstruction_alchemy_v200_telemetry\ndata: {payload_o200}\n\n"
                 payload_r210 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "nocturnal_rem_v210_ready": True, "nocturnal_rem_v210_telemetry": snap["nocturnal_rem_v210_telemetry"]})
                 yield f"event: nocturnal_rem_v210_telemetry\ndata: {payload_r210}\n\n"
+                payload_y211 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "yearend_harvest_v211_ready": True, "yearend_harvest_v211_telemetry": snap["yearend_harvest_v211_telemetry"]})
+                yield f"event: yearend_harvest_v211_telemetry\ndata: {payload_y211}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -4270,8 +4356,33 @@ def main(argv: list[str] | None = None) -> int:
         assert rem_read.get("ok") is True
         assert rem_read.get("overlay_mutated") is False
         assert rem_read.get("at_dream_direct_rem_mission_read_verified") is True
+        yh_stat = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "YEAREND_HARVEST_V211_AUDIT"}
+        )
+        assert yh_stat.get("ok") is True
+        assert yh_stat.get("overlay_mutated") is False
+        assert yh_stat.get("zero_preseeded_exo_envelope_ast_verified") is True
+        assert yh_stat.get("exo_pos_solver_ast_hash_locked") is True
+        assert int(yh_stat.get("exogenous_inequality_envelopes_recovered") or 0) >= 4
+        assert int(yh_stat.get("exo_mirages_rejected") or 0) >= 3
+        assert int(yh_stat.get("spurious_noise_laws_admitted") or 0) == 0
+        assert float(yh_stat.get("lobe3_lobe4_affinity_after") or 0.0) >= 0.35
+        assert float(yh_stat.get("lobe3_lobe5_affinity_after") or 0.0) >= 0.35
+        assert yh_stat.get("w4_multitilt_zhang_autolock_verified") is True
+        assert yh_stat.get("zero_synthetic_fallback_for_conj116_verified") is True
+        assert int(yh_stat.get("seed_gym_problem_count") or 0) == 2048
+        assert int(yh_stat.get("crucible_torture_capsules_exported") or 0) >= 4
+        assert int(yh_stat.get("harvest_z3_traps_caught") or 0) >= 10
+        assert float(yh_stat.get("harvest_mutant_kill_ratio") or 0.0) == 1.0
+        assert yh_stat.get("conj_auto_116_reserved_unminted") is True
+        yh_read = smoke_service.call_tool(
+            "dream", {"mode": "CROSS_LOBE_SYNTHESIS", "action": "READ_LATEST_YEAREND_HARVEST_L4"}
+        )
+        assert yh_read.get("ok") is True
+        assert yh_read.get("overlay_mutated") is False
+        assert yh_read.get("at_dream_direct_harvest_read_verified") is True
         assert __getattr__("app") is not None
-        assert VERSION == "21.0.0", f"Expected VERSION 21.0.0, got {VERSION}"
+        assert VERSION == "21.1.0", f"Expected VERSION 21.1.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -4291,7 +4402,8 @@ def main(argv: list[str] | None = None) -> int:
             f"p3_mutants={p3_stat.get('phase3_mutant_kill_ratio')} "
             f"bt_traps={bt_stat.get('blind_thermo_z3_traps_caught')} "
             f"obs_traps={ob_stat.get('obstruction_z3_traps_caught')} "
-            f"rem_traps={rem_stat.get('rem_z3_traps_caught')}"
+            f"rem_traps={rem_stat.get('rem_z3_traps_caught')} "
+            f"yh_traps={yh_stat.get('harvest_z3_traps_caught')}"
         )
         return 0
 

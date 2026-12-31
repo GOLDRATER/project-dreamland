@@ -600,7 +600,7 @@ class EpistemicTasteEvaluator:
                     cid.startswith(("OBS200_", "POS210_", "XLOBE_", "THERMO_", "ASTRO_", "DYN_pin05_"))
                     for cid in (closure | set(src_tuple))
                 )
-                or op_str.startswith(("obstruction_alchemy", "positivstellensatz", "epistemic_thermo", "exo_astro", "lean4_"))
+                or op_str.startswith(("obstruction_alchemy", "positivstellensatz", "exo_pos", "epistemic_thermo", "exo_astro", "lean4_"))
             )
         )
         dim_span = len(closure & _SIMPLEX_CONCEPTS)

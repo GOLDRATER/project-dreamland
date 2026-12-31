@@ -45,6 +45,7 @@ _V2_SUBCOMMANDS = frozenset(
         "blind-thermo-flight",
         "obstruction-flight",
         "nocturnal-rem",
+        "yearend-harvest",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2067,7 +2068,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest"],
         default="audit",
         help="Sleep job action to execute",
     )
@@ -2260,6 +2261,24 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_rem.add_argument("--repo-root", type=str, default=None)
     p_rem.add_argument("--out", type=str, default=None)
     p_rem.add_argument("--json", action="store_true")
+
+    p_yh = subs.add_parser(
+        "yearend-harvest",
+        help="Year-End Exogenous Positivstellensatz, W4 Zhang Auto-Lock, 2,048-Task Seed Gym & W9 L4 Flight v21.1 CLI",
+    )
+    p_yh.add_argument(
+        "--action",
+        choices=["audit", "run", "read-latest", "sync-seed-gym", "z3-gate", "mutant-kill"],
+        default="audit",
+    )
+    p_yh.add_argument("--bursts", type=int, default=2)
+    p_yh.add_argument("--l4-burst-mode", choices=["local-sim", "cloud-run-l4"], default="local-sim")
+    p_yh.add_argument("--scale", choices=["smoke", "production"], default="smoke")
+    p_yh.add_argument("--persist-gcs", action="store_true")
+    p_yh.add_argument("--write-docs", action="store_true")
+    p_yh.add_argument("--repo-root", type=str, default=None)
+    p_yh.add_argument("--out", type=str, default=None)
+    p_yh.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -4275,7 +4294,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "tier2-audit"
             res_sj["profile"] = profile
-        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission"}:
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest"}:
             import shutil
 
             def _resolve_tier2_store(persist_gcs: bool) -> Any:
@@ -4332,6 +4351,38 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
                 res_sj = read_latest_nocturnal_rem_mission_receipt(store=eff_store, repo_root=root)
                 res_sj["action"] = "read-latest-rem-mission"
+            elif sj_act == "read-latest-yearend-harvest":
+                from dreamland.l4_gpu_runner import read_latest_yearend_harvest_l4_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_yearend_harvest_l4_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-yearend-harvest"
+            elif sj_act == "run-w9-harvest-burst":
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_yearend_harvest_sharded_l4_burst(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count) if args.task_count else None,
+                    simulate_all_shards_locally=not bool(args.persist_gcs),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    use_jax_mjx=bool(args.use_jax_mjx or profile == "gpu-l4"),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                    seed=int(args.seed),
+                )
+                res_sj["action"] = "run-w9-harvest-burst"
             elif sj_act == "run-rem-burst":
                 from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
                 from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
@@ -4872,6 +4923,71 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print(f"DREAMLAND NOCTURNAL-REM v21.0 | action={rem_act} | ok={res_rem.get('ok')}")
         return 0 if res_rem.get("ok") else 1
+
+    if args.command == "yearend-harvest":
+        import os
+        import shutil
+
+        from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+        from dreamland.l4_gpu_runner import (
+            execute_live_yearend_harvest_w9_campaign,
+            read_latest_yearend_harvest_l4_receipt,
+        )
+        from dreamland.self_play_seed_gym import (
+            SelfPlaySeedGymnasiumGenerator,
+            Z3YearEndHarvestSaboteurGate,
+            run_yearend_harvest_mutant_kill_audit,
+            run_yearend_harvest_v211_audit,
+        )
+
+        root_yh = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        yh_act = str(args.action or "audit").strip().lower()
+
+        def _resolve_yh_store(persist_gcs: bool) -> Any:
+            if not persist_gcs:
+                return DreamScopedStore(InMemoryGcsStore())
+            bucket = os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip() or "goldrater-aurora-artifacts"
+            if shutil.which("gcloud") and (
+                os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+            ):
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket))
+            return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+        if yh_act == "read-latest":
+            eff_store = _resolve_yh_store(True) if args.persist_gcs else None
+            res_yh = read_latest_yearend_harvest_l4_receipt(store=eff_store, repo_root=root_yh)
+        elif yh_act == "z3-gate":
+            res_yh = Z3YearEndHarvestSaboteurGate().run_all_traps()
+        elif yh_act == "mutant-kill":
+            res_yh = run_yearend_harvest_mutant_kill_audit()
+        elif yh_act == "sync-seed-gym":
+            eff_store = _resolve_yh_store(bool(args.persist_gcs))
+            res_yh = SelfPlaySeedGymnasiumGenerator().sync_to_gcs(eff_store)
+        elif yh_act == "run":
+            eff_store = _resolve_yh_store(bool(args.persist_gcs))
+            res_yh = execute_live_yearend_harvest_w9_campaign(
+                repo_root=root_yh,
+                store=eff_store,
+                bursts=int(args.bursts or 2),
+                l4_burst_mode=str(args.l4_burst_mode or "local-sim"),
+                persist_gcs=bool(args.persist_gcs),
+                is_self_check=not bool(args.persist_gcs),
+            )
+        else:
+            res_yh = run_yearend_harvest_v211_audit(repo_root=root_yh, write_docs=bool(args.write_docs))
+        res_yh["action"] = yh_act
+        rendered_yh = json.dumps(res_yh, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_yh, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_yh)
+        else:
+            print(f"DREAMLAND YEAREND-HARVEST v21.1 | action={yh_act} | ok={res_yh.get('ok')}")
+        return 0 if res_yh.get("ok") else 1
 
     if args.command == "pin01-l4":
         import os

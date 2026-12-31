@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `189` · **Merkle Head:** `50f5f09c543376c3`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `190` · **Merkle Head:** `ff690af860a2e2f8`
 
 ---
 
@@ -2118,5 +2118,16 @@ Obstruction synthesis rejected vacuous LHS - RHS re-substitution tautologies and
 - **Metadata:** `{"failure_mode":"DEG6_NON_SOS_GRAM_GAP_AND_LOOSE_BOUND","scar_id":"SCAR-DEG6-NON-SOS-GRAM-GAP-V210","unmined_tombstones":0,"witness":"Newton cage basis [1, x*y, x^2*y, x*y^2] yields coeff(x^2*y^2)=-3 < 0 contradicting G[1,1] >= 0; resolved via D(x,y)=x^2+y^2; 0 pre-seeded lexemes; 10/10 Z3 traps caught","wo_id":"WO-DRM-039-NOCTURNAL-MISSION-REM-V210"}`
 
 Direct SOS search failed on the degree-6 non-SOS form x^4*y^2 + x^2*y^4 + 1 - 3*x^2*y^2 >= 0 because the halved Newton-polytope cage basis [1, x*y, x^2*y, x*y^2] forces target coeff(x^2*y^2) == -3 < 0 against G[1,1] >= 0. ArtinRationalMultiplierSynthesizer synthesized D(x,y) = x^2 + y^2 to yield an exact Q[x] sum-of-squares proof; Dual Tightness Gate rejected loose-bound trophies lacking breaking witnesses.
+
+---
+
+### `JRN-0682` — SCAR-EXO-TRUNCATION-FAKE-LOWER-BOUND-AND-FLAT-W4-PRIOR-V211 — Flux-Truncation Fake Lower Bounds, Negative Denominators & Flat W4 Prior
+
+- **Cycle:** `WO-DRM-040-V211` | **Volume:** `VOL-II_FAILURES` | **Seq:** `682`
+- **Valid Time:** `2026-12-31T18:22:01Z` | **Tx Time:** `2026-12-31T18:22:01Z`
+- **Merkle Link:** `b30950c12b25` → `e83e3eb3a08e`
+- **Metadata:** `{"failure_mode":"EXO_TRUNCATION_FAKE_LOWER_BOUND_AND_FLAT_W4_PRIOR","scar_id":"SCAR-EXO-TRUNCATION-FAKE-LOWER-BOUND-AND-FLAT-W4-PRIOR-V211","unmined_tombstones":0,"witness":"EXO-DECOY-01..04 rejected (truncation, random-walk, negative-denominator); flat tilt < 10 deg -> GUARDBAND_INDETERMINATE_RESCAN; 0.24 mm / vendor_qti/5 stub blocked; 10/10 Z3 traps caught","wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
+
+Exogenous truncation/random-walk decoys attempted to inject fake lower bounds and negative-denominator certificates, while flat fronto-parallel W4 batches (max_tilt_deg < 10.0) and synthetic axrpuck stubs (0.24 mm focal / vendor_qti/5 [3.84, 1.08] mm) risked collapsing focal uncertainty. All 4 decoys were rejected with 0 spurious laws; flat batches honestly remain GUARDBAND_INDETERMINATE_RESCAN; axrpuck stubs and clipped DN >= 240 glare patches (>35%) are blocked.
 
 ---

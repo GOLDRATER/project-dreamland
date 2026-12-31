@@ -705,7 +705,7 @@ def _extract_gram_sos_over_q(
             if hit is not None:
                 return hit
     # Fallback integer probe over free coords
-    for scale in (0, 1, -1, 2):
+    for scale in (0, 1, 2):
         vec_q = part[:]
         for idx_n, bv in enumerate(null_b):
             sq = Fraction(int(rng.integers(-scale, scale + 1)) if scale else 0, 1)
