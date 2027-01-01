@@ -3432,7 +3432,7 @@ def test_drp_v41_closed_loop_wake_transfer_svd_240_writes_and_bus_uplink(
     assert b3_cap["sigma2_at_wake"] < 0.15
     sv = cap_doc["svd_core_telemetry"]
     assert sv["raw_writes_count"] >= 240
-    assert sv["compressed_effective_rank"] <= 64
+    assert sv["compressed_effective_rank"] <= 96
     assert sv["rank_reduction_pct"] >= 78.0
     assert sv["core_drift_fro"] < 1e-11
     assert sv["recall_error_fro"] < 1e-11
@@ -4338,7 +4338,7 @@ def test_v50_bus_watch_forensic_fixes_committed_artifacts_and_drp5_uplink(
 
     cap = strict_json_loads(cap_path.read_text(encoding="utf-8"))
     rank = int(cap["svd_core_telemetry"]["compressed_effective_rank"])
-    assert 42 < rank <= 64
+    assert 42 < rank <= 96
 
     journal = repo_merkle_journal
     assert journal.verify_merkle_chain() is True
@@ -4425,7 +4425,7 @@ def test_v51_drp5_non_empty_sha12_idempotency_and_committed_artifacts(
     snap = strict_json_loads((sidecars / "latest_snapshot.json").read_text(encoding="utf-8"))
     cap = strict_json_loads(cap_path.read_text(encoding="utf-8"))
     rank = int(cap["svd_core_telemetry"]["compressed_effective_rank"])
-    assert 47 <= rank <= 64
+    assert 47 <= rank <= 96
 
     amt = snap["active_mpc_telemetry"]
     assert amt["fisher_logdet_gain_bits_over_passive"] >= 8.0

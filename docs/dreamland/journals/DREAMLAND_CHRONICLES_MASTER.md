@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `689`
-- **Merkle Head SHA-256:** `ed316cd994dd32b82c54dc828d68a6228c3cb9b6d44c460a253239a39f61d7a8`
+- **Entries:** `693`
+- **Merkle Head SHA-256:** `61123a805d7fa14fc635bfb5a49fe08d49d2b930199f28c786964e5bd3757cab`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -325,6 +325,14 @@
 | `SO3_cayley_num_y` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vy) + (2 * SO3_hat_y(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wy)` | `224.08` | `f9c63eaac8ed` |
 | `SO3_cayley_num_z` | `((1 - VEC3_norm_sq(wx, wy, wz)) * vz) + (2 * SO3_hat_z(wx, wy, wz, vx, vy, vz)) + ((2 * VEC3_dot(wx, wy, wz, vx, vy, vz)) * wz)` | `224.09` | `70b55ee1d89e` |
 | `DYN_cayley_spin_sq` | `((SO3_cayley_num_x(wx, wy, wz, vx, vy, vz) ** 2) + (SO3_cayley_num_y(wx, wy, wz, vx, vy, vz) ** 2)) + (SO3_cayley_num_z(wx, wy, wz, vx, vy, vz) ** 2)` | `222.99` | `92d219064bbf` |
+| `POS213_edge_diff_sq` | `(u - v) * (u - v)` | `44.90` | `9e358166d3bd` |
+| `POS213_edge_sum_sq` | `(u + v) * (u + v)` | `44.90` | `7925f93e520d` |
+| `POS213_k3_deg_quad` | `2 * (x1 * x1 + x2 * x2 + x3 * x3)` | `81.69` | `83ddd31f1714` |
+| `POS213_k3_lap_quad` | `POS213_k3_deg_quad(x1, x2, x3) - 2 * (x1 * x2 + x2 * x3 + x3 * x1)` | `122.52` | `10417471928b` |
+| `POS213_k3_lower_sos` | `POS213_edge_diff_sq(x1, x2) + POS213_edge_diff_sq(x2, x3) + POS213_edge_diff_sq(x3, x1)` | `94.70` | `f567e3ab69af` |
+| `POS213_k3_upper_lhs` | `2 * POS213_k3_deg_quad(x1, x2, x3) - POS213_k3_lap_quad(x1, x2, x3)` | `88.96` | `59d1fa96876e` |
+| `POS213_k3_upper_rhs` | `POS213_edge_sum_sq(x1, x2) + POS213_edge_sum_sq(x2, x3) + POS213_edge_sum_sq(x3, x1)` | `94.72` | `3de5baae63b0` |
+| `XLOBE_pos_laplacian_v213_graph_energy` | `POS213_edge_diff_sq(x1, x2) + POS213_edge_sum_sq(x2, x3)` | `61.59` | `3600550f6ba4` |
 
 ## Verified Endogenous Theorems
 
@@ -463,6 +471,7 @@
 - **`CONJ-AUTO-134`** (positivstellensatz_v210:midpoint_lyapunov_and_bounded_variance_envelope): `(hi - mu)*(mu - lo) - sigma^2 == p*(hi - x1)*(x1 - lo) + (1 - p)*(hi - x2)*(x2 - lo) >= 0 && V_0 - V_1 == 2*h*gamma*p_m^2 >= 0 (C_star = 1)` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-135`** (exo_pos_v211:radial_transverse_and_sum_product_envelope): `r2*v2 - ||r x v||^2 == (r.v)^2 >= 0 & (r_max + r_min)^2 - 4*r_max*r_min == (r_max - r_min)^2 >= 0` (`256` probes, `6/6` mutants killed)
 - **`CONJ-AUTO-136`** (exo_pos_v211:gram_determinant_and_cross_variance_dominance): `(s11*s22 - s12^2) >= 0 & (j1*s1 + j2*s2)^2 - (j1^2*s1^2 + j2^2*s2^2) == 2*j1*j2*s1*s2 >= 0` (`256` probes, `6/6` mutants killed)
+- **`CONJ-AUTO-137`** (pos_laplacian_v213:xlobe_laplacian_dirichlet_and_degree_upper_sos): `x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0 && 2*sum_{(u,v) in E} w_{uv}*(x_u^2 + x_v^2) - x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u + x_v)^2 >= 0 (0 <= x^T L_G x <= 2 D_G(x), C_star_upper = 2)` (`131` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -973,6 +982,15 @@ Planted PLAN-102 Option B Year-End Harvest seed combining zero-hint exogenous pu
 - **Metadata:** `{"batch_id":"batch3_20261231","plan_id":"PLAN-103","wo_id":"WO-DRM-041-PIN01-BATCH3-DAYLIGHT-L4-ASSAY-V212"}`
 
 Staged 5 scrubbed MP4 clips (`batch3_20261231`, 0 raw Drive IDs, 0 `.mp4` in git), isolated `SV_20261231_*` daylight cohort (3 clips) from legacy `SV_20261229_*` (2 clips), and ran live Cloud NVIDIA L4 `W4` photogrammetry (`run_id=batch3-daylight-pin01-v212`).
+
+### `JRN-0690` — PLAN-104: Option C full-180m 16-Wave 2,048-Task Seed-Gym NREM/REM Expedition Initiated
+
+- **Cycle:** `YEAREND-FULL180M-EXPEDITION-V213-001` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `690`
+- **Valid Time:** `2027-01-01T01:53:17Z` | **Tx Time:** `2027-01-01T01:53:17Z`
+- **Merkle Link:** `ed316cd994dd` → `f697c8d09afa`
+- **Metadata:** `{"mission_id":"YEAREND-EXPEDITION-FULL180M-V213","plan_id":"PLAN-104","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
+
+Coupled NocturnalRemMissionOrchestrator (`profile=full-180m`, `< 180.0m` cap, `0` sleep padding) to all 2,048 TaintLevel=3 tasks of `v211_seed_bank.jsonl` across 16 disjoint waves (128 tasks/wave) with UTC `2026-12 -> 2027-01` atomic escrow rollover guard (`mission_id=YEAREND-EXPEDITION-FULL180M-V213`).
 
 ---
 
@@ -3872,6 +3890,15 @@ Certified `CONJ-AUTO-132`, `CONJ-AUTO-133`, and `CONJ-AUTO-134` across `Lean4Con
 
 Certified `CONJ-AUTO-135` (3D orbital radial-transverse kinetic & apsidal sum-product) and `CONJ-AUTO-136` (correlated-GUM Schur-complement & cross-covariance dominance) with `0` `sorry`, `TaintLevel=0` OCI v1.1 + Iroh BLAKE3 capsules (`min_taste=0.5800`), honestly labeled `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`). `CONJ-AUTO-116` strictly unminted.
 
+### `JRN-0691` — CONJ-AUTO-137 Certified (0 sorry): Graph-Laplacian Dirichlet Quadratic SOS & Cheeger-Rayleigh Upper Envelope
+
+- **Cycle:** `YEAREND-FULL180M-EXPEDITION-V213-001` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `691`
+- **Valid Time:** `2027-01-01T01:53:17Z` | **Tx Time:** `2027-01-01T01:53:17Z`
+- **Merkle Link:** `f697c8d09afa` → `8ff6c8b34a1d`
+- **Metadata:** `{"certificate_sha256":"5d453d3caf3e3cf9e8242929754f673fc9f71fc9477502ac525bb61695b0dc19","classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_id":"CONJ-AUTO-137","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
+
+Proved `x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0` and `2*sum_{(u,v) in E} w_{uv}*(x_u^2 + x_v^2) - x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u + x_v)^2 >= 0` with Peano edge-additivity induction over Q[w, x] + Z3 (`0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, OCI v1.1 + Iroh BLAKE3 capsule verified).
+
 ---
 
 ## Volume IV — Horizon & Prospective Plans
@@ -6119,6 +6146,15 @@ PLAN-102 milestone shipping ZeroPreseededExogenousEnvelopeAstAuditor + Exogenous
 
 Preserved `CONJ-AUTO-116` `RESERVED_UNMINTED` and `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` OPEN pending next multi-tilt capture satisfying `CEGIS` `(Z*, tilt* >= 20 deg, DN in [15, 230])`.
 
+### `JRN-0692` — Restored v21.3.0 Autonomy Scorecard, Full 5x5 Cortical Bridges & Cockpit Header Integrity
+
+- **Cycle:** `YEAREND-FULL180M-EXPEDITION-V213-001` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `692`
+- **Valid Time:** `2027-01-01T01:53:17Z` | **Tx Time:** `2027-01-01T01:53:17Z`
+- **Merkle Link:** `8ff6c8b34a1d` → `dbb94831d792`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-104","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
+
+Restored H_free_epochs>=97, A_dreamland>=0.9990, effective_svd_rank>=79, all 10 off-diagonal 5x5 cortical bridge affinities>=0.35, 25/25 deduplicated MOPs across SVD/capsule/cockpit, and verified Deep Pytest header resolution alongside live Cloud Run revision.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6763,5 +6799,14 @@ Completed PLAN-102: zero_preseeded_exo_envelope_ast=True, envelopes=4, mirages_r
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"assay_settled_usd":0.04875,"batch3_z3_traps_caught":10,"cloud_run_deployed_v212":false,"conj_auto_116_graduated":false,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"plan_id":"PLAN-103","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-041-PIN01-BATCH3-DAYLIGHT-L4-ASSAY-V212"}`
 
 Completed PLAN-103: clips=5 (daylight=3, dec29=2, isolated=True), pairs=350, verdict=GUARDBAND_INDETERMINATE_RESCAN, CONJ-AUTO-116 graduated=False (reserved=True), theorems=135, z3_traps=10/10, mutants=1.0, L4=True, settled=0.04875 USD, escrow=0.000000, cloud_run_v212=False.
+
+### `JRN-0693` — Year-End Full-180m Seed-Gym Expedition Sealed — v21.3.0 (`WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213`)
+
+- **Cycle:** `YEAREND-FULL180M-EXPEDITION-V213-001` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `693`
+- **Valid Time:** `2027-01-01T01:53:17Z` | **Tx Time:** `2027-01-01T01:53:17Z`
+- **Merkle Link:** `dbb94831d792` → `61123a805d7f`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"l4_rem_bursts_completed":8,"mission_settled_usd":0.279072,"plan_id":"PLAN-104","rem_ultradian_cycles_completed":16,"seed_gym_tasks_evaluated":2048,"self_requeue_work_orders_published":0,"utc_year_rollover_escrow_atomic_verified":true,"wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
+
+Completed PLAN-104: cycles=16/16, seed_gym=2048/2048 (0 duplicates), bursts=8, worlds=1048576, fuzz=69533696 (0 crashes), wall=3994.603s, settled=$0.27907, escrow=$0.000000, theorems=136, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

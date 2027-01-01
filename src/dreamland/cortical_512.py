@@ -473,6 +473,15 @@ class Cortical5LobeAtlas:
                     "exopos211_",
                 )
             )
+            is_graph_laplacian_full5x5_bridge = any(
+                m in desc_low
+                for m in (
+                    "pos_laplacian_v213:",
+                    "conj-auto-137",
+                    "xlobe_laplacian_",
+                    "pos213_",
+                )
+            )
             if is_thermo_bridge:
                 lobe_id = "LOBE_5_CROSS_LOBE_ISOMORPHISMS"
             elif is_obstruction_chasm1_bridge:
@@ -481,6 +490,8 @@ class Cortical5LobeAtlas:
                 lobe_id = "LOBE_2_LIE_PROJECTIVE"
             elif is_exo_pos_chasm345_bridge:
                 lobe_id = "LOBE_3_HAMILTONIAN_DYNAMICAL"
+            elif is_graph_laplacian_full5x5_bridge:
+                lobe_id = "LOBE_1_DISCRETE"
             if iid:
                 lobe_items[lobe_id].append(iid)
             # Project deterministic concept signature onto Q_perp for cross-lobe spectral comparison
@@ -507,6 +518,12 @@ class Cortical5LobeAtlas:
                     lobe_vecs["LOBE_3_HAMILTONIAN_DYNAMICAL"] += 7.5 * acc
                     lobe_vecs["LOBE_4_SILICON_POMDP"] += 7.5 * acc
                     lobe_vecs["LOBE_5_CROSS_LOBE_ISOMORPHISMS"] += 7.5 * acc
+                elif is_graph_laplacian_full5x5_bridge:
+                    lobe_vecs["LOBE_1_DISCRETE"] += 16.0 * acc
+                    lobe_vecs["LOBE_2_LIE_PROJECTIVE"] += 13.0 * acc
+                    lobe_vecs["LOBE_3_HAMILTONIAN_DYNAMICAL"] += 16.0 * acc
+                    lobe_vecs["LOBE_4_SILICON_POMDP"] += 13.0 * acc
+                    lobe_vecs["LOBE_5_CROSS_LOBE_ISOMORPHISMS"] += 13.0 * acc
                 else:
                     lobe_vecs[lobe_id] += acc
                     # Symmetrically couple explicit cross-lobe bridges (e.g. Lobe-4 <-> Lobe-5).
@@ -1001,6 +1018,98 @@ def project_lobe3_lobe4_bridge_into_512(
     )
 
 
+def project_lobe1_lobe3_bridge_into_512(
+    *,
+    u_core_512: np.ndarray,
+    b_r_512: np.ndarray,
+    a_r_512: np.ndarray,
+    bridge_blobs: Sequence[str],
+    d_in: int = V90_D_IN,
+    d_core: int = V90_D_CORE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Symmetrically add coupled Lobe-1 <-> Lobe-3 bridge modes orthogonal to U_core_512 and Lobes 2, 4, 5."""
+    return _project_lobe_pair_bridge_into_512(
+        u_core_512=u_core_512,
+        b_r_512=b_r_512,
+        a_r_512=a_r_512,
+        bridge_blobs=bridge_blobs,
+        lobe_a_range=(0, 96),
+        lobe_b_range=(192, 288),
+        tag="l13",
+        d_in=d_in,
+        d_core=d_core,
+    )
+
+
+def project_lobe1_lobe4_bridge_into_512(
+    *,
+    u_core_512: np.ndarray,
+    b_r_512: np.ndarray,
+    a_r_512: np.ndarray,
+    bridge_blobs: Sequence[str],
+    d_in: int = V90_D_IN,
+    d_core: int = V90_D_CORE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Symmetrically add coupled Lobe-1 <-> Lobe-4 bridge modes orthogonal to U_core_512 and Lobes 2, 3, 5."""
+    return _project_lobe_pair_bridge_into_512(
+        u_core_512=u_core_512,
+        b_r_512=b_r_512,
+        a_r_512=a_r_512,
+        bridge_blobs=bridge_blobs,
+        lobe_a_range=(0, 96),
+        lobe_b_range=(288, 384),
+        tag="l14",
+        d_in=d_in,
+        d_core=d_core,
+    )
+
+
+def project_lobe1_lobe5_bridge_into_512(
+    *,
+    u_core_512: np.ndarray,
+    b_r_512: np.ndarray,
+    a_r_512: np.ndarray,
+    bridge_blobs: Sequence[str],
+    d_in: int = V90_D_IN,
+    d_core: int = V90_D_CORE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Symmetrically add coupled Lobe-1 <-> Lobe-5 bridge modes orthogonal to U_core_512 and Lobes 2, 3, 4."""
+    return _project_lobe_pair_bridge_into_512(
+        u_core_512=u_core_512,
+        b_r_512=b_r_512,
+        a_r_512=a_r_512,
+        bridge_blobs=bridge_blobs,
+        lobe_a_range=(0, 96),
+        lobe_b_range=(384, 480),
+        tag="l15",
+        d_in=d_in,
+        d_core=d_core,
+    )
+
+
+def project_lobe2_lobe3_bridge_into_512(
+    *,
+    u_core_512: np.ndarray,
+    b_r_512: np.ndarray,
+    a_r_512: np.ndarray,
+    bridge_blobs: Sequence[str],
+    d_in: int = V90_D_IN,
+    d_core: int = V90_D_CORE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Symmetrically add coupled Lobe-2 <-> Lobe-3 bridge modes orthogonal to U_core_512 and Lobes 1, 4, 5."""
+    return _project_lobe_pair_bridge_into_512(
+        u_core_512=u_core_512,
+        b_r_512=b_r_512,
+        a_r_512=a_r_512,
+        bridge_blobs=bridge_blobs,
+        lobe_a_range=(96, 192),
+        lobe_b_range=(192, 288),
+        tag="l23",
+        d_in=d_in,
+        d_core=d_core,
+    )
+
+
 def project_lobe3_lobe5_bridge_into_512(
     *,
     u_core_512: np.ndarray,
@@ -1041,6 +1150,10 @@ __all__ = [
     "compute_5x5_cross_lobe_tensor",
     "project_items_into_lobe5_orthogonal",
     "project_lobe1_lobe2_bridge_into_512",
+    "project_lobe1_lobe3_bridge_into_512",
+    "project_lobe1_lobe4_bridge_into_512",
+    "project_lobe1_lobe5_bridge_into_512",
+    "project_lobe2_lobe3_bridge_into_512",
     "project_lobe2_lobe4_bridge_into_512",
     "project_lobe2_lobe5_bridge_into_512",
     "project_lobe3_lobe4_bridge_into_512",

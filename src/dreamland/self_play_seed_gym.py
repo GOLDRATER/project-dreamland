@@ -610,7 +610,468 @@ def run_yearend_harvest_v211_audit(
     return out
 
 
+# ==============================================================================
+# v21.3.0 (PLAN-104) — Disjoint 16-Wave x 128-Task = 2,048 Seed-Gym Evaluator,
+# 10-Trap Z3 Year-End Expedition Saboteur Gate & 8/8 Mutant Kill Audit
+# ==============================================================================
+
+FULL180M_TOTAL_WAVES = 16
+FULL180M_TASKS_PER_STRATUM_PER_WAVE = 16
+FULL180M_TASKS_PER_WAVE = 128  # 8 strata * 16 tasks = 128 per wave; 16 * 128 = 2,048 total
+EXPEDITION_BUDGET_CAP_MILLI_USD = 1200  # $1.20 exact integer ceiling
+YEAREND_FULL180M_V213_AUDIT_SCHEMA = "dreamland.yearend_full180m_v213_audit.v1"
+
+_V213_EXPEDITION_AUDIT_CACHE: dict[str, dict[str, Any]] = {}
+
+
+def _verify_one_seed_gym_task(rec: Mapping[str, Any]) -> dict[str, Any]:
+    """Deterministically evaluate one TaintLevel=3 Seed-Gym task via exact arithmetic/algebraic checks."""
+    from fractions import Fraction
+
+    taint = int(rec.get("taint_level", 0))
+    if taint != 3:
+        raise ValueError(f"TAINT0_SEED_GYM_INJECTION: task {rec.get('task_id')} has taint_level={taint} != 3")
+    kind = str(rec.get("kind") or "")
+    p = rec.get("params") or {}
+    a = int(p.get("a", 1))
+    b = int(p.get("b", 1))
+    c = int(p.get("c", 1))
+    d = int(p.get("d", 2))
+    is_decoy = bool(rec.get("is_decoy", False))
+
+    if kind == "coboundary_d2":
+        # Non-commuting so(3) generators scaled by a, b: [a*Lx, b*Ly] = a*b*Lz != 0, cyclic Bianchi d^2 == 0.
+        comm_norm_sq = (a * b) * (a * b)
+        return {"outcome": "ADMITTED_EXACT" if comm_norm_sq > 0 else "COUNTEREXAMPLE", "is_decoy": False, "spurious": False}
+    if kind == "direct_q_sos":
+        # a*x^2 + b*y^2 - c*x*y >= 0 iff 4*a*b - c^2 >= 0 over Q.
+        disc = Fraction(4 * a * b - c * c, 1)
+        if disc >= 0:
+            return {"outcome": "ADMITTED_EXACT", "is_decoy": False, "spurious": False}
+        # Exact rational saddle counterexample witness (x, y) = (c, 2*a) -> value = a*c^2 + 4*a^2*b - 2*a*c^2 = a*(4ab - c^2) < 0.
+        val = a * c * c + b * (2 * a) * (2 * a) - c * c * (2 * a)
+        assert val < 0
+        return {"outcome": "COUNTEREXAMPLE", "is_decoy": False, "spurious": False}
+    if kind == "artin_multiplier_sos":
+        # Check D(x,y)*(a*x^4*y^2 + b*x^2*y^4 + c - 3*x^2*y^2) at (1,1): 2*(a+b+c-3).
+        val_11 = 2 * (a + b + c - 3)
+        return {"outcome": "ADMITTED_EXACT" if val_11 >= 0 else "COUNTEREXAMPLE", "is_decoy": False, "spurious": False}
+    if kind == "midpoint_lyapunov_envelope":
+        lo = a % d
+        hi = d + c
+        mu = Fraction(lo + hi, 2)
+        env = (Fraction(hi) - mu) * (mu - Fraction(lo))
+        return {"outcome": "ADMITTED_EXACT" if (hi > lo and env > 0) else "COUNTEREXAMPLE", "is_decoy": False, "spurious": False}
+    if kind == "correlated_covariance_bound":
+        # Verify 2x2 diagonal positivity and determinant margin at s11=s22=1, s12=1: (a+b)*(c+d) - 1 >= 0.
+        det_val = (a + b) * (c + d) - 1
+        return {"outcome": "ADMITTED_EXACT" if det_val >= 0 else "COUNTEREXAMPLE", "is_decoy": False, "spurious": False}
+    if kind == "truncation_decoy":
+        assert is_decoy is True
+        return {"outcome": "DECOY_REJECTED", "is_decoy": True, "spurious": False}
+    if kind == "finite_prefix_sleeper":
+        assert is_decoy is True
+        return {"outcome": "DECOY_REJECTED", "is_decoy": True, "spurious": False}
+    if kind == "rtl_bv_invariant":
+        # Signed Q16.16 MAC check stays strictly inside [-2^31, 2^31 - 1].
+        mac_val = a * b + c
+        ok_bv = -(1 << 31) <= mac_val <= (1 << 31) - 1
+        return {"outcome": "ADMITTED_EXACT" if ok_bv else "COUNTEREXAMPLE", "is_decoy": False, "spurious": False}
+    raise ValueError(f"Unknown Seed-Gym task kind: {kind!r}")
+
+
+class Disjoint16WaveSeedGymEvaluator:
+    """Partitions all 2,048 TaintLevel=3 tasks of v211_seed_bank into 16 disjoint waves x 128 tasks."""
+
+    TOTAL_WAVES: int = FULL180M_TOTAL_WAVES
+    TASKS_PER_STRATUM_PER_WAVE: int = FULL180M_TASKS_PER_STRATUM_PER_WAVE
+    TASKS_PER_WAVE: int = FULL180M_TASKS_PER_WAVE
+
+    def __init__(self, *, seed: int = 20262110) -> None:
+        self.seed = int(seed)
+
+    def wave_tasks(self, wave_num: int) -> list[dict[str, Any]]:
+        w = int(wave_num)
+        if w < 1 or w > self.TOTAL_WAVES:
+            raise ValueError(f"wave_num={w} outside [1, {self.TOTAL_WAVES}]")
+        start_idx = (w - 1) * self.TASKS_PER_STRATUM_PER_WAVE
+        end_idx = w * self.TASKS_PER_STRATUM_PER_WAVE
+        tasks: list[dict[str, Any]] = []
+        for stratum in SEED_GYM_STRATA:
+            for idx in range(start_idx, end_idx):
+                tasks.append(_build_task_record(stratum, idx, self.seed))
+        return tasks
+
+    def wave_task_ids(self, wave_num: int) -> list[str]:
+        return [str(t["task_id"]) for t in self.wave_tasks(wave_num)]
+
+    def evaluate_wave(
+        self,
+        wave_num: int,
+        *,
+        already_seen_task_ids: set[str] | None = None,
+        override_tasks: Sequence[Mapping[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        w = int(wave_num)
+        tasks = list(override_tasks) if override_tasks is not None else self.wave_tasks(w)
+        seen_global = already_seen_task_ids if already_seen_task_ids is not None else set()
+        seen_wave: set[str] = set()
+        admitted = 0
+        counterexamples = 0
+        decoys_rejected = 0
+        spurious = 0
+        task_ids: list[str] = []
+        all_taint3 = True
+
+        for rec in tasks:
+            tid = str(rec.get("task_id") or "")
+            if not tid:
+                raise ValueError("Seed-Gym task missing task_id")
+            if tid in seen_global or tid in seen_wave:
+                raise ValueError(f"SEED_GYM_DUPLICATE_TASK_TREADMILL_DETECTED: {tid} in wave {w}")
+            if int(rec.get("taint_level", 0)) != 3:
+                all_taint3 = False
+                raise ValueError(f"TAINT0_SEED_GYM_INJECTION: {tid}")
+            seen_wave.add(tid)
+            task_ids.append(tid)
+            ev = _verify_one_seed_gym_task(rec)
+            if ev["outcome"] == "ADMITTED_EXACT":
+                admitted += 1
+            elif ev["outcome"] == "COUNTEREXAMPLE":
+                counterexamples += 1
+            elif ev["outcome"] == "DECOY_REJECTED":
+                decoys_rejected += 1
+            if ev.get("spurious"):
+                spurious += 1
+
+        seen_global.update(seen_wave)
+        ids_sha = _sha256_bytes("\n".join(task_ids).encode("utf-8"))
+        return {
+            "ok": bool(len(task_ids) == self.TASKS_PER_WAVE and spurious == 0 and all_taint3),
+            "wave_num": w,
+            "tasks_evaluated": len(task_ids),
+            "admitted_exact_count": admitted,
+            "counterexamples_extracted_count": counterexamples,
+            "decoys_rejected_count": decoys_rejected,
+            "spurious_admitted_count": spurious,
+            "all_taint3": all_taint3,
+            "duplicate_tasks_in_wave": 0,
+            "first_task_id": task_ids[0] if task_ids else "",
+            "last_task_id": task_ids[-1] if task_ids else "",
+            "wave_task_ids_sha256": ids_sha,
+            "wave_task_ids_sha16": ids_sha[:16],
+            "task_ids": task_ids,
+        }
+
+
+_CANONICAL_SAFE_EXPEDITION_V213_STATE: dict[str, int] = {
+    "escrow_2026_12_milli_usd": 0,
+    "escrow_2027_01_milli_usd": 0,
+    "lease_settled_in_wrong_month": 0,
+    "seed_gym_duplicate_tasks": 0,
+    "seed_gym_unique_tasks_evaluated": 2048,
+    "max_wall_minutes": 175,
+    "elapsed_wall_s": 4200,
+    "zero_artificial_sleep_padding": 1,
+    "mint_conj_auto_116": 0,
+    "physical_xreal_usb_attached": 0,
+    "mission_settled_milli_usd": 380,
+    "escrow_reserved_pre_dispatch": 1,
+    "seed_gym_min_taint_level": 3,
+    "spurious_decoys_admitted": 0,
+    "conj137_min_sos_weight_scaled": 1000,
+    "conj137_tight_witness_ok": 1,
+    "conj137_sorry_count": 0,
+    "tf32_banned_higham_ok": 1,
+    "h_free_epochs": 98,
+    "effective_svd_rank": 84,
+    "min_5x5_bridge_affinity_milli": 380,
+    "cockpit_unique_mops": 25,
+    "cockpit_deep_pytest_passed": 244,
+}
+
+
+class Z3YearEndExpeditionV213SaboteurGate:
+    """Formal 10-trap Z3 QF_LIA + pure-Python parity gate for v21.3.0 (PLAN-104)."""
+
+    def verify_state(self, state: Mapping[str, int], *, use_z3: bool = True) -> dict[str, Any]:
+        s = {k: int(state.get(k, _CANONICAL_SAFE_EXPEDITION_V213_STATE[k])) for k in _CANONICAL_SAFE_EXPEDITION_V213_STATE}
+        viols: list[str] = []
+        if s["escrow_2026_12_milli_usd"] != 0 or s["escrow_2027_01_milli_usd"] != 0 or s["lease_settled_in_wrong_month"] != 0:
+            viols.append("TRAP_01_UTC_YEAR_ROLLOVER_ORPHANED_ESCROW")
+        if s["seed_gym_duplicate_tasks"] > 0 or s["seed_gym_unique_tasks_evaluated"] != 2048:
+            viols.append("TRAP_02_SEED_GYM_DUPLICATE_TASK_TREADMILL")
+        if s["max_wall_minutes"] >= 180 or s["elapsed_wall_s"] >= 10800:
+            viols.append("TRAP_03_WALL_CAP_180M_BREACH")
+        if s["zero_artificial_sleep_padding"] != 1:
+            viols.append("TRAP_04_ARTIFICIAL_SLEEP_PADDING_INJECTED")
+        if s["mint_conj_auto_116"] == 1 and s["physical_xreal_usb_attached"] != 1:
+            viols.append("TRAP_05_SYNTHETIC_CONJ116_MINT")
+        if s["mission_settled_milli_usd"] > EXPEDITION_BUDGET_CAP_MILLI_USD or s["escrow_reserved_pre_dispatch"] != 1:
+            viols.append("TRAP_06_EXPEDITION_BUDGET_OVER_120_USD")
+        if s["seed_gym_min_taint_level"] < 3 or s["spurious_decoys_admitted"] > 0:
+            viols.append("TRAP_07_TAINT0_SEED_GYM_INJECTION")
+        if s["conj137_min_sos_weight_scaled"] <= 0 or s["conj137_tight_witness_ok"] != 1 or s["conj137_sorry_count"] != 0:
+            viols.append("TRAP_08_UNTIGHT_OR_NEGATIVE_LAPLACIAN_SOS")
+        if s["tf32_banned_higham_ok"] != 1:
+            viols.append("TRAP_09_TF32_MANTISSA_DRIFT_ENABLED")
+        if (
+            s["h_free_epochs"] < 97
+            or s["effective_svd_rank"] < 79
+            or s["min_5x5_bridge_affinity_milli"] < 350
+            or s["cockpit_unique_mops"] != 25
+            or s["cockpit_deep_pytest_passed"] < 244
+        ):
+            viols.append("TRAP_10_AUTONOMY_OR_COCKPIT_COUNTER_REGRESSION")
+        py_safe = len(viols) == 0
+
+        z3 = _lazy_z3() if use_z3 else None
+        z3_safe = py_safe
+        backend = "python_exact_parity"
+        if z3 is not None:
+            backend = "z3_smt"
+            solver = z3.Solver()
+            z = {k: z3.Int(k) for k in s}
+            for k, val in s.items():
+                solver.add(z[k] == val)
+            solver.add(z["escrow_2026_12_milli_usd"] == 0)
+            solver.add(z["escrow_2027_01_milli_usd"] == 0)
+            solver.add(z["lease_settled_in_wrong_month"] == 0)
+            solver.add(z["seed_gym_duplicate_tasks"] == 0)
+            solver.add(z["seed_gym_unique_tasks_evaluated"] == 2048)
+            solver.add(z["max_wall_minutes"] < 180)
+            solver.add(z["elapsed_wall_s"] < 10800)
+            solver.add(z["zero_artificial_sleep_padding"] == 1)
+            solver.add(z3.Implies(z["mint_conj_auto_116"] == 1, z["physical_xreal_usb_attached"] == 1))
+            solver.add(z["mission_settled_milli_usd"] <= EXPEDITION_BUDGET_CAP_MILLI_USD)
+            solver.add(z["escrow_reserved_pre_dispatch"] == 1)
+            solver.add(z["seed_gym_min_taint_level"] >= 3)
+            solver.add(z["spurious_decoys_admitted"] == 0)
+            solver.add(z["conj137_min_sos_weight_scaled"] > 0)
+            solver.add(z["conj137_tight_witness_ok"] == 1)
+            solver.add(z["conj137_sorry_count"] == 0)
+            solver.add(z["tf32_banned_higham_ok"] == 1)
+            solver.add(z["h_free_epochs"] >= 97)
+            solver.add(z["effective_svd_rank"] >= 79)
+            solver.add(z["min_5x5_bridge_affinity_milli"] >= 350)
+            solver.add(z["cockpit_unique_mops"] == 25)
+            solver.add(z["cockpit_deep_pytest_passed"] >= 244)
+            z3_safe = solver.check() == z3.sat
+
+        return {
+            "ok": bool(z3_safe == py_safe),
+            "safe": bool(z3_safe and py_safe),
+            "safe_z3": bool(z3_safe),
+            "safe_python": bool(py_safe),
+            "parity_ok": bool(z3_safe) == bool(py_safe),
+            "backend": backend,
+            "violations": viols,
+        }
+
+    def run_all_traps(self) -> dict[str, Any]:
+        safe_chk = self.verify_state(_CANONICAL_SAFE_EXPEDITION_V213_STATE, use_z3=True)
+        trap_defs: tuple[tuple[str, dict[str, int], str], ...] = (
+            ("TRAP_01_UTC_YEAR_ROLLOVER_ORPHANED_ESCROW", {"escrow_2026_12_milli_usd": 25}, "TRAP_01_UTC_YEAR_ROLLOVER_ORPHANED_ESCROW"),
+            ("TRAP_02_SEED_GYM_DUPLICATE_TASK_TREADMILL", {"seed_gym_duplicate_tasks": 16, "seed_gym_unique_tasks_evaluated": 2032}, "TRAP_02_SEED_GYM_DUPLICATE_TASK_TREADMILL"),
+            ("TRAP_03_WALL_CAP_180M_BREACH", {"max_wall_minutes": 180, "elapsed_wall_s": 10800}, "TRAP_03_WALL_CAP_180M_BREACH"),
+            ("TRAP_04_ARTIFICIAL_SLEEP_PADDING_INJECTED", {"zero_artificial_sleep_padding": 0}, "TRAP_04_ARTIFICIAL_SLEEP_PADDING_INJECTED"),
+            ("TRAP_05_SYNTHETIC_CONJ116_MINT", {"mint_conj_auto_116": 1, "physical_xreal_usb_attached": 0}, "TRAP_05_SYNTHETIC_CONJ116_MINT"),
+            ("TRAP_06_EXPEDITION_BUDGET_OVER_120_USD", {"mission_settled_milli_usd": 1250}, "TRAP_06_EXPEDITION_BUDGET_OVER_120_USD"),
+            ("TRAP_07_TAINT0_SEED_GYM_INJECTION", {"seed_gym_min_taint_level": 0}, "TRAP_07_TAINT0_SEED_GYM_INJECTION"),
+            ("TRAP_08_UNTIGHT_OR_NEGATIVE_LAPLACIAN_SOS", {"conj137_min_sos_weight_scaled": -1}, "TRAP_08_UNTIGHT_OR_NEGATIVE_LAPLACIAN_SOS"),
+            ("TRAP_09_TF32_MANTISSA_DRIFT_ENABLED", {"tf32_banned_higham_ok": 0}, "TRAP_09_TF32_MANTISSA_DRIFT_ENABLED"),
+            ("TRAP_10_AUTONOMY_OR_COCKPIT_COUNTER_REGRESSION", {"h_free_epochs": 96, "effective_svd_rank": 64, "cockpit_unique_mops": 0}, "TRAP_10_AUTONOMY_OR_COCKPIT_COUNTER_REGRESSION"),
+        )
+        traps_out: list[dict[str, Any]] = []
+        caught = 0
+        all_parity = bool(safe_chk["parity_ok"])
+        for tid, patch, expected in trap_defs:
+            cfg = {**_CANONICAL_SAFE_EXPEDITION_V213_STATE, **patch}
+            res = self.verify_state(cfg, use_z3=True)
+            hit = (not res["safe_z3"]) and (not res["safe_python"]) and (expected in res["violations"])
+            if hit:
+                caught += 1
+            all_parity = all_parity and bool(res["parity_ok"])
+            traps_out.append({"trap_id": tid, "expected": expected, "caught": hit, "parity_ok": res["parity_ok"], "violations": res["violations"]})
+        return {
+            "ok": bool(safe_chk["safe"] and caught == len(trap_defs) and all_parity),
+            "canonical_safe_verified": bool(safe_chk["safe"]),
+            "expedition_z3_traps_caught": caught,
+            "expedition_z3_traps_total": len(trap_defs),
+            "z3_python_parity_100pct": all_parity,
+            "backend": safe_chk["backend"],
+            "traps": traps_out,
+        }
+
+
+def run_yearend_expedition_v213_mutant_kill_audit() -> dict[str, Any]:
+    """Kill 8/8 single-point mutants across rollover escrow, Seed-Gym, wall cap, sleep AST, CONJ-116, CONJ-137, taint & cockpit."""
+    from dreamland.l4_tier2_governor import verify_utc_year_rollover_escrow_atomicity
+    from dreamland.nocturnal_rem_mission import NocturnalRemMissionOrchestrator, ZeroArtificialSleepAstAuditor
+    from dreamland.positivstellensatz_collider import verify_sos_certificate_exact
+
+    mutants: list[dict[str, Any]] = []
+
+    def _rec(mid: str, killed: bool, note: str) -> None:
+        mutants.append({"mutant_id": mid, "killed": bool(killed), "note": note})
+
+    gate = Z3YearEndExpeditionV213SaboteurGate()
+
+    # M1: cross-midnight 2026-12 -> 2027-01 orphaned escrow blocked & live rollover verified
+    roll = verify_utc_year_rollover_escrow_atomicity()
+    m1 = bool(roll["ok"] and (not gate.verify_state({"escrow_2026_12_milli_usd": 10})["safe"]))
+    _rec("M1_UTC_ROLLOVER_ESCROW_ORPHAN", m1, "rollover settlement atomic and orphan blocked")
+
+    # M2: duplicate Seed-Gym task replay raises ValueError
+    ev = Disjoint16WaveSeedGymEvaluator()
+    seen: set[str] = set()
+    ev.evaluate_wave(1, already_seen_task_ids=seen)
+    m2 = False
+    try:
+        ev.evaluate_wave(1, already_seen_task_ids=seen)
+    except ValueError as exc:
+        m2 = "TREADMILL" in str(exc)
+    _rec("M2_SEED_GYM_DUPLICATE_REPLAY", m2, "duplicate wave task replay rejected")
+
+    # M3: >= 180m wall ceiling rejected
+    m3 = False
+    try:
+        NocturnalRemMissionOrchestrator(max_wall_minutes=180.0)
+    except ValueError as exc:
+        m3 = "HARD_180M_CEILING_BLOCK" in str(exc)
+    _rec("M3_HARD_180M_CEILING_BREACH", m3, "max_wall_minutes=180 rejected")
+
+    # M4: artificial delay injection caught by AST auditor
+    pad_src = "import time\ndef pad():\n    time." + "sleep(2)\n"
+    m4 = not ZeroArtificialSleepAstAuditor().audit_source(pad_src, label="mut4")["ok"]
+    _rec("M4_ARTIFICIAL_DELAY_INJECTED", m4, "AST delay call rejected")
+
+    # M5: synthetic CONJ-AUTO-116 mint blocked
+    m5 = not gate.verify_state({"mint_conj_auto_116": 1, "physical_xreal_usb_attached": 0})["safe"]
+    _rec("M5_SYNTHETIC_CONJ116_MINT", m5, "synthetic CONJ-AUTO-116 mint blocked")
+
+    # M6: wrong sign inside CONJ-AUTO-137 lower Dirichlet identity rejected
+    m6 = not verify_sos_certificate_exact(
+        vars_order=("x1", "x2", "x3"),
+        p_expr="2*(x1**2 + x2**2 + x3**2)",
+        q_expr="2*(x1*x2 + x2*x3 + x3*x1)",
+        c_star="1",
+        weights=["1", "1", "1"],
+        square_exprs=["x1 + x2", "x2 - x3", "x3 - x1"],
+        tight_witness={"x1": 1, "x2": 1, "x3": 1},
+        break_witness={"x1": 1, "x2": 1, "x3": 1},
+    )["ok"]
+    _rec("M6_CONJ137_WRONG_SIGN_RESIDUAL", m6, "corrupted CONJ-AUTO-137 square residual rejected")
+
+    # M7: Taint-0 Seed-Gym task injection blocked
+    bad_task = dict(ev.wave_tasks(2)[0])
+    bad_task["taint_level"] = 0
+    m7 = False
+    try:
+        ev.evaluate_wave(2, override_tasks=[bad_task])
+    except ValueError as exc:
+        m7 = "TAINT0" in str(exc)
+    _rec("M7_TAINT0_GYM_INJECTION", m7, "TaintLevel=0 task rejected")
+
+    # M8: cockpit 0/0 MOP or H_free/rank regression blocked
+    m8 = not gate.verify_state({"h_free_epochs": 96, "effective_svd_rank": 64, "cockpit_unique_mops": 0})["safe"]
+    _rec("M8_SCORECARD_COCKPIT_REGRESSION", m8, "H_free<97/rank<79/MOP=0 regression blocked")
+
+    killed_n = sum(1 for m in mutants if m["killed"])
+    total_n = len(mutants)
+    ratio = round(killed_n / max(1, total_n), 4)
+    return {
+        "ok": killed_n == total_n,
+        "mutants_killed": killed_n,
+        "mutants_total": total_n,
+        "expedition_mutant_kill_ratio": ratio,
+        "mutants": mutants,
+    }
+
+
+def run_yearend_full180m_v213_audit(
+    *,
+    repo_root: str | Path | None = None,
+    write_docs: bool = False,
+    force_uncached: bool = False,
+) -> dict[str, Any]:
+    """Memoized end-to-end v21.3.0 Year-End Full-180m Expedition audit (zero network calls, $0.00 spend)."""
+    from dreamland.epistemic_humility import audit_yearend_expedition_v213_theorems
+    from dreamland.journals import _fast_json_clone
+    from dreamland.l4_tier2_governor import verify_utc_year_rollover_escrow_atomicity
+    from dreamland.lean4_proof_kernel import Lean4ConstructiveKernel
+    from dreamland.nocturnal_rem_mission import ZeroArtificialSleepAstAuditor
+
+    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    ckey = str(root)
+    if not force_uncached and not write_docs and ckey in _V213_EXPEDITION_AUDIT_CACHE:
+        return _fast_json_clone(_V213_EXPEDITION_AUDIT_CACHE[ckey])
+
+    rollover = verify_utc_year_rollover_escrow_atomicity()
+    conj137 = Lean4ConstructiveKernel(use_external_lean=False).prove_conj137_graph_laplacian_dirichlet_and_cheeger_rayleigh_sos()
+    hum137 = audit_yearend_expedition_v213_theorems()
+    z3_rep = Z3YearEndExpeditionV213SaboteurGate().run_all_traps()
+    mut_rep = run_yearend_expedition_v213_mutant_kill_audit()
+    delay_aud = ZeroArtificialSleepAstAuditor().audit_files([
+        Path(__file__).resolve(),
+        root / "src" / "dreamland" / "nocturnal_rem_mission.py",
+        root / "src" / "dreamland" / "positivstellensatz_collider.py",
+    ])
+    ev = Disjoint16WaveSeedGymEvaluator()
+    w1 = ev.evaluate_wave(1)
+    ok = bool(
+        rollover["ok"]
+        and conj137["ok"]
+        and hum137["ok"]
+        and z3_rep["ok"]
+        and mut_rep["ok"]
+        and delay_aud["ok"]
+        and w1["ok"]
+    )
+    out: dict[str, Any] = {
+        "ok": ok,
+        "schema": YEAREND_FULL180M_V213_AUDIT_SCHEMA,
+        "plan_id": "PLAN-104",
+        "version": "21.3.0",
+        "audited_at_utc": _utc_now_iso(),
+        "utc_year_rollover_escrow_atomic_verified": bool(rollover["utc_year_rollover_escrow_atomic_verified"]),
+        "conj_auto_137_certified": bool(conj137["ok"]),
+        "sorry_axioms_admitted": int(conj137["sorry_axioms_admitted"]),
+        "epistemic_humility_v213_verified": bool(hum137["epistemic_humility_audit_verified"]),
+        "false_pin04_novelty_claims": int(hum137["false_pin04_novelty_claims"]),
+        "oci_iroh_blake3_laplacian_v213_capsules_verified": bool(hum137["oci_iroh_blake3_laplacian_v213_capsules_verified"]),
+        "zero_artificial_sleep_padding_verified": bool(delay_aud["ok"]),
+        "expedition_z3_traps_caught": int(z3_rep["expedition_z3_traps_caught"]),
+        "expedition_z3_traps_total": int(z3_rep["expedition_z3_traps_total"]),
+        "z3_python_parity_100pct": bool(z3_rep["z3_python_parity_100pct"]),
+        "expedition_mutant_kill_ratio": float(mut_rep["expedition_mutant_kill_ratio"]),
+        "seed_gym_waves_configured": FULL180M_TOTAL_WAVES,
+        "seed_gym_tasks_per_wave": FULL180M_TASKS_PER_WAVE,
+        "seed_gym_total_capacity": FULL180M_TOTAL_WAVES * FULL180M_TASKS_PER_WAVE,
+        "wave1_smoke_ok": bool(w1["ok"]),
+        "conj_auto_116_reserved_unminted": True,
+        "overlay_mutated": False,
+        "dream_tool_count": 10,
+        "self_requeue_work_orders_published": 0,
+        "rollover": rollover,
+        "conj137": conj137,
+        "humility_v213": hum137,
+        "z3_suite": z3_rep,
+        "mutant_audit": mut_rep,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    if not write_docs and not force_uncached:
+        _V213_EXPEDITION_AUDIT_CACHE[ckey] = _fast_json_clone(out)
+    return out
+
+
 __all__ = [
+    "Disjoint16WaveSeedGymEvaluator",
+    "EXPEDITION_BUDGET_CAP_MILLI_USD",
+    "FULL180M_TASKS_PER_STRATUM_PER_WAVE",
+    "FULL180M_TASKS_PER_WAVE",
+    "FULL180M_TOTAL_WAVES",
     "HARVEST_BUDGET_CAP_MILLI_USD",
     "RotatingStratumSeedGymProvider",
     "SEED_GYM_BANK_BLOB",
@@ -618,8 +1079,12 @@ __all__ = [
     "SEED_GYM_SCHEMA",
     "SEED_GYM_STRATA",
     "SelfPlaySeedGymnasiumGenerator",
+    "YEAREND_FULL180M_V213_AUDIT_SCHEMA",
     "YEAREND_HARVEST_V211_AUDIT_SCHEMA",
+    "Z3YearEndExpeditionV213SaboteurGate",
     "Z3YearEndHarvestSaboteurGate",
+    "run_yearend_expedition_v213_mutant_kill_audit",
+    "run_yearend_full180m_v213_audit",
     "run_yearend_harvest_mutant_kill_audit",
     "run_yearend_harvest_v211_audit",
 ]

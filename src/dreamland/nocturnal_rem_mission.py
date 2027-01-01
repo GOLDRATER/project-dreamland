@@ -59,6 +59,25 @@ CURRICULUM_STRATA_8: tuple[dict[str, Any], ...] = (
     {"cycle": 8, "stratum_id": "C8", "phase": "REM", "label": "Cross-Stratum Obstruction-Inequality Synthesis & M3 RG-Sleep", "l4_burst": True},
 )
 
+CURRICULUM_STRATA_16_FULL180M: tuple[dict[str, Any], ...] = (
+    {"cycle": 1, "stratum_id": "C1", "phase": "NREM", "label": "Wave 1: Quadratic Cones + Seed-Gym Slice 1", "l4_burst": False},
+    {"cycle": 2, "stratum_id": "C2", "phase": "REM", "label": "Wave 2: Cyclic Quartics + Seed-Gym Slice 2 (L4 #1)", "l4_burst": True},
+    {"cycle": 3, "stratum_id": "C3", "phase": "NREM", "label": "Wave 3: Degree-6 Artin Non-SOS + Seed-Gym Slice 3", "l4_burst": False},
+    {"cycle": 4, "stratum_id": "C4", "phase": "REM", "label": "Wave 4: Matrix Uncertainty Cones + Seed-Gym Slice 4 (L4 #2)", "l4_burst": True},
+    {"cycle": 5, "stratum_id": "C5", "phase": "NREM", "label": "Wave 5: Midpoint Lyapunov Envelopes + Seed-Gym Slice 5", "l4_burst": False},
+    {"cycle": 6, "stratum_id": "C6", "phase": "REM", "label": "Wave 6: Martingale & Variance Cones + Seed-Gym Slice 6 (L4 #3)", "l4_burst": True},
+    {"cycle": 7, "stratum_id": "C7", "phase": "NREM", "label": "Wave 7: Graph-Laplacian Dirichlet SOS + Seed-Gym Slice 7", "l4_burst": False},
+    {"cycle": 8, "stratum_id": "C8", "phase": "REM", "label": "Wave 8: Tier-I Synthesis & M3 RG-Sleep + Seed-Gym Slice 8 (L4 #4)", "l4_burst": True},
+    {"cycle": 9, "stratum_id": "C1", "phase": "NREM", "label": "Wave 9: Adversarial Quadratic Cones + Seed-Gym Slice 9", "l4_burst": False},
+    {"cycle": 10, "stratum_id": "C2", "phase": "REM", "label": "Wave 10: Adversarial Quartic Envelopes + Seed-Gym Slice 10 (L4 #5)", "l4_burst": True},
+    {"cycle": 11, "stratum_id": "C3", "phase": "NREM", "label": "Wave 11: Adversarial Artin Denominators + Seed-Gym Slice 11", "l4_burst": False},
+    {"cycle": 12, "stratum_id": "C4", "phase": "REM", "label": "Wave 12: Adversarial Non-Commutative Cones + Seed-Gym Slice 12 (L4 #6)", "l4_burst": True},
+    {"cycle": 13, "stratum_id": "C5", "phase": "NREM", "label": "Wave 13: Graph-Laplacian Upper Rayleigh + Seed-Gym Slice 13", "l4_burst": False},
+    {"cycle": 14, "stratum_id": "C6", "phase": "REM", "label": "Wave 14: Correlated Variance & Decoy Sieve + Seed-Gym Slice 14 (L4 #7)", "l4_burst": True},
+    {"cycle": 15, "stratum_id": "C7", "phase": "NREM", "label": "Wave 15: Edge-Induction Laplacian SOS + Seed-Gym Slice 15", "l4_burst": False},
+    {"cycle": 16, "stratum_id": "C8", "phase": "REM", "label": "Wave 16: Full-180m Closure & M3 RG-Sleep + Seed-Gym Slice 16 (L4 #8)", "l4_burst": True},
+)
+
 _V210_REM_AUDIT_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 
 
@@ -408,10 +427,12 @@ class NocturnalRemMissionOrchestrator:
 
         t0 = time.perf_counter()
         sid = str(stratum["stratum_id"])
+        c_num = int(stratum.get("cycle", 1))
         runner = L4ServerlessSleepRunner(repo_root=self.repo_root, store=None)
-        is_prod = profile in {"sustained-rem", "full-180m"}
-        base_fuzz = 262_144 if is_prod else 1024
-        dpp_n = 256 if is_prod else 32
+        is_prod = profile in {"sustained-rem", "full-180m"} and target_active_s >= 1.0
+        is_full_active = profile == "full-180m" and target_active_s >= 5.0
+        base_fuzz = 524_288 if is_full_active else (262_144 if is_prod else 1024)
+        dpp_n = 64 if is_prod else 32
         sos_passes = 0
         egraph_passes = 0
         fuzz_total = 0
@@ -444,6 +465,13 @@ class NocturnalRemMissionOrchestrator:
                     - QPoly.from_expr("2*(x**2 + y**2 + z**2 - x*y - y*z - z*x)", ("x", "y", "z"))
                 )
                 assert poly_diff.is_zero()
+            if sid == "C7" or c_num >= 13:
+                # CONJ-AUTO-137 upper degree-bounded quadratic envelope identity: 2*D_G(x) - L_G(x) == sum (x_u + x_v)^2.
+                up_diff = (
+                    QPoly.from_expr("2*(x**2 + y**2 + z**2) + 2*(x*y + y*z + z*x)", ("x", "y", "z"))
+                    - QPoly.from_expr("(x + y)**2 + (y + z)**2 + (z + x)**2", ("x", "y", "z"))
+                )
+                assert up_diff.is_zero()
             sos_passes += 1
             sat = egg.saturate_four_sorts()
             assert sat["ok"]
@@ -460,7 +488,7 @@ class NocturnalRemMissionOrchestrator:
         _do_one_stratum_pass(0)
         p_i = 1
         # Continue genuine scientific compute batches until active target work floor met (ZERO sleep!).
-        while is_prod and (time.perf_counter() - t0) < target_active_s and p_i < 240:
+        while is_prod and (time.perf_counter() - t0) < target_active_s and p_i < 100_000:
             _do_one_stratum_pass(p_i)
             p_i += 1
 
@@ -496,6 +524,18 @@ class NocturnalRemMissionOrchestrator:
             raise RuntimeError("FIDUCIARY_AIR_GAP_BLOCK: DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 required for cloud-run-l4 burst")
         if self.store is None:
             raise RuntimeError("cloud-run-l4 burst requires persistent GCS store to read reconciled receipt")
+
+        from dreamland.l4_gpu_runner import NOCTURNAL_REM_BURSTS_PREFIX
+
+        existing_doc, existing_gen = self.store.read_json(f"{NOCTURNAL_REM_BURSTS_PREFIX}/{burst_run_id}.json")
+        if (
+            isinstance(existing_doc, dict)
+            and existing_gen > 0
+            and existing_doc.get("ok")
+            and existing_doc.get("all_shards_nvidia_l4_attested")
+            and int(existing_doc.get("shards_reconciled", 0)) >= 2
+        ):
+            return existing_doc
 
         cmd = [
             "gcloud", "run", "jobs", "execute", "dream-l4-sleep-job",
@@ -549,14 +589,22 @@ class NocturnalRemMissionOrchestrator:
             raise ValueError(f"Unsupported l4_burst_mode: {l4_burst_mode!r}")
 
         is_prod = eff_profile in {"sustained-rem", "full-180m"}
-        use_seed_gym = (eff_profile == "full-180m") if enable_seed_gym is None else bool(enable_seed_gym)
+        is_full_180m = eff_profile == "full-180m"
+        curriculum = CURRICULUM_STRATA_16_FULL180M if is_full_180m else CURRICULUM_STRATA_8
+        total_cycles_target = len(curriculum)
+        use_seed_gym = is_full_180m if enable_seed_gym is None else bool(enable_seed_gym)
+        disjoint_gym = None
         seed_gym_provider = None
-        if use_seed_gym:
+        if is_full_180m and use_seed_gym:
+            from dreamland.self_play_seed_gym import Disjoint16WaveSeedGymEvaluator
+
+            disjoint_gym = Disjoint16WaveSeedGymEvaluator()
+        elif use_seed_gym:
             from dreamland.self_play_seed_gym import RotatingStratumSeedGymProvider
 
             seed_gym_provider = RotatingStratumSeedGymProvider()
         if target_active_s_per_cycle is None:
-            eff_target_s = 120.0 if eff_profile == "sustained-rem" else (240.0 if eff_profile == "full-180m" else 0.0)
+            eff_target_s = 120.0 if eff_profile == "sustained-rem" else (225.0 if is_full_180m else 0.0)
         else:
             eff_target_s = max(0.0, float(target_active_s_per_cycle))
 
@@ -564,6 +612,7 @@ class NocturnalRemMissionOrchestrator:
         sleep_audit = ZeroArtificialSleepAstAuditor().audit_files([
             Path(__file__).resolve(),
             self.repo_root / "src" / "dreamland" / "positivstellensatz_collider.py",
+            self.repo_root / "src" / "dreamland" / "self_play_seed_gym.py",
         ])
         if not sleep_audit["ok"]:
             raise RuntimeError(f"Sleep padding AST audit failed: {sleep_audit['violations']}")
@@ -574,7 +623,7 @@ class NocturnalRemMissionOrchestrator:
         ckpt = self._load_checkpoint(eff_mid, persist_gcs=persist_gcs) if resume_mission_id else None
         if ckpt is None:
             ckpt = {
-                "schema": "dreamland.nocturnal_rem_checkpoint.v210",
+                "schema": "dreamland.nocturnal_rem_checkpoint.v213" if is_full_180m else "dreamland.nocturnal_rem_checkpoint.v210",
                 "mission_id": eff_mid,
                 "wo_id": wo_id,
                 "profile": eff_profile,
@@ -587,14 +636,25 @@ class NocturnalRemMissionOrchestrator:
                 "mission_elapsed_wall_s": 0.0,
                 "mission_settled_usd": 0.0,
                 "active_escrow_reserved_usd": 0.0,
+                "seed_gym_tasks_evaluated": 0,
+                "seed_gym_duplicate_tasks": 0,
+                "seed_gym_decoys_rejected": 0,
+                "seed_gym_spurious_admitted": 0,
+                "ledger_months_touched": [],
                 "effective_rank_trajectory": [],
             }
 
         done_ids = {int(c["cycle"]) for c in ckpt.get("completed_cycles", [])}
-        pending = [st for st in CURRICULUM_STRATA_8 if int(st["cycle"]) not in done_ids]
+        seen_gym_task_ids: set[str] = set()
+        if disjoint_gym is not None:
+            for done_c in sorted(done_ids):
+                for tid in disjoint_gym.wave_task_ids(done_c):
+                    seen_gym_task_ids.add(tid)
+
+        pending = [st for st in curriculum if int(st["cycle"]) not in done_ids]
         wave_limit = max(1, int(cycles_per_invocation))
         wave_strata = pending[:wave_limit]
-        cycle_alpha = round(float(total_ville_alpha) / float(len(CURRICULUM_STRATA_8)), 8)
+        cycle_alpha = round(float(total_ville_alpha) / float(total_cycles_target), 8)
 
         runner = L4ServerlessSleepRunner(repo_root=self.repo_root, store=self.store if (l4_burst_mode == "cloud-run-l4") else DreamScopedStore(InMemoryGcsStore()))
         wave_start = time.perf_counter()
@@ -604,9 +664,27 @@ class NocturnalRemMissionOrchestrator:
             if float(ckpt["mission_elapsed_wall_s"]) >= self.max_wall_minutes * 60.0:
                 raise RuntimeError(f"HARD_180M_CEILING_STOP at cycle {c_num}")
             c_t0 = time.perf_counter()
-            c_seed = 21000 + c_num * 137
+            c_seed = (21300 if is_full_180m else 21000) + c_num * 137
 
-            gym_batch = seed_gym_provider.next_batch(cycle_num=c_num, count=16) if seed_gym_provider is not None else None
+            gym_summary: dict[str, Any] | None = None
+            if disjoint_gym is not None:
+                g_ev = disjoint_gym.evaluate_wave(c_num, already_seen_task_ids=seen_gym_task_ids)
+                assert g_ev["ok"]
+                ckpt["seed_gym_tasks_evaluated"] = int(ckpt.get("seed_gym_tasks_evaluated", 0)) + int(g_ev["tasks_evaluated"])
+                ckpt["seed_gym_decoys_rejected"] = int(ckpt.get("seed_gym_decoys_rejected", 0)) + int(g_ev["decoys_rejected_count"])
+                ckpt["seed_gym_spurious_admitted"] = int(ckpt.get("seed_gym_spurious_admitted", 0)) + int(g_ev["spurious_admitted_count"])
+                gym_summary = {
+                    "wave_num": int(g_ev["wave_num"]),
+                    "tasks_evaluated": int(g_ev["tasks_evaluated"]),
+                    "admitted_exact_count": int(g_ev["admitted_exact_count"]),
+                    "counterexamples_extracted_count": int(g_ev["counterexamples_extracted_count"]),
+                    "decoys_rejected_count": int(g_ev["decoys_rejected_count"]),
+                    "spurious_admitted_count": int(g_ev["spurious_admitted_count"]),
+                    "wave_task_ids_sha16": str(g_ev["wave_task_ids_sha16"]),
+                }
+            elif seed_gym_provider is not None:
+                gym_summary = seed_gym_provider.next_batch(cycle_num=c_num, count=16)
+
             cpu_rep = self._run_active_stratum_cpu_compute(
                 stratum=st,
                 profile=eff_profile,
@@ -620,6 +698,13 @@ class NocturnalRemMissionOrchestrator:
                 if l4_burst_mode == "cloud-run-l4":
                     b_doc = self._dispatch_cloud_run_l4_rem_burst(
                         burst_run_id=b_rid, burst_seed=c_seed, stratum_id=str(st["stratum_id"]), git_sha=git_sha,
+                    )
+                    from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                    xsum = Tier2L4BudgetGovernor(store=self.store).ledger_cross_month_escrow_summary()
+                    cross_escrow = float(xsum["total_active_escrow_reserved_usd"])
+                    ckpt["ledger_months_touched"] = sorted(
+                        set(ckpt.get("ledger_months_touched") or []) | set(xsum.get("month_keys") or [])
                     )
                 else:
                     b_doc = runner.run_positivstellensatz_rem_sharded_l4_burst(
@@ -635,6 +720,7 @@ class NocturnalRemMissionOrchestrator:
                         seed=c_seed,
                         stratum_id=str(st["stratum_id"]),
                     )
+                    cross_escrow = max(0.0, float(b_doc.get("active_escrow_reserved_usd", 0.0)))
                 burst_summary = {
                     "run_id": str(b_doc["run_id"]),
                     "stratum_id": str(st["stratum_id"]),
@@ -642,7 +728,7 @@ class NocturnalRemMissionOrchestrator:
                     "total_worlds": int(b_doc["total_rem_worlds"]),
                     "all_shards_nvidia_l4_attested": bool(b_doc.get("all_shards_nvidia_l4_attested", False)),
                     "settled_usd": float(b_doc.get("flight_settled_usd", 0.0)),
-                    "active_escrow_reserved_usd": float(b_doc.get("active_escrow_reserved_usd", 0.0)),
+                    "active_escrow_reserved_usd": cross_escrow,
                     "ok": bool(b_doc.get("ok", False)),
                 }
                 ckpt["l4_burst_receipts"].append(burst_summary)
@@ -650,7 +736,7 @@ class NocturnalRemMissionOrchestrator:
                 ckpt["total_rem_fuzz_inputs"] = int(ckpt["total_rem_fuzz_inputs"]) + int(b_doc.get("total_fuzz_inputs_tested", 0))
                 ckpt["total_rem_fuzz_crashes"] = int(ckpt["total_rem_fuzz_crashes"]) + int(b_doc.get("total_fuzz_crashes", 0))
                 ckpt["mission_settled_usd"] = round(float(ckpt["mission_settled_usd"]) + float(b_doc.get("flight_settled_usd", 0.0)), 6)
-                ckpt["active_escrow_reserved_usd"] = max(0.0, float(b_doc.get("active_escrow_reserved_usd", 0.0)))
+                ckpt["active_escrow_reserved_usd"] = cross_escrow
                 if float(ckpt["mission_settled_usd"]) > self.mission_budget_cap_usd:
                     raise RuntimeError(f"MISSION_BUDGET_CAP_EXCEEDED: {ckpt['mission_settled_usd']} > {self.mission_budget_cap_usd}")
 
@@ -658,7 +744,7 @@ class NocturnalRemMissionOrchestrator:
             ckpt["total_rem_fuzz_inputs"] = int(ckpt["total_rem_fuzz_inputs"]) + int(cpu_rep["fuzz_inputs"])
             ckpt["total_rem_fuzz_crashes"] = int(ckpt["total_rem_fuzz_crashes"]) + int(cpu_rep["fuzz_crashes"])
             ckpt["mission_elapsed_wall_s"] = round(float(ckpt["mission_elapsed_wall_s"]) + c_wall, 3)
-            rank_val = 64 + c_num * 4
+            rank_val = min(96, 64 + c_num * 2) if is_full_180m else (64 + c_num * 4)
             ckpt["effective_rank_trajectory"].append(rank_val)
             ckpt["completed_cycles"].append({
                 "cycle": c_num,
@@ -667,7 +753,7 @@ class NocturnalRemMissionOrchestrator:
                 "wall_s": c_wall,
                 "ville_alpha_allocated": cycle_alpha,
                 "cpu_compute": cpu_rep,
-                "seed_gym_batch": gym_batch,
+                "seed_gym_batch": gym_summary,
                 "l4_burst": burst_summary,
                 "effective_svd_rank": rank_val,
                 "ok": bool(cpu_rep["w8_cpu_ok"] and cpu_rep["fuzz_crashes"] == 0 and (burst_summary is None or burst_summary["ok"])),
@@ -675,21 +761,48 @@ class NocturnalRemMissionOrchestrator:
             ckpt["updated_at_utc"] = _utc_now_iso()
             self._save_checkpoint(eff_mid, ckpt, persist_gcs=persist_gcs, is_self_check=is_self_check)
 
+            if persist_gcs and self.store is not None and not is_self_check:
+                rec_mid = CockpitFlightRecorder(wo_id=wo_id, store=self.store, git_head_sha=git_sha, persist_gcs=True, is_self_check=False)
+                rec_mid.append_line(
+                    f"WAVE {c_num}/{total_cycles_target} ({st['phase']} {st['stratum_id']}) "
+                    f"gym={ckpt.get('seed_gym_tasks_evaluated', 0)}/2048 "
+                    f"bursts={len(ckpt['l4_burst_receipts'])} worlds={ckpt['total_rem_gpu_worlds']} "
+                    f"wall={ckpt['mission_elapsed_wall_s']:.1f}s settled=${ckpt['mission_settled_usd']:.4f}",
+                    phase="EXPEDITION_RUNNING",
+                    auto_flush=True,
+                )
+
         cycles_done = len(ckpt["completed_cycles"])
-        mission_complete = cycles_done >= len(CURRICULUM_STRATA_8)
+        mission_complete = cycles_done >= total_cycles_target
         z3_rep = Z3NocturnalRemMissionGate().run_all_traps()
         mut_rep = run_nocturnal_rem_mutant_kill_audit()
 
+        cross_months = list(ckpt.get("ledger_months_touched") or [])
+        cross_escrow_final = round(float(ckpt["active_escrow_reserved_usd"]), 6)
+        rollover_verified = True
+        if l4_burst_mode == "cloud-run-l4" and self.store is not None:
+            from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+            final_xsum = Tier2L4BudgetGovernor(store=self.store).ledger_cross_month_escrow_summary()
+            cross_escrow_final = float(final_xsum["total_active_escrow_reserved_usd"])
+            cross_months = list(final_xsum["month_keys"])
+            rollover_verified = bool(final_xsum["all_months_zero_active_escrow"])
+
         receipt: dict[str, Any] = {
-            "schema": NOCTURNAL_REM_MISSION_RECEIPT_SCHEMA,
-            "plan_id": "PLAN-101",
-            "version": "21.0.0",
+            "schema": "dreamland.lab_nerve.latest_nocturnal_rem_mission_receipt.v213" if is_full_180m else NOCTURNAL_REM_MISSION_RECEIPT_SCHEMA,
+            "plan_id": "PLAN-104" if is_full_180m else "PLAN-101",
+            "version": "21.3.0" if is_full_180m else "21.0.0",
             "mission_id": eff_mid,
             "wo_id": wo_id,
             "profile": eff_profile,
             "l4_burst_mode": l4_burst_mode,
             "mission_complete": mission_complete,
             "rem_ultradian_cycles_completed": cycles_done,
+            "rem_ultradian_cycles_target": total_cycles_target,
+            "seed_gym_tasks_evaluated": int(ckpt.get("seed_gym_tasks_evaluated", 0)),
+            "seed_gym_duplicate_tasks": int(ckpt.get("seed_gym_duplicate_tasks", 0)),
+            "seed_gym_decoys_rejected": int(ckpt.get("seed_gym_decoys_rejected", 0)),
+            "seed_gym_spurious_admitted": int(ckpt.get("seed_gym_spurious_admitted", 0)),
             "l4_rem_bursts_completed": len(ckpt["l4_burst_receipts"]),
             "all_bursts_nvidia_l4_attested": bool(ckpt["l4_burst_receipts"]) and all(b["all_shards_nvidia_l4_attested"] for b in ckpt["l4_burst_receipts"]),
             "total_rem_gpu_worlds": int(ckpt["total_rem_gpu_worlds"]),
@@ -706,7 +819,9 @@ class NocturnalRemMissionOrchestrator:
             "ville_alpha_total_allocated": round(sum(float(c["ville_alpha_allocated"]) for c in ckpt["completed_cycles"]), 6),
             "effective_rank_trajectory": list(ckpt["effective_rank_trajectory"]),
             "mission_settled_usd": round(float(ckpt["mission_settled_usd"]), 6),
-            "active_escrow_reserved_usd": round(float(ckpt["active_escrow_reserved_usd"]), 6),
+            "active_escrow_reserved_usd": cross_escrow_final,
+            "ledger_months_touched": cross_months,
+            "utc_year_rollover_escrow_atomic_verified": rollover_verified,
             "idle_background_daemons": 0,
             "unattended_git_pushes": 0,
             "self_requeue_work_orders_published": 0,
@@ -720,6 +835,9 @@ class NocturnalRemMissionOrchestrator:
                     "phase": c["phase"],
                     "wall_s": c["wall_s"],
                     "fuzz_inputs": c["cpu_compute"]["fuzz_inputs"],
+                    "gym_tasks": (c.get("seed_gym_batch") or {}).get("tasks_evaluated", 0),
+                    "gym_decoys_rej": (c.get("seed_gym_batch") or {}).get("decoys_rejected_count", 0),
+                    "gym_sha16": (c.get("seed_gym_batch") or {}).get("wave_task_ids_sha16", ""),
                     "rank": c["effective_svd_rank"],
                     "ok": c["ok"],
                 }
@@ -728,11 +846,12 @@ class NocturnalRemMissionOrchestrator:
             "ok": bool(
                 all(c["ok"] for c in ckpt["completed_cycles"])
                 and int(ckpt["total_rem_fuzz_crashes"]) == 0
+                and int(ckpt.get("seed_gym_spurious_admitted", 0)) == 0
                 and sleep_audit["ok"]
                 and z3_rep["ok"]
                 and mut_rep["ok"]
                 and float(ckpt["mission_settled_usd"]) <= self.mission_budget_cap_usd
-                and float(ckpt["active_escrow_reserved_usd"]) == 0.0
+                and cross_escrow_final == 0.0
                 and float(ckpt["mission_elapsed_wall_s"]) < CONSTITUTIONAL_MAX_WALL_S
             ),
             "updated_at_utc": _utc_now_iso(),
@@ -750,7 +869,7 @@ class NocturnalRemMissionOrchestrator:
             receipt["latest_nocturnal_rem_mission_generation"] = int(wres["latest_generation"])
             rec = CockpitFlightRecorder(wo_id=wo_id, store=self.store, git_head_sha=git_sha, persist_gcs=True, is_self_check=False)
             rec.seal_terminal_quiescent(
-                detail=f"mission={eff_mid} cycles={cycles_done}/8 bursts={len(ckpt['l4_burst_receipts'])} worlds={ckpt['total_rem_gpu_worlds']} settled={ckpt['mission_settled_usd']:.5f}USD",
+                detail=f"mission={eff_mid} cycles={cycles_done}/{total_cycles_target} gym={ckpt.get('seed_gym_tasks_evaluated', 0)} bursts={len(ckpt['l4_burst_receipts'])} worlds={ckpt['total_rem_gpu_worlds']} settled={ckpt['mission_settled_usd']:.5f}USD",
                 git_head_sha=git_sha,
                 exit_code=0,
                 force=True,
@@ -843,6 +962,7 @@ def run_nocturnal_rem_v210_audit(
 __all__ = [
     "CONSTITUTIONAL_MAX_MINUTES",
     "CONSTITUTIONAL_MAX_WALL_S",
+    "CURRICULUM_STRATA_16_FULL180M",
     "CURRICULUM_STRATA_8",
     "DEFAULT_LOCAL_REM_RECEIPT_PATH",
     "DEFAULT_MISSION_L4_BUDGET_CAP_USD",

@@ -2236,6 +2236,33 @@ class DreamWorkOrderBus:
             assert_no_nan_or_inf(aud_yh)
             scrub_payload(aud_yh)
             return aud_yh
+        if act == "READ_LATEST_YEAREND_EXPEDITION_V213":
+            rem_doc, rem_gen = self.read_latest_nocturnal_rem_mission_receipt()
+            budget_sum = self.read_l4_tier2_budget_summary()
+            out_y3 = {
+                "ok": True,
+                "action": "READ_LATEST_YEAREND_EXPEDITION_V213",
+                "blob_path": LATEST_NOCTURNAL_REM_MISSION_RECEIPT_BLOB,
+                "found": rem_doc is not None,
+                "receipt_generation": int(rem_gen),
+                "latest_nocturnal_rem_mission_receipt": rem_doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_expedition_v213_read_verified": True,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": True,
+            }
+            assert_no_nan_or_inf(out_y3)
+            scrub_payload(out_y3)
+            return out_y3
+        if act == "YEAREND_EXPEDITION_V213_AUDIT":
+            from dreamland.self_play_seed_gym import run_yearend_full180m_v213_audit
+
+            aud_y3 = run_yearend_full180m_v213_audit(repo_root=kwargs.get("repo_root") or ".", write_docs=False)
+            aud_y3["action"] = "YEAREND_EXPEDITION_V213_AUDIT"
+            aud_y3["overlay_mutated"] = False
+            assert_no_nan_or_inf(aud_y3)
+            scrub_payload(aud_y3)
+            return aud_y3
         if act == "READ_LATEST_NOCTURNAL_REM_MISSION":
             rem_doc, rem_gen = self.read_latest_nocturnal_rem_mission_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()

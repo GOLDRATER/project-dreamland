@@ -356,7 +356,7 @@ gcloud run deploy "${SERVICE_NAME}" \
   --set-env-vars="GRA_STATE_BUCKET=${STATE_BUCKET},DREAMLAND_GCS_BUCKET=${STATE_BUCKET}" \
   --set-secrets="GRA_MCP_MASTER_KEY=GRA_MCP_MASTER_KEY:latest,GRA_MCP_OWNER_PASSCODE=GRA_MCP_OWNER_PASSCODE:latest" \
   "${ALLOW_UNAUTHENTICATED_FLAG}" \
-  --labels="managed-by=project-dreamland,version=v21-2-0,work-package=wp4" \
+  --labels="managed-by=project-dreamland,version=v21-3-0,work-package=wp4" \
   --quiet
 
 SERVICE_URL="$(gcloud run services describe "${SERVICE_NAME}" \

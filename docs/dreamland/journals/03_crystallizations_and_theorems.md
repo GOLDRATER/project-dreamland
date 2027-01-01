@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `123` · **Merkle Head:** `ed316cd994dd32b8`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `124` · **Merkle Head:** `61123a805d7fa14f`
 
 ---
 
@@ -1380,5 +1380,16 @@ Certified `CONJ-AUTO-132`, `CONJ-AUTO-133`, and `CONJ-AUTO-134` across `Lean4Con
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"epistemic_classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","min_taste_score":0.58,"promoted_theorem_ids":["CONJ-AUTO-135","CONJ-AUTO-136"],"registered_concepts":[],"theorem_records":[{"concept_level_expr":"(r2*v2 - L2 == rdv**2) and ((r1 + r2)**2 - 4*r1*r2 == (r1 - r2)**2)","counterexamples_found":0,"expanded_expr":"r2*v2 - ||r x v||^2 == (r.v)^2 >= 0 & (r_max + r_min)^2 - 4*r_max*r_min == (r_max - r_min)^2 >= 0","falsifier_probes_checked":256,"mdl_gain_bits":29.4,"mutant_kill_ratio":1.0,"mutants_killed":6,"mutants_total":6,"operator":"exo_pos_v211:radial_transverse_and_sum_product_envelope","precondition_expr":"True","sha256":"289ce4f2422fffdad1c702cd6372b6ec718cad65673829346a466bc6039b04c7","source_concepts":["EXOPOS211_orb_vec","EXOPOS211_sum_prod","XLOBE_exo_pos_v211_orb_gum"],"theorem_id":"CONJ-AUTO-135"},{"concept_level_expr":"(a**2 + b**2)*(c**2 + d**2) - (a*c + b*d)**2 == (a*d - b*c)**2","counterexamples_found":0,"expanded_expr":"(s11*s22 - s12^2) >= 0 & (j1*s1 + j2*s2)^2 - (j1^2*s1^2 + j2^2*s2^2) == 2*j1*j2*s1*s2 >= 0","falsifier_probes_checked":256,"mdl_gain_bits":30.2,"mutant_kill_ratio":1.0,"mutants_killed":6,"mutants_total":6,"operator":"exo_pos_v211:gram_determinant_and_cross_variance_dominance","precondition_expr":"True","sha256":"01a5cce2d4d83188dccb1c57584c505aadcb0a281a0b78a5e76c64d76ac79e88","source_concepts":["EXOPOS211_gram2x2","EXOPOS211_cross_var","XLOBE_exo_pos_v211_orb_gum"],"theorem_id":"CONJ-AUTO-136"}],"wo_id":"WO-DRM-040-YEAREND-EXO-POS-W4-ZHANG-SEED-GYM-V211"}`
 
 Certified `CONJ-AUTO-135` (3D orbital radial-transverse kinetic & apsidal sum-product) and `CONJ-AUTO-136` (correlated-GUM Schur-complement & cross-covariance dominance) with `0` `sorry`, `TaintLevel=0` OCI v1.1 + Iroh BLAKE3 capsules (`min_taste=0.5800`), honestly labeled `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`). `CONJ-AUTO-116` strictly unminted.
+
+---
+
+### `JRN-0691` — CONJ-AUTO-137 Certified (0 sorry): Graph-Laplacian Dirichlet Quadratic SOS & Cheeger-Rayleigh Upper Envelope
+
+- **Cycle:** `YEAREND-FULL180M-EXPEDITION-V213-001` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `691`
+- **Valid Time:** `2027-01-01T01:53:17Z` | **Tx Time:** `2027-01-01T01:53:17Z`
+- **Merkle Link:** `f697c8d09afa` → `8ff6c8b34a1d`
+- **Metadata:** `{"certificate_sha256":"5d453d3caf3e3cf9e8242929754f673fc9f71fc9477502ac525bb61695b0dc19","classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_id":"CONJ-AUTO-137","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
+
+Proved `x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0` and `2*sum_{(u,v) in E} w_{uv}*(x_u^2 + x_v^2) - x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u + x_v)^2 >= 0` with Peano edge-additivity induction over Q[w, x] + Z3 (`0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, OCI v1.1 + Iroh BLAKE3 capsule verified).
 
 ---

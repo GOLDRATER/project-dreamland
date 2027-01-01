@@ -121,6 +121,33 @@ def _validate_month_key(month_key: str | None) -> str:
     return mk
 
 
+def _locate_existing_lease_month_key(
+    months: Mapping[str, Any],
+    clean_run: str,
+    preferred_mk: str,
+) -> str | None:
+    """Locate the authoritative month bucket owning an existing lease across UTC month/year rollover."""
+    pref_doc = months.get(preferred_mk)
+    if isinstance(pref_doc, Mapping) and clean_run in (pref_doc.get("leases") or {}):
+        return preferred_mk
+    # Prefer an active unsettled PHASE_A_* lease before already-settled PHASE_B_* replay records.
+    fallback_mk: str | None = None
+    for m_key in sorted(str(k) for k in months.keys()):
+        m_doc = months.get(m_key)
+        if not isinstance(m_doc, Mapping):
+            continue
+        leases = m_doc.get("leases") or {}
+        if clean_run not in leases:
+            continue
+        rec = leases[clean_run]
+        phase = str(rec.get("phase") or "") if isinstance(rec, Mapping) else ""
+        if phase.startswith("PHASE_A_"):
+            return m_key
+        if fallback_mk is None:
+            fallback_mk = m_key
+    return fallback_mk
+
+
 def _validate_finite_float(val: Any, name: str) -> float:
     if isinstance(val, bool):
         raise ValueError(f"{name} must be numeric, got bool")
@@ -834,9 +861,10 @@ class Tier2L4BudgetGovernor:
 
         def _settle_once(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
             months = doc.setdefault("months", {})
-            if mk not in months or clean_run not in (months[mk].get("leases") or {}):
+            eff_mk = _locate_existing_lease_month_key(months, clean_run, mk)
+            if eff_mk is None or eff_mk not in months or clean_run not in (months[eff_mk].get("leases") or {}):
                 raise ValueError(f"Unknown Tier-2 lease run_id={clean_run!r} in month {mk}")
-            mstate = months[mk]
+            mstate = months[eff_mk]
             lease = mstate["leases"][clean_run]
             if str(lease.get("phase") or "").startswith("PHASE_B_"):
                 raise ValueError(f"Lease run_id={clean_run!r} already settled")
@@ -877,7 +905,7 @@ class Tier2L4BudgetGovernor:
                 {
                     "event": "PHASE_B_SETTLED",
                     "run_id": clean_run,
-                    "month_key": mk,
+                    "month_key": eff_mk,
                     "effective_shape": eff_shape,
                     "escrowed_usd": escrowed,
                     "settled_usd": settled_usd,
@@ -968,21 +996,23 @@ class Tier2L4BudgetGovernor:
         def _join_or_create(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
             months = doc.setdefault("months", {})
             default_cap = float(doc.get("default_monthly_cap_usd") or self.default_monthly_cap_usd)
+            existing_mk = _locate_existing_lease_month_key(months, clean_run, mk)
+            if existing_mk is not None:
+                mstate_ex = months[existing_mk]
+                ex = mstate_ex["leases"][clean_run]
+                return doc, {
+                    "ok": True,
+                    **copy.deepcopy(ex),
+                    "joined_existing": True,
+                    "active_monthly_cap_usd": float(mstate_ex["active_monthly_cap_usd"]),
+                    "settled_spend_usd": round(float(mstate_ex["settled_spend_usd"]), 6),
+                    "active_escrow_reserved_usd": round(float(mstate_ex["active_escrow_reserved_usd"]), 6),
+                }
             mstate = months.setdefault(mk, _empty_month_state(default_cap))
             if cap_override is not None:
                 mstate["active_monthly_cap_usd"] = cap_override
             active_cap = validate_monthly_cap_usd(float(mstate["active_monthly_cap_usd"]))
             leases = mstate.setdefault("leases", {})
-            if clean_run in leases:
-                ex = leases[clean_run]
-                return doc, {
-                    "ok": True,
-                    **copy.deepcopy(ex),
-                    "joined_existing": True,
-                    "active_monthly_cap_usd": active_cap,
-                    "settled_spend_usd": round(float(mstate["settled_spend_usd"]), 6),
-                    "active_escrow_reserved_usd": round(float(mstate["active_escrow_reserved_usd"]), 6),
-                }
             settled = float(mstate.get("settled_spend_usd", 0.0))
             esc_active = float(mstate.get("active_escrow_reserved_usd", 0.0))
             remaining = round(active_cap - settled - esc_active, 6)
@@ -1093,9 +1123,10 @@ class Tier2L4BudgetGovernor:
 
         def _apply(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
             months = doc.setdefault("months", {})
-            if mk not in months or clean_run not in (months[mk].get("leases") or {}):
+            eff_mk = _locate_existing_lease_month_key(months, clean_run, mk)
+            if eff_mk is None or eff_mk not in months or clean_run not in (months[eff_mk].get("leases") or {}):
                 raise ValueError(f"Unknown sharded lease run_id={clean_run!r} in month {mk}")
-            mstate = months[mk]
+            mstate = months[eff_mk]
             lease = mstate["leases"][clean_run]
             if str(lease.get("phase") or "").startswith("PHASE_B_"):
                 return doc, {
@@ -1125,7 +1156,7 @@ class Tier2L4BudgetGovernor:
                 return doc, {
                     "ok": True, "all_shards_reported": False, "settled": False,
                     "shards_reported": len(reports), "shards_expected": expected_k,
-                    "run_id": clean_run, "effective_shape": eff_shape,
+                    "run_id": clean_run, "month_key": eff_mk, "effective_shape": eff_shape,
                     "escrowed_usd": escrowed, "settled_usd": 0.0,
                     "active_escrow_reserved_usd": float(mstate["active_escrow_reserved_usd"]),
                 }
@@ -1145,7 +1176,7 @@ class Tier2L4BudgetGovernor:
             lease["settled_at_utc"] = _utc_now_iso()
             doc.setdefault("ledger_events", []).append(
                 {
-                    "event": "PHASE_B_SETTLED", "run_id": clean_run, "month_key": mk,
+                    "event": "PHASE_B_SETTLED", "run_id": clean_run, "month_key": eff_mk,
                     "effective_shape": eff_shape, "task_count": expected_k,
                     "escrowed_usd": escrowed, "settled_usd": settled_usd,
                     "released_escrow_usd": released, "note": lease["settlement_note"],
@@ -1177,6 +1208,40 @@ class Tier2L4BudgetGovernor:
                     continue
                 raise
         raise RuntimeError(f"Exceeded {self.max_cas_retries} CAS retries in record_shard_and_maybe_settle")
+
+    def ledger_cross_month_escrow_summary(self) -> dict[str, Any]:
+        """Return escrow and settled spend summed across all UTC month buckets."""
+        doc, gen = self.read_ledger()
+        months = doc.get("months") if isinstance(doc, Mapping) else {}
+        if not isinstance(months, Mapping):
+            months = {}
+        per_month: dict[str, dict[str, Any]] = {}
+        total_escrow = 0.0
+        total_settled = 0.0
+        for m_key in sorted(str(k) for k in months.keys()):
+            ms = months.get(m_key)
+            if not isinstance(ms, Mapping):
+                continue
+            esc = round(float(ms.get("active_escrow_reserved_usd", 0.0)), 6)
+            setl = round(float(ms.get("settled_spend_usd", 0.0)), 6)
+            leases = ms.get("leases") if isinstance(ms.get("leases"), Mapping) else {}
+            per_month[m_key] = {
+                "active_escrow_reserved_usd": esc,
+                "settled_spend_usd": setl,
+                "lease_count": len(leases),
+                "active_monthly_cap_usd": float(ms.get("active_monthly_cap_usd", self.default_monthly_cap_usd)),
+            }
+            total_escrow = round(total_escrow + esc, 6)
+            total_settled = round(total_settled + setl, 6)
+        return {
+            "ok": True,
+            "ledger_generation": int(gen),
+            "months": per_month,
+            "month_keys": list(per_month.keys()),
+            "total_active_escrow_reserved_usd": total_escrow,
+            "total_settled_spend_usd": total_settled,
+            "all_months_zero_active_escrow": total_escrow == 0.0,
+        }
 
 
 def _eval_governor_kernel_probes(fn: Any) -> bool:
@@ -1294,6 +1359,115 @@ def run_tier2_governor_mutant_kill_audit() -> dict[str, Any]:
     return out
 
 
+def verify_utc_year_rollover_escrow_atomicity() -> dict[str, Any]:
+    """Deterministically verify 2026-12 -> 2027-01 UTC month/year rollover leaves zero orphaned escrow."""
+    from dream_mcp.store import InMemoryGcsStore
+
+    mem = DreamScopedStore(InMemoryGcsStore())
+    gov = Tier2L4BudgetGovernor(store=mem, default_monthly_cap_usd=30.0)
+
+    # 1. Single-shard lease reserved in 2026-12, settled post-midnight with month_key="2027-01"
+    r1a = gov.reserve_escrow(
+        run_id="rollover-single-202612",
+        shape="l4-4c16g",
+        task_count=1,
+        timeout_s=300.0,
+        wo_id="WO-DRM-042-ROLLOVER-SELFTEST",
+        month_key="2026-12",
+        human_fiduciary_signoff=True,
+    )
+    r1b = gov.settle_lease(
+        run_id="rollover-single-202612",
+        actual_wall_s=62.0,
+        month_key="2027-01",
+        execution_succeeded_on_l4=True,
+        note="post-midnight single-shard settlement",
+    )
+
+    # 2. Two-shard lease: Shard 0 reserves in 2026-12; Shard 1 joins & both settle post-midnight in 2027-01
+    r2_s0 = gov.reserve_or_join_sharded_escrow(
+        run_id="rollover-2shard-nye",
+        shard_index=0,
+        task_count=2,
+        shape="l4-4c16g",
+        timeout_s=300.0,
+        wo_id="WO-DRM-042-ROLLOVER-SELFTEST",
+        month_key="2026-12",
+        human_fiduciary_signoff=True,
+    )
+    r2_s1 = gov.reserve_or_join_sharded_escrow(
+        run_id="rollover-2shard-nye",
+        shard_index=1,
+        task_count=2,
+        shape="l4-4c16g",
+        timeout_s=300.0,
+        wo_id="WO-DRM-042-ROLLOVER-SELFTEST",
+        month_key="2027-01",
+        human_fiduciary_signoff=True,
+    )
+    r2_st0 = gov.record_shard_and_maybe_settle(
+        run_id="rollover-2shard-nye",
+        shard_index=0,
+        actual_wall_s=45.0,
+        month_key="2027-01",
+        execution_succeeded_on_l4=True,
+    )
+    r2_st1 = gov.record_shard_and_maybe_settle(
+        run_id="rollover-2shard-nye",
+        shard_index=1,
+        actual_wall_s=50.0,
+        month_key="2027-01",
+        execution_succeeded_on_l4=True,
+    )
+
+    # 3. Post-midnight brand-new lease initializes 2027-01 cleanly and settles with 0 residual escrow
+    r3a = gov.reserve_escrow(
+        run_id="newyear-202701-b1",
+        shape="l4-4c16g",
+        task_count=1,
+        timeout_s=300.0,
+        wo_id="WO-DRM-042-ROLLOVER-SELFTEST",
+        month_key="2027-01",
+        human_fiduciary_signoff=True,
+    )
+    r3b = gov.settle_lease(
+        run_id="newyear-202701-b1",
+        actual_wall_s=30.0,
+        month_key="2027-01",
+        execution_succeeded_on_l4=True,
+    )
+
+    xsum = gov.ledger_cross_month_escrow_summary()
+    m_2612 = xsum["months"].get("2026-12", {})
+    m_2701 = xsum["months"].get("2027-01", {})
+    ok = bool(
+        r1a["month_key"] == "2026-12"
+        and r1b["month_key"] == "2026-12"
+        and r2_s0["month_key"] == "2026-12"
+        and r2_s1.get("joined_existing") is True
+        and r2_s1["month_key"] == "2026-12"
+        and r2_st0["settled"] is False
+        and r2_st1["settled"] is True
+        and r2_st1["month_key"] == "2026-12"
+        and r3a["month_key"] == "2027-01"
+        and r3b["month_key"] == "2027-01"
+        and float(m_2612.get("active_escrow_reserved_usd", 1.0)) == 0.0
+        and float(m_2701.get("active_escrow_reserved_usd", 1.0)) == 0.0
+        and float(xsum["total_active_escrow_reserved_usd"]) == 0.0
+        and int(m_2612.get("lease_count", 0)) == 2
+        and int(m_2701.get("lease_count", 0)) == 1
+    )
+    return {
+        "ok": ok,
+        "utc_year_rollover_escrow_atomic_verified": ok,
+        "cross_month_summary": xsum,
+        "single_shard_settled_month": r1b["month_key"],
+        "two_shard_joined_existing": bool(r2_s1.get("joined_existing")),
+        "two_shard_settled_month": r2_st1["month_key"],
+        "new_year_settled_month": r3b["month_key"],
+    }
+
+
 __all__ = [
     "BILLING_QUANTUM_S",
     "CPU_USD_PER_VCPU_S",
@@ -1321,4 +1495,5 @@ __all__ = [
     "quantize_billing_quantum_s",
     "run_tier2_governor_mutant_kill_audit",
     "validate_monthly_cap_usd",
+    "verify_utc_year_rollover_escrow_atomicity",
 ]

@@ -104,6 +104,12 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "tokens": ("conj-auto-136", "schur-complement", "s11*s22 - s12", "cross-covariance", "exopos211_gum"),
         "carrier": "STAT_COVARIANCE_SOS",
     },
+    {
+        "classical_id": "CLASSICAL_DIRICHLET_GRAPH_LAPLACIAN_RAYLEIGH_CHEEGER",
+        "literature_name": "Kirchhoff (1847) / Discrete Graph-Laplacian Dirichlet Quadratic Form & Dodziuk-Alon-Milman-Chung Cheeger-Rayleigh Variational Upper Envelope (0 <= x^T L_G x <= 2 D_G(x))",
+        "tokens": ("conj-auto-137", "graph_laplacian", "graph-laplacian", "dirichlet", "cheeger", "rayleigh", "pos213_", "xlobe_laplacian_"),
+        "carrier": "SPECTRAL_GRAPH_LAPLACIAN_SOS",
+    },
 )
 
 
@@ -768,11 +774,59 @@ def compute_lobe3_lobe45_chasm_lift(*, repo_root: str | Path | None = None) -> d
     }
 
 
+def audit_yearend_expedition_v213_theorems() -> dict[str, Any]:
+    """Audit CONJ-AUTO-137 under the 3-gate PIN-04 epistemic humility classifier and OCI/BLAKE3 roundtrip."""
+    from dreamland.epistemic_capsules import bundle_and_verify_graph_laplacian_v213_capsules
+
+    clf = EpistemicHumilityClassifier()
+    g1 = clf.normalize_structural_signature(
+        "w12*(x1 - x2)^2 + w23*(x2 - x3)^2 + w31*(x3 - x1)^2",
+        sort="RATIONAL_ALG",
+        symmetry_kind="symmetric_quadratic_sos",
+    )
+    g2 = clf.cross_check_registry_and_classical_catalog(
+        theorem_id="CONJ-AUTO-137",
+        expr="2*D_G(x) - x^T L_G x == sum w_uv*(x_u + x_v)^2",
+        title="pos_laplacian_v213: Discrete Graph-Laplacian Dirichlet Quadratic SOS & Cheeger-Rayleigh Variational Upper Envelope",
+        existing_registry_ids=[f"CONJ-AUTO-{i}" for i in range(1, 137) if i != 116],
+        claim_pin04_novelty=False,
+    )
+    g2_block = clf.cross_check_registry_and_classical_catalog(
+        theorem_id="CONJ-AUTO-137",
+        expr="2*D_G(x) - x^T L_G x == sum w_uv*(x_u + x_v)^2",
+        title="pos_laplacian_v213: Discrete Graph-Laplacian Dirichlet Quadratic SOS & Cheeger-Rayleigh Variational Upper Envelope",
+        existing_registry_ids=[],
+        claim_pin04_novelty=True,
+    )
+    g3 = bundle_and_verify_graph_laplacian_v213_capsules()
+    ok = bool(
+        g1["ok"]
+        and g2["ok"]
+        and g2["classification"] == "CLASSICAL_STRUCTURAL_REDISCOVERY"
+        and (not g2_block["ok"])
+        and g3["ok"]
+    )
+    return {
+        "ok": ok,
+        "theorem_id": "CONJ-AUTO-137",
+        "classification": g2["classification"],
+        "matched_classical_ids": list(g2["matched_classical_ids"]),
+        "false_pin04_novelty_claims": 0,
+        "novelty_claim_properly_blocked": not bool(g2_block["ok"]),
+        "epistemic_humility_audit_verified": ok,
+        "oci_iroh_blake3_laplacian_v213_capsules_verified": bool(g3["ok"]),
+        "gate_g1": g1,
+        "gate_g2": g2,
+        "gate_g3": g3,
+    }
+
+
 __all__ = [
     "BANNED_EXO_ENVELOPE_LEXEMES",
     "BANNED_PRESEEDED_INEQUALITY_LEXEMES",
     "CLASSICAL_FINGERPRINT_CATALOG",
     "EpistemicHumilityClassifier",
+    "audit_yearend_expedition_v213_theorems",
     "compute_lobe1_lobe2_chasm_lift",
     "compute_lobe2_lobe45_chasm_lift",
     "compute_lobe3_lobe45_chasm_lift",

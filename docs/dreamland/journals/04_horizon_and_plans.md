@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `249` · **Merkle Head:** `ed316cd994dd32b8`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `250` · **Merkle Head:** `61123a805d7fa14f`
 
 ---
 
@@ -2742,5 +2742,16 @@ PLAN-102 milestone shipping ZeroPreseededExogenousEnvelopeAstAuditor + Exogenous
 - **Metadata:** `{"conj_auto_116_graduated":false,"plan_id":"PLAN-59","status":"QUARANTINED_EMPIRICAL","wo_id":"WO-DRM-041-PIN01-BATCH3-DAYLIGHT-L4-ASSAY-V212"}`
 
 Preserved `CONJ-AUTO-116` `RESERVED_UNMINTED` and `SPARK-33D9C99C`/`SPARK-A9DCFC70`/`SPARK-69284AA7` OPEN pending next multi-tilt capture satisfying `CEGIS` `(Z*, tilt* >= 20 deg, DN in [15, 230])`.
+
+---
+
+### `JRN-0692` — Restored v21.3.0 Autonomy Scorecard, Full 5x5 Cortical Bridges & Cockpit Header Integrity
+
+- **Cycle:** `YEAREND-FULL180M-EXPEDITION-V213-001` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `692`
+- **Valid Time:** `2027-01-01T01:53:17Z` | **Tx Time:** `2027-01-01T01:53:17Z`
+- **Merkle Link:** `8ff6c8b34a1d` → `dbb94831d792`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-104","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
+
+Restored H_free_epochs>=97, A_dreamland>=0.9990, effective_svd_rank>=79, all 10 off-diagonal 5x5 cortical bridge affinities>=0.35, 25/25 deduplicated MOPs across SVD/capsule/cockpit, and verified Deep Pytest header resolution alongside live Cloud Run revision.
 
 ---

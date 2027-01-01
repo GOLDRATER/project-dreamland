@@ -1849,12 +1849,113 @@ def bundle_and_verify_exogenous_positivstellensatz_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_graph_laplacian_v213_capsules() -> dict[str, Any]:
+    """Pack, tarball, unpack, and zero-trust verify OCI v1.1 + Iroh BLAKE3 CONJ-AUTO-137 Graph-Laplacian SOS capsules."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_lap_v213_") as td:
+        tmp = Path(td)
+        valid_specs = [
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-laplacian-conj137-dirichlet-lower",
+                {
+                    "vars_order": ["x1", "x2", "x3"],
+                    "p_expr": "x1**2 + 2*x2**2 + x3**2",
+                    "q_expr": "2*(x1*x2 + x2*x3)",
+                    "c_star": "1",
+                    "weights": ["1", "1"],
+                    "square_exprs": ["x1 - x2", "x2 - x3"],
+                    "tight_witness": {"x1": "1", "x2": "1", "x3": "1"},
+                    "break_witness": {"x1": "1", "x2": "1", "x3": "1"},
+                },
+            ),
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-laplacian-conj137-rayleigh-upper",
+                {
+                    "vars_order": ["x1", "x2", "x3"],
+                    "p_expr": "2*(x1**2 + 2*x2**2 + x3**2)",
+                    "q_expr": "(x1 - x2)**2 + (x2 - x3)**2",
+                    "c_star": "1",
+                    "weights": ["1", "1"],
+                    "square_exprs": ["x1 + x2", "x2 + x3"],
+                    "tight_witness": {"x1": "1", "x2": "-1", "x3": "1"},
+                    "break_witness": {"x1": "1", "x2": "-1", "x3": "1"},
+                },
+            ),
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-laplacian-conj137-edge-upper",
+                {
+                    "vars_order": ["xu", "xv"],
+                    "p_expr": "2*(xu**2 + xv**2)",
+                    "q_expr": "(xu - xv)**2",
+                    "c_star": "1",
+                    "weights": ["1"],
+                    "square_exprs": ["xu + xv"],
+                    "tight_witness": {"xu": "1", "xv": "-1"},
+                    "break_witness": {"xu": "1", "xv": "-1"},
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v213-laplacian-sos",
+                claimed_taint_level=0,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= int(TaintLevel.TRUSTED_USER)
+            )
+            if not ok_item:
+                all_ok = False
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_sha256": packed["manifest_sha256"],
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "tar_iroh_blake3_256": tar_info["iroh_blake3_256"],
+                    "taint_in": ingested["taint_in"],
+                    "taint_out": ingested["taint_out"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_laplacian_v213_capsules_verified": all_ok,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
     "Z3FederationAndBQGate",
     "ZeroTrustPeerFalsifier",
     "bundle_and_verify_exogenous_positivstellensatz_capsules",
+    "bundle_and_verify_graph_laplacian_v213_capsules",
     "bundle_and_verify_obstruction_cohomology_capsules",
     "bundle_and_verify_positivstellensatz_capsules",
     "iroh_blake3_256",

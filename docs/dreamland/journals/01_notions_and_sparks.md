@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `55` · **Merkle Head:** `ed316cd994dd32b8`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `56` · **Merkle Head:** `61123a805d7fa14f`
 
 ---
 
@@ -619,5 +619,16 @@ Planted PLAN-102 Option B Year-End Harvest seed combining zero-hint exogenous pu
 - **Metadata:** `{"batch_id":"batch3_20261231","plan_id":"PLAN-103","wo_id":"WO-DRM-041-PIN01-BATCH3-DAYLIGHT-L4-ASSAY-V212"}`
 
 Staged 5 scrubbed MP4 clips (`batch3_20261231`, 0 raw Drive IDs, 0 `.mp4` in git), isolated `SV_20261231_*` daylight cohort (3 clips) from legacy `SV_20261229_*` (2 clips), and ran live Cloud NVIDIA L4 `W4` photogrammetry (`run_id=batch3-daylight-pin01-v212`).
+
+---
+
+### `JRN-0690` — PLAN-104: Option C full-180m 16-Wave 2,048-Task Seed-Gym NREM/REM Expedition Initiated
+
+- **Cycle:** `YEAREND-FULL180M-EXPEDITION-V213-001` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `690`
+- **Valid Time:** `2027-01-01T01:53:17Z` | **Tx Time:** `2027-01-01T01:53:17Z`
+- **Merkle Link:** `ed316cd994dd` → `f697c8d09afa`
+- **Metadata:** `{"mission_id":"YEAREND-EXPEDITION-FULL180M-V213","plan_id":"PLAN-104","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
+
+Coupled NocturnalRemMissionOrchestrator (`profile=full-180m`, `< 180.0m` cap, `0` sleep padding) to all 2,048 TaintLevel=3 tasks of `v211_seed_bank.jsonl` across 16 disjoint waves (128 tasks/wave) with UTC `2026-12 -> 2027-01` atomic escrow rollover guard (`mission_id=YEAREND-EXPEDITION-FULL180M-V213`).
 
 ---

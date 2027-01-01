@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project Dreamland v21.2.0 — Tier-2 L4 Provisioning, AR Keep-Last-3 Cleanup & Quota Preflight (PLAN-95..103)
+# Project Dreamland v21.3.0 — Tier-2 L4 Provisioning, AR Keep-Last-3 Cleanup & Quota Preflight (PLAN-95..104)
 # Defaults to --dry-run. Pass --apply to enforce AR policy, build images & deploy Cloud Run Jobs.
 set -euo pipefail
 
@@ -11,7 +11,7 @@ REGION="${DREAMLAND_GCP_REGION:-us-central1}"
 AR_REPO="${DREAMLAND_AR_REPO:-gra-ops-repo}"
 BUCKET_NAME="${DREAMLAND_GCS_BUCKET:-goldrater-aurora-artifacts}"
 SA_EMAIL="${DREAMLAND_SERVICE_ACCOUNT:-gra-ops-mcp-sa@goldrater-web.iam.gserviceaccount.com}"
-VERSION_TAG="${DREAMLAND_VERSION_TAG:-v21.2.0}"
+VERSION_TAG="${DREAMLAND_VERSION_TAG:-v21.3.0}"
 DRY_RUN=1
 SKIP_BUILD=0
 EXECUTE_MAIDEN=0

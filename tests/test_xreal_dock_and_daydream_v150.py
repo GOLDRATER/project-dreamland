@@ -142,7 +142,7 @@ def _v150_shared_runtime() -> tuple[DreamScopedStore, AtDreamSovereignEngine, Te
 
 
 def test_v150_version_ten_tools_gemini_budget_and_zero_gra_coupling() -> None:
-    assert VERSION == "21.2.0"
+    assert VERSION == "21.3.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
@@ -427,7 +427,7 @@ def test_v150_health_console_and_sse_expose_xreal_readiness_and_sunday_gate(
 ) -> None:
     _, _, client = _v150_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "21.2.0"
+    assert hd["version"] == "21.3.0"
     assert hd["tool_count"] == 10
     assert hd["daydream_xreal_v150_ready"] is True
     assert hd["xreal_3profile_dock_verified"] is True

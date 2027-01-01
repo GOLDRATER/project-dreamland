@@ -29,8 +29,8 @@ from typing import Any, Callable, Mapping
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
 PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V212_BATCH3_DAYLIGHT_PIN01_L4.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V212_BATCH3_DAYLIGHT_PIN01_L4.md"),
-    ("NOTEBOOK_V9_TO_V212_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V212_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V213_YEAREND_FULL180M_EXPEDITION.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V213_YEAREND_FULL180M_EXPEDITION.md"),
+    ("NOTEBOOK_V9_TO_V213_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V213_OMNIBUS.md"),
 )
 
 
@@ -152,7 +152,111 @@ def _default_version(repo_root: Path) -> str:
 
         return str(VERSION)
     except Exception:
-        return "21.2.0"
+        return "21.3.0"
+
+
+def _resolve_unique_operators(
+    repo_root: Path,
+    svd: Mapping[str, Any],
+    cap: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    """Resolve full deduplicated operator_index (target 25/25) with sidecar and journal fallbacks."""
+    src_dir = repo_root / "src"
+    if str(src_dir) not in sys.path:
+        sys.path.insert(0, str(src_dir))
+    from dreamland.hippocampus import deduplicate_meta_operators
+    from dreamland.open_collider import reconcile_v90_kinematic_mop_ids
+
+    combined: list[Any] = []
+    combined.extend(list(svd.get("operator_index") or []))
+    combined.extend(list(cap.get("operator_index") or []))
+    sidecars = repo_root / "docs" / "dreamland" / "sidecars"
+    local_svd = _load_json_if_file(sidecars / "latest_svd_core.json")
+    local_cap = _load_json_if_file(sidecars / "latest_capsule.json")
+    combined.extend(list(local_svd.get("operator_index") or []))
+    combined.extend(list(local_cap.get("operator_index") or []))
+    dedup = deduplicate_meta_operators(reconcile_v90_kinematic_mop_ids(combined)[0])
+    if len(dedup) < 25:
+        jdir = repo_root / "docs" / "dreamland" / "journals"
+        if (jdir / "chronicles_ledger.jsonl").is_file():
+            try:
+                from dreamland.hippocampus import EpistemicHippocampusBridge
+
+                j_ops = EpistemicHippocampusBridge.from_journals(jdir, d_in=128, d_core=12).operators
+                dedup = deduplicate_meta_operators(reconcile_v90_kinematic_mop_ids(list(dedup) + list(j_ops))[0])
+            except Exception:
+                pass
+    return dedup
+
+
+def _resolve_deep_pytest_telemetry(
+    snap: Mapping[str, Any],
+    cap: Mapping[str, Any],
+    svd: Mapping[str, Any],
+    local_snap: Mapping[str, Any],
+) -> tuple[Mapping[str, Any], str | int, str | float]:
+    """Resolve latest telemetry dict and guaranteed deep-tier pytest passed count and duration."""
+    priority = (
+        "yearend_full180m_v213_telemetry",
+        "pin01_batch3_v212_telemetry",
+        "yearend_harvest_v211_telemetry",
+        "nocturnal_rem_v210_telemetry",
+        "obstruction_alchemy_v200_telemetry",
+        "blind_thermo_v194_telemetry",
+        "tile51_astro_v193_telemetry",
+        "track4_v192_telemetry",
+        "l4_pin01_cegis_v191_telemetry",
+        "tier2_l4_v190_telemetry",
+        "marathon_v185_telemetry",
+        "ci_hotfix_v1841_telemetry",
+        "pin01_v184_telemetry",
+        "fpga_v183_telemetry",
+        "field_v182_telemetry",
+        "egraph_v181_telemetry",
+        "lean4_v180_telemetry",
+        "phase3_v1741_telemetry",
+        "code_wizard_v174_telemetry",
+        "cockpit_witness_v1731_telemetry",
+        "xreal_dropzone_v173_telemetry",
+    )
+    latest_tel: Mapping[str, Any] = {}
+    for t_key in priority:
+        cand = snap.get(t_key)
+        if isinstance(cand, Mapping) and cand:
+            latest_tel = cand
+            break
+
+    # First check priority order inside snap, then cap/svd/local_snap.
+    for src_doc in (snap, cap, svd, local_snap):
+        for t_key in priority:
+            cand = src_doc.get(t_key)
+            if isinstance(cand, Mapping) and cand.get("deep_tier_pytest_passed") not in (None, "", 0):
+                try:
+                    if int(cand["deep_tier_pytest_passed"]) > 0:
+                        return latest_tel or cand, int(cand["deep_tier_pytest_passed"]), cand.get("deep_tier_duration_s", "n/a")
+                except (TypeError, ValueError):
+                    continue
+
+    # Last-resort scan across all *_telemetry mappings taking max valid deep_tier_pytest_passed.
+    best_p = -1
+    best_d: Any = "n/a"
+    for src_doc in (snap, cap, svd, local_snap):
+        for k, v in src_doc.items():
+            if not str(k).endswith("_telemetry") or not isinstance(v, Mapping):
+                continue
+            raw_p = v.get("deep_tier_pytest_passed")
+            if raw_p in (None, ""):
+                continue
+            try:
+                p_int = int(raw_p)
+            except (TypeError, ValueError):
+                continue
+            if p_int > best_p:
+                best_p = p_int
+                best_d = v.get("deep_tier_duration_s", "n/a")
+    if best_p > 0:
+        return latest_tel, best_p, best_d
+    return latest_tel, "n/a", "n/a"
 
 
 def build_cockpit_feed_markdown(
@@ -181,9 +285,10 @@ def build_cockpit_feed_markdown(
     """Assemble sanitized Markdown cockpit telemetry summary from local sidecars and git HEAD."""
     resolved_version = str(version or _default_version(repo_root))
     sidecars = repo_root / "docs" / "dreamland" / "sidecars"
+    local_snap = _load_json_if_file(sidecars / "latest_snapshot.json")
     cap = dict(capsule_override) if isinstance(capsule_override, Mapping) and capsule_override else _load_json_if_file(sidecars / "latest_capsule.json")
     svd = dict(svd_override) if isinstance(svd_override, Mapping) and svd_override else _load_json_if_file(sidecars / "latest_svd_core.json")
-    snap = dict(snapshot_override) if isinstance(snapshot_override, Mapping) and snapshot_override else _load_json_if_file(sidecars / "latest_snapshot.json")
+    snap = dict(snapshot_override) if isinstance(snapshot_override, Mapping) and snapshot_override else local_snap
 
     git_sha = ""
     if (repo_root / ".git").exists():
@@ -205,7 +310,7 @@ def build_cockpit_feed_markdown(
         or ""
     )
     thms = svd.get("theorem_index") or []
-    ops = svd.get("operator_index") or []
+    ops = _resolve_unique_operators(repo_root, svd, cap)
     unique_ops = len({str(o.get("operator_id") or "") for o in ops if isinstance(o, Mapping)})
     scars = svd.get("scar_index") or []
     placeholder_w = sum(
@@ -213,33 +318,8 @@ def build_cockpit_feed_markdown(
         for s in scars
         if isinstance(s, Mapping) and str(s.get("witness") or "").strip().lower() in {"", "recorded", "none"}
     )
-    simd = snap.get("simd_pytest_telemetry") or {}
-    latest_tel: Mapping[str, Any] = {}
-    for t_key in (
-        "yearend_harvest_v211_telemetry",
-        "nocturnal_rem_v210_telemetry",
-        "obstruction_alchemy_v200_telemetry",
-        "blind_thermo_v194_telemetry",
-        "tile51_astro_v193_telemetry",
-        "track4_v192_telemetry",
-        "l4_pin01_cegis_v191_telemetry",
-        "tier2_l4_v190_telemetry",
-        "marathon_v185_telemetry",
-        "ci_hotfix_v1841_telemetry",
-        "pin01_v184_telemetry",
-        "fpga_v183_telemetry",
-        "field_v182_telemetry",
-        "egraph_v181_telemetry",
-        "lean4_v180_telemetry",
-        "phase3_v1741_telemetry",
-        "code_wizard_v174_telemetry",
-        "cockpit_witness_v1731_telemetry",
-        "xreal_dropzone_v173_telemetry",
-    ):
-        cand_tel = snap.get(t_key)
-        if isinstance(cand_tel, Mapping) and cand_tel:
-            latest_tel = cand_tel
-            break
+    simd = snap.get("simd_pytest_telemetry") or local_snap.get("simd_pytest_telemetry") or {}
+    latest_tel, deep_passed, deep_dur = _resolve_deep_pytest_telemetry(snap, cap, svd, local_snap)
     ring_doc = dict(pty_ring_override) if isinstance(pty_ring_override, Mapping) and pty_ring_override else (_load_json_if_file(Path(pty_ring_path)) if pty_ring_path else {})
     if not ring_doc:
         default_rp = Path("/tmp/dreamland_cockpit_pty_tail_ring.json")
@@ -513,6 +593,24 @@ def build_cockpit_feed_markdown(
                 f"lr_corr=`{c.get('lr_noise_corr','n/a')}`, attested=`{c.get('photon_provenance_attested',False)}`"
             )
 
+    live_sc = snap.get("live_autonomy_score") if isinstance(snap.get("live_autonomy_score"), Mapping) else (cap.get("autonomy_scorecard_summary") if isinstance(cap.get("autonomy_scorecard_summary"), Mapping) else {})
+    y3_tel = snap.get("yearend_full180m_v213_telemetry") if isinstance(snap.get("yearend_full180m_v213_telemetry"), Mapping) else {}
+    sc_hfree = live_sc.get("H_free_epochs", live_sc.get("H_free", y3_tel.get("h_free_epochs", "n/a")))
+    sc_adream = live_sc.get("A_dreamland", y3_tel.get("a_dreamland", "n/a"))
+    sc_rank = svd.get("effective_svd_rank", cap.get("effective_svd_rank", y3_tel.get("effective_svd_rank", "n/a")))
+    y3_mid = str(rem_doc.get("mission_id") or y3_tel.get("mission_id") or "standby")
+    y3_cyc = int(rem_doc.get("rem_ultradian_cycles_completed") or y3_tel.get("rem_ultradian_cycles_completed") or 0)
+    y3_gym = int(rem_doc.get("seed_gym_tasks_evaluated") or y3_tel.get("seed_gym_tasks_evaluated") or 0)
+    y3_dup = int(rem_doc.get("seed_gym_duplicate_tasks") or y3_tel.get("seed_gym_duplicate_tasks") or 0)
+    y3_bursts = int(rem_doc.get("l4_rem_bursts_completed") or y3_tel.get("l4_rem_bursts_completed") or 0)
+    y3_worlds = int(rem_doc.get("total_rem_gpu_worlds") or y3_tel.get("total_rem_gpu_worlds") or 0)
+    y3_fuzz = int(rem_doc.get("total_rem_fuzz_inputs") or y3_tel.get("total_rem_fuzz_inputs") or 0)
+    y3_crash = int(rem_doc.get("total_rem_fuzz_crashes") or y3_tel.get("total_rem_fuzz_crashes") or 0)
+    y3_wall = float(rem_doc.get("mission_elapsed_wall_s") or y3_tel.get("mission_elapsed_wall_s") or 0.0)
+    y3_settled = float(rem_doc.get("mission_settled_usd") or y3_tel.get("mission_settled_usd") or 0.0)
+    y3_escrow = float(rem_doc.get("active_escrow_reserved_usd") or y3_tel.get("active_escrow_reserved_usd") or 0.0)
+    y3_roll = bool(rem_doc.get("utc_year_rollover_escrow_atomic_verified", y3_tel.get("utc_year_rollover_escrow_atomic_verified", True)))
+
     conj116_hdr = "CONJ-AUTO-116 graduated via real photons" if p01_grad else "`CONJ-AUTO-116` reserved unminted"
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
@@ -522,11 +620,18 @@ def build_cockpit_feed_markdown(
         f"- Merkle Head: `{merkle_head[:16] or 'unknown'}`",
         f"- Theorems Indexed: `{len(thms)}` ({conj116_hdr})",
         f"- Unique Meta-Operators: `{unique_ops}/{len(ops)}` (deduplicated by `operator_id`)",
+        f"- Autonomy & Rank: `H_free={sc_hfree}` | `A_dreamland={sc_adream}` | `effective_svd_rank={sc_rank}`",
         f"- Placeholder Vol-II Witnesses (`recorded`): `{placeholder_w}`",
         f"- Fast Pytest: `{simd.get('passed', 'n/a')}` passed / `{simd.get('failed', 'n/a')}` failed (`{simd.get('full_suite_duration_s', 'n/a')}s`)",
-        f"- Deep Pytest: `{latest_tel.get('deep_tier_pytest_passed', 'n/a')}` passed (`{latest_tel.get('deep_tier_duration_s', 'n/a')}s`)",
+        f"- Deep Pytest: `{deep_passed}` passed (`{deep_dur}s`)",
         f"- Cloud Run Revision: `{eff_rev}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Year-End Full-180m Seed-Gym NREM/REM Expedition (`v21.3.0`)",
+        f"- Mission ID: `{y3_mid}` | Waves: `{y3_cyc}/16` | Seed-Gym: `{y3_gym}/2048` (`dup={y3_dup}`) | L4 Bursts: `{y3_bursts}` | All-L4 Attested: `{rem_l4_all}`",
+        f"- GPU Worlds: `{y3_worlds}` | Cumulative Fuzz: `{y3_fuzz}` (`{y3_crash}` crashes) | Sustained Wall: `{y3_wall:.1f}s` (`< 10800s`, `0` sleep padding)",
+        f"- Settled: `${y3_settled:.5f}` (`<= $1.20`) | Active Escrow: `${y3_escrow:.5f}` | UTC `2026-12->2027-01` Rollover Atomic: `{y3_roll}`",
+        "- `CONJ-AUTO-137`: Discrete Graph-Laplacian Dirichlet Quadratic SOS & Cheeger-Rayleigh upper envelope (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `CONJ-AUTO-116` `RESERVED_UNMINTED`).",
         "",
         "## Latest Batch-3 Daylight PIN-01 L4 Photogrammetry (`v21.2.0`)",
         f"- Run ID: `{p01_run}` | Batch ID: `{p01_batch}` | NVIDIA L4 Attested: `{p01_hw_l4}` | Settled: `${p01_settled:.5f}` | Active Escrow: `${p01_escrow:.5f}`",

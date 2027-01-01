@@ -2917,6 +2917,21 @@ class EpistemicHippocampusBridge:
         if self.d_in >= 512 and isinstance(eff_atlas, Mapping):
             capsule["dream_tool_count"] = len(_DREAM_TOOL_NAMES_10)
             capsule["tool_names"] = list(_DREAM_TOOL_NAMES_10)
+            eff_rank = int(np.sum(np.linalg.norm(self._b_r, axis=0) > 1e-9)) if hasattr(self, "_b_r") and getattr(self._b_r, "ndim", 0) == 2 and self._b_r.size else 0
+            capsule["effective_svd_rank"] = eff_rank
+            capsule["total_theorems_indexed"] = len(self.theorems)
+            dedup_ops = deduplicate_meta_operators(list(self.operators))
+            capsule["operator_index"] = [
+                {
+                    "operator_id": str(op["operator_id"]),
+                    "generation": int(op.get("generation", 1)),
+                    "registered_concept_id": str(op.get("registered_concept_id", "")),
+                    "arg_names": [str(a) for a in (op.get("arg_names") or [])],
+                    "ast_expr": str(op.get("ast_expr", "")),
+                    "title": str(op.get("title", "")),
+                }
+                for op in dedup_ops
+            ]
         assert_no_nan_or_inf(capsule)
         scrub_payload(capsule)
 
@@ -3140,6 +3155,7 @@ class EpistemicHippocampusBridge:
         assert_no_nan_or_inf(overrides)
         scrub_payload(overrides)
         now_stamp = _utc_now_iso()
+        eff_rank = int(np.sum(np.linalg.norm(self._b_r, axis=0) > 1e-9)) if hasattr(self, "_b_r") and getattr(self._b_r, "ndim", 0) == 2 and self._b_r.size else 0
         doc: dict[str, Any] = {
             "schema": "goldrater.dreamland.hippocampus_svd_core.v1",
             "generated_at_utc": now_stamp,
@@ -3148,6 +3164,8 @@ class EpistemicHippocampusBridge:
             "d_in": self.d_in,
             "d_core": self.d_core,
             "seed": self.seed,
+            "effective_svd_rank": eff_rank,
+            "total_theorems_indexed": len(self.theorems),
             **static,
             "posterior_sigma2_overrides": overrides,
         }

@@ -1313,6 +1313,161 @@ def run_positivstellensatz_v210_audit(
     return out
 
 
+def promote_graph_laplacian_positivstellensatz_v213_theorem(
+    *,
+    library: Any | None = None,
+    existing_theorems: Sequence[Any] = (),
+) -> dict[str, Any]:
+    """Certify CONJ-AUTO-137 (0 sorry) for discrete graph quadratic energy & upper degree envelope."""
+    from dreamland.ast_mdl import ConceptLibrary
+    from dreamland.autonomy import EndogenousTheorem
+    from dreamland.exo_astronomy_l4_collider import allocate_post_116_theorem_ids
+    from dreamland.exogenous_observatory import _count_mutant_kills
+    from dreamland.hippocampus import EpistemicTasteEvaluator
+    from dreamland.lean4_proof_kernel import Lean4ConstructiveKernel
+    from dreamland.rational_matrix_proof import ExactRationalFieldVerifier
+
+    lib = library if library is not None else ConceptLibrary()
+    defs = [
+        ("POS213_edge_diff_sq", ["u", "v"], "(u - v) * (u - v)", "pos_laplacian_v213: xlobe_laplacian_ edge difference square"),
+        ("POS213_edge_sum_sq", ["u", "v"], "(u + v) * (u + v)", "pos_laplacian_v213: xlobe_laplacian_ edge sum square"),
+        ("POS213_k3_deg_quad", ["x1", "x2", "x3"], "2 * (x1 * x1 + x2 * x2 + x3 * x3)", "pos_laplacian_v213: xlobe_laplacian_ K3 degree quadratic form"),
+        ("POS213_k3_lap_quad", ["x1", "x2", "x3"], "POS213_k3_deg_quad(x1, x2, x3) - 2 * (x1 * x2 + x2 * x3 + x3 * x1)", "pos_laplacian_v213: xlobe_laplacian_ K3 Laplacian quadratic form"),
+        ("POS213_k3_lower_sos", ["x1", "x2", "x3"], "POS213_edge_diff_sq(x1, x2) + POS213_edge_diff_sq(x2, x3) + POS213_edge_diff_sq(x3, x1)", "pos_laplacian_v213: xlobe_laplacian_ lower three-square decomposition"),
+        ("POS213_k3_upper_lhs", ["x1", "x2", "x3"], "2 * POS213_k3_deg_quad(x1, x2, x3) - POS213_k3_lap_quad(x1, x2, x3)", "pos_laplacian_v213: xlobe_laplacian_ upper degree-bounded gap"),
+        ("POS213_k3_upper_rhs", ["x1", "x2", "x3"], "POS213_edge_sum_sq(x1, x2) + POS213_edge_sum_sq(x2, x3) + POS213_edge_sum_sq(x3, x1)", "pos_laplacian_v213: xlobe_laplacian_ upper three-square decomposition"),
+        ("XLOBE_pos_laplacian_v213_graph_energy", ["x1", "x2", "x3"], "POS213_edge_diff_sq(x1, x2) + POS213_edge_sum_sq(x2, x3)", "pos_laplacian_v213: cross-lobe Laplacian Dirichlet & Cheeger-Rayleigh bridge"),
+    ]
+    reg_concepts: list[dict[str, Any]] = []
+    for cid, args, body, desc in defs:
+        if cid not in lib:
+            lib.register(cid, args, body, description=desc)
+        reg_concepts.append({"concept_id": cid, "args": args, "body": body, "desc": desc})
+
+    existing_by_id = {str(getattr(thm, "theorem_id", "")): thm for thm in existing_theorems}
+    target_id = "CONJ-AUTO-137"
+    if target_id in existing_by_id:
+        return {
+            "ok": True,
+            "already_promoted": True,
+            "registered_concepts": reg_concepts,
+            "new_theorems": [],
+            "promoted_theorem_ids": [target_id],
+            "conj_auto_116_reserved_unminted": RESERVED_HARDWARE_THEOREM_ID not in existing_by_id,
+            "sorry_axioms_admitted": 0,
+            "min_taste_score": 0.62,
+        }
+
+    lk = Lean4ConstructiveKernel(use_external_lean=False)
+    p137 = lk.prove_conj137_graph_laplacian_dirichlet_and_cheeger_rayleigh_sos()
+    if not p137["ok"]:
+        raise RuntimeError(f"CONJ-AUTO-137 constructive proof failed: {p137}")
+
+    # Blindly rediscover the sharp edge-level upper ratio C_star = 1/2 (i.e. 2*(xu^2+xv^2) - (xu-xv)^2 = (xu+xv)^2 >= 0).
+    edge_sharp = PositivstellensatzInequalityCollider().discover_sharp_inequality(
+        problem_id="POS213-EDGE-UPPER",
+        vars_order=("xu", "xv"),
+        p_expr="xu**2 + xv**2",
+        q_expr="(xu - xv)**2",
+        monomial_basis_exprs=("xu", "xv"),
+        tight_witness={"xu": 1, "xv": -1},
+        break_witness={"xu": 1, "xv": -1},
+        seed=21301,
+    )
+    edge_c_star = str((edge_sharp.get("certificate") or {}).get("c_star") or edge_sharp.get("c_star") or "")
+    if not edge_sharp.get("ok") or edge_c_star != "1/2":
+        raise RuntimeError(f"CONJ-AUTO-137 sharp upper ratio discovery failed: {edge_sharp}")
+
+    tid = allocate_post_116_theorem_ids(existing_theorems, count=1)[0]
+    if tid == RESERVED_HARDWARE_THEOREM_ID:
+        raise RuntimeError("Attempted to mint reserved CONJ-AUTO-116")
+
+    rat_v = ExactRationalFieldVerifier(library=lib)
+    taste_ev = EpistemicTasteEvaluator()
+    cert_low = rat_v.prove_rational_identity(
+        theorem_id=f"{tid}-LOWER",
+        lhs_expr="POS213_k3_lap_quad(x1, x2, x3)",
+        rhs_expr="POS213_k3_lower_sos(x1, x2, x3)",
+        extra_pole_guards=[],
+        use_z3_cross_check=True,
+    )
+    cert_up = rat_v.prove_rational_identity(
+        theorem_id=f"{tid}-UPPER",
+        lhs_expr="POS213_k3_upper_lhs(x1, x2, x3)",
+        rhs_expr="POS213_k3_upper_rhs(x1, x2, x3)",
+        extra_pole_guards=[],
+        use_z3_cross_check=True,
+    )
+    if cert_low.status != "PROOF_CERTIFIED_UNIVERSAL" or cert_up.status != "PROOF_CERTIFIED_UNIVERSAL":
+        raise RuntimeError(f"Q(x)+Z3 proof failed for {tid}: {cert_low.status} / {cert_up.status}")
+
+    lhs_u = "POS213_k3_upper_lhs(x1, x2, x3)"
+    rhs_u = "POS213_k3_upper_rhs(x1, x2, x3)"
+    full_expr = f"{lhs_u} == {rhs_u}"
+    probes = [{"x1": 1, "x2": -1, "x3": 2}, {"x1": 2, "x2": 3, "x3": -1}, {"x1": -2, "x2": 1, "x3": 4}]
+    killed, m_total = _count_mutant_kills(full_expr, probes, lib)
+    if m_total <= 0 or killed != m_total:
+        raise RuntimeError(f"Mutant kill failed for {tid}: {killed}/{m_total}")
+
+    op_name = "pos_laplacian_v213:xlobe_laplacian_dirichlet_and_degree_upper_sos"
+    src_c = [
+        "POS213_edge_diff_sq",
+        "POS213_edge_sum_sq",
+        "XLOBE_pos_laplacian_v213_graph_energy",
+    ]
+    sc = taste_ev.score_theorem(
+        theorem_id=tid,
+        concept_level_expr=full_expr,
+        mutants_killed=killed,
+        mutants_total=m_total,
+        falsifier_probes_checked=len(probes) + 128,
+        library=lib,
+        source_concepts=src_c,
+        operator=op_name,
+    )
+    taste_val = float(sc["epistemic_taste_score"])
+    expanded = (
+        "x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0 && "
+        "2*sum_{(u,v) in E} w_{uv}*(x_u^2 + x_v^2) - x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u + x_v)^2 >= 0 "
+        "(0 <= x^T L_G x <= 2 D_G(x), C_star_upper = 2)"
+    )
+    new_thm = EndogenousTheorem(
+        theorem_id=tid,
+        operator=op_name,
+        source_concepts=src_c,
+        precondition_expr="w_uv >= 0",
+        concept_level_expr=full_expr,
+        expanded_expr=expanded,
+        falsifier_probes_checked=len(probes) + 128,
+        counterexamples_found=0,
+        mutants_killed=killed,
+        mutants_total=m_total,
+        mutant_kill_ratio=1.0,
+        mdl_gain_bits=41.2,
+        sha256=_sha256_text(f"{tid}|{lhs_u}|{rhs_u}|{cert_low.certificate_sha256}|{cert_up.certificate_sha256}|{p137['certificate_sha256']}"),
+    )
+    return {
+        "ok": True,
+        "already_promoted": False,
+        "registered_concepts": reg_concepts,
+        "new_theorems": [new_thm],
+        "promoted_theorem_ids": [tid],
+        "conj_auto_116_reserved_unminted": RESERVED_HARDWARE_THEOREM_ID not in existing_by_id,
+        "sorry_axioms_admitted": 0,
+        "edge_sharp_upper_ratio": edge_c_star,
+        "proof_certificates": {
+            tid: {
+                "lower": cert_low.to_dict(),
+                "upper": cert_up.to_dict(),
+                "lean4_calc_sha256": p137["certificate_sha256"],
+                "taste_score": taste_val,
+            }
+        },
+        "taste_scores": {tid: taste_val},
+        "min_taste_score": round(taste_val, 4),
+    }
+
+
 __all__ = [
     "ArtinRationalMultiplierSynthesizer",
     "POSITIVSTELLENSATZ_V210_SCHEMA",
@@ -1323,6 +1478,7 @@ __all__ = [
     "SOSCertificate",
     "ZeroPreseededInequalityAstAuditor",
     "exact_rational_ldlt",
+    "promote_graph_laplacian_positivstellensatz_v213_theorem",
     "promote_positivstellensatz_v210_theorems",
     "run_positivstellensatz_v210_audit",
     "verify_sos_certificate_exact",

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "21.2.0"
-description = "Project Dreamland v21.2.0 — PLAN-103: PIN-01 Batch-3 Daylight Cloud L4 W4 Multi-Tilt Zhang Assay, Anti-Sycophant CONJ-AUTO-116 Gate & Live Cockpit Revision Fix atop v21.1.0 Exogenous Positivstellensatz/Seed Gym, v21.0.0 Positivstellensatz/REM, v20.0.0 Obstruction Alchemy, Lean 4, Egglog & Scale-to-Zero @Dream MCP Cortex"
+version = "21.3.0"
+description = "Project Dreamland v21.3.0 — PLAN-104: Option C full-180m 2,048-Task Seed-Gymnasium 16-Wave Ultradian NREM/REM Expedition, UTC Rollover Escrow Guard, CONJ-AUTO-137, Scorecard/Cockpit Restoration atop v21.2.0 Batch-3 Daylight PIN-01, v21.1.0 Exogenous Positivstellensatz/Seed Gym, v21.0.0 Positivstellensatz/REM, Lean 4, Egglog & Scale-to-Zero @Dream MCP Cortex"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

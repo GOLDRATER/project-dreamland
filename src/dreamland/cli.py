@@ -2257,6 +2257,8 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_rem.add_argument("--cycles-per-invocation", type=int, default=8)
     p_rem.add_argument("--l4-burst-mode", choices=["local-sim", "cloud-run-l4"], default="local-sim")
     p_rem.add_argument("--target-active-s", type=float, default=None)
+    p_rem.add_argument("--mission-budget-cap-usd", type=float, default=1.80)
+    p_rem.add_argument("--wo-id", type=str, default="WO-DRM-039-NOCTURNAL-MISSION-REM-V210")
     p_rem.add_argument("--persist-gcs", action="store_true")
     p_rem.add_argument("--no-self-check", action="store_true")
     p_rem.add_argument("--write-docs", action="store_true")
@@ -4913,7 +4915,11 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_rem = run_nocturnal_rem_mutant_kill_audit()
         elif rem_act == "run":
             eff_store = _resolve_rem_store(bool(args.persist_gcs))
-            orch = NocturnalRemMissionOrchestrator(repo_root=root_rem, store=eff_store)
+            orch = NocturnalRemMissionOrchestrator(
+                repo_root=root_rem,
+                store=eff_store,
+                mission_budget_cap_usd=float(args.mission_budget_cap_usd),
+            )
             res_rem = orch.run_mission(
                 mission_id=str(args.mission_id or "NOCTURNAL-MISSION-REM-V210"),
                 resume_mission_id=args.resume_mission_id,
@@ -4923,6 +4929,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 persist_gcs=bool(args.persist_gcs),
                 is_self_check=not bool(args.persist_gcs or args.no_self_check),
                 target_active_s_per_cycle=args.target_active_s,
+                wo_id=str(args.wo_id or "WO-DRM-039-NOCTURNAL-MISSION-REM-V210"),
             )
         else:
             res_rem = run_nocturnal_rem_v210_audit(repo_root=root_rem, write_docs=bool(args.write_docs))

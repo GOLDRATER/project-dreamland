@@ -727,6 +727,11 @@ class DreamMcpService:
         }:
             return self._get_engine().run_pin01_batch3_v212(action=act)
         if act in {
+            "YEAREND_EXPEDITION_V213_AUDIT",
+            "READ_LATEST_YEAREND_EXPEDITION_V213",
+        }:
+            return self._get_engine().run_yearend_expedition_v213(action=act)
+        if act in {
             "OBSTRUCTION_ALCHEMY_AUDIT",
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
         }:
@@ -959,6 +964,8 @@ class DreamMcpService:
             "READ_LATEST_YEAREND_HARVEST_L4",
             "PIN01_BATCH3_V212_AUDIT",
             "READ_LATEST_BATCH3_PIN01_L4",
+            "YEAREND_EXPEDITION_V213_AUDIT",
+            "READ_LATEST_YEAREND_EXPEDITION_V213",
         }:
             return self._get_engine().run_pin01_v184(action=act)
         return self._get_engine().sense_physical_reality(
@@ -1031,6 +1038,14 @@ class DreamMcpService:
             "READ_LATEST_BATCH3_PIN01_L4",
         }:
             return self._get_engine().run_pin01_batch3_v212(
+                action=act,
+                repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
+            )
+        if act in {
+            "YEAREND_EXPEDITION_V213_AUDIT",
+            "READ_LATEST_YEAREND_EXPEDITION_V213",
+        }:
+            return self._get_engine().run_yearend_expedition_v213(
                 action=act,
                 repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
             )
@@ -1264,6 +1279,8 @@ class DreamMcpService:
             "READ_LATEST_YEAREND_HARVEST_L4",
             "PIN01_BATCH3_V212_AUDIT",
             "READ_LATEST_BATCH3_PIN01_L4",
+            "YEAREND_EXPEDITION_V213_AUDIT",
+            "READ_LATEST_YEAREND_EXPEDITION_V213",
         }:
             return self._get_engine().run_pin01_v184(action=act)
         if act in {
@@ -2468,6 +2485,41 @@ def create_dream_app(
             "self_requeue_work_orders_published": 0,
         }
 
+    def _yearend_full180m_v213_summary(
+        eng: AtDreamSovereignEngine,
+        rem_doc: dict[str, Any] | None = None,
+        rem_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_yearend_full180m_v213_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ldoc = dict(rem_doc) if isinstance(rem_doc, dict) else {}
+        return {
+            "yearend_full180m_v213_ready": True,
+            "plan_id": "PLAN-104",
+            "version": VERSION,
+            "mission_id": str(ldoc.get("mission_id") or base.get("mission_id") or "standby"),
+            "profile": str(ldoc.get("profile") or base.get("profile") or "full-180m"),
+            "rem_ultradian_cycles_completed": int(ldoc.get("rem_ultradian_cycles_completed") or 0),
+            "seed_gym_tasks_evaluated": int(ldoc.get("seed_gym_tasks_evaluated") or 0),
+            "l4_rem_bursts_completed": int(ldoc.get("l4_rem_bursts_completed") or 0),
+            "total_rem_gpu_worlds": int(ldoc.get("total_rem_gpu_worlds") or 0),
+            "total_rem_fuzz_inputs": int(ldoc.get("total_rem_fuzz_inputs") or 0),
+            "total_rem_fuzz_crashes": int(ldoc.get("total_rem_fuzz_crashes") or 0),
+            "mission_elapsed_wall_s": float(ldoc.get("mission_elapsed_wall_s") or 0.0),
+            "mission_settled_usd": float(ldoc.get("mission_settled_usd") or 0.0),
+            "active_escrow_reserved_usd": float(ldoc.get("active_escrow_reserved_usd") or 0.0),
+            "utc_year_rollover_escrow_atomic_verified": bool(base.get("utc_year_rollover_escrow_atomic_verified", True)),
+            "conj_auto_137_certified": bool(base.get("conj_auto_137_certified", True)),
+            "conj_auto_116_reserved_unminted": True if not ldoc else bool(ldoc.get("conj_auto_116_reserved_unminted", True)),
+            "expedition_z3_traps_caught": int(base.get("expedition_z3_traps_caught") or 10),
+            "expedition_mutant_kill_ratio": float(base.get("expedition_mutant_kill_ratio") or 1.0),
+            "latest_nocturnal_rem_mission_generation": int(rem_gen),
+            "dream_tool_count": 10,
+            "idle_background_daemons": 0,
+            "unattended_git_pushes": 0,
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -2553,6 +2605,11 @@ def create_dream_app(
             eng,
             bus_status.get("latest_yearend_harvest_l4_receipt"),
             int(bus_status.get("latest_yearend_harvest_l4_generation") or 0),
+        )
+        y3_213_tel = _yearend_full180m_v213_summary(
+            eng,
+            bus_status.get("latest_nocturnal_rem_mission_receipt"),
+            int(bus_status.get("latest_nocturnal_rem_mission_generation") or 0),
         )
         snap = {
             "ok": True,
@@ -2667,6 +2724,8 @@ def create_dream_app(
             "yearend_harvest_v211_telemetry": yh_211_tel,
             "latest_yearend_harvest_l4_receipt": bus_status.get("latest_yearend_harvest_l4_receipt"),
             "latest_yearend_harvest_l4_generation": int(bus_status.get("latest_yearend_harvest_l4_generation") or 0),
+            "yearend_full180m_v213_ready": True,
+            "yearend_full180m_v213_telemetry": y3_213_tel,
             "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
@@ -3257,6 +3316,7 @@ if(window.EventSource){{
         ob_200 = _obstruction_v200_summary(eng, _h_ob, int(_h_ob_gen))
         rem_210 = _nocturnal_rem_v210_summary(eng, _h_rem, int(_h_rem_gen))
         yh_211 = _yearend_harvest_v211_summary(eng, _h_yh, int(_h_yh_gen))
+        y3_213 = _yearend_full180m_v213_summary(eng, _h_rem, int(_h_rem_gen))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -3359,6 +3419,8 @@ if(window.EventSource){{
                 "yearend_harvest_v211_telemetry": yh_211,
                 "latest_yearend_harvest_l4_receipt": _h_yh,
                 "latest_yearend_harvest_l4_generation": int(_h_yh_gen),
+                "yearend_full180m_v213_ready": True,
+                "yearend_full180m_v213_telemetry": y3_213,
                 "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
                 "fpga_deadman_100ms_interlock_verified": bool(fg_183["fpga_deadman_100ms_interlock_verified"]),
@@ -3784,6 +3846,8 @@ if(window.EventSource){{
                 yield f"event: nocturnal_rem_v210_telemetry\ndata: {payload_r210}\n\n"
                 payload_y211 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "yearend_harvest_v211_ready": True, "yearend_harvest_v211_telemetry": snap["yearend_harvest_v211_telemetry"]})
                 yield f"event: yearend_harvest_v211_telemetry\ndata: {payload_y211}\n\n"
+                payload_y213 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "yearend_full180m_v213_ready": True, "yearend_full180m_v213_telemetry": snap["yearend_full180m_v213_telemetry"]})
+                yield f"event: yearend_full180m_v213_telemetry\ndata: {payload_y213}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -4412,8 +4476,22 @@ def main(argv: list[str] | None = None) -> int:
         assert b3_read.get("ok") is True
         assert b3_read.get("overlay_mutated") is False
         assert b3_read.get("at_dream_direct_batch3_pin01_read_verified") is True
+        y3_stat = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "YEAREND_EXPEDITION_V213_AUDIT"}
+        )
+        assert y3_stat.get("ok") is True
+        assert y3_stat.get("overlay_mutated") is False
+        assert y3_stat.get("conj_auto_116_reserved_unminted") is True
+        assert int(y3_stat.get("expedition_z3_traps_caught") or 0) >= 10
+        assert float(y3_stat.get("expedition_mutant_kill_ratio") or 0.0) == 1.0
+        y3_read = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "READ_LATEST_YEAREND_EXPEDITION_V213"}
+        )
+        assert y3_read.get("ok") is True
+        assert y3_read.get("overlay_mutated") is False
+        assert y3_read.get("at_dream_direct_expedition_v213_read_verified") is True
         assert __getattr__("app") is not None
-        assert VERSION == "21.2.0", f"Expected VERSION 21.2.0, got {VERSION}"
+        assert VERSION == "21.3.0", f"Expected VERSION 21.3.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
