@@ -65,6 +65,7 @@ CAPSULE_MEDIA_TYPES: dict[str, str] = {
     "VOL2_COUNTEREXAMPLE_WITNESS": "application/vnd.dreamland.vol2.counterexample.v1+json",
     "POSITIVSTELLENSATZ_INEQUALITY_PROOF": "application/vnd.dreamland.positivstellensatz-proof.v1+json",
     "AUTOPOIETIC_KERNEL_UPGRADE": "application/vnd.dreamland.autopoietic.upgrade.v1+json",
+    "CRUCIBLE_FRP_RECONSOLIDATION": "application/vnd.dreamland.crucible.frp.v1+json",
 }
 _OCI_EMPTY_CONFIG_MEDIA = "application/vnd.oci.empty.v1+json"
 _OCI_MANIFEST_MEDIA = "application/vnd.oci.image.manifest.v1+json"
@@ -1123,6 +1124,21 @@ class ZeroTrustPeerFalsifier:
                     violations.append(f"AUTOPOIETIC_UPGRADE_REJECTED:{v_up.get('reason')}")
             except Exception as exc:
                 violations.append(f"AUTOPOIETIC_UPGRADE_VERIFY_ERROR:{exc}")
+        elif kind == "CRUCIBLE_FRP_RECONSOLIDATION":
+            from dreamland.functorial_reconsolidation import verify_crucible_frp_payload
+
+            try:
+                v_frp = verify_crucible_frp_payload(payload)
+                verification_detail = v_frp
+                if v_frp.get("ok"):
+                    local_z3_proved = bool(v_frp.get("local_z3_proved", True))
+                    mutant_kill_ratio = float(v_frp.get("mutant_kill_ratio", 1.0))
+                    admitted = True
+                    taint_out = int(TaintLevel.TRUSTED_USER)
+                else:
+                    violations.append(f"CRUCIBLE_FRP_REJECTED:{v_frp.get('reason')}")
+            except Exception as exc:
+                violations.append(f"CRUCIBLE_FRP_VERIFY_ERROR:{exc}")
         else:
             violations.append(f"UNSUPPORTED_CAPSULE_KIND:{kind}")
 
@@ -2370,6 +2386,137 @@ def bundle_and_verify_cathedral_v230_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_frp_v240_capsules() -> dict[str, Any]:
+    """Pack and zero-trust verify 4 TaintLevel=0 OCI v1.1 + Iroh BLAKE3 capsules plus 2 adversarial blocks."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_frp_v240_caps_") as td:
+        tmp = Path(td)
+        valid_crucible_payload = {
+            "capsule_version": "CRUCIBLE/1.0",
+            "problem_id": "CRUC-FRP-V240-NULL-SPACE-RECONSOLIDATION",
+            "active_l0_theorems_before": 25,
+            "active_l0_theorems_after": 1,
+            "mirage_folded": False,
+            "mirage_quarantined_witness": "REFUTED_AT_WITNESS_n=40",
+            "eta_f": 0.75,
+            "core_tube_bleed_fro": 4.35e-16,
+            "scar_tube_bleed_fro": 3.70e-16,
+            "parent_boltzmann_mass_before": 0.149464,
+            "parent_boltzmann_mass_after": 0.916328,
+            "u_points": [["2/5", "1/5"], ["-1/5", "3/5"], ["1/3", "-2/5"]],
+            "weights": ["1/3", "1/3", "1/3"],
+        }
+        valid_specs = [
+            ("CRUCIBLE_FRP_RECONSOLIDATION", "cap-frp-v240-crucible-reconsolidation", valid_crucible_payload),
+            (
+                "AUTOPOIETIC_KERNEL_UPGRADE",
+                "cap-frp-v240-s1-tubular-bessel-batch",
+                {
+                    "target_tier": "S1",
+                    "target_module": "src/dreamland/functorial_reconsolidation.py",
+                    "mode": "MODE_BISIMULATION",
+                    "leaf_id": "vectorized_tubular_bessel_score_batch",
+                    "max_score_err": 1.11e-16,
+                    "speedup_ratio": 4.0,
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-frp-v240-conj143-arrowhead-gram",
+                {
+                    "lhs_expr": "(1 + k*a**2)*(1 - a**2) - k*a**2*(1 - a**2)",
+                    "rhs_expr": "1 - a**2",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-frp-v240-conj144-bessel-ceiling",
+                {
+                    "lhs_expr": "(b**2 + f**2 + r**2) - (b**2 + eta**2*f**2)",
+                    "rhs_expr": "r**2 + (1 - eta**2)*f**2",
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v240-frp",
+                claimed_taint_level=0,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= int(TaintLevel.TRUSTED_USER)
+            )
+            if not ok_item:
+                all_ok = False
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_sha256": packed["manifest_sha256"],
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "tar_iroh_blake3_256": tar_info["iroh_blake3_256"],
+                    "taint_in": ingested["taint_in"],
+                    "taint_out": ingested["taint_out"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+        # Adversarial check 1: mirage folded spoof MUST stay quarantined at Taint-3.
+        bad_mirage_dir = tmp / "cap-frp-v240-bad-mirage"
+        bundler.pack_capsule_dir(
+            kind="CRUCIBLE_FRP_RECONSOLIDATION",
+            capsule_id="cap-frp-v240-bad-mirage",
+            payload={**valid_crucible_payload, "mirage_folded": True},
+            out_dir=bad_mirage_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        bm_ing = falsifier.verify_and_ingest_capsule(bad_mirage_dir)
+        mirage_spoof_blocked = (not bm_ing["admitted"]) and bm_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+
+        # Adversarial check 2: Bessel eta_f = 1.45 spoof MUST stay quarantined at Taint-3.
+        bad_eta_dir = tmp / "cap-frp-v240-bad-eta"
+        bundler.pack_capsule_dir(
+            kind="CRUCIBLE_FRP_RECONSOLIDATION",
+            capsule_id="cap-frp-v240-bad-eta",
+            payload={**valid_crucible_payload, "eta_f": 1.45},
+            out_dir=bad_eta_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        be_ing = falsifier.verify_and_ingest_capsule(bad_eta_dir)
+        eta_spoof_blocked = (not be_ing["admitted"]) and be_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        all_ok = all_ok and mirage_spoof_blocked and eta_spoof_blocked
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_v240_capsules_verified": all_ok,
+        "mirage_fold_spoof_blocked": mirage_spoof_blocked,
+        "eta_exceeds_unit_spoof_blocked": eta_spoof_blocked,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "adversarial_blocked_count": int(mirage_spoof_blocked) + int(eta_spoof_blocked),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
@@ -2378,6 +2525,7 @@ __all__ = [
     "bundle_and_verify_bicameral_self_play_v220_capsules",
     "bundle_and_verify_cathedral_v230_capsules",
     "bundle_and_verify_exogenous_positivstellensatz_capsules",
+    "bundle_and_verify_frp_v240_capsules",
     "bundle_and_verify_graph_laplacian_v213_capsules",
     "bundle_and_verify_obstruction_cohomology_capsules",
     "bundle_and_verify_positivstellensatz_capsules",

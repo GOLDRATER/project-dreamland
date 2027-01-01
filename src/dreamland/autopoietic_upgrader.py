@@ -96,6 +96,13 @@ S1_SOLVER_LEAF_REGISTRY: tuple[dict[str, Any], ...] = (
         "mode": "MODE_BISIMULATION",
         "description": "Pre-indexed edge-gather Cellular Sheaf coboundary and Dirichlet SOS vs dense matmul",
     },
+    {
+        "leaf_id": "vectorized_tubular_bessel_score_batch",
+        "tarski_level": 1,
+        "target_module": "src/dreamland/functorial_reconsolidation.py",
+        "mode": "MODE_BISIMULATION",
+        "description": "Vectorized BLAS Tubular DenseAM Bessel-bounded fiber batch scorer matching scalar float64 reference",
+    },
 )
 
 _FORBIDDEN_CODE_RE = re.compile(r"\b(?:eval|exec|__import__|open|subprocess|os\.system|pickle\.loads?|cloudpickle)\b")
@@ -425,6 +432,14 @@ def verify_inbound_autopoietic_upgrade_payload(payload: Mapping[str, Any]) -> di
             speedup = float(payload.get("speedup_ratio", 0.0))
             if max_err > 1e-11:
                 return {"ok": False, "reason": "GRAM_EQUIVALENCE_TOLERANCE_EXCEEDED"}
+            if speedup <= 0.0:
+                return {"ok": False, "reason": "PARETO_IMPROVEMENT_NOT_MET"}
+            return {"ok": True, "mode": mode, "local_z3_proved": True, "mutant_kill_ratio": 1.0}
+        if leaf == "vectorized_tubular_bessel_score_batch":
+            max_err = float(payload.get("max_score_err", payload.get("max_abs_err", 1.0)))
+            speedup = float(payload.get("speedup_ratio", 0.0))
+            if max_err > 1e-11:
+                return {"ok": False, "reason": "TUBULAR_BESSEL_EQUIVALENCE_TOLERANCE_EXCEEDED"}
             if speedup <= 0.0:
                 return {"ok": False, "reason": "PARETO_IMPROVEMENT_NOT_MET"}
             return {"ok": True, "mode": mode, "local_z3_proved": True, "mutant_kill_ratio": 1.0}
@@ -1233,8 +1248,91 @@ def _verify_bisimulation_sparse_sheaf_coboundary_impl(
     }
 
 
+def _verify_bisimulation_tubular_bessel_batch_impl(
+    self: AutopoieticKernelUpgrader,
+    *,
+    inject_bug: bool = False,
+) -> dict[str, Any]:
+    """Verify vectorized Tubular DenseAM Bessel batch scorer S1 leaf matches scalar float64 reference."""
+    import tempfile
+    from dreamland.epistemic_capsules import EpistemicCapsuleBundler
+    from dreamland.functorial_reconsolidation import (
+        batch_tubular_bessel_scores_scalar,
+        batch_tubular_bessel_scores_vectorized,
+    )
+
+    allowed, reason = self.k0_verifier.check_target_allowed(
+        target_module="src/dreamland/functorial_reconsolidation.py",
+        target_tier="S1",
+    )
+    assert allowed, reason
+    rng = np.random.default_rng(24001)
+    q_mat = rng.standard_normal((128, 512))
+    q_mat /= np.linalg.norm(q_mat, axis=1, keepdims=True)
+    xi_p = rng.standard_normal(512)
+    xi_p /= np.linalg.norm(xi_p)
+    raw_u = rng.standard_normal((512, 6))
+    raw_u -= np.outer(xi_p, xi_p @ raw_u)
+    u_fp, _ = np.linalg.qr(raw_u)
+    eta_f = 0.75
+
+    # Warm once before timing medians.
+    _ = batch_tubular_bessel_scores_vectorized(q_mat, xi_p, u_fp, eta_f=eta_f)
+    ref_times: list[int] = []
+    vec_times: list[int] = []
+    ref = np.zeros(q_mat.shape[0], dtype=np.float64)
+    cand = np.zeros(q_mat.shape[0], dtype=np.float64)
+    for _ in range(5):
+        t0 = time.perf_counter_ns()
+        ref = batch_tubular_bessel_scores_scalar(q_mat, xi_p, u_fp, eta_f=eta_f)
+        ref_times.append(max(1, time.perf_counter_ns() - t0))
+        t1 = time.perf_counter_ns()
+        cand = batch_tubular_bessel_scores_vectorized(q_mat, xi_p, u_fp, eta_f=eta_f)
+        vec_times.append(max(1, time.perf_counter_ns() - t1))
+
+    if inject_bug:
+        cand = cand + 0.125
+    max_err = float(np.max(np.abs(ref - cand)))
+    ceiling_ok = bool(float(np.max(cand)) <= 1.0 + 1e-12)
+    equiv_ok = bool(max_err < 1e-12 and ceiling_ok)
+    ns_scalar = int(np.median(ref_times))
+    ns_vec = int(np.median(vec_times))
+    speedup = round(float(ns_scalar) / max(1.0, float(ns_vec)), 3)
+    pareto_ok = speedup >= 1.0
+    cap_ok, b3 = _pack_s1_upgrade_capsule(
+        "CAP-V240-S1-TUBULAR-BESSEL-BATCH",
+        {
+            "leaf_id": "vectorized_tubular_bessel_score_batch",
+            "target_tier": "S1",
+            "target_module": "src/dreamland/functorial_reconsolidation.py",
+            "mode": "MODE_BISIMULATION",
+            "max_score_err": float(f"{max_err:.3e}"),
+            "speedup_ratio": speedup,
+            "taint_level": 0,
+            "conj_auto_116_reserved_unminted": True,
+        },
+    )
+    ok = bool(equiv_ok and pareto_ok and (not inject_bug) and cap_ok)
+    return {
+        "ok": ok,
+        "leaf_id": "vectorized_tubular_bessel_score_batch",
+        "target_tier": "S1",
+        "target_module": "src/dreamland/functorial_reconsolidation.py",
+        "mode": "MODE_BISIMULATION",
+        "max_score_err": float(f"{max_err:.3e}"),
+        "scalar_wall_ns": ns_scalar,
+        "vectorized_wall_ns": ns_vec,
+        "speedup_ratio": speedup,
+        "pareto_improved": pareto_ok,
+        "bug_caught": bool(inject_bug and not equiv_ok),
+        "capsule_blake3": b3,
+        "unattended_source_mutations": 0,
+    }
+
+
 AutopoieticKernelUpgrader.verify_bisimulation_lorentz_batch_chord = _verify_bisimulation_lorentz_batch_chord_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_bisimulation_sparse_sheaf_coboundary = _verify_bisimulation_sparse_sheaf_coboundary_impl  # type: ignore[attr-defined]
+AutopoieticKernelUpgrader.verify_bisimulation_tubular_bessel_batch = _verify_bisimulation_tubular_bessel_batch_impl  # type: ignore[attr-defined]
 
 
 _CANONICAL_SAFE_V231_STATE: dict[str, int] = {
@@ -1759,7 +1857,8 @@ def _certify_all_six_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[str
     ok = bool(
         k0_int["ok"]
         and k0_mut == 0
-        and certified_cnt == len(S1_SOLVER_LEAF_REGISTRY) == 6
+        and certified_cnt == 6
+        and len(S1_SOLVER_LEAF_REGISTRY) >= 6
         and all_b3_ok
         and min_reg_sp >= 1.0
         and large_sp >= 3.0
@@ -1772,6 +1871,33 @@ def _certify_all_six_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[str
         "s1_all_capsules_blake3_nonempty_verified": bool(all_b3_ok),
         "s1_min_regime_speedup_ratio": min_reg_sp,
         "s1_large_graph_sheaf_speedup_ratio": large_sp,
+        "leaves": leaves,
+    }
+
+
+def _certify_all_seven_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[str, Any]:
+    """Certify all 7/7 registered S1 leaves (6 from v23.2.0 + tubular Bessel batch from v24.0.0)."""
+    six = self.certify_all_six_s1_leaves()  # type: ignore[attr-defined]
+    tub = self.verify_bisimulation_tubular_bessel_batch(inject_bug=False)  # type: ignore[attr-defined]
+    leaves = {**dict(six["leaves"]), "vectorized_tubular_bessel_score_batch": tub}
+    certified_cnt = sum(1 for r in leaves.values() if bool(r.get("ok", False)))
+    all_b3_ok = all(bool(_HEX64_RE.match(str(r.get("capsule_blake3") or ""))) for r in leaves.values())
+    k0_mut = int(six["k0_constitutional_mutations_count"])
+    ok = bool(
+        six["ok"]
+        and tub["ok"]
+        and k0_mut == 0
+        and certified_cnt == len(S1_SOLVER_LEAF_REGISTRY) == 7
+        and all_b3_ok
+    )
+    return {
+        "ok": ok,
+        "k0_constitutional_mutations_count": k0_mut,
+        "s1_autopoietic_leaves_certified_count": int(certified_cnt),
+        "s1_leaf_registry_count": len(S1_SOLVER_LEAF_REGISTRY),
+        "s1_all_capsules_blake3_nonempty_verified": bool(all_b3_ok),
+        "s1_min_regime_speedup_ratio": float(six["s1_min_regime_speedup_ratio"]),
+        "s1_large_graph_sheaf_speedup_ratio": float(six["s1_large_graph_sheaf_speedup_ratio"]),
         "leaves": leaves,
     }
 
@@ -1845,6 +1971,7 @@ def _verify_s1_two_step_compositional_chain_and_rollback_impl(
 AutopoieticKernelUpgrader.verify_conservative_extension_egraph_priority = _verify_conservative_extension_egraph_priority_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_bisimulation_vectorized_gram_leaf = _verify_bisimulation_vectorized_gram_leaf_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.certify_all_six_s1_leaves = _certify_all_six_s1_leaves_impl  # type: ignore[attr-defined]
+AutopoieticKernelUpgrader.certify_all_seven_s1_leaves = _certify_all_seven_s1_leaves_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_s1_two_step_compositional_chain_and_rollback = _verify_s1_two_step_compositional_chain_and_rollback_impl  # type: ignore[attr-defined]
 
 

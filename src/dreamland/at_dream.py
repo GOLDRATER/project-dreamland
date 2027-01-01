@@ -4042,14 +4042,14 @@ class AtDreamSovereignEngine:
             if oc_act in {"BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4"}:
                 oc_sp_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_bicameral_self_play_v220(action=oc_act, **oc_sp_kw)
-            if oc_act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
+            if oc_act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"}:
                 oc_c_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_cathedral_v230(action=oc_act, **oc_c_kw)
             return self.run_open_collider(**kwargs)
         if m in ("BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4"):
             sp_kw = {k: v for k, v in kwargs.items() if k != "action"}
             return self.run_bicameral_self_play_v220(action=m, **sp_kw)
-        if m in ("CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"):
+        if m in ("CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"):
             c_kw = {k: v for k, v in kwargs.items() if k != "action"}
             return self.run_cathedral_v230(action=m, **c_kw)
         if m in ("CROSS_LOBE_SYNTHESIS", "SYNTHESIZE", "CROSS_LOBE"):
@@ -4089,7 +4089,7 @@ class AtDreamSovereignEngine:
                 res_cl_sp = self.run_bicameral_self_play_v220(action=cl_act, **cl_sp_kw)
                 res_cl_sp["mode"] = "CROSS_LOBE_SYNTHESIS"
                 return res_cl_sp
-            if cl_act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
+            if cl_act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"}:
                 cl_c_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 res_cl_c = self.run_cathedral_v230(action=cl_act, **cl_c_kw)
                 res_cl_c["mode"] = "CROSS_LOBE_SYNTHESIS"
@@ -5162,6 +5162,8 @@ class AtDreamSovereignEngine:
         act = str(action or "CATHEDRAL_V230_AUDIT").strip().upper()
         if act in {"NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
             return self.run_nocturnal_v231(action=act, repo_root=repo_root, write_docs=bool(write_docs))
+        if act in {"FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"}:
+            return self.run_frp_v240(action=act, repo_root=repo_root, write_docs=bool(write_docs))
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
         if act == "READ_LATEST_CATHEDRAL_V230_L4":
             res_c = read_latest_cathedral_autopoiesis_l4_receipt(store=self.store, repo_root=root)
@@ -5328,6 +5330,70 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(aud_e)
         scrub_payload(aud_e)
         return aud_e
+
+    def run_frp_v240(
+        self,
+        *,
+        action: str = "FRP_V240_AUDIT",
+        repo_root: Optional[str] = None,
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v24.0.0 FRP/1.0 audit or W13-FRP L4 hot-read (O(1) sidecar fast path)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_loads
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.l4_gpu_runner import read_latest_frp_v240_l4_receipt
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "FRP_V240_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "READ_LATEST_FRP_V240_L4":
+            res_f = read_latest_frp_v240_l4_receipt(store=self.store, repo_root=root)
+            res_f["mode"] = "NOCTURNAL_ODYSSEY"
+            res_f["plan_id"] = "PLAN-109"
+            res_f["dream_tool_count"] = 10
+            res_f["overlay_mutated"] = False
+            res_f["at_dream_direct_frp_v240_read_verified"] = True
+            self._last_frp_v240_telemetry = {
+                **dict(getattr(self, "_last_frp_v240_telemetry", None) or {}),
+                "latest_frp_v240_l4_generation": int(res_f.get("receipt_generation") or 0),
+                "at_dream_direct_frp_v240_read_verified": True,
+            }
+            assert_no_nan_or_inf(res_f)
+            scrub_payload(res_f)
+            return res_f
+
+        sidecar_p = root / "docs" / "dreamland" / "sidecars" / "latest_frp_v240_audit.json"
+        aud_f: Dict[str, Any] | None = None
+        if not write_docs and sidecar_p.is_file():
+            try:
+                parsed = strict_json_loads(sidecar_p.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict) and parsed.get("ok") is True and parsed.get("schema") == "dreamland.frp_v240_audit.v1":
+                    aud_f = parsed
+                    aud_f["served_from_sidecar_fast_path"] = True
+            except Exception:
+                aud_f = None
+        if aud_f is None:
+            from dreamland.functorial_reconsolidation import run_frp_v240_audit
+
+            aud_f = run_frp_v240_audit(repo_root=root, write_docs=bool(write_docs))
+        live_f = read_latest_frp_v240_l4_receipt(store=self.store, repo_root=root)
+        aud_f["mode"] = "NOCTURNAL_ODYSSEY"
+        aud_f["action"] = act
+        aud_f["plan_id"] = "PLAN-109"
+        aud_f["dream_tool_count"] = 10
+        aud_f["overlay_mutated"] = False
+        aud_f["at_dream_direct_frp_v240_read_verified"] = True
+        aud_f["latest_frp_v240_l4_receipt"] = live_f.get("latest_frp_v240_l4_receipt")
+        aud_f["latest_frp_v240_l4_generation"] = int(live_f.get("receipt_generation") or 0)
+        self._last_frp_v240_telemetry = {
+            k: v
+            for k, v in aud_f.items()
+            if k not in {"latest_frp_v240_l4_receipt", "crucible_reference", "humility_audit", "s1_leaves", "z3_gate", "mutant_audit"}
+        }
+        assert_no_nan_or_inf(aud_f)
+        scrub_payload(aud_f)
+        return aud_f
 
     def run_bicameral_self_play_v220(
         self,
@@ -5502,7 +5568,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PIN01_ASSAY_AUDIT").strip().upper()
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
-        if act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
+        if act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"}:
             return self.run_cathedral_v230(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4"}:
             return self.run_bicameral_self_play_v220(action=act, repo_root=str(root), write_docs=bool(write_docs))
@@ -5943,7 +6009,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         raw_act = str(action or "PMEL_GUM_AUDIT").strip().upper().replace("-", "_")
-        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"):
+        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"):
             res_pm = self.run_pin01_v184(action=raw_act, write_docs=bool(write_docs))
             res_pm["mode"] = "PMEL_METROLOGY"
             return res_pm
@@ -6407,7 +6473,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PUBSUB_L4_JOB_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "PUBSUB_SLEEP_JOBS"
             return res_p01
@@ -6514,7 +6580,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "BQ_PUBLIC_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
+        if act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"}:
             return self.run_cathedral_v230(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4"}:
             return self.run_bicameral_self_play_v220(action=act, repo_root=str(root), write_docs=bool(write_docs))
@@ -6699,7 +6765,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "NOCTURNAL_ODYSSEY"
             return res_p01
@@ -6884,7 +6950,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act_pre = str(action or "").strip().upper()
-        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
+        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4"}:
             return self.run_pin01_v184(action=act_pre, repo_root=repo_root)
         eff_root = repo_root if repo_root is not None else (str(self.repo_root) if getattr(self, "repo_root", None) else None)
         res = XRealAuraDock().dispatch(

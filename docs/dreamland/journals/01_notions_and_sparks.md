@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `60` · **Merkle Head:** `0149f35423e35d09`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `61` · **Merkle Head:** `5443517333c6aea4`
 
 ---
 
@@ -674,5 +674,16 @@ Upgraded Full-SBS `.jpg`/`.png` dropzone ingestion to strip EXIF/XMP/IPTC/GPS pr
 - **Metadata:** `{"plan_id":"PLAN-108","run_id":"","wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
 
 Upgraded `AutopoieticKernelUpgrader` to certify all `6/6` registered `S1` leaves with non-empty 64-hex OCI v1.1 + Iroh BLAKE3 upgrade capsules (`0` `K0` mutations), replaced Python sheaf loops with vectorized `int32` gather/scatter gated by Z3 `QF_LIA`-verified crossover `E_star = 128`, verified 2-step chain `S1^(0)->S1^(1)->S1^(2)` plus automatic rollback, added local-curvature adaptive-beta DenseAM at `M=1024`, implemented atomic `dreamland/manifest/latest_epoch_cut.json` MVCC (`16`-thread chaos, `0` torn reads), isolated read-only `dream_reality_transducer` (`auto_commit_overlay=False`), enforced replay-idempotent L4 settlement (`sha256(run_id:lease_id)`), and added persistent HTTPS `Keep-Alive` + zero-pickle `float64` `latest_svd_slab.b64` cold-start hydration.
+
+---
+
+### `JRN-0710` — PLAN-109: Functorial Reconsolidation Pass (FRP/1.0), Three-Flag Split & Tubular DenseAM
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `710`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `0149f35423e3` → `d5a44b25fd24`
+- **Metadata:** `{"plan_id":"PLAN-109","run_id":"W13-FRP-V240-CAMPAIGN","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
+
+Implemented CRUCIBLE/1.0 FRP/1.0 (`3bdbc122867ec211`): Three-Flag orthogonal split `R^512 = V_core (+) V_scar (+) H_plastic` (`< 1e-14` BLAS tolerance), immutable `K0` specialization morphism oracle folding 24 verified children of `CONJ-AUTO-120` into a rank-6 scar-orthogonal plastic fiber tube `U_{F,P}` (`25 -> 1` Tier-L0 compression, `tyranny_ratio=2.903898x`, `r_f=6` covers `23/24` isotropic fibers), and exact rational Weierstrass-Lorentz Minkowski barycenter mass retraction (`M^2=6785/2214`).
 
 ---

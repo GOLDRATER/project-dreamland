@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `252` · **Merkle Head:** `0149f35423e35d09`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `253` · **Merkle Head:** `5443517333c6aea4`
 
 ---
 
@@ -2775,5 +2775,16 @@ Deliberate nocturnal synthetic-theorem freeze honored (`total_theorems_indexed =
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-108","synthetic_theorem_freeze_honored":true,"wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
 
 Honored NWS KDMX Dense Fog weather hold (`total_theorems_indexed == 141`, `0` Vol III entries appended, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`). Next clear daylight window: execute `scripts/capture_beam_pro_sbs_stills.sh` for 3 tilted Full-SBS poses (`K >= 64..72` stills, `Z <= 950 mm`, `tilt >= 20 deg`), scrub & stage via `scripts/stage_xreal_batch_to_gcs.py --only-pin01-batch4 --apply --json`, and evaluate Cloud L4 `W4`.
+
+---
+
+### `JRN-0713` — PLAN-109 Next Horizon: Full-Rank Anisotropic Fiber Routing & Live Batch-4 PIN-01 Capture
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `713`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `8cd954611263` → `93b8cee1e519`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-109","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
+
+Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures. Track future anisotropic singular-value fiber compression so learned usage weights break symmetry across isotropic corollary bundles.
 
 ---

@@ -87,17 +87,17 @@ def _load_script_module(rel_path: str, name: str):
 
 
 def test_v232_version_manifest_and_constitution_bounds() -> None:
-    assert VERSION == "23.2.0"
-    assert importlib.metadata.version("project-dreamland") == "23.2.0"
+    assert VERSION == "24.0.0"
+    assert importlib.metadata.version("project-dreamland") == "24.0.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "23.2.0"' in pp
+    assert 'version = "24.0.0"' in pp
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert len(gemini_lines) <= 300
-    assert "v23.2.0" in gemini_lines[0] and "PLAN-108" in gemini_lines[2] and "PLAN-107" in gemini_lines[2]
+    assert "v24.0.0" in gemini_lines[0] and "PLAN-108" in gemini_lines[2] and "PLAN-107" in gemini_lines[2]
     yaml_t = (REPO_ROOT / "infra/cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v23.2.0" in yaml_t and "version: v23-2-0" in yaml_t
+    assert "dream-l4-sleep-job:v24.0.0" in yaml_t and "version: v24-0-0" in yaml_t
     ds = (REPO_ROOT / "scripts/deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
-    assert "--w13-edges" in ds and "run-w13-edges-burst" in ds and "v23.2.0" in ds and "version=v23-2-0" in ds
+    assert "--w13-edges" in ds and "run-w13-edges-burst" in ds and "v24.0.0" in ds and "version=v24-0-0" in ds
     assert len(json.dumps(build_repo_api_manifest(REPO_ROOT / "src/dreamland"))) <= 8192
     assert len(DREAM_TOOL_NAMES) == 10
 
@@ -116,7 +116,7 @@ def test_v232_k0_pin_integrity_and_zero_mutations() -> None:
     assert rep["ok"] is True
     assert rep["pinned_k0_module_count"] == 8
     assert rep["mismatches"] == []
-    assert len(S1_SOLVER_LEAF_REGISTRY) == 6
+    assert len(S1_SOLVER_LEAF_REGISTRY) == 7
 
 
 def test_v232_six_s1_leaves_certified_with_nonempty_blake3_capsules() -> None:
@@ -331,10 +331,10 @@ def test_v232_healthz_and_agent_card_version() -> None:
     client = TestClient(app)
     h = client.get("/healthz")
     assert h.status_code == 200
-    assert h.json()["version"] == "23.2.0"
+    assert h.json()["version"] == "24.0.0"
     assert h.json()["tool_count"] == 10
     ac = client.get("/.well-known/agent-card.json")
-    assert ac.status_code == 200 and ac.json()["version"] == "23.2.0"
+    assert ac.status_code == 200 and ac.json()["version"] == "24.0.0"
 
 
 def test_v232_webgpu_panel19_strict_textcontent() -> None:
@@ -350,8 +350,8 @@ def test_v232_cockpit_sync_post_seal_guard_and_zero_goldrater(tmp_path: Path) ->
     assert "goldrater" not in script_txt.lower()
     mod = _load_script_module("scripts/sync_cockpit_drive_feed.py", "sync_cockpit_v232_t")
     titles = [t for t, _ in mod.NOTEBOOK_SYNC_TARGETS]
-    assert "NOTEBOOK_DELTA_V180_TO_V232_AUTOPOIETIC_MVCC_COLDSTART.md" in titles
-    assert "NOTEBOOK_V9_TO_V232_OMNIBUS.md" in titles
+    assert "NOTEBOOK_DELTA_V180_TO_V240_FRP_NULL_SPACE_RECONSOLIDATION.md" in titles
+    assert "NOTEBOOK_V9_TO_V240_OMNIBUS.md" in titles
 
     running_ring = tmp_path / "ring_run.json"
     running_ring.write_text(json.dumps({"phase": "WO_CLAIMED", "status": "RUNNING"}), encoding="utf-8")
@@ -390,7 +390,7 @@ def test_v232_workstation_status_default_version() -> None:
         "total_theorems_indexed": 141,
         "merkle_head_sha256": "b" * 64,
     })
-    assert st["git_tag"] == "v23.2.0"
+    assert st["git_tag"] == "v24.0.0"
     assert st["wo_id"] == WO_ID_V232
     assert st["total_theorems_indexed"] == 141
 

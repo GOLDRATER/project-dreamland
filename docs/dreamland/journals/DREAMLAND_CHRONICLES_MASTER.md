@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `709`
-- **Merkle Head SHA-256:** `0149f35423e35d096147a87d1205cb635cb1815d2f42b2856cb0dce2d5573708`
+- **Entries:** `714`
+- **Merkle Head SHA-256:** `5443517333c6aea4a2d3ceaeb6eb12a4ceb945b67ca2b389ab24c39f2ef4ba18`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -351,6 +351,12 @@
 | `XLOBE_cath230_sheaf_h1_sos_rhs` | `(r12 - r23)**2 + (r23 - r31)**2 + (r31 - r12)**2` | `105.66` | `9be4014360d4` |
 | `CATH230_submod_num_lhs` | `d2*(lam + d1)*(lam + d1 + d2) - d2*lam*(lam + d2)` | `119.31` | `b109862ae490` |
 | `XLOBE_cath230_forager_submod_rhs` | `d1*d2*(2*lam + d1 + d2)` | `69.29` | `cebc655fd6d2` |
+| `FRP240_gram_disc_lhs` | `w**2*((2 + (k - 1)*a**2)**2 - 4*((1 + k*a**2)*(1 - a**2) - k*a**2*(1 - a**2)))` | `261.12` | `da33dfe70c35` |
+| `XLOBE_frp240_gram_disc_rhs` | `w**2*a**2*(4*k + (k - 1)**2*a**2)` | `129.37` | `a590a9fa2bc6` |
+| `FRP240_bessel_ceil_lhs` | `(b**2 + f**2 + r**2) - eta**2*f**2` | `117.23` | `93ce6d557d41` |
+| `XLOBE_frp240_bessel_ceil_rhs` | `b**2 + r**2 + (1 - eta**2)*f**2` | `104.25` | `12d6c33a1cf5` |
+| `FRP240_mink_mass_lhs` | `(g1*t1 + g2*t2 + g3*t3)**2 - (g1*z1 + g2*z2 + g3*z3)**2 - (g1**2*(t1**2 - z1**2) + g2**2*(t2**2 - z2**2) + g3**2*(t3**2 - z3**2))` | `387.56` | `b28118c881cb` |
+| `XLOBE_frp240_mink_mass_rhs` | `2*(g1*g2*(t1*t2 - z1*z2) + g1*g3*(t1*t3 - z1*z3) + g2*g3*(t2*t3 - z2*z3))` | `230.50` | `43bad8065389` |
 
 ## Verified Endogenous Theorems
 
@@ -495,6 +501,9 @@
 - **`CONJ-AUTO-140`** (cathedral_v230:xlobe_weierstrass_lorentz_hyperboloid_chord_sos): `((tau_u*tau_v - <z_u, z_v> - 1)*(1 - ||u||^2)*(1 - ||v||^2) == 2*||u - v||^2 >= 0)` (`131` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-141`** (cathedral_v230:xlobe_cellular_sheaf_h1_cauchy_lagrange_sos): `3*(r_12^2 + r_23^2 + r_31^2) - (c_12 + c_23 + c_31)^2 == (r_12 - r_23)^2 + (r_23 - r_31)^2 + (r_31 - r_12)^2 >= 0` (`131` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-142`** (cathedral_v230:xlobe_protentional_submodular_fisher_sos): `(1/Lambda - 1/(Lambda + d2)) - (1/(Lambda + d1) - 1/(Lambda + d1 + d2)) == d1*d2*(2*Lambda + d1 + d2)/(Lambda*(Lambda + d1)*(Lambda + d2)*(Lambda + d1 + d2)) >= 0` (`131` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-143`** (frp_v240:xlobe_arrowhead_gram_2x2_discriminant_sos): `w^2*((2 + (k - 1)*a^2)^2 - 4*((1 + k*a^2)*(1 - a^2) - k*a^2*(1 - a^2))) == w^2*a^2*(4*k + (k - 1)^2*a^2) (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`131` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-144`** (frp_v240:xlobe_tubular_bessel_parseval_unit_ceiling_sos): `(b^2 + f^2 + r^2) - eta^2*f^2 == b^2 + r^2 + (1 - eta^2)*f^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`131` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-145`** (frp_v240:xlobe_weierstrass_lorentz_minkowski_barycenter_mass_sos): `M^2 == 1 + 4*sum_{i<j} g_i*g_j*||u_i - u_j||^2 / ((1-||u_i||^2)*(1-||u_j||^2)) >= 1 (exact Q 6785/2214, CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -1050,6 +1059,15 @@ Upgraded Full-SBS `.jpg`/`.png` dropzone ingestion to strip EXIF/XMP/IPTC/GPS pr
 - **Metadata:** `{"plan_id":"PLAN-108","run_id":"","wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
 
 Upgraded `AutopoieticKernelUpgrader` to certify all `6/6` registered `S1` leaves with non-empty 64-hex OCI v1.1 + Iroh BLAKE3 upgrade capsules (`0` `K0` mutations), replaced Python sheaf loops with vectorized `int32` gather/scatter gated by Z3 `QF_LIA`-verified crossover `E_star = 128`, verified 2-step chain `S1^(0)->S1^(1)->S1^(2)` plus automatic rollback, added local-curvature adaptive-beta DenseAM at `M=1024`, implemented atomic `dreamland/manifest/latest_epoch_cut.json` MVCC (`16`-thread chaos, `0` torn reads), isolated read-only `dream_reality_transducer` (`auto_commit_overlay=False`), enforced replay-idempotent L4 settlement (`sha256(run_id:lease_id)`), and added persistent HTTPS `Keep-Alive` + zero-pickle `float64` `latest_svd_slab.b64` cold-start hydration.
+
+### `JRN-0710` — PLAN-109: Functorial Reconsolidation Pass (FRP/1.0), Three-Flag Split & Tubular DenseAM
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `710`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `0149f35423e3` → `d5a44b25fd24`
+- **Metadata:** `{"plan_id":"PLAN-109","run_id":"W13-FRP-V240-CAMPAIGN","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
+
+Implemented CRUCIBLE/1.0 FRP/1.0 (`3bdbc122867ec211`): Three-Flag orthogonal split `R^512 = V_core (+) V_scar (+) H_plastic` (`< 1e-14` BLAS tolerance), immutable `K0` specialization morphism oracle folding 24 verified children of `CONJ-AUTO-120` into a rank-6 scar-orthogonal plastic fiber tube `U_{F,P}` (`25 -> 1` Tier-L0 compression, `tyranny_ratio=2.903898x`, `r_f=6` covers `23/24` isotropic fibers), and exact rational Weierstrass-Lorentz Minkowski barycenter mass retraction (`M^2=6785/2214`).
 
 ---
 
@@ -2848,6 +2866,15 @@ Verified 10/10 Z3 saboteur traps and 10/10 single-point mutants: residual XMP/IP
 
 Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `0.191x` small-graph slowdown from Python loop/einsum dispatch overhead and empty `capsule_blake3` due to reading `iroh_blake3` instead of `payload_iroh_blake3_256`. Also removed `or equiv_ok` weak-Pareto bypass in inbound upgrade verification. Verified regime-gated speedup min=`2.255x >= 1.0x`, `|E|=1024`=`25.151x >= 3.0x`, `12/12` Z3 traps, and `10/10` mutants killed.
 
+### `JRN-0711` — SCAR-FRP-V240: n=40 Euler Cliff Mirage, Corollary Tyranny, Unquarantined Mirage & Bessel Breach
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `711`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `d5a44b25fd24` → `bb3a85ff3ef6`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-109","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION","z3_traps":12}`
+
+12/12 Z3 traps and 10/10 single-point mutants killed (plus 8/8 CRUCIBLE/1.0 verifier mutants): scar-tainted high-cosine `n=40` Euler-cliff mirage rejected by `K0` (`REFUTED_AT_WITNESS_n=40`), unquarantined mirage ablation drops parent Boltzmann mass to `0.703239` vs `1.0` quarantined, zero core/scar tube pull, `eta_f=1.45` Bessel spoof and mirage-fold capsule spoof quarantined at `TaintLevel=3`.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -4011,6 +4038,15 @@ Proved `CONJ-AUTO-138` (Robinson ternary deg-6 form * (x^2+y^2+z^2) as 5 exact r
 - **Metadata:** `{"classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-140","CONJ-AUTO-141","CONJ-AUTO-142"],"wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
 
 Proved `CONJ-AUTO-140` (Weierstrass-Lorentz hyperboloid invariant & arbitrary-dim 2-point chord SOS), `CONJ-AUTO-141` (cellular sheaf Dirichlet SOS & 3-cycle Cauchy-Lagrange H^1 holonomy bound), and `CONJ-AUTO-142` (protentional submodular Fisher-precision diminishing returns) with `0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, and 4 OCI v1.1 + Iroh BLAKE3 capsules verified.
+
+### `JRN-0712` — CONJ-AUTO-143..145 Certified (0 sorry): Arrowhead Gram 2x2 SOS, Bessel Ceiling & Minkowski Barycenter Mass
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `712`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `bb3a85ff3ef6` → `8cd954611263`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-109","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-143","CONJ-AUTO-144","CONJ-AUTO-145"],"wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
+
+Proved `CONJ-AUTO-143` (arrowhead 2x2 corollary-bundle Gram determinant & discriminant SOS), `CONJ-AUTO-144` (Bessel-Parseval orthogonal projection unit ceiling for Tubular DenseAM), and `CONJ-AUTO-145` (Weierstrass-Lorentz Minkowski convex barycenter mass excess Positivstellensatz, exact Q `6785/2214`). All three honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
 
 ---
 
@@ -6286,6 +6322,15 @@ Deliberate nocturnal synthetic-theorem freeze honored (`total_theorems_indexed =
 
 Honored NWS KDMX Dense Fog weather hold (`total_theorems_indexed == 141`, `0` Vol III entries appended, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`). Next clear daylight window: execute `scripts/capture_beam_pro_sbs_stills.sh` for 3 tilted Full-SBS poses (`K >= 64..72` stills, `Z <= 950 mm`, `tilt >= 20 deg`), scrub & stage via `scripts/stage_xreal_batch_to_gcs.py --only-pin01-batch4 --apply --json`, and evaluate Cloud L4 `W4`.
 
+### `JRN-0713` — PLAN-109 Next Horizon: Full-Rank Anisotropic Fiber Routing & Live Batch-4 PIN-01 Capture
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `713`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `8cd954611263` → `93b8cee1e519`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-109","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
+
+Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures. Track future anisotropic singular-value fiber compression so learned usage weights break symmetry across isotropic corollary bundles.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6975,5 +7020,14 @@ Completed PLAN-107: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes),
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w13_bursts_completed":0,"plan_id":"PLAN-108","self_requeue_work_orders_published":0,"synthetic_theorem_freeze_honored":true,"w13_settled_usd":0.0,"wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
 
 Completed PLAN-108: S1=6/6 (b3_nonempty=True, K0_mut=0), sheaf_min=2.255x, sheaf_1024=25.151x, chain_rollback=True, adaptive_beta=True, mvcc_16t=True, ro_zero_bump=True, l4_idemp=True, bursts=0/1, worlds=0, settled=$0.00000 <= $0.10, escrow=$0.000000, theorems=141 (frozen), CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0714` — Functorial Reconsolidation Pass Sealed — v24.0.0 (`WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION`)
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `714`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `93b8cee1e519` → `5443517333c6`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w13_bursts_completed":1,"plan_id":"PLAN-109","self_requeue_work_orders_published":0,"w13_settled_usd":0.034884,"wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
+
+Completed PLAN-109: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.25, escrow=$0.000000, theorems=144, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

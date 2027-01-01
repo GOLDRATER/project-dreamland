@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `126` · **Merkle Head:** `0149f35423e35d09`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `127` · **Merkle Head:** `5443517333c6aea4`
 
 ---
 
@@ -1413,5 +1413,16 @@ Proved `CONJ-AUTO-138` (Robinson ternary deg-6 form * (x^2+y^2+z^2) as 5 exact r
 - **Metadata:** `{"classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-140","CONJ-AUTO-141","CONJ-AUTO-142"],"wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
 
 Proved `CONJ-AUTO-140` (Weierstrass-Lorentz hyperboloid invariant & arbitrary-dim 2-point chord SOS), `CONJ-AUTO-141` (cellular sheaf Dirichlet SOS & 3-cycle Cauchy-Lagrange H^1 holonomy bound), and `CONJ-AUTO-142` (protentional submodular Fisher-precision diminishing returns) with `0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, and 4 OCI v1.1 + Iroh BLAKE3 capsules verified.
+
+---
+
+### `JRN-0712` — CONJ-AUTO-143..145 Certified (0 sorry): Arrowhead Gram 2x2 SOS, Bessel Ceiling & Minkowski Barycenter Mass
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `712`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `bb3a85ff3ef6` → `8cd954611263`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-109","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-143","CONJ-AUTO-144","CONJ-AUTO-145"],"wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
+
+Proved `CONJ-AUTO-143` (arrowhead 2x2 corollary-bundle Gram determinant & discriminant SOS), `CONJ-AUTO-144` (Bessel-Parseval orthogonal projection unit ceiling for Tubular DenseAM), and `CONJ-AUTO-145` (Weierstrass-Lorentz Minkowski convex barycenter mass excess Positivstellensatz, exact Q `6785/2214`). All three honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
 
 ---

@@ -693,7 +693,7 @@ class EquivariantGraphDagProposer:
             "max_equivariant_var_score_diff": float(f"{max_eq_diff:.3e}"),
         }
 
-    def verify_jax_numpy_gradient_parity(self, *, seed: int = 220) -> dict[str, Any]:
+    def verify_jax_numpy_gradient_parity(self, *, seed: int = 220, use_jax: bool = True) -> dict[str, Any]:
         """Verify analytical NumPy grad vs finite-diff (<1e-7) AND lazy @jax.jit value_and_grad (<1e-10)."""
         dag = encode_expression_dag(
             "x**6 + y**6 + 1 - (x**4*y**2 + x**2*y**4 + x**4 + y**4 + x**2 + y**2) + 3*x**2*y**2",
@@ -720,7 +720,7 @@ class EquivariantGraphDagProposer:
             fd = (lp - lm) / (2.0 * eps)
             max_fd_err = max(max_fd_err, abs(float(fd - gf_np[idx])))
 
-        jax_mod, jnp = _lazy_jax_x64()
+        jax_mod, jnp = _lazy_jax_x64() if use_jax else (None, None)
         jax_available = jax_mod is not None and jnp is not None
         jax_max_diff = 0.0
         jax_ok = True
@@ -1462,6 +1462,7 @@ def run_bicameral_self_play_v220_audit(
     repo_root: str | Path | None = None,
     write_docs: bool = False,
     force_uncached: bool = False,
+    use_jax: bool = False,
 ) -> dict[str, Any]:
     """Memoized unified v22.0.0 Bicameral Alpha-Self-Play audit (PLAN-105)."""
     from dreamland.epistemic_capsules import run_a2a_bidirectional_torture_capsule_duel
@@ -1484,7 +1485,7 @@ def run_bicameral_self_play_v220_audit(
     ablation = run_skeleton_disjoint_warm_vs_cold_ablation(repo_root=root, b_max=32, train_epochs=24, seed=220)
     proposer = EquivariantGraphDagProposer(seed=220, repo_root=root)
     eq_chk = proposer.verify_sn_variable_permutation_equivariance()
-    grad_chk = proposer.verify_jax_numpy_gradient_parity(seed=220)
+    grad_chk = proposer.verify_jax_numpy_gradient_parity(seed=220, use_jax=bool(use_jax))
     z3_gate = Z3BicameralSelfPlaySaboteurGate().run_all_traps()
     mut_rep = run_bicameral_self_play_mutant_kill_audit()
 

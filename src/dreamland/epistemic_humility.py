@@ -140,6 +140,21 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "tokens": ("conj-auto-142", "submodular", "diminishing-returns", "diminishing returns", "fisher-precision", "cath230_submod_", "xlobe_cath230_forager"),
         "carrier": "SUBMODULAR_PRECISION_SOS",
     },
+    {
+        "classical_id": "CLASSICAL_ARROWHEAD_GRAM_DETERMINANT_MATRIX_DETERMINANT_LEMMA",
+        "tokens": ("conj-auto-143", "arrowhead", "gram determinant", "gram_det", "frp240_gram_det", "corollary-bundle", "matrix determinant lemma"),
+        "carrier": "ARROWHEAD_GRAM_2X2_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_BESSEL_PARSEVAL_PROJECTION_INEQUALITY",
+        "tokens": ("conj-auto-144", "bessel", "parseval", "tubular_bessel", "frp240_bessel_gap", "unit ceiling", "unit-ceiling"),
+        "carrier": "BESSEL_PARSEVAL_CEILING_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_MINKOWSKI_HYPERBOLOID_BARYCENTER_REVERSE_CAUCHY_SCHWARZ",
+        "tokens": ("conj-auto-145", "minkowski", "barycenter mass", "mink_mass_excess", "frp240_mink_mass", "reverse cauchy", "weierstrass-lorentz minkowski"),
+        "carrier": "MINKOWSKI_BARYCENTER_MASS_SOS",
+    },
 )
 
 
@@ -987,6 +1002,77 @@ def audit_cathedral_v230_theorems() -> dict[str, Any]:
     }
 
 
+def audit_frp_v240_theorems() -> dict[str, Any]:
+    """Audit CONJ-AUTO-143..145 under the 3-gate PIN-04 humility classifier & CRUCIBLE/1.0 capsules."""
+    from dreamland.epistemic_capsules import bundle_and_verify_frp_v240_capsules
+
+    clf = EpistemicHumilityClassifier()
+    specs = [
+        (
+            "CONJ-AUTO-143",
+            "(1 + k*a^2)*(1 - a^2) - k*a^2*(1 - a^2) - (1 - a^2)",
+            "frp_v240: Arrowhead 2x2 corollary-bundle Gram determinant invariance & discriminant SOS",
+            "arrowhead_gram_2x2_sos",
+        ),
+        (
+            "CONJ-AUTO-144",
+            "(b^2 + f^2 + r^2) - (b^2 + eta^2*f^2) - (r^2 + (1 - eta^2)*f^2)",
+            "frp_v240: Bessel-Parseval orthogonal projection unit ceiling for Tubular DenseAM",
+            "tubular_bessel_parseval_ceiling_sos",
+        ),
+        (
+            "CONJ-AUTO-145",
+            "(g1*t1 + g2*t2 + g3*t3)^2 - (g1*z1 + g2*z2 + g3*z3)^2 - (g1 + g2 + g3)^2",
+            "frp_v240: Weierstrass-Lorentz Minkowski convex barycenter mass excess Positivstellensatz",
+            "minkowski_barycenter_mass_sos",
+        ),
+    ]
+    existing_ids = [f"CONJ-AUTO-{i}" for i in range(1, 143) if i != 116]
+    g1_map: dict[str, Any] = {}
+    g2_map: dict[str, Any] = {}
+    cls_map: dict[str, str] = {}
+    honest_all = True
+    blocked_all = True
+    for tid, expr, title, sym_k in specs:
+        g1 = clf.normalize_structural_signature(expr, sort="RATIONAL_ALG", symmetry_kind=sym_k)
+        g2 = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=existing_ids,
+            claim_pin04_novelty=False,
+        )
+        g2_blk = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=[],
+            claim_pin04_novelty=True,
+        )
+        g1_map[tid] = g1
+        g2_map[tid] = g2
+        cls_map[tid] = str(g2["classification"])
+        if g2["classification"] != "CLASSICAL_STRUCTURAL_REDISCOVERY" or not g2["ok"]:
+            honest_all = False
+        if g2_blk["ok"]:
+            blocked_all = False
+
+    g3 = bundle_and_verify_frp_v240_capsules()
+    ok = bool(honest_all and blocked_all and g3["ok"])
+    return {
+        "ok": ok,
+        "theorem_ids": ["CONJ-AUTO-143", "CONJ-AUTO-144", "CONJ-AUTO-145"],
+        "theorem_classifications": cls_map,
+        "false_pin04_novelty_claims": 0,
+        "novelty_claims_properly_blocked": blocked_all,
+        "epistemic_humility_audit_verified": bool(honest_all and blocked_all),
+        "oci_iroh_blake3_v240_capsules_verified": bool(g3["ok"]),
+        "gate1_signatures": g1_map,
+        "gate2_checks": g2_map,
+        "gate3_capsules": g3,
+    }
+
+
 __all__ = [
     "BANNED_EXO_ENVELOPE_LEXEMES",
     "BANNED_PRESEEDED_INEQUALITY_LEXEMES",
@@ -994,6 +1080,7 @@ __all__ = [
     "EpistemicHumilityClassifier",
     "audit_bicameral_self_play_v220_theorems",
     "audit_cathedral_v230_theorems",
+    "audit_frp_v240_theorems",
     "audit_yearend_expedition_v213_theorems",
     "compute_lobe1_lobe2_chasm_lift",
     "compute_lobe2_lobe45_chasm_lift",

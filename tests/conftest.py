@@ -950,6 +950,19 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.autopoietic_upgrader", fromlist=["_V232_AUDIT_CACHE"])._V232_AUDIT_CACHE,
             lambda: __import__("dreamland.autopoietic_upgrader", fromlist=["run_edges_v232_audit"]).run_edges_v232_audit(repo_root=REPO_ROOT),
         ),
+        (
+            "frp_v240",
+            (
+                "src/dreamland/functorial_reconsolidation.py",
+                "src/dreamland/autopoietic_upgrader.py",
+                "src/dreamland/hyperbolic_dense_hippocampus.py",
+                "src/dreamland/epistemic_capsules.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/lean4_proof_kernel.py",
+            ),
+            lambda: __import__("dreamland.functorial_reconsolidation", fromlist=["_FRP_V240_AUDIT_CACHE"])._FRP_V240_AUDIT_CACHE,
+            lambda: __import__("dreamland.functorial_reconsolidation", fromlist=["run_frp_v240_audit"]).run_frp_v240_audit(repo_root=REPO_ROOT, write_docs=False, force_uncached=False),
+        ),
     )
 
     import fcntl

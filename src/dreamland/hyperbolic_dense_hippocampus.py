@@ -480,6 +480,271 @@ class HyperbolicDenseAMHippocampus:
         return out
 
 
+    def configure_scar_subspace(self, q_scar: np.ndarray) -> dict[str, Any]:
+        """Configure orthonormal scar subspace ``V_scar`` strictly inside ``Im(P_perp)``."""
+        raw = np.asarray(q_scar, dtype=np.float64)
+        if raw.ndim == 1:
+            raw = raw[:, None]
+        if raw.shape[0] != self.d_in:
+            raise ValueError(f"Expected q_scar shape ({self.d_in}, r_scar), got {raw.shape}")
+        proj = self.project_perp(raw)
+        if proj.shape[1] == 0:
+            self._q_scar = np.zeros((self.d_in, 0), dtype=np.float64)
+        else:
+            q_s, r_s = np.linalg.qr(proj, mode="reduced")
+            keep = np.abs(np.diag(r_s)) > 1e-12
+            q_s = q_s[:, keep]
+            # Second Gram-Schmidt pass against U_core for < 1e-15 orthogonality.
+            q_s = self.project_perp(q_s)
+            if q_s.shape[1] > 0:
+                q_s, _ = np.linalg.qr(q_s, mode="reduced")
+            self._q_scar = q_s
+        leak = float(np.linalg.norm(self.u_core.T @ self._q_scar)) if self._q_scar.shape[1] else 0.0
+        return {
+            "r_scar": int(self._q_scar.shape[1]),
+            "core_scar_orthogonality_fro": leak,
+        }
+
+    def project_plastic(self, x: np.ndarray) -> np.ndarray:
+        """Project vector or matrix columns strictly into ``H_plastic = Im(P_perp) cap V_scar^perp``."""
+        arr = self.project_perp(x)
+        q_scar = getattr(self, "_q_scar", None)
+        if q_scar is not None and q_scar.shape[1] > 0:
+            arr = arr - q_scar @ (q_scar.T @ arr)
+            arr = self.project_perp(arr)
+        return arr
+
+    def fold_verified_children_into_tubular_fiber(
+        self,
+        xi_parent: np.ndarray,
+        certified_child_vecs: np.ndarray,
+        *,
+        r_fiber: int = 6,
+        eta_f: float = 0.75,
+    ) -> dict[str, Any]:
+        """Compress certified child residuals into scar-orthogonal plastic fiber basis ``U_{F,P}``."""
+        if not (0.0 <= float(eta_f) <= 1.0):
+            raise ValueError(f"Bessel fiber coupling eta_f={eta_f} must lie in [0.0, 1.0]")
+        xi_p = self.project_perp(np.asarray(xi_parent, dtype=np.float64).ravel())
+        xi_norm = float(np.linalg.norm(xi_p))
+        if xi_norm <= 1e-12:
+            raise ValueError("Parent embedding has zero norm inside Im(P_perp)")
+        xi_p = xi_p / xi_norm
+        xi_p = self.project_perp(xi_p)
+        xi_p /= max(1e-12, float(np.linalg.norm(xi_p)))
+
+        c_mat = np.asarray(certified_child_vecs, dtype=np.float64)
+        if c_mat.ndim == 1:
+            c_mat = c_mat[:, None]
+        if c_mat.shape[0] != self.d_in:
+            raise ValueError(f"Expected certified_child_vecs shape ({self.d_in}, k), got {c_mat.shape}")
+        # Remove parent component and project strictly into H_plastic.
+        dots = xi_p @ c_mat
+        deltas = c_mat - np.outer(xi_p, dots)
+        f_pl = self.project_plastic(deltas)
+        f_pl = f_pl - np.outer(xi_p, xi_p @ f_pl)
+        f_pl = self.project_plastic(f_pl)
+        u_f, s_f, _ = np.linalg.svd(f_pl, full_matrices=False)
+        eff_r = min(max(0, int(r_fiber)), int(u_f.shape[1]))
+        u_fp = u_f[:, :eff_r].copy()
+        if eff_r > 0:
+            # Double-reorthogonalize strictly against U_core, Q_scar, and xi_p.
+            for _ in range(2):
+                u_fp = self.project_plastic(u_fp)
+                u_fp = u_fp - np.outer(xi_p, xi_p @ u_fp)
+            u_fp, _ = np.linalg.qr(u_fp, mode="reduced")
+        self._tubular_parent = xi_p
+        self._tubular_fiber = u_fp
+        self._tubular_eta = float(eta_f)
+        q_scar = getattr(self, "_q_scar", np.zeros((self.d_in, 0), dtype=np.float64))
+        return {
+            "r_fiber": eff_r,
+            "eta_f": float(eta_f),
+            "singular_values_top": [round(float(x), 8) for x in s_f[:eff_r]],
+            "core_bleed_fro": float(np.linalg.norm(self.u_core.T @ u_fp)) if eff_r else 0.0,
+            "scar_bleed_fro": float(np.linalg.norm(q_scar.T @ u_fp)) if (eff_r and q_scar.shape[1]) else 0.0,
+            "parent_bleed_l2": float(np.linalg.norm(xi_p @ u_fp)) if eff_r else 0.0,
+        }
+
+    def tubular_score(self, query: np.ndarray) -> float:
+        """Compute Bessel-bounded tubular score ``S_P(q) = sqrt(max(0, q @ xi_P)^2 + (eta_f * ||U_{F,P}.T q||)^2)``."""
+        xi_p = getattr(self, "_tubular_parent", None)
+        u_fp = getattr(self, "_tubular_fiber", None)
+        eta_f = float(getattr(self, "_tubular_eta", 0.0))
+        if xi_p is None or u_fp is None:
+            raise RuntimeError("Call fold_verified_children_into_tubular_fiber before tubular_score")
+        q_vec = self.project_perp(np.asarray(query, dtype=np.float64).ravel())
+        q_norm = float(np.linalg.norm(q_vec))
+        if q_norm > 1e-12:
+            q_vec = q_vec / q_norm
+        base = max(0.0, float(np.dot(q_vec, xi_p)))
+        fib = float(np.linalg.norm(u_fp.T @ q_vec)) if u_fp.shape[1] else 0.0
+        return float(math.sqrt(base * base + (eta_f * fib) ** 2))
+
+    def tubular_dense_am_step(
+        self,
+        query: np.ndarray,
+        other_keys: np.ndarray | None = None,
+        *,
+        beta: float | None = None,
+    ) -> dict[str, Any]:
+        """Run single-step Tier-L0 DenseAM retrieval scoring the folded parent via ``S_P(q)``."""
+        xi_p = getattr(self, "_tubular_parent", None)
+        if xi_p is None:
+            raise RuntimeError("Call fold_verified_children_into_tubular_fiber before tubular_dense_am_step")
+        eff_beta = float(self.beta if beta is None else beta)
+        q_vec = self.project_perp(np.asarray(query, dtype=np.float64).ravel())
+        q_norm = float(np.linalg.norm(q_vec))
+        if q_norm > 1e-12:
+            q_vec = q_vec / q_norm
+        p_score = self.tubular_score(q_vec)
+        if other_keys is not None and np.asarray(other_keys).size > 0:
+            ok_mat = self.project_perp(np.asarray(other_keys, dtype=np.float64))
+            ok_norms = np.maximum(1e-12, np.linalg.norm(ok_mat, axis=0, keepdims=True))
+            ok_mat = ok_mat / ok_norms
+            o_scores = ok_mat.T @ q_vec
+            scores = np.concatenate([[p_score], o_scores])
+        else:
+            scores = np.array([p_score], dtype=np.float64)
+        probs = _subtract_max_softmax(eff_beta * scores)
+        return {
+            "parent_score": float(p_score),
+            "parent_mass": float(probs[0]),
+            "scores": scores,
+            "attention": probs,
+            "top_index": int(np.argmax(probs)),
+            "core_leakage_l2": float(np.linalg.norm(self.u_core.T @ q_vec)),
+        }
+
+
+def weierstrass_lorentz_minkowski_barycenter_exact(
+    u_points: Sequence[Sequence[Fraction | int | float | str]],
+    weights: Sequence[Fraction | int | float | str],
+) -> dict[str, Any]:
+    """Exact rational Weierstrass-Lorentz Minkowski barycenter mass identity & sheet retraction.
+
+    Proves identically over ``Q``:
+        ``M^2 = tau_s^2 - ||z_s||^2 == 1 + 4 * sum_{i<j} g_i g_j ||u_i - u_j||^2 / ((1-||u_i||^2)(1-||u_j||^2)) >= 1``.
+    """
+    if len(u_points) == 0 or len(u_points) != len(weights):
+        raise ValueError("u_points and weights must be non-empty and equal length")
+    pts = [tuple(Fraction(str(c)) if isinstance(c, float) else Fraction(c) for c in pt) for pt in u_points]
+    dim = len(pts[0])
+    if any(len(p) != dim for p in pts):
+        raise ValueError("All Poincare ball points must share the same dimension")
+    gammas = [Fraction(str(w)) if isinstance(w, float) else Fraction(w) for w in weights]
+    if any(g < 0 for g in gammas) or sum(gammas, Fraction(0)) != Fraction(1):
+        raise ValueError("Weights must be non-negative and sum strictly to 1")
+
+    taus: list[Fraction] = []
+    zs: list[tuple[Fraction, ...]] = []
+    sq_norms: list[Fraction] = []
+    for p in pts:
+        u2 = sum((x * x for x in p), Fraction(0))
+        if u2 >= Fraction(1):
+            raise ValueError(f"Point norm squared {u2} must be strictly < 1")
+        sq_norms.append(u2)
+        t_i, z_i = poincare_to_weierstrass_lorentz_exact(p)
+        taus.append(t_i)
+        zs.append(z_i)
+
+    tau_s = sum((g * t for g, t in zip(gammas, taus)), Fraction(0))
+    z_s = tuple(sum((g * z[c] for g, z in zip(gammas, zs)), Fraction(0)) for c in range(dim))
+    m_sq = tau_s * tau_s - sum((x * x for x in z_s), Fraction(0))
+    sos_rhs = Fraction(1)
+    n = len(pts)
+    for i in range(n):
+        for j in range(i + 1, n):
+            diff2 = sum(((pts[i][c] - pts[j][c]) ** 2 for c in range(dim)), Fraction(0))
+            sos_rhs += (
+                Fraction(4)
+                * gammas[i]
+                * gammas[j]
+                * diff2
+                / ((Fraction(1) - sq_norms[i]) * (Fraction(1) - sq_norms[j]))
+            )
+    if m_sq != sos_rhs:
+        raise AssertionError(f"Minkowski mass SOS mismatch: {m_sq} != {sos_rhs}")
+    m_float = math.sqrt(float(m_sq))
+    tau_ret = float(tau_s) / m_float
+    z_ret = tuple(float(c) / m_float for c in z_s)
+    sheet_err = abs(tau_ret * tau_ret - sum(c * c for c in z_ret) - 1.0)
+    return {
+        "ok": bool(m_sq == sos_rhs and m_sq >= Fraction(1) and sheet_err < 1e-12),
+        "tau_mean_exact": f"{tau_s.numerator}/{tau_s.denominator}",
+        "minkowski_mass_sq_exact": f"{m_sq.numerator}/{m_sq.denominator}",
+        "minkowski_mass_sq_fraction": m_sq,
+        "minkowski_mass_sq_float": float(m_sq),
+        "sos_rhs_matches_exact": bool(m_sq == sos_rhs),
+        "tau_mean_float": float(tau_s),
+        "tau_retracted_float": float(tau_ret),
+        "z_retracted_float": list(z_ret),
+        "retracted_sheet_err": float(sheet_err),
+        "strict_mass_shrinkage": bool(tau_ret < float(tau_s) if m_sq > Fraction(1) else tau_ret <= float(tau_s)),
+    }
+
+
+def weierstrass_lorentz_minkowski_barycenter_retract(
+    u_batch: np.ndarray,
+    weights: np.ndarray | Sequence[float],
+) -> dict[str, Any]:
+    """Vectorized float64 Weierstrass-Lorentz Minkowski barycenter & hyperboloid sheet retraction.
+
+    Accepts ``u_batch`` shaped ``(K, d)`` or ``(B, K, d)`` with ``||u|| < 1`` and ``weights`` shaped ``(K,)``.
+    """
+    arr = np.asarray(u_batch, dtype=np.float64)
+    batched = arr.ndim == 3
+    if not batched:
+        if arr.ndim != 2:
+            raise ValueError(f"Expected (K, d) or (B, K, d) array, got shape {arr.shape}")
+        arr = arr[None, :, :]
+    b_sz, k_pts, _dim = arr.shape
+    w = np.asarray(weights, dtype=np.float64).ravel()
+    if w.shape != (k_pts,) or np.any(w < 0.0) or abs(float(np.sum(w)) - 1.0) > 1e-12:
+        raise ValueError(f"weights must be non-negative simplex vector of length {k_pts}")
+
+    su = np.sum(arr * arr, axis=-1)  # (B, K)
+    if bool(np.any(su >= 1.0)):
+        raise ValueError("All Poincare ball points must satisfy ||u|| < 1")
+    denom = 1.0 - su
+    taus = (1.0 + su) / denom  # (B, K)
+    zs = (2.0 * arr) / denom[:, :, None]  # (B, K, d)
+
+    tau_s = np.einsum("k,bk->b", w, taus)
+    z_s = np.einsum("k,bkd->bd", w, zs)
+    m_sq = tau_s * tau_s - np.sum(z_s * z_s, axis=-1)
+
+    sos_rhs = np.ones(b_sz, dtype=np.float64)
+    for i in range(k_pts):
+        for j in range(i + 1, k_pts):
+            diff2 = np.sum((arr[:, i, :] - arr[:, j, :]) ** 2, axis=-1)
+            sos_rhs += (4.0 * w[i] * w[j] * diff2) / (denom[:, i] * denom[:, j])
+
+    m_norm = np.sqrt(np.maximum(1.0, m_sq))
+    tau_ret = tau_s / m_norm
+    z_ret = z_s / m_norm[:, None]
+    sheet_err = np.abs(tau_ret * tau_ret - np.sum(z_ret * z_ret, axis=-1) - 1.0)
+    sos_err = np.abs(m_sq - sos_rhs)
+    out = {
+        "tau_mean": tau_s if batched else float(tau_s[0]),
+        "tau_retracted": tau_ret if batched else float(tau_ret[0]),
+        "z_retracted": z_ret if batched else z_ret[0],
+        "minkowski_mass_sq": m_sq if batched else float(m_sq[0]),
+        "sos_rhs": sos_rhs if batched else float(sos_rhs[0]),
+        "max_sos_err": float(np.max(sos_err)),
+        "max_retracted_sheet_err": float(np.max(sheet_err)),
+        "min_minkowski_mass_sq": float(np.min(m_sq)),
+        "all_tau_nonincreasing": bool(np.all(tau_ret <= tau_s + 1e-13)),
+        "ok": bool(
+            float(np.max(sos_err)) < 1e-11
+            and float(np.max(sheet_err)) < 1e-12
+            and float(np.min(m_sq)) >= 1.0 - 1e-12
+            and bool(np.all(tau_ret <= tau_s + 1e-13))
+        ),
+    }
+    return out
+
+
 def run_hyperbolic_dense_am_v230_suite(*, u_core: np.ndarray | None = None, seed: int = 2300) -> dict[str, Any]:
     """Run full Pillar 2 benchmark over real 512-dim U_core (or deterministic orthonormal core)."""
     if u_core is None:
@@ -609,4 +874,6 @@ __all__ = [
     "run_hyperbolic_dense_am_v230_suite",
     "weierstrass_lorentz_chord_gap",
     "weierstrass_lorentz_distance",
+    "weierstrass_lorentz_minkowski_barycenter_exact",
+    "weierstrass_lorentz_minkowski_barycenter_retract",
 ]

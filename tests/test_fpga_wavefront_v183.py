@@ -55,10 +55,10 @@ def _v183_client_bundle():
 
 
 def test_v183_version_and_optional_yowasp_not_in_core_deps() -> None:
-    assert VERSION == "23.2.0"
+    assert VERSION == "24.0.0"
     assert len(DREAM_TOOL_NAMES) == 10 and list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "23.2.0"' in pp
+    assert 'version = "24.0.0"' in pp
     deps_block = pp.split("[project.optional-dependencies]", 1)[0]
     assert "yowasp" not in deps_block
     assert "fpga = [" in pp
@@ -135,7 +135,7 @@ def test_v183_at_dream_zero_refresh_routing(_v183_client_bundle) -> None:
 def test_v183_http_health_console_and_sse(_v183_client_bundle) -> None:
     client, _ = _v183_client_bundle
     hd = client.get("/health").json()
-    assert hd["version"] == "23.2.0" and hd["fpga_v183_ready"] is True
+    assert hd["version"] == "24.0.0" and hd["fpga_v183_ready"] is True
     assert hd["tool_count"] == 10
     assert hd["fpga_160mhz_16ch_rtl_verified"] is True
     assert hd["fpga_deadman_100ms_interlock_verified"] is True

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `195` · **Merkle Head:** `0149f35423e35d09`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `196` · **Merkle Head:** `5443517333c6aea4`
 
 ---
 
@@ -2184,5 +2184,16 @@ Verified 10/10 Z3 saboteur traps and 10/10 single-point mutants: residual XMP/IP
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-108","scar_id":"SCAR-S1-SINGLE-SCALE-WEAK-PARETO-AND-EMPTY-CAPSULE-V232","wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232","z3_traps":12}`
 
 Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `0.191x` small-graph slowdown from Python loop/einsum dispatch overhead and empty `capsule_blake3` due to reading `iroh_blake3` instead of `payload_iroh_blake3_256`. Also removed `or equiv_ok` weak-Pareto bypass in inbound upgrade verification. Verified regime-gated speedup min=`2.255x >= 1.0x`, `|E|=1024`=`25.151x >= 3.0x`, `12/12` Z3 traps, and `10/10` mutants killed.
+
+---
+
+### `JRN-0711` — SCAR-FRP-V240: n=40 Euler Cliff Mirage, Corollary Tyranny, Unquarantined Mirage & Bessel Breach
+
+- **Cycle:** `CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION` | **Volume:** `VOL-II_FAILURES` | **Seq:** `711`
+- **Valid Time:** `2027-01-01T22:26:57Z` | **Tx Time:** `2027-01-01T22:26:57Z`
+- **Merkle Link:** `d5a44b25fd24` → `bb3a85ff3ef6`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-109","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION","z3_traps":12}`
+
+12/12 Z3 traps and 10/10 single-point mutants killed (plus 8/8 CRUCIBLE/1.0 verifier mutants): scar-tainted high-cosine `n=40` Euler-cliff mirage rejected by `K0` (`REFUTED_AT_WITNESS_n=40`), unquarantined mirage ablation drops parent Boltzmann mass to `0.703239` vs `1.0` quarantined, zero core/scar tube pull, `eta_f=1.45` Bessel spoof and mirage-fold capsule spoof quarantined at `TaintLevel=3`.
 
 ---
