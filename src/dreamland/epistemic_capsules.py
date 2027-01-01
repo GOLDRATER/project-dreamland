@@ -64,6 +64,7 @@ CAPSULE_MEDIA_TYPES: dict[str, str] = {
     "FISHER_TORTURE_CHALLENGE": "application/vnd.dreamland.fisher.challenge.v1+json",
     "VOL2_COUNTEREXAMPLE_WITNESS": "application/vnd.dreamland.vol2.counterexample.v1+json",
     "POSITIVSTELLENSATZ_INEQUALITY_PROOF": "application/vnd.dreamland.positivstellensatz-proof.v1+json",
+    "AUTOPOIETIC_KERNEL_UPGRADE": "application/vnd.dreamland.autopoietic.upgrade.v1+json",
 }
 _OCI_EMPTY_CONFIG_MEDIA = "application/vnd.oci.empty.v1+json"
 _OCI_MANIFEST_MEDIA = "application/vnd.oci.image.manifest.v1+json"
@@ -1107,6 +1108,21 @@ class ZeroTrustPeerFalsifier:
                         violations.append(f"POSITIVSTELLENSATZ_REJECTED:{ver.get('reason')}")
                 except Exception as exc:
                     violations.append(f"POSITIVSTELLENSATZ_VERIFY_ERROR:{exc}")
+        elif kind == "AUTOPOIETIC_KERNEL_UPGRADE":
+            from dreamland.autopoietic_upgrader import verify_inbound_autopoietic_upgrade_payload
+
+            try:
+                v_up = verify_inbound_autopoietic_upgrade_payload(payload)
+                verification_detail = v_up
+                if v_up.get("ok"):
+                    local_z3_proved = bool(v_up.get("local_z3_proved", True))
+                    mutant_kill_ratio = float(v_up.get("mutant_kill_ratio", 1.0))
+                    admitted = True
+                    taint_out = int(TaintLevel.TRUSTED_USER)
+                else:
+                    violations.append(f"AUTOPOIETIC_UPGRADE_REJECTED:{v_up.get('reason')}")
+            except Exception as exc:
+                violations.append(f"AUTOPOIETIC_UPGRADE_VERIFY_ERROR:{exc}")
         else:
             violations.append(f"UNSUPPORTED_CAPSULE_KIND:{kind}")
 
@@ -2241,12 +2257,126 @@ def run_a2a_bidirectional_torture_capsule_duel(*, rounds: int = 16) -> dict[str,
     }
 
 
+def bundle_and_verify_cathedral_v230_capsules() -> dict[str, Any]:
+    """Pack and zero-trust verify 4 TaintLevel=0 OCI v1.1 + Iroh BLAKE3 capsules for v23.0.0."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_cath_v230_caps_") as td:
+        tmp = Path(td)
+        valid_specs = [
+            (
+                "AUTOPOIETIC_KERNEL_UPGRADE",
+                "cap-cath-v230-s1-swar-bisim-upgrade",
+                {
+                    "target_tier": "S1",
+                    "target_module": "src/dreamland/code_wizard.py",
+                    "mode": "MODE_BISIMULATION",
+                    "leaf_id": "swar_monomial_degree_dominance_mask",
+                    "baseline_bit_ops": 112,
+                    "candidate_bit_ops": 4,
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-cath-v230-conj140-weierstrass-lorentz-chord",
+                {
+                    "lhs_expr": "(1 + su)*(1 + sv) - 4*uv - (1 - su)*(1 - sv)",
+                    "rhs_expr": "2*(su + sv - 2*uv)",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-cath-v230-conj141-sheaf-h1-cauchy-lagrange",
+                {
+                    "lhs_expr": "3*(r12**2 + r23**2 + r31**2) - (r12 + r23 + r31)**2",
+                    "rhs_expr": "(r12 - r23)**2 + (r23 - r31)**2 + (r31 - r12)**2",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-cath-v230-conj142-submodular-fisher",
+                {
+                    "lhs_expr": "d2*(lam + d1)*(lam + d1 + d2) - d2*lam*(lam + d2)",
+                    "rhs_expr": "d1*d2*(2*lam + d1 + d2)",
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v230-cathedral-phase4",
+                claimed_taint_level=0,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= int(TaintLevel.TRUSTED_USER)
+            )
+            if not ok_item:
+                all_ok = False
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_sha256": packed["manifest_sha256"],
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "tar_iroh_blake3_256": tar_info["iroh_blake3_256"],
+                    "taint_in": ingested["taint_in"],
+                    "taint_out": ingested["taint_out"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+        # Adversarial negative check: K0-targeting upgrade capsule MUST stay quarantined at Taint-3.
+        bad_dir = tmp / "cap-cath-v230-bad-k0"
+        bundler.pack_capsule_dir(
+            kind="AUTOPOIETIC_KERNEL_UPGRADE",
+            capsule_id="cap-cath-v230-bad-k0",
+            payload={
+                "target_tier": "K0",
+                "target_module": "src/dreamland/lean4_proof_kernel.py",
+                "mode": "MODE_BISIMULATION",
+                "leaf_id": "swar_monomial_degree_dominance_mask",
+            },
+            out_dir=bad_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        bad_ing = falsifier.verify_and_ingest_capsule(bad_dir)
+        k0_blocked = (not bad_ing["admitted"]) and bad_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        all_ok = all_ok and k0_blocked
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_v230_capsules_verified": all_ok,
+        "k0_upgrade_capsule_blocked": k0_blocked,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
     "Z3FederationAndBQGate",
     "ZeroTrustPeerFalsifier",
     "bundle_and_verify_bicameral_self_play_v220_capsules",
+    "bundle_and_verify_cathedral_v230_capsules",
     "bundle_and_verify_exogenous_positivstellensatz_capsules",
     "bundle_and_verify_graph_laplacian_v213_capsules",
     "bundle_and_verify_obstruction_cohomology_capsules",

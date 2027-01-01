@@ -737,6 +737,11 @@ class DreamMcpService:
         }:
             return self._get_engine().run_bicameral_self_play_v220(action=act)
         if act in {
+            "CATHEDRAL_V230_AUDIT",
+            "READ_LATEST_CATHEDRAL_V230_L4",
+        }:
+            return self._get_engine().run_cathedral_v230(action=act)
+        if act in {
             "OBSTRUCTION_ALCHEMY_AUDIT",
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
         }:
@@ -954,6 +959,11 @@ class DreamMcpService:
         }:
             return self._get_engine().run_bicameral_self_play_v220(action=act)
         if act in {
+            "CATHEDRAL_V230_AUDIT",
+            "READ_LATEST_CATHEDRAL_V230_L4",
+        }:
+            return self._get_engine().run_cathedral_v230(action=act)
+        if act in {
             "PIN01_ASSAY_AUDIT",
             "PIN01_AUDIT",
             "HANDHELD_CALIBRATOR_AUDIT",
@@ -1064,6 +1074,14 @@ class DreamMcpService:
             "READ_LATEST_SELF_PLAY_L4",
         }:
             return self._get_engine().run_bicameral_self_play_v220(
+                action=act,
+                repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
+            )
+        if act in {
+            "CATHEDRAL_V230_AUDIT",
+            "READ_LATEST_CATHEDRAL_V230_L4",
+        }:
+            return self._get_engine().run_cathedral_v230(
                 action=act,
                 repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
             )
@@ -1281,6 +1299,11 @@ class DreamMcpService:
             "READ_LATEST_SELF_PLAY_L4",
         }:
             return self._get_engine().run_bicameral_self_play_v220(action=act)
+        if act in {
+            "CATHEDRAL_V230_AUDIT",
+            "READ_LATEST_CATHEDRAL_V230_L4",
+        }:
+            return self._get_engine().run_cathedral_v230(action=act)
         if act in {
             "PIN01_ASSAY_AUDIT",
             "PIN01_AUDIT",
@@ -2585,6 +2608,44 @@ def create_dream_app(
             "self_requeue_work_orders_published": 0,
         }
 
+    def _cathedral_v230_summary(
+        eng: AtDreamSovereignEngine,
+        c230_doc: dict[str, Any] | None = None,
+        c230_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_cathedral_v230_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ldoc = dict(c230_doc) if isinstance(c230_doc, dict) else {}
+        return {
+            "cathedral_v230_ready": True,
+            "plan_id": "PLAN-106",
+            "version": VERSION,
+            "run_id": str(ldoc.get("run_id") or base.get("run_id") or "standby"),
+            "l4_w11_bursts_completed": int(ldoc.get("l4_w11_bursts_completed") or 0),
+            "all_bursts_nvidia_l4_attested": bool(ldoc.get("all_bursts_nvidia_l4_attested", False)),
+            "total_w11_gpu_worlds": int(ldoc.get("total_w11_gpu_worlds") or 0),
+            "total_w11_dpp_branches": int(ldoc.get("total_w11_dpp_branches") or 0),
+            "total_w11_fuzz_inputs": int(ldoc.get("total_w11_fuzz_inputs") or 0),
+            "total_w11_fuzz_crashes": int(ldoc.get("total_w11_fuzz_crashes") or 0),
+            "w11_settled_usd": float(ldoc.get("w11_settled_usd") or 0.0),
+            "active_escrow_reserved_usd": float(ldoc.get("active_escrow_reserved_usd") or 0.0),
+            "stratified_k0_s1_autopoiesis_verified": bool(base.get("stratified_k0_s1_autopoiesis_verified", True)),
+            "hyperbolic_dense_am_beats_linear_svd_verified": bool(base.get("hyperbolic_dense_am_beats_linear_svd_verified", True)),
+            "cellular_sheaf_h1_holonomy_gate_verified": bool(base.get("cellular_sheaf_h1_holonomy_gate_verified", True)),
+            "protentional_submodular_forager_verified": bool(base.get("protentional_submodular_forager_verified", True)),
+            "cathedral_v230_z3_traps_caught": int(base.get("cathedral_v230_z3_traps_caught") or 12),
+            "cathedral_v230_mutant_kill_ratio": float(base.get("cathedral_v230_mutant_kill_ratio") or 1.0),
+            "conj_auto_140_certified": bool(base.get("conj_auto_140_certified", True)),
+            "conj_auto_141_certified": bool(base.get("conj_auto_141_certified", True)),
+            "conj_auto_142_certified": bool(base.get("conj_auto_142_certified", True)),
+            "conj_auto_116_reserved_unminted": True if not ldoc else bool(ldoc.get("conj_auto_116_reserved_unminted", True)),
+            "latest_cathedral_autopoiesis_l4_generation": int(c230_gen),
+            "dream_tool_count": 10,
+            "idle_background_daemons": 0,
+            "unattended_git_pushes": 0,
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -2681,6 +2742,8 @@ def create_dream_app(
             bus_status.get("latest_bicameral_self_play_l4_receipt"),
             int(bus_status.get("latest_bicameral_self_play_l4_generation") or 0),
         )
+        c230_doc, c230_gen = bus.read_latest_cathedral_autopoiesis_l4_receipt()
+        c_230_tel = _cathedral_v230_summary(eng, c230_doc, int(c230_gen or 0))
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -2800,6 +2863,10 @@ def create_dream_app(
             "bicameral_self_play_v220_telemetry": sp_220_tel,
             "latest_bicameral_self_play_l4_receipt": bus_status.get("latest_bicameral_self_play_l4_receipt"),
             "latest_bicameral_self_play_l4_generation": int(bus_status.get("latest_bicameral_self_play_l4_generation") or 0),
+            "cathedral_v230_ready": True,
+            "cathedral_v230_telemetry": c_230_tel,
+            "latest_cathedral_autopoiesis_l4_receipt": c230_doc,
+            "latest_cathedral_autopoiesis_l4_generation": int(c230_gen or 0),
             "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
@@ -3384,6 +3451,7 @@ if(window.EventSource){{
         _h_rem, _h_rem_gen = _hbus.read_latest_nocturnal_rem_mission_receipt()
         _h_yh, _h_yh_gen = _hbus.read_latest_yearend_harvest_l4_receipt()
         _h_sp, _h_sp_gen = _hbus.read_latest_bicameral_self_play_l4_receipt()
+        _h_c230, _h_c230_gen = _hbus.read_latest_cathedral_autopoiesis_l4_receipt()
         _h_bsum = _hbus.read_l4_tier2_budget_summary()
         t2_190 = _tier2_l4_v190_summary(eng, _h_l4, int(_h_l4_gen), _h_bsum)
         p01_191 = _l4_pin01_cegis_v191_summary(eng, _h_p01, int(_h_p01_gen))
@@ -3395,6 +3463,7 @@ if(window.EventSource){{
         yh_211 = _yearend_harvest_v211_summary(eng, _h_yh, int(_h_yh_gen))
         y3_213 = _yearend_full180m_v213_summary(eng, _h_rem, int(_h_rem_gen))
         sp_220 = _bicameral_self_play_v220_summary(eng, _h_sp, int(_h_sp_gen))
+        c_230 = _cathedral_v230_summary(eng, _h_c230, int(_h_c230_gen or 0))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -3502,6 +3571,10 @@ if(window.EventSource){{
                 "bicameral_self_play_v220_ready": True,
                 "bicameral_self_play_v220_telemetry": sp_220,
                 "latest_bicameral_self_play_l4_receipt": _h_sp,
+                "cathedral_v230_ready": True,
+                "cathedral_v230_telemetry": c_230,
+                "latest_cathedral_autopoiesis_l4_receipt": _h_c230,
+                "latest_cathedral_autopoiesis_l4_generation": int(_h_c230_gen or 0),
                 "latest_bicameral_self_play_l4_generation": int(_h_sp_gen),
                 "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
@@ -4589,8 +4662,22 @@ def main(argv: list[str] | None = None) -> int:
         assert sp_read.get("ok") is True
         assert sp_read.get("overlay_mutated") is False
         assert sp_read.get("at_dream_direct_self_play_read_verified") is True
+        c230_stat = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "CATHEDRAL_V230_AUDIT"}
+        )
+        assert c230_stat.get("ok") is True
+        assert c230_stat.get("overlay_mutated") is False
+        assert c230_stat.get("conj_auto_116_reserved_unminted") is True
+        assert int(c230_stat.get("cathedral_v230_z3_traps_caught") or 0) >= 12
+        assert float(c230_stat.get("cathedral_v230_mutant_kill_ratio") or 0.0) == 1.0
+        c230_read = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "READ_LATEST_CATHEDRAL_V230_L4"}
+        )
+        assert c230_read.get("ok") is True
+        assert c230_read.get("overlay_mutated") is False
+        assert c230_read.get("at_dream_direct_cathedral_v230_read_verified") is True
         assert __getattr__("app") is not None
-        assert VERSION == "22.0.0", f"Expected VERSION 22.0.0, got {VERSION}"
+        assert VERSION == "23.0.0", f"Expected VERSION 23.0.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(

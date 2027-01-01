@@ -122,6 +122,24 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "tokens": ("conj-auto-139", "minimax", "saddle-point", "mirror-descent", "bregman", "bsp220_saddle", "bsp220_md_bregman", "xlobe_bsp220_minimax"),
         "carrier": "GAME_MINIMAX_BREGMAN_CONE",
     },
+    {
+        "classical_id": "CLASSICAL_WEIERSTRASS_LORENTZ_HYPERBOLOID_CHORD",
+        "literature_name": "Weierstrass (1872) / Lorentz Hyperboloid Model Stereographic Sheet Invariant & Two-Point Chord Distance Identity",
+        "tokens": ("conj-auto-140", "weierstrass", "lorentz", "hyperboloid", "poincare", "cath230_wl_", "xlobe_cath230_hyperboloid"),
+        "carrier": "HYPERBOLIC_LORENTZ_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_CELLULAR_SHEAF_LAPLACIAN_CAUCHY_LAGRANGE",
+        "literature_name": "Curry-Ghrist (2014) / Hansen-Ghrist Cellular Sheaf Laplacian Dirichlet Form & Cauchy-Lagrange 3-Cycle H^1 Holonomy Lower Bound",
+        "tokens": ("conj-auto-141", "cellular sheaf", "sheaf laplacian", "holonomy", "cauchy-lagrange", "cath230_sheaf_", "xlobe_cath230_sheaf"),
+        "carrier": "SHEAF_COHOMOLOGY_H1_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_NEMHAUSER_WOLSEY_FISHER_SUBMODULARITY",
+        "literature_name": "Nemhauser-Wolsey-Fisher (1978) / Bayesian Inverse-Precision Variance Contraction Submodular Diminishing Returns Identity",
+        "tokens": ("conj-auto-142", "submodular", "diminishing-returns", "diminishing returns", "fisher-precision", "cath230_submod_", "xlobe_cath230_forager"),
+        "carrier": "SUBMODULAR_PRECISION_SOS",
+    },
 )
 
 
@@ -898,12 +916,84 @@ def audit_bicameral_self_play_v220_theorems() -> dict[str, Any]:
     }
 
 
+def audit_cathedral_v230_theorems() -> dict[str, Any]:
+    """Audit CONJ-AUTO-140..142 under the 3-gate PIN-04 humility classifier & OCI/BLAKE3 capsules."""
+    from dreamland.epistemic_capsules import bundle_and_verify_cathedral_v230_capsules
+
+    clf = EpistemicHumilityClassifier()
+    specs = [
+        (
+            "CONJ-AUTO-140",
+            "((1 + su)*(1 + sv) - 4*uv - (1 - su)*(1 - sv)) - 2*(su + sv - 2*uv)",
+            "cathedral_v230: Weierstrass-Lorentz hyperboloid invariant & two-point chord Positivstellensatz",
+            "hyperboloid_lorentz_chord_sos",
+        ),
+        (
+            "CONJ-AUTO-141",
+            "3*(r12^2 + r23^2 + r31^2) - (r12 + r23 + r31)^2",
+            "cathedral_v230: Cellular sheaf Laplacian Dirichlet SOS & 3-cycle Cauchy-Lagrange H^1 holonomy bound",
+            "sheaf_3cycle_cauchy_lagrange_sos",
+        ),
+        (
+            "CONJ-AUTO-142",
+            "d2*(lam + d1)*(lam + d1 + d2) - d2*lam*(lam + d2)",
+            "cathedral_v230: Protentional submodular Fisher-precision diminishing-returns Positivstellensatz",
+            "submodular_fisher_precision_sos",
+        ),
+    ]
+    existing_ids = [f"CONJ-AUTO-{i}" for i in range(1, 140) if i != 116]
+    g1_map: dict[str, Any] = {}
+    g2_map: dict[str, Any] = {}
+    cls_map: dict[str, str] = {}
+    honest_all = True
+    blocked_all = True
+    for tid, expr, title, sym_k in specs:
+        g1 = clf.normalize_structural_signature(expr, sort="RATIONAL_ALG", symmetry_kind=sym_k)
+        g2 = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=existing_ids,
+            claim_pin04_novelty=False,
+        )
+        g2_blk = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=[],
+            claim_pin04_novelty=True,
+        )
+        g1_map[tid] = g1
+        g2_map[tid] = g2
+        cls_map[tid] = str(g2["classification"])
+        if g2["classification"] != "CLASSICAL_STRUCTURAL_REDISCOVERY" or not g2["ok"]:
+            honest_all = False
+        if g2_blk["ok"]:
+            blocked_all = False
+
+    g3 = bundle_and_verify_cathedral_v230_capsules()
+    ok = bool(honest_all and blocked_all and g3["ok"])
+    return {
+        "ok": ok,
+        "theorem_ids": ["CONJ-AUTO-140", "CONJ-AUTO-141", "CONJ-AUTO-142"],
+        "theorem_classifications": cls_map,
+        "false_pin04_novelty_claims": 0,
+        "novelty_claims_properly_blocked": blocked_all,
+        "epistemic_humility_audit_verified": bool(honest_all and blocked_all),
+        "oci_iroh_blake3_v230_capsules_verified": bool(g3["ok"]),
+        "gate1_signatures": g1_map,
+        "gate2_checks": g2_map,
+        "gate3_capsules": g3,
+    }
+
+
 __all__ = [
     "BANNED_EXO_ENVELOPE_LEXEMES",
     "BANNED_PRESEEDED_INEQUALITY_LEXEMES",
     "CLASSICAL_FINGERPRINT_CATALOG",
     "EpistemicHumilityClassifier",
     "audit_bicameral_self_play_v220_theorems",
+    "audit_cathedral_v230_theorems",
     "audit_yearend_expedition_v213_theorems",
     "compute_lobe1_lobe2_chasm_lift",
     "compute_lobe2_lobe45_chasm_lift",

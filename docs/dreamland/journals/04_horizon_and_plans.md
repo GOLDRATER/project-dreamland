@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `250` · **Merkle Head:** `c5620e41faa1da90`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `250` · **Merkle Head:** `172c659409f5e828`
 
 ---
 

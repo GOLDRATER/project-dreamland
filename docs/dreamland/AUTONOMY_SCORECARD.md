@@ -1,10 +1,10 @@
-# Project Dreamland v22.0.0 Autonomy Scorecard (`BICAMERAL-SELF-PLAY-V220-001`)
+# Project Dreamland v23.0.0 Autonomy Scorecard (`CYCLE-V23.0-CATHEDRAL-AUTOPOIESIS-SHEAF`)
 
-- **Merkle Head:** `c5620e41faa1da9059c9173d6bf57dbf1c8fa9dc117435f893d6ec4d8e687a5c` (`697` entries)
-- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=99`, `A_dreamland=0.9994`, `effective_svd_rank=84`, `min_5x5_bridge=0.3880`, `MOPs=25/25`
-- **Wave III Bicameral Alpha-Self-Play & W10 L4 Arena (`PLAN-105`):** `ablation=0.2031->0.7969` (`nodes=32.0->4.0`, `0` overlap), `CONJ-AUTO-138..139=CERTIFIED (0 sorry)`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `theorems=138`, `a2a_duel=16r (8/8)`, `z3_traps=10/10`, `mutants=1.0`, `w10_bursts=2/2`, `rollouts=262144`, `settled=$0.06977`, `escrow=$0.000000`, `cloud_run_v220=True`, `rev=dream-mcp-cortex-00050-brl`
+- **Merkle Head:** `172c659409f5e8283dcc484496b6eb9d6e3a7c53eddfbf48919f63d849ebf38e` (`701` entries)
+- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=100`, `A_dreamland=0.9994`, `effective_svd_rank=84`, `min_5x5_bridge=0.3933`, `MOPs=25/25`
+- **Cathedral Phase IV (`PLAN-106`):** `K0->S1=True`, `DenseAM>SVD=True`, `SheafH1=True`, `Forager=True`, `CONJ-AUTO-140..142=CERTIFIED (0 sorry)`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `theorems=141`, `z3_traps=12/12`, `mutants=1.0`, `w11_bursts=2/2`, `worlds=262144`, `settled=$0.06977`, `escrow=$0.000000`, `cloud_run_v230=False`, `rev=pending`
 
-<!-- DREAMLAND_V220_HEADER_END -->
+<!-- DREAMLAND_V230_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -323,6 +323,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

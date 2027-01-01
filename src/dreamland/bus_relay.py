@@ -2533,6 +2533,24 @@ def build_repo_api_manifest(
     cached = _REPO_API_MANIFEST_CACHE.get(cache_key)
     if cached is not None and cas_store is None:
         return _clone_api_manifest(cached)
+    _manifest_disk_path: Path | None = None
+    if cas_store is None:
+        _m_cache_dir = os.environ.get("DREAMLAND_MERKLE_CACHE_DIR", "").strip()
+        if _m_cache_dir:
+            _m_dir = Path(_m_cache_dir)
+            if _m_dir.is_dir():
+                _m_sig = hashlib.sha256(repr(cache_key).encode("utf-8")).hexdigest()[:20]
+                _manifest_disk_path = _m_dir / f"api_manifest_v230_{_m_sig}.json"
+                if _manifest_disk_path.is_file():
+                    try:
+                        _disk_m = json.loads(_manifest_disk_path.read_text(encoding="utf-8"))
+                        if isinstance(_disk_m, dict) and _disk_m.get("schema") == "goldrater.dreamland.repo_api_manifest.v1":
+                            if len(_REPO_API_MANIFEST_CACHE) > 32:
+                                _REPO_API_MANIFEST_CACHE.clear()
+                            _REPO_API_MANIFEST_CACHE[cache_key] = _clone_api_manifest(_disk_m)
+                            return _disk_m
+                    except (OSError, ValueError):
+                        pass
 
     modules: dict[str, dict[str, Any]] = {}
     full_modules: dict[str, dict[str, Any]] = {}
@@ -2633,6 +2651,8 @@ def build_repo_api_manifest(
             (2, 2, 0),
             (2, 1, 0),
             (1, 1, 1),
+            (1, 1, 0),
+            (1, 0, 0),
         ):
             for mod_key, info in modules.items():
                 base_info = orig_snapshot[mod_key]
@@ -2815,6 +2835,13 @@ def build_repo_api_manifest(
         if len(_REPO_API_MANIFEST_CACHE) > 32:
             _REPO_API_MANIFEST_CACHE.clear()
         _REPO_API_MANIFEST_CACHE[cache_key] = _clone_api_manifest(manifest)
+        if _manifest_disk_path is not None:
+            try:
+                _tmp_path = _manifest_disk_path.with_name(f".{_manifest_disk_path.name}.{os.getpid()}.tmp")
+                _tmp_path.write_text(strict_json_dumps(manifest, sort_keys=True), encoding="utf-8")
+                os.replace(_tmp_path, _manifest_disk_path)
+            except OSError:
+                pass
     return manifest
 
 

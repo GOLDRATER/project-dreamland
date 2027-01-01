@@ -68,7 +68,7 @@ def _v1741_client_bundle():
 
 
 def test_version_and_exact_10_sorted_tools_v1741() -> None:
-    assert VERSION == "22.0.0"
+    assert VERSION == "23.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -214,7 +214,7 @@ def test_zero_refresh_routing_health_console_and_sse_v1741(_v1741_client_bundle)
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "22.0.0"
+    assert hd["version"] == "23.0.0"
     assert hd["tool_count"] == 10
     assert hd["phase3_v1741_ready"] is True
     assert hd["github_actions_ci_workflow_verified"] is True

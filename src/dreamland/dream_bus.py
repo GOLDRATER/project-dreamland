@@ -63,6 +63,10 @@ LATEST_BICAMERAL_SELF_PLAY_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_bicamer
 BICAMERAL_SELF_PLAY_BURSTS_PREFIX = "dreamland/bicameral_self_play_v220/bursts"
 BICAMERAL_SELF_PLAY_SHARDS_PREFIX = "dreamland/bicameral_self_play_v220/shards"
 DEFAULT_LOCAL_BICAMERAL_SELF_PLAY_L4_RECEIPT_PATH = "/tmp/dreamland_latest_bicameral_self_play_l4_receipt.json"
+LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_cathedral_autopoiesis_l4_receipt.json"
+CATHEDRAL_AUTOPOIESIS_BURSTS_PREFIX = "dreamland/cathedral_v230/bursts"
+CATHEDRAL_AUTOPOIESIS_SHARDS_PREFIX = "dreamland/cathedral_v230/shards"
+DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_PATH = "/tmp/dreamland_latest_cathedral_autopoiesis_l4_receipt.json"
 INAUGURAL_DREAM_WO_ID = "WO-DRM-001-STANDALONE-CORTEX-V90"
 ALLOWED_DREAM_TARGET_REPOS: tuple[str, ...] = ("project-dreamland", "dream-mcp-cortex")
 ALLOWED_LEGACY_TARGET_REPOS: tuple[str, ...] = ("goldrater-web", "2nd-sense", "gra-infra")
@@ -80,6 +84,7 @@ _VALID_BUS_ACTIONS = (
     "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4",
     "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4",
     "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4",
+    "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4",
 )
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
@@ -93,6 +98,7 @@ MAX_OBSTRUCTION_HOLONOMY_L4_RECEIPT_BYTES = 24_576
 MAX_NOCTURNAL_REM_MISSION_RECEIPT_BYTES = 24_576
 MAX_YEAREND_HARVEST_L4_RECEIPT_BYTES = 24_576
 MAX_BICAMERAL_SELF_PLAY_L4_RECEIPT_BYTES = 24_576
+MAX_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BYTES = 24_576
 MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
 MAX_WORKSTATION_STATUS_BYTES = 4_096
 MAX_PTY_RING_BYTES = 16_384
@@ -966,6 +972,8 @@ class DreamWorkOrderBus:
         self._cached_yearend_harvest_doc: dict[str, Any] | None = None
         self._cached_bicameral_self_play_gen: int = -1
         self._cached_bicameral_self_play_doc: dict[str, Any] | None = None
+        self._cached_cathedral_v230_gen: int = -1
+        self._cached_cathedral_v230_doc: dict[str, Any] | None = None
 
     def ensure_work_order_published(
         self,
@@ -2020,6 +2028,113 @@ class DreamWorkOrderBus:
             "receipt": payload,
         }
 
+    def read_latest_cathedral_autopoiesis_l4_receipt(
+        self,
+        *,
+        local_fallback_path: str | Path | None = DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_PATH,
+    ) -> tuple[dict[str, Any] | None, int]:
+        """Generation-aware hot-read of latest_cathedral_autopoiesis_l4_receipt.json."""
+        gen = 0
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            try:
+                meta = meta_fn(LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB)
+                if isinstance(meta, tuple) and meta:
+                    gen = int(meta[0] or 0)
+                elif isinstance(meta, Mapping):
+                    gen = int(meta.get("generation") or 0)
+            except Exception:
+                gen = 0
+        if gen == 0:
+            gen_fn = getattr(self.store, "get_generation", None)
+            if callable(gen_fn):
+                try:
+                    gen = int(gen_fn(LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB) or 0)
+                except Exception:
+                    gen = 0
+        if gen == 0:
+            if local_fallback_path:
+                lp = Path(local_fallback_path)
+                if lp.is_file():
+                    try:
+                        parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                        if isinstance(parsed, dict):
+                            return parsed, 0
+                    except Exception:
+                        pass
+            return None, 0
+        if gen == self._cached_cathedral_v230_gen and self._cached_cathedral_v230_doc is not None:
+            return copy.deepcopy(self._cached_cathedral_v230_doc), gen
+        raw, r_gen = self.store.read_json(LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB)
+        if isinstance(raw, dict):
+            eff_gen = int(r_gen or gen)
+            self._cached_cathedral_v230_gen = eff_gen
+            self._cached_cathedral_v230_doc = copy.deepcopy(raw)
+            return raw, eff_gen
+        return None, 0
+
+    def write_cathedral_autopoiesis_l4_receipt(
+        self,
+        receipt: Mapping[str, Any],
+        *,
+        run_id: str | None = None,
+        local_path: str | Path | None = DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_PATH,
+        max_bytes: int = MAX_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed <=24 KiB latest v23.0.0 W11 cathedral L4 receipt (0 deletes)."""
+        cap = min(MAX_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BYTES, max(512, int(max_bytes)))
+        payload = copy.deepcopy(dict(receipt))
+        rid_raw = str(run_id or payload.get("run_id") or "W11-CATHEDRAL-V230")
+        rid = re.sub(r"[^A-Za-z0-9._-]+", "-", rid_raw).strip("-")[:80] or "W11-CATHEDRAL-V230"
+        payload["run_id"] = rid
+        payload.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        encoded = strict_json_dumps(payload).encode("utf-8")
+        if len(encoded) > cap:
+            raise ValueError(f"Cathedral v23.0.0 L4 receipt {len(encoded)} B exceeds max_bytes={cap}")
+
+        latest_gen, _ = self.store.write_json(
+            LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB,
+            payload,
+            max_bytes=cap,
+        )
+        run_blob = f"{CATHEDRAL_AUTOPOIESIS_BURSTS_PREFIX}/{rid}.json"
+        existing_gen = 0
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            try:
+                existing_gen = int(gen_fn(run_blob) or 0)
+            except Exception:
+                existing_gen = 0
+        if existing_gen > 0:
+            run_blob = f"{CATHEDRAL_AUTOPOIESIS_BURSTS_PREFIX}/{rid}-g{int(latest_gen)}.json"
+        run_gen, _ = self.store.write_json(
+            run_blob,
+            payload,
+            if_generation_match=0,
+            max_bytes=cap,
+        )
+        if local_path is not None:
+            lp = Path(local_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = lp.with_suffix(f".{os.getpid()}.tmp")
+            tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
+            os.replace(tmp_p, lp)
+
+        self._cached_cathedral_v230_gen = int(latest_gen)
+        self._cached_cathedral_v230_doc = copy.deepcopy(payload)
+        return {
+            "ok": True,
+            "run_id": rid,
+            "latest_blob": LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB,
+            "latest_generation": int(latest_gen),
+            "archive_blob": run_blob,
+            "archive_generation": int(run_gen),
+            "receipt_bytes": len(encoded),
+            "receipt": payload,
+        }
+
     def write_l4_pin01_statutory_receipt(
         self,
         receipt: Mapping[str, Any],
@@ -2381,6 +2496,33 @@ class DreamWorkOrderBus:
             assert_no_nan_or_inf(aud_sp)
             scrub_payload(aud_sp)
             return aud_sp
+        if act == "READ_LATEST_CATHEDRAL_V230_L4":
+            c_doc, c_gen = self.read_latest_cathedral_autopoiesis_l4_receipt()
+            budget_sum = self.read_l4_tier2_budget_summary()
+            out_c = {
+                "ok": True,
+                "action": "READ_LATEST_CATHEDRAL_V230_L4",
+                "blob_path": LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB,
+                "found": c_doc is not None,
+                "receipt_generation": int(c_gen),
+                "latest_cathedral_autopoiesis_l4_receipt": c_doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_cathedral_v230_read_verified": True,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": True,
+            }
+            assert_no_nan_or_inf(out_c)
+            scrub_payload(out_c)
+            return out_c
+        if act == "CATHEDRAL_V230_AUDIT":
+            from dreamland.autopoietic_upgrader import run_cathedral_v230_audit
+
+            aud_c = run_cathedral_v230_audit(repo_root=kwargs.get("repo_root") or ".", write_docs=False)
+            aud_c["action"] = "CATHEDRAL_V230_AUDIT"
+            aud_c["overlay_mutated"] = False
+            assert_no_nan_or_inf(aud_c)
+            scrub_payload(aud_c)
+            return aud_c
         if act == "READ_LATEST_YEAREND_EXPEDITION_V213":
             rem_doc, rem_gen = self.read_latest_nocturnal_rem_mission_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()
@@ -2807,6 +2949,9 @@ __all__ = [
     "DREAM_WORKSTATION_NERVE_BLOB",
     "DreamWorkOrderBus",
     "BICAMERAL_SELF_PLAY_BURSTS_PREFIX",
+    "CATHEDRAL_AUTOPOIESIS_BURSTS_PREFIX",
+    "CATHEDRAL_AUTOPOIESIS_SHARDS_PREFIX",
+    "DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_PATH",
     "BICAMERAL_SELF_PLAY_SHARDS_PREFIX",
     "DEFAULT_LOCAL_BICAMERAL_SELF_PLAY_L4_RECEIPT_PATH",
     "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
@@ -2816,6 +2961,7 @@ __all__ = [
     "L4_PIN01_STATUTORY_RUNS_PREFIX",
     "L4_SLEEP_JOB_RUNS_PREFIX",
     "LATEST_BICAMERAL_SELF_PLAY_L4_RECEIPT_BLOB",
+    "LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB",
     "LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB",
     "LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB",
     "LATEST_L4_PIN01_STATUTORY_RECEIPT_BLOB",
@@ -2826,6 +2972,7 @@ __all__ = [
     "LATEST_YEAREND_HARVEST_L4_RECEIPT_BLOB",
     "LATEST_YEAR_END_L4_SOAK_RECEIPT_BLOB",
     "MAX_BICAMERAL_SELF_PLAY_L4_RECEIPT_BYTES",
+    "MAX_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BYTES",
     "MAX_COMPLETION_RECEIPT_BYTES",
     "MAX_EXO_ASTRO_L4_FLIGHT_RECEIPT_BYTES",
     "MAX_FROZEN_BLIND_THERMO_L4_RECEIPT_BYTES",

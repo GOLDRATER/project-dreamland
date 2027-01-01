@@ -636,6 +636,21 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
     cached_pub_rep = _PUB_AUDIT_RESULT_CACHE.get(pub_report_key)
     if cached_pub_rep is not None:
         return copy.deepcopy(cached_pub_rep)
+    pub_disk_path: Path | None = None
+    _pub_cache_dir = _ensure_public_scrub_digests_loaded()
+    if _pub_cache_dir:
+        _pub_sig = hashlib.sha256(repr(pub_report_key).encode("utf-8")).hexdigest()[:20]
+        pub_disk_path = Path(_pub_cache_dir) / f"pub_audit_v230_{_pub_sig}.json"
+        if pub_disk_path.is_file():
+            try:
+                _disk_obj = _json.loads(pub_disk_path.read_text(encoding="utf-8"))
+                if isinstance(_disk_obj, dict) and _disk_obj.get("ok") is True:
+                    if len(_PUB_AUDIT_RESULT_CACHE) > 32:
+                        _PUB_AUDIT_RESULT_CACHE.clear()
+                    _PUB_AUDIT_RESULT_CACHE[pub_report_key] = copy.deepcopy(_disk_obj)
+                    return _disk_obj
+            except (OSError, ValueError):
+                pass
 
     strict_corp_prefixes = (
         "LICENSE",
@@ -675,6 +690,8 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V174_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V1741_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V185_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V220_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V230_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",
@@ -845,6 +862,13 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         if len(_PUB_AUDIT_RESULT_CACHE) > 32:
             _PUB_AUDIT_RESULT_CACHE.clear()
         _PUB_AUDIT_RESULT_CACHE[pub_report_key] = copy.deepcopy(pub_out)
+        if pub_disk_path is not None:
+            try:
+                _tmp_pub = pub_disk_path.with_suffix(f".{os.getpid()}.tmp")
+                _tmp_pub.write_text(_json.dumps(pub_out, sort_keys=True), encoding="utf-8")
+                _tmp_pub.replace(pub_disk_path)
+            except OSError:
+                pass
     return pub_out
 
 

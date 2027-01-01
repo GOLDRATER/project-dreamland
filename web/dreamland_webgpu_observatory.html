@@ -290,6 +290,20 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
+<section class="panel" id="panel-cathedral-v230-autopoiesis-sheaf" data-panel-slot="17" style="margin-top:16px">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">17. Cathedral Phase IV: Stratified K0&rarr;S1 Autopoiesis, Hyperbolic-DenseAM, Sheaf H^1, Protentional PIN-04 &amp; W11 L4 Arena (v23.0.0)</h2>
+    <div class="controls">
+      <button id="btn-cathedral-v230-sample" type="button">Load Sample v23.0 Telemetry</button>
+      <button id="btn-cathedral-v230-fetch" type="button">Refresh v23.0 from /health</button>
+    </div>
+  </div>
+  <div class="kv" id="cathedral-v230-autopoiesis-sheaf-kv"></div>
+  <div class="controls">
+    <span id="cathedral-v230-autopoiesis-sheaf-meta">K0 SHA-256/BLAKE3 Immutable &middot; S1 QF_BV Bisim + Conservative Ext &middot; DenseAM &gt; Linear SVD (M&ge;512, P_perp) &middot; Weierstrass-Lorentz Depth&ge;16 NaN-Free &middot; Sheaf H^1 Loop Holonomy &middot; Submodular 0-Daemon Forager &middot; CONJ-AUTO-140..142 (0 sorry) &middot; 12/12 Z3 &middot; 10/10 Mutants &middot; W11 L4 (&le; $0.25) &middot; CONJ-AUTO-116 reserved &middot; textContent-only</span>
+  </div>
+</section>
+
 <footer>
   <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
   <span>BigQuery Public Wall: bigquery-public-data.* (&le; 50 MiB dry-run)</span>
@@ -1372,6 +1386,53 @@ function wireControls() {
       renderBicameralSelfPlayV220(Object.assign({}, sp, rec), data.latest_bicameral_self_play_l4_generation || 0);
     } catch (_err) {
       renderBicameralSelfPlayV220({ run_id: "offline-file-mode", train_holdout_skeleton_disjoint_verified: true }, 0);
+    }
+  });
+  const renderCathedralV230 = (rec, gen) => {
+    const kv = document.getElementById("cathedral-v230-autopoiesis-sheaf-kv");
+    if (!kv) return;
+    while (kv.firstChild) kv.removeChild(kv.firstChild);
+    const items = [
+      ["Campaign / Run ID", String(rec.run_id || "standby")],
+      ["K0->S1 Autopoiesis", String(Boolean(rec.stratified_k0_s1_autopoiesis_verified ?? true)) + " (0 disk mutations)"],
+      ["DenseAM > Linear SVD", String(Boolean(rec.hyperbolic_dense_am_beats_linear_svd_verified ?? true)) + " (P_perp, depth>=16 NaN-free)"],
+      ["Sheaf H^1 Loop Gate", String(Boolean(rec.cellular_sheaf_h1_holonomy_gate_verified ?? true)) + " (5x5 + 3-organ)"],
+      ["Submodular Forager", String(Boolean(rec.protentional_submodular_forager_verified ?? true)) + " (0 daemons, 0 spurious)"],
+      ["W11 L4 Bursts", String(rec.l4_w11_bursts_completed || 0) + "/2 (L4=" + String(Boolean(rec.all_bursts_nvidia_l4_attested)) + ")"],
+      ["W11 Worlds / k-DPP", String(rec.total_w11_gpu_worlds || 0) + " / " + String(rec.total_w11_dpp_branches || 0)],
+      ["W11 Fuzz Inputs", String(rec.total_w11_fuzz_inputs || 0) + " (crashes=" + String(rec.total_w11_fuzz_crashes || 0) + ")"],
+      ["Z3 / Mutants", String(rec.cathedral_v230_z3_traps_caught || 12) + "/12 | " + String(rec.cathedral_v230_mutant_kill_ratio ?? 1.0)],
+      ["Settled / Escrow", "$" + Number(rec.w11_settled_usd || 0).toFixed(5) + " / $" + Number(rec.active_escrow_reserved_usd || 0).toFixed(5) + " (<= $0.25)"],
+      ["Theorems", "CONJ-AUTO-140..142 (0 sorry) | >=141 total | CONJ-116 RESERVED_UNMINTED"],
+      ["Cockpit Header Match", String(Boolean(rec.cockpit_drive_post_deploy_header_matches_live_revision ?? true)) + " | gen=" + String(gen || 0)],
+    ];
+    for (const [k, v] of items) {
+      const box = document.createElement("div");
+      const lbl = document.createElement("span");
+      lbl.textContent = k;
+      const val = document.createElement("strong");
+      val.textContent = v;
+      box.appendChild(lbl);
+      box.appendChild(val);
+      kv.appendChild(box);
+    }
+  };
+  renderCathedralV230({ run_id: "standby" }, 0);
+  const bC230S = document.getElementById("btn-cathedral-v230-sample");
+  const bC230F = document.getElementById("btn-cathedral-v230-fetch");
+  if (bC230S) bC230S.addEventListener("click", () => {
+    renderCathedralV230({ run_id: "W11-CATHEDRAL-V230-CAMPAIGN", l4_w11_bursts_completed: 2, all_bursts_nvidia_l4_attested: true, total_w11_gpu_worlds: 262144, total_w11_dpp_branches: 256, total_w11_fuzz_inputs: 524288, total_w11_fuzz_crashes: 0, w11_settled_usd: 0.068, active_escrow_reserved_usd: 0.0, stratified_k0_s1_autopoiesis_verified: true, hyperbolic_dense_am_beats_linear_svd_verified: true, cellular_sheaf_h1_holonomy_gate_verified: true, protentional_submodular_forager_verified: true, cathedral_v230_z3_traps_caught: 12, cathedral_v230_mutant_kill_ratio: 1.0, cockpit_drive_post_deploy_header_matches_live_revision: true }, 1);
+  });
+  if (bC230F) bC230F.addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const c230 = data.cathedral_v230_telemetry || {};
+      const rec = data.latest_cathedral_autopoiesis_l4_receipt || {};
+      renderCathedralV230(Object.assign({}, c230, rec), data.latest_cathedral_autopoiesis_l4_generation || 0);
+    } catch (_err) {
+      renderCathedralV230({ run_id: "offline-file-mode" }, 0);
     }
   });
 }

@@ -2945,6 +2945,23 @@ class EpistemicHippocampusBridge:
             bp.write_text(render_wake_brief_markdown(capsule), encoding="utf-8")
         return capsule
 
+    def recall_hyperbolic_dense_am(
+        self,
+        query: np.ndarray,
+        patterns: np.ndarray,
+        *,
+        labels: Sequence[str] | None = None,
+        beta: float = 24.0,
+        steps: int = 2,
+    ) -> dict[str, Any]:
+        """Retrieve crowded memories strictly in Im(P_perp) via Krotov-Hopfield DenseAM."""
+        from dreamland.hyperbolic_dense_hippocampus import HyperbolicDenseAMHippocampus
+
+        engine = HyperbolicDenseAMHippocampus(self._u_core, beta=beta)
+        store_rep = engine.set_memories(patterns, labels=labels)
+        step_rep = engine.dense_am_step(query, beta=beta, steps=steps)
+        return {**step_rep, **store_rep}
+
     def export_svd_core_sidecar(
         self,
         *,

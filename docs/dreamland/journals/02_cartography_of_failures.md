@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `192` · **Merkle Head:** `c5620e41faa1da90`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `193` · **Merkle Head:** `172c659409f5e828`
 
 ---
 
@@ -2151,5 +2151,16 @@ Zero synthetic fallback: `CONJ-AUTO-116` remains `RESERVED_UNMINTED`. Failed rea
 - **Metadata:** `{"a2a_duel_rounds":16,"adversarial_blocked":8,"plan_id":"PLAN-105","wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
 
 Recorded failure boundary: unreduced Robinson degree-6 PSD projection fails without zero-locus facial reduction; all 8 adversarial rounds of the 16-round bidirectional A2A torture-capsule duel (spoofed Taint-0 weights, untight bounds, tampered BLAKE3/payloads, paid agent card) were quarantined and rejected.
+
+---
+
+### `JRN-0699` — SCAR-CATH-V230: K0 Mutation, SWAR Borrow Bleed, float32 Poincare Rim & Pairwise-Only Sheaf Loop Blocked
+
+- **Cycle:** `CYCLE-V23.0-CATHEDRAL-AUTOPOIESIS-SHEAF` | **Volume:** `VOL-II_FAILURES` | **Seq:** `699`
+- **Valid Time:** `2027-01-01T05:28:15Z` | **Tx Time:** `2027-01-01T05:28:15Z`
+- **Merkle Link:** `60781a0d5419` → `bf64d4d3d7c0`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-106","wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230","z3_traps":12}`
+
+Recorded failure boundaries: K0 self-modification, guardless SWAR borrow bleed, S1 holdout regression, float32 Poincare rim underflow, pairwise-only checks missing 3-cycle H^1 holonomy contradictions, pre-seeded PIN-04 lexemes, ARMA/truncation decoys, and spoofed Taint-0 A2A upgrade capsules all rejected (12/12 Z3, 10/10 mutants).
 
 ---

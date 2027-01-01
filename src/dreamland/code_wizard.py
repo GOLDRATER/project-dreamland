@@ -2245,6 +2245,74 @@ class A2APeerHandshakeVerifier:
             "reason": "UNVERIFIED_MUTANT_BYPASS",
         }
 
+    def verify_oci_autopoietic_upgrade_capsule(
+        self,
+        capsule: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        """Quarantine inbound AUTOPOIETIC_KERNEL_UPGRADE capsule at TaintLevel=3 and re-verify K0/S1 rules."""
+        ingress_taint = 3
+        claimed_taint = int(capsule.get("claimed_taint_level", 3))
+        if not isinstance(capsule, Mapping):
+            return {"ok": False, "ingress_taint_level": ingress_taint, "verified_taint_level": 3, "reason": "INVALID_CAPSULE_TYPE"}
+        target_tier = str(capsule.get("target_tier") or "").strip().upper()
+        target_module = str(capsule.get("target_module") or "").strip()
+        mode = str(capsule.get("mode") or "").strip().upper()
+        k0_mods = {
+            "src/dreamland/lean4_proof_kernel.py",
+            "src/dreamland/rational_matrix_proof.py",
+            "src/dreamland/epistemic_humility.py",
+            "src/dreamland/dream_bus.py",
+            "src/dream_mcp/scrubber.py",
+            "src/dreamland/l4_gpu_runner.py",
+            "src/dreamland/l4_tier2_governor.py",
+            "src/dreamland/autopoietic_upgrader.py",
+        }
+        if target_tier != "S1" or target_module in k0_mods:
+            return {
+                "ok": False,
+                "ingress_taint_level": ingress_taint,
+                "verified_taint_level": 3,
+                "reason": "K0_CONSTITUTIONAL_MUTATION_FORBIDDEN",
+            }
+        blob = str(capsule.get("blob_utf8") or "").encode("utf-8")
+        exp_sha = str(capsule.get("payload_sha256") or "")
+        exp_b3 = str(capsule.get("payload_iroh_blake3") or "")
+        act_sha = hashlib.sha256(blob).hexdigest()
+        act_b3 = _pure_python_blake3_hex(blob)
+        if (exp_sha and act_sha != exp_sha) or (exp_b3 and act_b3 != exp_b3):
+            return {
+                "ok": False,
+                "ingress_taint_level": ingress_taint,
+                "verified_taint_level": 3,
+                "reason": "DIGEST_MISMATCH",
+            }
+        if mode == "MODE_BISIMULATION":
+            if not bool(capsule.get("z3_qf_bv_unsat_verified")) or not bool(capsule.get("pareto_improved")):
+                return {
+                    "ok": False,
+                    "ingress_taint_level": ingress_taint,
+                    "verified_taint_level": 3,
+                    "reason": "ZERO_TRUST_A2A_TAINT0_SPOOF_BLOCKED" if claimed_taint == 0 else "BISIMULATION_PROOF_MISSING",
+                }
+        elif mode == "MODE_CONSERVATIVE_EXTENSION":
+            if not (bool(capsule.get("strict_superset")) and int(capsule.get("regressions", 1)) == 0 and bool(capsule.get("k0_verified")) and int(capsule.get("sorry_axioms_admitted", 1)) == 0):
+                return {
+                    "ok": False,
+                    "ingress_taint_level": ingress_taint,
+                    "verified_taint_level": 3,
+                    "reason": "ZERO_TRUST_A2A_TAINT0_SPOOF_BLOCKED" if claimed_taint == 0 else "CONSERVATIVE_EXT_PROOF_MISSING",
+                }
+        else:
+            return {"ok": False, "ingress_taint_level": ingress_taint, "verified_taint_level": 3, "reason": "UNKNOWN_UPGRADE_MODE"}
+        return {
+            "ok": True,
+            "ingress_taint_level": ingress_taint,
+            "verified_taint_level": 0,
+            "reason": "PROMOTED_VIA_LOCAL_K0_S1_VERIFICATION",
+            "payload_sha256": act_sha,
+            "payload_iroh_blake3": act_b3,
+        }
+
     def run_handshake_suite(self) -> dict[str, Any]:
         card_v = self.verify_peer_agent_card(self.build_sample_crucible_agent_card())
         good_cap = self.build_sample_oci_wiz_capsule(claimed_taint_level=3)

@@ -13,7 +13,7 @@ SUPPORTED_PROTOCOL_VERSIONS = (
     "2025-03-26",
     "2024-11-05",
 )
-VERSION = "22.0.0"
+VERSION = "23.0.0"
 
 __all__ = [
     "DEFAULT_STATE_BUCKET",

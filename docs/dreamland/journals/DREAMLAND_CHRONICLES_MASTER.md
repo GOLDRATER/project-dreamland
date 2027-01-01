@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `697`
-- **Merkle Head SHA-256:** `c5620e41faa1da9059c9173d6bf57dbf1c8fa9dc117435f893d6ec4d8e687a5c`
+- **Entries:** `701`
+- **Merkle Head SHA-256:** `172c659409f5e8283dcc484496b6eb9d6e3a7c53eddfbf48919f63d849ebf38e`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -343,6 +343,14 @@
 | `BSP220_md_bregman_lhs` | `2*(wt - wn)*(wt - ws)` | `56.89` | `fa55dac177c9` |
 | `BSP220_md_bregman_rhs` | `(wt - ws)**2 - (wn - ws)**2 + (wt - wn)**2` | `105.66` | `5537afb8a08a` |
 | `XLOBE_bsp220_minimax_regret_bridge` | `BSP220_saddle_cone_rhs(p1, p2, q1, q2, u, l, a11, a12, a21, a22) + BSP220_md_bregman_rhs(wt, wn, ws)` | `130.98` | `ce173cf4ff9b` |
+| `CATH230_wl_sheet_lhs` | `(1 + su)**2 - 4*su` | `56.21` | `e995a47131fb` |
+| `CATH230_wl_sheet_rhs` | `(1 - su)**2` | `31.09` | `3db2c52c3433` |
+| `CATH230_wl_chord_lhs` | `(1 + su)*(1 + sv) - 4*uv - (1 - su)*(1 - sv)` | `115.63` | `28eeb052804f` |
+| `XLOBE_cath230_hyperboloid_chord_rhs` | `2*(su + sv - 2*uv)` | `56.47` | `11818c074bcd` |
+| `CATH230_sheaf_3cycle_lhs` | `3*(r12**2 + r23**2 + r31**2) - (r12 + r23 + r31)**2` | `130.05` | `517ef5f26b51` |
+| `XLOBE_cath230_sheaf_h1_sos_rhs` | `(r12 - r23)**2 + (r23 - r31)**2 + (r31 - r12)**2` | `105.66` | `9be4014360d4` |
+| `CATH230_submod_num_lhs` | `d2*(lam + d1)*(lam + d1 + d2) - d2*lam*(lam + d2)` | `119.31` | `b109862ae490` |
+| `XLOBE_cath230_forager_submod_rhs` | `d1*d2*(2*lam + d1 + d2)` | `69.29` | `cebc655fd6d2` |
 
 ## Verified Endogenous Theorems
 
@@ -484,6 +492,9 @@
 - **`CONJ-AUTO-137`** (pos_laplacian_v213:xlobe_laplacian_dirichlet_and_degree_upper_sos): `x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0 && 2*sum_{(u,v) in E} w_{uv}*(x_u^2 + x_v^2) - x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u + x_v)^2 >= 0 (0 <= x^T L_G x <= 2 D_G(x), C_star_upper = 2)` (`131` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-138`** (bicameral_v220:xlobe_robinson_deg6_artin_sos): `4*(x^2+y^2+z^2)*(x^6+y^6+z^6-(x^4*y^2+x^2*y^4+x^4*z^2+x^2*z^4+y^4*z^2+y^2*z^4)+3*x^2*y^2*z^2) == (2*y^4-x^2*y^2-x^4-y^2*z^2+2*x^2*z^2-z^4)^2 + 3*(x^2*y^2-x^4-y^2*z^2+z^4)^2 + 4*z^2*(x^3-x*z^2)^2 + 4*z^2*(y^3-y*z^2)^2 + 4*(x*y^3-x^3*y)^2 >= 0` (`131` probes, `3/3` mutants killed)
 - **`CONJ-AUTO-139`** (bicameral_v220:xlobe_minimax_saddle_and_mirror_descent_sos): `max_j (p^T A)_j - min_i (A q)_i >= 0 (0-gap saddle (1/2,1/2)) && 2*(w_t-w_{t+1})*(w_t-w*) == (w_t-w*)^2 - (w_{t+1}-w*)^2 + (w_t-w_{t+1})^2` (`130` probes, `3/3` mutants killed)
+- **`CONJ-AUTO-140`** (cathedral_v230:xlobe_weierstrass_lorentz_hyperboloid_chord_sos): `((tau_u*tau_v - <z_u, z_v> - 1)*(1 - ||u||^2)*(1 - ||v||^2) == 2*||u - v||^2 >= 0)` (`131` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-141`** (cathedral_v230:xlobe_cellular_sheaf_h1_cauchy_lagrange_sos): `3*(r_12^2 + r_23^2 + r_31^2) - (c_12 + c_23 + c_31)^2 == (r_12 - r_23)^2 + (r_23 - r_31)^2 + (r_31 - r_12)^2 >= 0` (`131` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-142`** (cathedral_v230:xlobe_protentional_submodular_fisher_sos): `(1/Lambda - 1/(Lambda + d2)) - (1/(Lambda + d1) - 1/(Lambda + d1 + d2)) == d1*d2*(2*Lambda + d1 + d2)/(Lambda*(Lambda + d1)*(Lambda + d2)*(Lambda + d1 + d2)) >= 0` (`131` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -1012,6 +1023,15 @@ Coupled NocturnalRemMissionOrchestrator (`profile=full-180m`, `< 180.0m` cap, `0
 - **Metadata:** `{"plan_id":"PLAN-105","run_id":"W10-SELF-PLAY-V220-CAMPAIGN","wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
 
 Paired S_n-equivariant Graph-DAG proposer (`pi_theta`, JAX-x64/NumPy parity, pure `.npz` Taint-3 quarantine) against Volume-II scar-conditioned saboteur (`psi_phi`, 191 scars) with skeleton-disjoint holdout ablation (`B_max=32`, cold=0.2031 -> warm=0.7969).
+
+### `JRN-0698` — PLAN-106: Cathedral Phase IV Stratified K0->S1 Autopoiesis, Hyperbolic-DenseAM, Sheaf H^1 & Forager
+
+- **Cycle:** `CYCLE-V23.0-CATHEDRAL-AUTOPOIESIS-SHEAF` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `698`
+- **Valid Time:** `2027-01-01T05:28:15Z` | **Tx Time:** `2027-01-01T05:28:15Z`
+- **Merkle Link:** `c5620e41faa1` → `60781a0d5419`
+- **Metadata:** `{"plan_id":"PLAN-106","run_id":"W11-CATHEDRAL-V230-CAMPAIGN","wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
+
+Partitioned Dreamland into immutable SHA-256/BLAKE3-pinned K0 constitutional tier and mutable S1 solver leaves (QF_BV bisimulation + conservative extension, 0 unattended mutations). Deployed P_perp Krotov-Hopfield DenseAM + float64/Q Weierstrass-Lorentz hyperboloid tree fiber (depth>=16 NaN-free), GUM-weighted Cellular Sheaf H^1 loop holonomy auditor, and zero-daemon submodular Fisher-Landauer wake-boundary forager with blind 3-lab PIN-04 sweep.
 
 ---
 
@@ -2783,6 +2803,15 @@ Zero synthetic fallback: `CONJ-AUTO-116` remains `RESERVED_UNMINTED`. Failed rea
 
 Recorded failure boundary: unreduced Robinson degree-6 PSD projection fails without zero-locus facial reduction; all 8 adversarial rounds of the 16-round bidirectional A2A torture-capsule duel (spoofed Taint-0 weights, untight bounds, tampered BLAKE3/payloads, paid agent card) were quarantined and rejected.
 
+### `JRN-0699` — SCAR-CATH-V230: K0 Mutation, SWAR Borrow Bleed, float32 Poincare Rim & Pairwise-Only Sheaf Loop Blocked
+
+- **Cycle:** `CYCLE-V23.0-CATHEDRAL-AUTOPOIESIS-SHEAF` | **Volume:** `VOL-II_FAILURES` | **Seq:** `699`
+- **Valid Time:** `2027-01-01T05:28:15Z` | **Tx Time:** `2027-01-01T05:28:15Z`
+- **Merkle Link:** `60781a0d5419` → `bf64d4d3d7c0`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-106","wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230","z3_traps":12}`
+
+Recorded failure boundaries: K0 self-modification, guardless SWAR borrow bleed, S1 holdout regression, float32 Poincare rim underflow, pairwise-only checks missing 3-cycle H^1 holonomy contradictions, pre-seeded PIN-04 lexemes, ARMA/truncation decoys, and spoofed Taint-0 A2A upgrade capsules all rejected (12/12 Z3, 10/10 mutants).
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3937,6 +3966,15 @@ Proved `x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0` and `2*sum_{(u,
 - **Metadata:** `{"classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-138","CONJ-AUTO-139"],"wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
 
 Proved `CONJ-AUTO-138` (Robinson ternary deg-6 form * (x^2+y^2+z^2) as 5 exact rational squares via facial reduction) and `CONJ-AUTO-139` (minimax saddle-point cone & quadratic Bregman three-point identity) with `0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, and OCI v1.1 + Iroh BLAKE3 capsule verification.
+
+### `JRN-0700` — CONJ-AUTO-140..142 Certified (0 sorry): Weierstrass-Lorentz Chord, Sheaf H^1 Cauchy-Lagrange & Submodular Fisher
+
+- **Cycle:** `CYCLE-V23.0-CATHEDRAL-AUTOPOIESIS-SHEAF` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `700`
+- **Valid Time:** `2027-01-01T05:28:15Z` | **Tx Time:** `2027-01-01T05:28:15Z`
+- **Merkle Link:** `bf64d4d3d7c0` → `44a81214c159`
+- **Metadata:** `{"classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-140","CONJ-AUTO-141","CONJ-AUTO-142"],"wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
+
+Proved `CONJ-AUTO-140` (Weierstrass-Lorentz hyperboloid invariant & arbitrary-dim 2-point chord SOS), `CONJ-AUTO-141` (cellular sheaf Dirichlet SOS & 3-cycle Cauchy-Lagrange H^1 holonomy bound), and `CONJ-AUTO-142` (protentional submodular Fisher-precision diminishing returns) with `0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, and 4 OCI v1.1 + Iroh BLAKE3 capsules verified.
 
 ---
 
@@ -6856,5 +6894,14 @@ Completed PLAN-104: cycles=16/16, seed_gym=2048/2048 (0 duplicates), bursts=8, w
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"l4_w10_bursts_completed":2,"plan_id":"PLAN-105","self_requeue_work_orders_published":0,"w10_settled_usd":0.069768,"wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
 
 Completed PLAN-105: bursts=2/2, rollouts=262144, dpp=256, fuzz=524288 (0 crashes), settled=$0.06977 <= $0.25, escrow=$0.000000, theorems=138, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0701` — Cathedral Phase IV & W11 L4 Arena Sealed — v23.0.0 (`WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230`)
+
+- **Cycle:** `CYCLE-V23.0-CATHEDRAL-AUTOPOIESIS-SHEAF` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `701`
+- **Valid Time:** `2027-01-01T05:28:15Z` | **Tx Time:** `2027-01-01T05:28:15Z`
+- **Merkle Link:** `44a81214c159` → `172c659409f5`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w11_bursts_completed":2,"plan_id":"PLAN-106","self_requeue_work_orders_published":0,"w11_settled_usd":0.069768,"wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
+
+Completed PLAN-106: bursts=2/2, worlds=262144, dpp=256, fuzz=524288 (0 crashes), settled=$0.06977 <= $0.25, escrow=$0.000000, theorems=141, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

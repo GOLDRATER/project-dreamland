@@ -96,8 +96,8 @@ def _load_drive_feed_mod() -> Any:
 
 def test_v191_version_pyproject_and_ten_sorted_tools() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert VERSION == "22.0.0"
-    assert 'version = "22.0.0"' in pp
+    assert VERSION == "23.0.0"
+    assert 'version = "23.0.0"' in pp
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     assert 180 <= len((REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()) <= 300
@@ -264,7 +264,7 @@ def test_v191_health_console_and_observatory_panel8_strict_textcontent() -> None
     hr = client.get("/health")
     assert hr.status_code == 200
     hd = hr.json()
-    assert hd["version"] == "22.0.0"
+    assert hd["version"] == "23.0.0"
     assert hd["l4_pin01_cegis_v191_ready"] is True
     assert hd["l4_pin01_cegis_v191_telemetry"]["plan_id"] == "PLAN-96"
     assert hd["l4_pin01_cegis_v191_telemetry"]["dream_tool_count"] == 10
@@ -357,7 +357,7 @@ def test_v191_deploy_sleep_job_script_forwards_gcs_xreal_batch() -> None:
     )
     assert proc.returncode == 0, proc.stderr
     assert "--gcs-xreal-batch=batch1_20261229" in proc.stdout
-    assert "dream-l4-sleep-job:v22.0.0" in proc.stdout
+    assert "dream-l4-sleep-job:v23.0.0" in proc.stdout
 
 
 @pytest.mark.deep

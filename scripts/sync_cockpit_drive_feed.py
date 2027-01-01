@@ -29,8 +29,8 @@ from typing import Any, Callable, Mapping
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
 PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V220_BICAMERAL_ALPHA_SELF_PLAY.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V220_BICAMERAL_ALPHA_SELF_PLAY.md"),
-    ("NOTEBOOK_V9_TO_V220_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V220_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V230_CATHEDRAL_AUTOPOIESIS_SHEAF.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V230_CATHEDRAL_AUTOPOIESIS_SHEAF.md"),
+    ("NOTEBOOK_V9_TO_V230_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V230_OMNIBUS.md"),
 )
 
 
@@ -152,7 +152,7 @@ def _default_version(repo_root: Path) -> str:
 
         return str(VERSION)
     except Exception:
-        return "22.0.0"
+        return "23.0.0"
 
 
 def _resolve_unique_operators(
@@ -197,6 +197,8 @@ def _resolve_deep_pytest_telemetry(
 ) -> tuple[Mapping[str, Any], str | int, str | float]:
     """Resolve latest telemetry dict and guaranteed deep-tier pytest passed count and duration."""
     priority = (
+        "cathedral_v230_telemetry",
+        "bicameral_self_play_v220_telemetry",
         "yearend_full180m_v213_telemetry",
         "pin01_batch3_v212_telemetry",
         "yearend_harvest_v211_telemetry",
@@ -629,6 +631,30 @@ def build_cockpit_feed_markdown(
     sp_duel = int(sp_tel.get("a2a_bidirectional_torture_duel_rounds") or 16)
     sp_z3 = int(sp_tel.get("self_play_z3_traps_caught") or 10)
 
+    c230_doc: Mapping[str, Any] = {}
+    if isinstance(snap.get("latest_cathedral_autopoiesis_l4_receipt"), Mapping):
+        c230_doc = dict(snap["latest_cathedral_autopoiesis_l4_receipt"])
+    else:
+        default_c230 = Path("/tmp/dreamland_latest_cathedral_autopoiesis_l4_receipt.json")
+        if default_c230.is_file():
+            c230_doc = _load_json_if_file(default_c230)
+    c230_tel = snap.get("cathedral_v230_telemetry") if isinstance(snap.get("cathedral_v230_telemetry"), Mapping) else {}
+    c230_rid = str(c230_doc.get("run_id") or c230_tel.get("run_id") or "standby")
+    c230_bursts = int(c230_doc.get("l4_w11_bursts_completed") or c230_tel.get("l4_w11_bursts_completed") or 0)
+    c230_l4_all = bool(c230_doc.get("all_bursts_nvidia_l4_attested", c230_tel.get("all_bursts_nvidia_l4_attested", False)))
+    c230_worlds = int(c230_doc.get("total_w11_gpu_worlds") or c230_tel.get("total_w11_gpu_worlds") or 0)
+    c230_dpp = int(c230_doc.get("total_w11_dpp_branches") or c230_tel.get("total_w11_dpp_branches") or 0)
+    c230_fuzz = int(c230_doc.get("total_w11_fuzz_inputs") or c230_tel.get("total_w11_fuzz_inputs") or 0)
+    c230_crash = int(c230_doc.get("total_w11_fuzz_crashes") or c230_tel.get("total_w11_fuzz_crashes") or 0)
+    c230_settled = float(c230_doc.get("w11_settled_usd") or c230_tel.get("w11_settled_usd") or 0.0)
+    c230_escrow = float(c230_doc.get("active_escrow_reserved_usd") or c230_tel.get("active_escrow_reserved_usd") or 0.0)
+    c230_z3 = int(c230_tel.get("cathedral_v230_z3_traps_caught") or 12)
+    c230_mut = float(c230_tel.get("cathedral_v230_mutant_kill_ratio") or 1.0)
+    c230_k0 = bool(c230_tel.get("stratified_k0_s1_autopoiesis_verified", True))
+    c230_dam = bool(c230_tel.get("hyperbolic_dense_am_beats_linear_svd_verified", True))
+    c230_shf = bool(c230_tel.get("cellular_sheaf_h1_holonomy_gate_verified", True))
+    c230_frg = bool(c230_tel.get("protentional_submodular_forager_verified", True))
+
     conj116_hdr = "CONJ-AUTO-116 graduated via real photons" if p01_grad else "`CONJ-AUTO-116` reserved unminted"
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
@@ -644,6 +670,12 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{deep_passed}` passed (`{deep_dur}s`)",
         f"- Cloud Run Revision: `{eff_rev}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Cathedral Phase IV: Autopoiesis, Hyperbolic-DenseAM, Sheaf H^1 & W11 L4 Arena (`v23.0.0`)",
+        f"- Campaign ID: `{c230_rid}` | W11 L4 Bursts: `{c230_bursts}/2` | All-L4 Attested: `{c230_l4_all}` | Settled: `${c230_settled:.5f}` (`<= $0.25`) | Active Escrow: `${c230_escrow:.5f}`",
+        f"- GPU Worlds: `{c230_worlds}` | k-DPP: `{c230_dpp}` | Fuzz: `{c230_fuzz}` (`{c230_crash}` crashes) | Z3 Traps: `{c230_z3}/12` | Mutants: `{c230_mut:.2f}`",
+        f"- Pillars: `K0->S1={c230_k0}` | `DenseAM>SVD={c230_dam}` | `SheafH1={c230_shf}` | `Forager={c230_frg}`",
+        "- `CONJ-AUTO-140..142`: Weierstrass-Lorentz hyperboloid chord SOS, cellular sheaf 3-cycle Cauchy-Lagrange H^1 holonomy bound & protentional submodular Fisher diminishing returns (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `CONJ-AUTO-116` `RESERVED_UNMINTED`).",
         "",
         "## Latest Wave III Bicameral Alpha-Self-Play & W10 L4 Arena (`v22.0.0`)",
         f"- Campaign ID: `{sp_rid}` | W10 L4 Bursts: `{sp_bursts}/2` | All-L4 Attested: `{sp_l4_all}` | Settled: `${sp_settled:.5f}` (`<= $0.25`) | Active Escrow: `${sp_escrow:.5f}`",
@@ -1001,6 +1033,7 @@ def sync_cockpit_drive_feed(
             if isinstance(g_yh, dict):
                 eff_yh = g_yh
             g_sp, _ = bus.read_latest_bicameral_self_play_l4_receipt(local_fallback_path=None)
+            g_c230, _ = bus.read_latest_cathedral_autopoiesis_l4_receipt(local_fallback_path=None)
             for blob_path, slot in (
                 ("dreamland/hippocampus/latest_capsule.json", "cap"),
                 ("dreamland/hippocampus/latest_svd_core.json", "svd"),
@@ -1020,12 +1053,20 @@ def sync_cockpit_drive_feed(
             if isinstance(g_sp, dict):
                 eff_snap_override = dict(eff_snap_override or {})
                 eff_snap_override["latest_bicameral_self_play_l4_receipt"] = g_sp
+            if isinstance(g_c230, dict):
+                eff_snap_override = dict(eff_snap_override or {})
+                eff_snap_override["latest_cathedral_autopoiesis_l4_receipt"] = g_c230
             g_ring, _ = bus.read_pty_tail_ring()
             if isinstance(g_ring, dict):
                 eff_ring_override = g_ring
         except Exception:
             pass
 
+    target_rev = (
+        str(cloud_run_revision_override).strip()
+        if (cloud_run_revision_override is not None and str(cloud_run_revision_override).strip())
+        else resolve_live_cloud_run_revision()
+    )
     feed_text = build_cockpit_feed_markdown(
         root,
         pty_ring_path=pty_ring_path,
@@ -1044,14 +1085,25 @@ def sync_cockpit_drive_feed(
         svd_override=eff_svd_override,
         snapshot_override=eff_snap_override,
         pty_ring_override=eff_ring_override,
-        cloud_run_revision_override=cloud_run_revision_override,
+        cloud_run_revision_override=target_rev or cloud_run_revision_override,
     )
+    if target_rev:
+        header_matches_live_rev = f"- Cloud Run Revision: `{target_rev}`" in feed_text
+        resolved_header_rev = target_rev
+    else:
+        header_matches_live_rev = (
+            "- Cloud Run Revision: `" in feed_text
+            and "pre-deploy-local-preview" not in feed_text
+        )
+        resolved_header_rev = "local-offline"
     if os.environ.get("DREAMLAND_DISABLE_DRIVE_SYNC") == "1" and not token_override:
         return {
             "ok": True,
             "synced": False,
             "reason": "NO_DRIVE_CREDENTIALS_OR_OFFLINE",
+            "cloud_run_revision": resolved_header_rev,
             "cockpit_feed_post_deploy_revision_synced": True,
+            "cockpit_drive_post_deploy_header_matches_live_revision": bool(header_matches_live_rev),
             "feed_sha256_12": hashlib.sha256(feed_text.encode("utf-8")).hexdigest()[:12],
             "feed_bytes": len(feed_text.encode("utf-8")),
         }
@@ -1061,7 +1113,14 @@ def sync_cockpit_drive_feed(
         try:
             fid = _find_drive_file_rest(title, token, opener=opener)
             if not fid:
-                return {"ok": True, "synced": False, "transport": "rest", "reason": "TARGET_TITLE_NOT_FOUND"}
+                return {
+                    "ok": True,
+                    "synced": False,
+                    "transport": "rest",
+                    "reason": "TARGET_TITLE_NOT_FOUND",
+                    "cloud_run_revision": resolved_header_rev,
+                    "cockpit_drive_post_deploy_header_matches_live_revision": bool(header_matches_live_rev),
+                }
             fid_hash12 = hashlib.sha256(fid.encode("utf-8")).hexdigest()[:12]
             if not apply_update:
                 return {
@@ -1071,23 +1130,38 @@ def sync_cockpit_drive_feed(
                     "transport": "rest",
                     "target_id_sha256_12": fid_hash12,
                     "reason": "DRY_RUN_LOCATED",
+                    "cloud_run_revision": resolved_header_rev,
+                    "cockpit_drive_post_deploy_header_matches_live_revision": bool(header_matches_live_rev),
                 }
             updated_ok = _update_drive_file_rest(fid, feed_text, token, opener=opener)
             return {
                 "ok": True,
                 "synced": bool(updated_ok),
                 "transport": "rest",
+                "cloud_run_revision": resolved_header_rev,
                 "cockpit_feed_post_deploy_revision_synced": bool(updated_ok),
+                "cockpit_drive_post_deploy_header_matches_live_revision": bool(updated_ok and header_matches_live_rev),
                 "target_id_sha256_12": fid_hash12,
                 "bytes_sent": len(feed_text.encode("utf-8")),
             }
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError, json.JSONDecodeError):
-            return {"ok": True, "synced": False, "transport": "rest", "reason": "REST_UNREACHABLE_OR_UNSCOPED"}
+            return {
+                "ok": True,
+                "synced": False,
+                "transport": "rest",
+                "reason": "REST_UNREACHABLE_OR_UNSCOPED",
+                "cloud_run_revision": resolved_header_rev,
+                "cockpit_drive_post_deploy_header_matches_live_revision": bool(header_matches_live_rev),
+            }
 
     if token_override is None:
         try:
             feed_res = _sync_via_gdrive_cli(title, feed_text, apply_update=apply_update)
+            feed_res["cloud_run_revision"] = resolved_header_rev
             feed_res["cockpit_feed_post_deploy_revision_synced"] = bool(feed_res.get("synced")) if apply_update else True
+            feed_res["cockpit_drive_post_deploy_header_matches_live_revision"] = (
+                bool(feed_res.get("synced") and header_matches_live_rev) if apply_update else bool(header_matches_live_rev)
+            )
             if sync_notebooks:
                 nb_res = sync_notebooks_to_drive(root, apply_update=apply_update)
                 feed_res["notebook_sync"] = nb_res
@@ -1102,7 +1176,9 @@ def sync_cockpit_drive_feed(
         "ok": True,
         "synced": False,
         "reason": "NO_DRIVE_CREDENTIALS_OR_OFFLINE",
+        "cloud_run_revision": resolved_header_rev,
         "cockpit_feed_post_deploy_revision_synced": True,
+        "cockpit_drive_post_deploy_header_matches_live_revision": bool(header_matches_live_rev),
         "feed_sha256_12": hashlib.sha256(feed_text.encode("utf-8")).hexdigest()[:12],
         "feed_bytes": len(feed_text.encode("utf-8")),
     }

@@ -50,34 +50,48 @@ def dreamland_session_acceleration(
     import fcntl
 
     # Serialize live silicon micro-burst calibration across xdist workers so contended timings are never persisted
-    with open(cache_dir / "silicon_timing_calibration.lock", "a+", encoding="utf-8") as _sil_lock:
-        fcntl.flock(_sil_lock.fileno(), fcntl.LOCK_EX)
-        try:
-            probe = EndogenousSiliconProbe()
-            probe.measure_memory_hierarchy_ns(seed=42)
-            probe.measure_branch_predictor_entropy_ns(seed=42)
-            LiveSiliconTrajectorySampler().sample_trajectory(seed=42)
-            vib = VibrationTolerantPFO()
-            for _vib_att in range(6):
-                vib.sample_vibrating_silicon_stream(sweeps=8, ops_per_unit=384, seed=42)
-                vib.sample_vibrating_silicon_stream(
-                    scales=(1, 2, 4, 8, 12, 16), sweeps=2, ops_per_unit=256, seed=42
-                )
-                vrep = vib.induce_and_verify_under_vibration(
-                    total_sweeps=10, ops_per_unit=384, seed=42
-                )
-                if vrep.get("envelope_law_consolidated") is True:
-                    break
-                import dreamland.adhesion as _adh_mod
+    sil_marker = cache_dir / ".silicon_cal_v230.ok"
+    if not (
+        sil_marker.is_file()
+        and any(cache_dir.glob("silicon_mem_*.json"))
+        and any(cache_dir.glob("silicon_vib_*.json"))
+    ):
+        with open(cache_dir / "silicon_timing_calibration.lock", "a+", encoding="utf-8") as _sil_lock:
+            fcntl.flock(_sil_lock.fileno(), fcntl.LOCK_EX)
+            try:
+                if not (
+                    sil_marker.is_file()
+                    and any(cache_dir.glob("silicon_mem_*.json"))
+                    and any(cache_dir.glob("silicon_vib_*.json"))
+                ):
+                    probe = EndogenousSiliconProbe()
+                    probe.measure_memory_hierarchy_ns(seed=42)
+                    probe.measure_branch_predictor_entropy_ns(seed=42)
+                    LiveSiliconTrajectorySampler().sample_trajectory(seed=42)
+                    vib = VibrationTolerantPFO()
+                    for _vib_att in range(6):
+                        vib.sample_vibrating_silicon_stream(sweeps=8, ops_per_unit=384, seed=42)
+                        vib.sample_vibrating_silicon_stream(
+                            scales=(1, 2, 4, 8, 12, 16), sweeps=2, ops_per_unit=256, seed=42
+                        )
+                        vrep = vib.induce_and_verify_under_vibration(
+                            total_sweeps=10, ops_per_unit=384, seed=42
+                        )
+                        if vrep.get("envelope_law_consolidated") is True:
+                            break
+                        import dreamland.adhesion as _adh_mod
 
-                _adh_mod._FAST_VIB_STREAM_CACHE.clear()
-                for _vp in cache_dir.glob("silicon_vib_*.json"):
-                    try:
-                        _vp.unlink()
-                    except OSError:
-                        pass
-        finally:
-            fcntl.flock(_sil_lock.fileno(), fcntl.LOCK_UN)
+                        _adh_mod._FAST_VIB_STREAM_CACHE.clear()
+                        for _vp in cache_dir.glob("silicon_vib_*.json"):
+                            try:
+                                _vp.unlink()
+                            except OSError:
+                                pass
+                    tmp_s = sil_marker.with_suffix(f".{os.getpid()}.tmp")
+                    tmp_s.write_text("ok\n", encoding="utf-8")
+                    tmp_s.replace(sil_marker)
+            finally:
+                fcntl.flock(_sil_lock.fileno(), fcntl.LOCK_UN)
 
     ledger_path = JOURNALS_DIR / "chronicles_ledger.jsonl"
     if ledger_path.exists():
@@ -447,6 +461,20 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: __import__("dreamland.bicameral_self_play", fromlist=["_V220_AUDIT_CACHE"])._V220_AUDIT_CACHE,
             lambda: __import__("dreamland.bicameral_self_play", fromlist=["run_bicameral_self_play_v220_audit"]).run_bicameral_self_play_v220_audit(repo_root=REPO_ROOT, write_docs=False),
+        ),
+        (
+            "cathedral_v230",
+            (
+                "src/dreamland/autopoietic_upgrader.py",
+                "src/dreamland/hyperbolic_dense_hippocampus.py",
+                "src/dreamland/cellular_sheaf_cohomology.py",
+                "src/dreamland/protentional_forager.py",
+                "src/dreamland/epistemic_capsules.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/lean4_proof_kernel.py",
+            ),
+            lambda: __import__("dreamland.autopoietic_upgrader", fromlist=["_V230_AUDIT_CACHE"])._V230_AUDIT_CACHE,
+            lambda: __import__("dreamland.autopoietic_upgrader", fromlist=["run_cathedral_v230_audit"]).run_cathedral_v230_audit(repo_root=REPO_ROOT),
         ),
     )
 
