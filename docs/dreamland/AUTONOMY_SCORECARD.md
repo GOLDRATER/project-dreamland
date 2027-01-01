@@ -1,10 +1,10 @@
-# Project Dreamland v21.3.0 Autonomy Scorecard (`YEAREND-FULL180M-EXPEDITION-V213-001`)
+# Project Dreamland v22.0.0 Autonomy Scorecard (`BICAMERAL-SELF-PLAY-V220-001`)
 
-- **Merkle Head:** `61123a805d7fa14fc635bfb5a49fe08d49d2b930199f28c786964e5bd3757cab` (`693` entries)
-- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=98`, `A_dreamland=0.9994`, `effective_svd_rank=84`, `min_5x5_bridge=0.5594`, `MOPs=25/25`
-- **Year-End `full-180m` Seed-Gym NREM/REM Expedition (`PLAN-104`):** `cycles=16/16`, `seed_gym=2048/2048` (`0` duplicates), `bursts=8`, `worlds=1048576`, `fuzz=69533696` (`0` crashes), `wall=3994.6s`, `settled=$0.27907`, `escrow=$0.000000`, `CONJ-AUTO-137=CERTIFIED (0 sorry)`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `theorems=136`, `z3_traps=10/10`, `mutants=1.0`, `cloud_run_v213=True`, `rev=dream-mcp-cortex-00049-k4n`
+- **Merkle Head:** `c5620e41faa1da9059c9173d6bf57dbf1c8fa9dc117435f893d6ec4d8e687a5c` (`697` entries)
+- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=99`, `A_dreamland=0.9994`, `effective_svd_rank=84`, `min_5x5_bridge=0.3880`, `MOPs=25/25`
+- **Wave III Bicameral Alpha-Self-Play & W10 L4 Arena (`PLAN-105`):** `ablation=0.2031->0.7969` (`nodes=32.0->4.0`, `0` overlap), `CONJ-AUTO-138..139=CERTIFIED (0 sorry)`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `theorems=138`, `a2a_duel=16r (8/8)`, `z3_traps=10/10`, `mutants=1.0`, `w10_bursts=2/2`, `rollouts=262144`, `settled=$0.06977`, `escrow=$0.000000`, `cloud_run_v220=True`, `rev=dream-mcp-cortex-00050-brl`
 
-<!-- DREAMLAND_V213_HEADER_END -->
+<!-- DREAMLAND_V220_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -323,6 +323,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `56` · **Merkle Head:** `61123a805d7fa14f`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `57` · **Merkle Head:** `c5620e41faa1da90`
 
 ---
 
@@ -630,5 +630,16 @@ Staged 5 scrubbed MP4 clips (`batch3_20261231`, 0 raw Drive IDs, 0 `.mp4` in git
 - **Metadata:** `{"mission_id":"YEAREND-EXPEDITION-FULL180M-V213","plan_id":"PLAN-104","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
 
 Coupled NocturnalRemMissionOrchestrator (`profile=full-180m`, `< 180.0m` cap, `0` sleep padding) to all 2,048 TaintLevel=3 tasks of `v211_seed_bank.jsonl` across 16 disjoint waves (128 tasks/wave) with UTC `2026-12 -> 2027-01` atomic escrow rollover guard (`mission_id=YEAREND-EXPEDITION-FULL180M-V213`).
+
+---
+
+### `JRN-0694` — PLAN-105: Wave III Bicameral Alpha-Self-Play in P_perp Initiated
+
+- **Cycle:** `BICAMERAL-SELF-PLAY-V220-001` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `694`
+- **Valid Time:** `2027-01-01T03:12:07Z` | **Tx Time:** `2027-01-01T03:12:07Z`
+- **Merkle Link:** `61123a805d7f` → `227615718d98`
+- **Metadata:** `{"plan_id":"PLAN-105","run_id":"W10-SELF-PLAY-V220-CAMPAIGN","wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
+
+Paired S_n-equivariant Graph-DAG proposer (`pi_theta`, JAX-x64/NumPy parity, pure `.npz` Taint-3 quarantine) against Volume-II scar-conditioned saboteur (`psi_phi`, 191 scars) with skeleton-disjoint holdout ablation (`B_max=32`, cold=0.2031 -> warm=0.7969).
 
 ---

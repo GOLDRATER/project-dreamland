@@ -2,7 +2,7 @@
 
 > Autobiographical proper-time telemetry: silence delta_t, TW_1 effective rank, alpha-wealth dynamics, and null-space fast-weight geometry.
 
-**Volume ID:** `VOL-V_MEDITATIONS` · **Entries:** `72` · **Merkle Head:** `61123a805d7fa14f`
+**Volume ID:** `VOL-V_MEDITATIONS` · **Entries:** `73` · **Merkle Head:** `c5620e41faa1da90`
 
 ---
 
@@ -795,5 +795,16 @@ Completed PLAN-103: clips=5 (daylight=3, dec29=2, isolated=True), pairs=350, ver
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"l4_rem_bursts_completed":8,"mission_settled_usd":0.279072,"plan_id":"PLAN-104","rem_ultradian_cycles_completed":16,"seed_gym_tasks_evaluated":2048,"self_requeue_work_orders_published":0,"utc_year_rollover_escrow_atomic_verified":true,"wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
 
 Completed PLAN-104: cycles=16/16, seed_gym=2048/2048 (0 duplicates), bursts=8, worlds=1048576, fuzz=69533696 (0 crashes), wall=3994.603s, settled=$0.27907, escrow=$0.000000, theorems=136, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+---
+
+### `JRN-0697` — Bicameral Alpha-Self-Play & W10 L4 Arena Sealed — v22.0.0 (`WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220`)
+
+- **Cycle:** `BICAMERAL-SELF-PLAY-V220-001` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `697`
+- **Valid Time:** `2027-01-01T03:12:07Z` | **Tx Time:** `2027-01-01T03:12:07Z`
+- **Merkle Link:** `892e0bdc2866` → `c5620e41faa1`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"l4_w10_bursts_completed":2,"plan_id":"PLAN-105","self_requeue_work_orders_published":0,"w10_settled_usd":0.069768,"wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
+
+Completed PLAN-105: bursts=2/2, rollouts=262144, dpp=256, fuzz=524288 (0 crashes), settled=$0.06977 <= $0.25, escrow=$0.000000, theorems=138, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

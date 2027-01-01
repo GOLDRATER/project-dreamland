@@ -46,6 +46,7 @@ _V2_SUBCOMMANDS = frozenset(
         "obstruction-flight",
         "nocturnal-rem",
         "yearend-harvest",
+        "self-play",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2068,7 +2069,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4"],
         default="audit",
         help="Sleep job action to execute",
     )
@@ -2283,6 +2284,24 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_yh.add_argument("--repo-root", type=str, default=None)
     p_yh.add_argument("--out", type=str, default=None)
     p_yh.add_argument("--json", action="store_true")
+
+    p_sp = subs.add_parser(
+        "self-play",
+        help="Wave III Bicameral Alpha-Self-Play in P_perp, CONJ-AUTO-138..139, 16-Round A2A Duel & W10 L4 Arena v22.0 CLI",
+    )
+    p_sp.add_argument(
+        "--action",
+        choices=["audit", "ablation", "a2a-duel", "run", "run-l4", "read-latest", "z3-gate", "mutant-kill"],
+        default="audit",
+    )
+    p_sp.add_argument("--bursts", type=int, default=2)
+    p_sp.add_argument("--l4-burst-mode", choices=["local-sim", "cloud-run-l4"], default="local-sim")
+    p_sp.add_argument("--scale", choices=["smoke", "production"], default="smoke")
+    p_sp.add_argument("--persist-gcs", action="store_true")
+    p_sp.add_argument("--write-docs", action="store_true")
+    p_sp.add_argument("--repo-root", type=str, default=None)
+    p_sp.add_argument("--out", type=str, default=None)
+    p_sp.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -4298,7 +4317,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "tier2-audit"
             res_sj["profile"] = profile
-        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest"}:
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4"}:
             import shutil
 
             def _resolve_tier2_store(persist_gcs: bool) -> Any:
@@ -4325,6 +4344,38 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
                 res_sj = Tier2L4BudgetGovernor(store=eff_store).summarize_month()
                 res_sj["action"] = "budget-audit"
+            elif sj_act == "read-latest-self-play-l4":
+                from dreamland.l4_gpu_runner import read_latest_bicameral_self_play_l4_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_bicameral_self_play_l4_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-self-play-l4"
+            elif sj_act == "run-w10-self-play-burst":
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_bicameral_self_play_sharded_l4_burst(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count) if args.task_count else None,
+                    simulate_all_shards_locally=not bool(args.persist_gcs),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    use_jax_mjx=bool(args.use_jax_mjx or profile == "gpu-l4"),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                    seed=int(args.seed),
+                )
+                res_sj["action"] = "run-w10-self-play-burst"
             elif sj_act == "read-latest-l4-job":
                 from dreamland.l4_gpu_runner import read_latest_l4_sleep_job_receipt
 
@@ -5008,6 +5059,74 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print(f"DREAMLAND YEAREND-HARVEST v21.1 | action={yh_act} | ok={res_yh.get('ok')}")
         return 0 if res_yh.get("ok") else 1
+
+    if args.command == "self-play":
+        import os
+        import shutil
+
+        from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+        from dreamland.bicameral_self_play import (
+            Z3BicameralSelfPlaySaboteurGate,
+            run_bicameral_self_play_mutant_kill_audit,
+            run_bicameral_self_play_v220_audit,
+            run_skeleton_disjoint_warm_vs_cold_ablation,
+        )
+        from dreamland.epistemic_capsules import run_a2a_bidirectional_torture_capsule_duel
+        from dreamland.l4_gpu_runner import (
+            execute_live_bicameral_self_play_w10_campaign,
+            read_latest_bicameral_self_play_l4_receipt,
+        )
+
+        root_sp = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        sp_act = str(args.action or "audit").strip().lower()
+
+        def _resolve_sp_store(persist_gcs: bool) -> Any:
+            if not persist_gcs:
+                return DreamScopedStore(InMemoryGcsStore())
+            bucket = os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip() or "goldrater-aurora-artifacts"
+            if shutil.which("gcloud") and (
+                os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+            ):
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket))
+            return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+        if sp_act == "read-latest":
+            eff_store = _resolve_sp_store(True) if args.persist_gcs else None
+            res_sp = read_latest_bicameral_self_play_l4_receipt(store=eff_store, repo_root=root_sp)
+        elif sp_act == "z3-gate":
+            res_sp = Z3BicameralSelfPlaySaboteurGate().run_all_traps()
+        elif sp_act == "mutant-kill":
+            res_sp = run_bicameral_self_play_mutant_kill_audit()
+        elif sp_act == "ablation":
+            ab = run_skeleton_disjoint_warm_vs_cold_ablation(repo_root=root_sp)
+            res_sp = {k: v for k, v in ab.items() if k != "trained_weights"}
+        elif sp_act == "a2a-duel":
+            res_sp = run_a2a_bidirectional_torture_capsule_duel(rounds=16)
+        elif sp_act in {"run", "run-l4"}:
+            eff_store = _resolve_sp_store(bool(args.persist_gcs))
+            res_sp = execute_live_bicameral_self_play_w10_campaign(
+                repo_root=root_sp,
+                store=eff_store,
+                bursts=int(args.bursts or 2),
+                l4_burst_mode=str(args.l4_burst_mode or "local-sim"),
+                persist_gcs=bool(args.persist_gcs),
+                is_self_check=not bool(args.persist_gcs),
+            )
+        else:
+            res_sp = run_bicameral_self_play_v220_audit(repo_root=root_sp, write_docs=bool(args.write_docs))
+        res_sp["action"] = sp_act
+        rendered_sp = json.dumps(res_sp, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_sp, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_sp)
+        else:
+            print(f"DREAMLAND SELF-PLAY v22.0 | action={sp_act} | ok={res_sp.get('ok')}")
+        return 0 if res_sp.get("ok") else 1
 
     if args.command == "pin01-l4":
         import os

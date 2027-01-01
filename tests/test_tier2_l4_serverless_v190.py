@@ -60,8 +60,8 @@ def _load_drive_feed_mod() -> Any:
 
 def test_v190_version_and_pyproject_parity() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert VERSION == "21.3.0"
-    assert 'version = "21.3.0"' in pp
+    assert VERSION == "22.0.0"
+    assert 'version = "22.0.0"' in pp
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
 
@@ -282,7 +282,7 @@ def test_http_health_console_sse_and_observatory_tier2_l4() -> None:
     client = TestClient(app)
 
     hd = client.get("/health").json()
-    assert hd["version"] == "21.3.0"
+    assert hd["version"] == "22.0.0"
     assert hd["tool_count"] == 10
     assert hd["tier2_l4_v190_ready"] is True
     assert hd["tier2_l4_v190_telemetry"]["default_monthly_cap_usd"] == 30.0

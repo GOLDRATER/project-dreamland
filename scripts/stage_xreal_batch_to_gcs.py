@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bucket", type=str, default=DEFAULT_GCS_BUCKET)
     parser.add_argument("--only-pin01-batch1", action="store_true", help="Filter to the 6 canonical Dec 29 SV_*.mp4 clips")
     parser.add_argument("--only-pin01-batch3", action="store_true", help="Filter to the 5 canonical Batch-3 daylight + Dec 29 SV_*.mp4 clips")
+    parser.add_argument("--only-sbs-stills", action="store_true", help="Filter strictly to Full-SBS intra-still .jpg/.jpeg/.png captures")
     parser.add_argument("--drive-parent-title", type=str, default="Project Dreamland", help="Parent Drive folder title")
     parser.add_argument("--drive-folder-title", type=str, default="", help="Child Drive folder title (e.g. XREAL_Dropzone_Batch3)")
     parser.add_argument("--sync-from-gdrive", action="store_true", help="Sync missing target clips from Google Drive by exact title")
@@ -88,6 +89,7 @@ def main(argv: list[str] | None = None) -> int:
         bucket_name=args.bucket,
         store=store,
         clip_allowlist=allowlist,
+        still_only=bool(args.only_sbs_stills),
         apply_upload=apply_upload,
     )
     if sync_res is not None:

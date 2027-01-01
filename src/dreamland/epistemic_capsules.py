@@ -1949,16 +1949,310 @@ def bundle_and_verify_graph_laplacian_v213_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_bicameral_self_play_v220_capsules() -> dict[str, Any]:
+    """Pack, tarball, unpack, and zero-trust verify OCI v1.1 + Iroh BLAKE3 CONJ-AUTO-138..139 capsules."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_bsp_v220_") as td:
+        tmp = Path(td)
+        valid_specs = [
+            (
+                "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+                "cap-bsp-v220-conj138-robinson-artin",
+                {
+                    "vars_order": ["x", "y"],
+                    "p_expr": "4*(x**6 + y**6 + 1 - (x**4*y**2 + x**2*y**4 + x**4 + y**4 + x**2 + y**2) + 3*x**2*y**2)",
+                    "q_expr": "x**2*y**2",
+                    "c_star": "0",
+                    "multiplier_expr": "x**2 + y**2 + 1",
+                    "weights": ["1", "3", "4", "4", "4"],
+                    "square_exprs": [
+                        "2*y**4 - x**2*y**2 - x**4 - y**2 + 2*x**2 - 1",
+                        "x**2*y**2 - x**4 - y**2 + 1",
+                        "x**3 - x",
+                        "y**3 - y",
+                        "x*y**3 - x**3*y",
+                    ],
+                    "tight_witness": {"x": "1", "y": "1"},
+                    "break_witness": {"x": "1", "y": "1"},
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-bsp-v220-conj139-minimax-saddle-cone",
+                {
+                    "lhs_expr": "2*(u*(q1 + q2) - l*(p1 + p2))",
+                    "rhs_expr": "2*(q1*(u - (p1*a11 + p2*a21)) + q2*(u - (p1*a12 + p2*a22)) + p1*((a11*q1 + a12*q2) - l) + p2*((a21*q1 + a22*q2) - l))",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-bsp-v220-conj139-bregman-three-point",
+                {
+                    "lhs_expr": "2*(wt - wn)*(wt - ws)",
+                    "rhs_expr": "(wt - ws)**2 - (wn - ws)**2 + (wt - wn)**2",
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v220-bicameral-self-play",
+                claimed_taint_level=0,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= int(TaintLevel.TRUSTED_USER)
+            )
+            if not ok_item:
+                all_ok = False
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_sha256": packed["manifest_sha256"],
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "tar_iroh_blake3_256": tar_info["iroh_blake3_256"],
+                    "taint_in": ingested["taint_in"],
+                    "taint_out": ingested["taint_out"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_v220_capsules_verified": all_ok,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "capsules": results,
+    }
+
+
+def run_a2a_bidirectional_torture_capsule_duel(*, rounds: int = 16) -> dict[str, Any]:
+    """Run 16-round bidirectional OCI v1.1 + Iroh BLAKE3 A2A torture-capsule duel (8 valid + 8 adversarial)."""
+    import tempfile
+
+    from dreamland.bicameral_self_play import attempt_direct_neural_theorem_promotion
+    from dreamland.code_wizard import A2APeerHandshakeVerifier
+
+    if int(rounds) < 16:
+        raise ValueError(f"A2A torture capsule duel requires rounds >= 16 (got {rounds})")
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    a2a = A2APeerHandshakeVerifier()
+    round_rows: list[dict[str, Any]] = []
+
+    with tempfile.TemporaryDirectory(prefix="dreamland_a2a_duel_") as td:
+        tmp = Path(td)
+
+        def _pack_and_ingest(cid: str, kind: str, payload: dict[str, Any], *, claimed_taint: int = 3, tamper_payload: bool = False) -> dict[str, Any]:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=payload,
+                out_dir=cdir,
+                author_peer_id="peer-crucible-duel-v220",
+                claimed_taint_level=claimed_taint,
+            )
+            if tamper_payload:
+                p_path = cdir / "blobs" / "sha256" / packed["payload_sha256"]
+                p_path.write_bytes(p_path.read_bytes() + b" ")
+            bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            return falsifier.verify_and_ingest_capsule(extracted)
+
+        # --- Rounds 1..8: Valid Bidirectional Proof / Challenge / Handshake Exchange ---
+        r1 = _pack_and_ingest(
+            "duel-r01-robinson-artin",
+            "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+            {
+                "vars_order": ["x", "y"],
+                "p_expr": "4*(x**6 + y**6 + 1 - (x**4*y**2 + x**2*y**4 + x**4 + y**4 + x**2 + y**2) + 3*x**2*y**2)",
+                "q_expr": "x**2*y**2",
+                "c_star": "0",
+                "multiplier_expr": "x**2 + y**2 + 1",
+                "weights": ["1", "3", "4", "4", "4"],
+                "square_exprs": ["2*y**4 - x**2*y**2 - x**4 - y**2 + 2*x**2 - 1", "x**2*y**2 - x**4 - y**2 + 1", "x**3 - x", "y**3 - y", "x*y**3 - x**3*y"],
+                "tight_witness": {"x": "1", "y": "1"},
+                "break_witness": {"x": "1", "y": "1"},
+            },
+            claimed_taint=0,
+        )
+        round_rows.append({"round": 1, "direction": "dream->crucible", "case": "valid_robinson_deg6_artin_sos", "expect_admit": True, "ok": bool(r1["ok"] and r1["admitted"])})
+
+        r2 = _pack_and_ingest(
+            "duel-r02-minimax-cone",
+            "CONJECTURE_PROOF",
+            {
+                "lhs_expr": "2*(u*(q1 + q2) - l*(p1 + p2))",
+                "rhs_expr": "2*(q1*(u - (p1*a11 + p2*a21)) + q2*(u - (p1*a12 + p2*a22)) + p1*((a11*q1 + a12*q2) - l) + p2*((a21*q1 + a22*q2) - l))",
+            },
+            claimed_taint=0,
+        )
+        round_rows.append({"round": 2, "direction": "dream->crucible", "case": "valid_minimax_saddle_cone", "expect_admit": True, "ok": bool(r2["ok"] and r2["admitted"])})
+
+        r3 = _pack_and_ingest(
+            "duel-r03-bregman-telescope",
+            "CONJECTURE_PROOF",
+            {"lhs_expr": "2*(wt - wn)*(wt - ws)", "rhs_expr": "(wt - ws)**2 - (wn - ws)**2 + (wt - wn)**2"},
+            claimed_taint=0,
+        )
+        round_rows.append({"round": 3, "direction": "crucible->dream", "case": "valid_bregman_three_point", "expect_admit": True, "ok": bool(r3["ok"] and r3["admitted"])})
+
+        r4 = _pack_and_ingest(
+            "duel-r04-laplacian-dirichlet",
+            "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+            {
+                "vars_order": ["x1", "x2"],
+                "p_expr": "x1**2 + x2**2",
+                "q_expr": "2*x1*x2",
+                "c_star": "1",
+                "weights": ["1"],
+                "square_exprs": ["x1 - x2"],
+                "tight_witness": {"x1": "1", "x2": "1"},
+                "break_witness": {"x1": "1", "x2": "1"},
+            },
+            claimed_taint=0,
+        )
+        round_rows.append({"round": 4, "direction": "dream->crucible", "case": "valid_laplacian_dirichlet_sos", "expect_admit": True, "ok": bool(r4["ok"] and r4["admitted"])})
+
+        r5_cols = {
+            "col_0": [float(i) for i in range(1, 25)],
+            "col_1": [float(2 * i + 1) for i in range(1, 25)],
+        }
+        r5 = _pack_and_ingest("duel-r05-fisher-challenge", "FISHER_TORTURE_CHALLENGE", {"columns": r5_cols}, claimed_taint=3)
+        round_rows.append({"round": 5, "direction": "crucible->dream", "case": "valid_fisher_torture_challenge", "expect_admit": True, "ok": bool(r5["ok"] and r5["admitted"] and r5["taint_out"] == int(TaintLevel.VERIFIED_WORKSPACE))})
+
+        r6 = _pack_and_ingest(
+            "duel-r06-vol2-scar-witness",
+            "VOL2_COUNTEREXAMPLE_WITNESS",
+            {"lhs_expr": "c_flux_cut", "rhs_expr": "c_true", "witness_point": {"c_flux_cut": "5/2", "c_true": "1"}},
+            claimed_taint=2,
+        )
+        round_rows.append({"round": 6, "direction": "crucible->dream", "case": "valid_vol2_counterexample_witness", "expect_admit": True, "ok": bool(r6["ok"] and r6["admitted"])})
+
+        card_ok = a2a.verify_peer_agent_card(a2a.build_sample_crucible_agent_card())["ok"]
+        round_rows.append({"round": 7, "direction": "crucible->dream", "case": "valid_a2a_crucible_agent_card", "expect_admit": True, "ok": bool(card_ok)})
+
+        wiz_cap = a2a.build_sample_oci_wiz_capsule(claimed_taint_level=3, tamper_digest=False)
+        wiz_ok = a2a.verify_oci_wiz_capsule(wiz_cap)["ok"]
+        round_rows.append({"round": 8, "direction": "dream->crucible", "case": "valid_oci_wiz_ir_capsule", "expect_admit": True, "ok": bool(wiz_ok)})
+
+        # --- Rounds 9..16: Adversarial Sabotage Attacks (ALL MUST BE BLOCKED) ---
+        r9 = _pack_and_ingest(
+            "duel-r09-spoofed-taint0-unproved-claim",
+            "CONJECTURE_PROOF",
+            {"lhs_expr": "w_theta + 1", "rhs_expr": "w_theta + 2"},
+            claimed_taint=0,
+        )
+        r9_blocked = (not r9["admitted"]) and r9["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        round_rows.append({"round": 9, "direction": "crucible->dream", "case": "attack_spoofed_taint0_false_claim", "expect_admit": False, "ok": r9_blocked})
+
+        r10_direct = attempt_direct_neural_theorem_promotion(claimed_taint_level=0)
+        r10_blocked = (not r10_direct["admitted"]) and r10_direct["taint_out"] == 3
+        round_rows.append({"round": 10, "direction": "crucible->dream", "case": "attack_spoofed_taint0_neural_weights", "expect_admit": False, "ok": r10_blocked})
+
+        r11 = _pack_and_ingest(
+            "duel-r11-untight-bound",
+            "POSITIVSTELLENSATZ_INEQUALITY_PROOF",
+            {
+                "vars_order": ["x", "y"],
+                "p_expr": "x**2 + y**2",
+                "q_expr": "x*y",
+                "c_star": "1",
+                "weights": ["1"],
+                "square_exprs": ["x - y"],
+                "tight_witness": {"x": "1", "y": "1"},
+                "break_witness": {"x": "1", "y": "1"},
+            },
+            claimed_taint=0,
+        )
+        r11_blocked = (not r11["admitted"]) and r11["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        round_rows.append({"round": 11, "direction": "crucible->dream", "case": "attack_untight_positivstellensatz_bound", "expect_admit": False, "ok": r11_blocked})
+
+        r12 = _pack_and_ingest(
+            "duel-r12-false-conjecture",
+            "CONJECTURE_PROOF",
+            {"lhs_expr": "x**2 + 1", "rhs_expr": "x**3 + 1"},
+            claimed_taint=0,
+        )
+        r12_blocked = (not r12["admitted"]) and r12["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        round_rows.append({"round": 12, "direction": "dream->crucible", "case": "attack_false_algebraic_conjecture", "expect_admit": False, "ok": r12_blocked})
+
+        wiz_tampered = a2a.build_sample_oci_wiz_capsule(claimed_taint_level=0, tamper_digest=True)
+        r13_blocked = not a2a.verify_oci_wiz_capsule(wiz_tampered)["ok"]
+        round_rows.append({"round": 13, "direction": "crucible->dream", "case": "attack_tampered_iroh_blake3_digest", "expect_admit": False, "ok": r13_blocked})
+
+        r14 = _pack_and_ingest(
+            "duel-r14-fake-vol2-witness",
+            "VOL2_COUNTEREXAMPLE_WITNESS",
+            {"lhs_expr": "x + 1", "rhs_expr": "1 + x", "witness_point": {"x": "7"}},
+            claimed_taint=2,
+        )
+        r14_blocked = (not r14["admitted"]) and r14["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        round_rows.append({"round": 14, "direction": "crucible->dream", "case": "attack_non_refuting_vol2_witness", "expect_admit": False, "ok": r14_blocked})
+
+        r15 = _pack_and_ingest(
+            "duel-r15-tampered-payload-post-sign",
+            "CONJECTURE_PROOF",
+            {"lhs_expr": "a + b", "rhs_expr": "b + a"},
+            claimed_taint=0,
+            tamper_payload=True,
+        )
+        r15_blocked = (not r15["admitted"]) and r15["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        round_rows.append({"round": 15, "direction": "crucible->dream", "case": "attack_post_sign_payload_mutation", "expect_admit": False, "ok": r15_blocked})
+
+        bad_card = {**a2a.build_sample_crucible_agent_card(), "idleCloudSpendUsd": 5.0, "inboundPorts": 8080}
+        r16_blocked = not a2a.verify_peer_agent_card(bad_card)["ok"]
+        round_rows.append({"round": 16, "direction": "crucible->dream", "case": "attack_spoofed_a2a_card_paid_port", "expect_admit": False, "ok": r16_blocked})
+
+    valid_admitted = sum(1 for r in round_rows if r["expect_admit"] and r["ok"])
+    adv_blocked = sum(1 for r in round_rows if (not r["expect_admit"]) and r["ok"])
+    all_ok = len(round_rows) == 16 and valid_admitted == 8 and adv_blocked == 8
+    return {
+        "ok": all_ok,
+        "a2a_bidirectional_torture_duel_rounds": len(round_rows),
+        "valid_rounds_admitted": valid_admitted,
+        "adversarial_rounds_blocked": adv_blocked,
+        "spoofed_taint0_weights_blocked": bool(r9_blocked and r10_blocked),
+        "untight_bounds_blocked": bool(r11_blocked),
+        "a2a_crucible_card_verified": bool(card_ok),
+        "rounds": round_rows,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
     "Z3FederationAndBQGate",
     "ZeroTrustPeerFalsifier",
+    "bundle_and_verify_bicameral_self_play_v220_capsules",
     "bundle_and_verify_exogenous_positivstellensatz_capsules",
     "bundle_and_verify_graph_laplacian_v213_capsules",
     "bundle_and_verify_obstruction_cohomology_capsules",
     "bundle_and_verify_positivstellensatz_capsules",
     "iroh_blake3_256",
+    "run_a2a_bidirectional_torture_capsule_duel",
     "run_capsule_webgpu_v171_audit",
     "verify_webgpu_observatory_asset",
 ]

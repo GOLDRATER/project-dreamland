@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `693`
-- **Merkle Head SHA-256:** `61123a805d7fa14fc635bfb5a49fe08d49d2b930199f28c786964e5bd3757cab`
+- **Entries:** `697`
+- **Merkle Head SHA-256:** `c5620e41faa1da9059c9173d6bf57dbf1c8fa9dc117435f893d6ec4d8e687a5c`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -333,6 +333,16 @@
 | `POS213_k3_upper_lhs` | `2 * POS213_k3_deg_quad(x1, x2, x3) - POS213_k3_lap_quad(x1, x2, x3)` | `88.96` | `59d1fa96876e` |
 | `POS213_k3_upper_rhs` | `POS213_edge_sum_sq(x1, x2) + POS213_edge_sum_sq(x2, x3) + POS213_edge_sum_sq(x3, x1)` | `94.72` | `3de5baae63b0` |
 | `XLOBE_pos_laplacian_v213_graph_energy` | `POS213_edge_diff_sq(x1, x2) + POS213_edge_sum_sq(x2, x3)` | `61.59` | `3600550f6ba4` |
+| `BSP220_rob_form` | `x**6 + y**6 + z**6 - (x**4*y**2 + x**2*y**4 + x**4*z**2 + x**2*z**4 + y**4*z**2 + y**2*z**4) + 3*x**2*y**2*z**2` | `454.75` | `b1610f7d784b` |
+| `BSP220_rob_mult` | `x**2 + y**2 + z**2` | `68.46` | `e799afbfcdf0` |
+| `BSP220_rob_even_sos` | `(2*y**4 - x**2*y**2 - x**4 - y**2*z**2 + 2*x**2*z**2 - z**4)**2 + 3*(x**2*y**2 - x**4 - y**2*z**2 + z**4)**2` | `425.13` | `4e6a84b1d0f4` |
+| `BSP220_rob_odd_sos` | `4*z**2*(x**3 - x*z**2)**2 + 4*z**2*(y**3 - y*z**2)**2 + 4*(x*y**3 - x**3*y)**2` | `315.78` | `9c43232c5e76` |
+| `XLOBE_bsp220_robinson_artin_bridge` | `BSP220_rob_even_sos(x, y, z) + BSP220_rob_odd_sos(x, y, z)` | `77.04` | `c77a2f4865dc` |
+| `BSP220_saddle_gap_lhs` | `2*(u*(q1 + q2) - l*(p1 + p2))` | `81.69` | `64d92d3f3264` |
+| `BSP220_saddle_cone_rhs` | `2*(q1*(u - (p1*a11 + p2*a21)) + q2*(u - (p1*a12 + p2*a22)) + p1*((a11*q1 + a12*q2) - l) + p2*((a21*q1 + a22*q2) - l))` | `304.91` | `71fa79dcc47d` |
+| `BSP220_md_bregman_lhs` | `2*(wt - wn)*(wt - ws)` | `56.89` | `fa55dac177c9` |
+| `BSP220_md_bregman_rhs` | `(wt - ws)**2 - (wn - ws)**2 + (wt - wn)**2` | `105.66` | `5537afb8a08a` |
+| `XLOBE_bsp220_minimax_regret_bridge` | `BSP220_saddle_cone_rhs(p1, p2, q1, q2, u, l, a11, a12, a21, a22) + BSP220_md_bregman_rhs(wt, wn, ws)` | `130.98` | `ce173cf4ff9b` |
 
 ## Verified Endogenous Theorems
 
@@ -472,6 +482,8 @@
 - **`CONJ-AUTO-135`** (exo_pos_v211:radial_transverse_and_sum_product_envelope): `r2*v2 - ||r x v||^2 == (r.v)^2 >= 0 & (r_max + r_min)^2 - 4*r_max*r_min == (r_max - r_min)^2 >= 0` (`256` probes, `6/6` mutants killed)
 - **`CONJ-AUTO-136`** (exo_pos_v211:gram_determinant_and_cross_variance_dominance): `(s11*s22 - s12^2) >= 0 & (j1*s1 + j2*s2)^2 - (j1^2*s1^2 + j2^2*s2^2) == 2*j1*j2*s1*s2 >= 0` (`256` probes, `6/6` mutants killed)
 - **`CONJ-AUTO-137`** (pos_laplacian_v213:xlobe_laplacian_dirichlet_and_degree_upper_sos): `x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0 && 2*sum_{(u,v) in E} w_{uv}*(x_u^2 + x_v^2) - x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u + x_v)^2 >= 0 (0 <= x^T L_G x <= 2 D_G(x), C_star_upper = 2)` (`131` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-138`** (bicameral_v220:xlobe_robinson_deg6_artin_sos): `4*(x^2+y^2+z^2)*(x^6+y^6+z^6-(x^4*y^2+x^2*y^4+x^4*z^2+x^2*z^4+y^4*z^2+y^2*z^4)+3*x^2*y^2*z^2) == (2*y^4-x^2*y^2-x^4-y^2*z^2+2*x^2*z^2-z^4)^2 + 3*(x^2*y^2-x^4-y^2*z^2+z^4)^2 + 4*z^2*(x^3-x*z^2)^2 + 4*z^2*(y^3-y*z^2)^2 + 4*(x*y^3-x^3*y)^2 >= 0` (`131` probes, `3/3` mutants killed)
+- **`CONJ-AUTO-139`** (bicameral_v220:xlobe_minimax_saddle_and_mirror_descent_sos): `max_j (p^T A)_j - min_i (A q)_i >= 0 (0-gap saddle (1/2,1/2)) && 2*(w_t-w_{t+1})*(w_t-w*) == (w_t-w*)^2 - (w_{t+1}-w*)^2 + (w_t-w_{t+1})^2` (`130` probes, `3/3` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -991,6 +1003,15 @@ Staged 5 scrubbed MP4 clips (`batch3_20261231`, 0 raw Drive IDs, 0 `.mp4` in git
 - **Metadata:** `{"mission_id":"YEAREND-EXPEDITION-FULL180M-V213","plan_id":"PLAN-104","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
 
 Coupled NocturnalRemMissionOrchestrator (`profile=full-180m`, `< 180.0m` cap, `0` sleep padding) to all 2,048 TaintLevel=3 tasks of `v211_seed_bank.jsonl` across 16 disjoint waves (128 tasks/wave) with UTC `2026-12 -> 2027-01` atomic escrow rollover guard (`mission_id=YEAREND-EXPEDITION-FULL180M-V213`).
+
+### `JRN-0694` — PLAN-105: Wave III Bicameral Alpha-Self-Play in P_perp Initiated
+
+- **Cycle:** `BICAMERAL-SELF-PLAY-V220-001` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `694`
+- **Valid Time:** `2027-01-01T03:12:07Z` | **Tx Time:** `2027-01-01T03:12:07Z`
+- **Merkle Link:** `61123a805d7f` → `227615718d98`
+- **Metadata:** `{"plan_id":"PLAN-105","run_id":"W10-SELF-PLAY-V220-CAMPAIGN","wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
+
+Paired S_n-equivariant Graph-DAG proposer (`pi_theta`, JAX-x64/NumPy parity, pure `.npz` Taint-3 quarantine) against Volume-II scar-conditioned saboteur (`psi_phi`, 191 scars) with skeleton-disjoint holdout ablation (`B_max=32`, cold=0.2031 -> warm=0.7969).
 
 ---
 
@@ -2753,6 +2774,15 @@ Exogenous truncation/random-walk decoys attempted to inject fake lower bounds an
 
 Zero synthetic fallback: `CONJ-AUTO-116` remains `RESERVED_UNMINTED`. Failed real-pixel checks: violated_z3_gates=['G2_POISSON_SHOT_NOISE_PTC_SLOPE_AND_PSF', 'G5_MIN_64_FRAMES_TYPE_A_AND_SUBPIXEL_ZNCC'], zhang_ok=True, reason=OK, kappa_v=49.059, max_tilt=18.821, pairs=350, glare=0.0%, CEGIS rx={'b_eff_star_mm': 50.0, 'dn_range_star': [15, 230], 'k_frames_star': 128, 'require_multitilt_zhang_fpx': True, 'tilt_star_min_deg': 20.0, 'z_star_max_mm': 950.0}.
 
+### `JRN-0695` — SCAR-BSP-V220: Direct Unreduced Robinson SOS, Untight Bounds & Spoofed Taint-0 Weights Blocked
+
+- **Cycle:** `BICAMERAL-SELF-PLAY-V220-001` | **Volume:** `VOL-II_FAILURES` | **Seq:** `695`
+- **Valid Time:** `2027-01-01T03:12:07Z` | **Tx Time:** `2027-01-01T03:12:07Z`
+- **Merkle Link:** `227615718d98` → `3018058357e6`
+- **Metadata:** `{"a2a_duel_rounds":16,"adversarial_blocked":8,"plan_id":"PLAN-105","wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
+
+Recorded failure boundary: unreduced Robinson degree-6 PSD projection fails without zero-locus facial reduction; all 8 adversarial rounds of the 16-round bidirectional A2A torture-capsule duel (spoofed Taint-0 weights, untight bounds, tampered BLAKE3/payloads, paid agent card) were quarantined and rejected.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -3898,6 +3928,15 @@ Certified `CONJ-AUTO-135` (3D orbital radial-transverse kinetic & apsidal sum-pr
 - **Metadata:** `{"certificate_sha256":"5d453d3caf3e3cf9e8242929754f673fc9f71fc9477502ac525bb61695b0dc19","classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_id":"CONJ-AUTO-137","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
 
 Proved `x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0` and `2*sum_{(u,v) in E} w_{uv}*(x_u^2 + x_v^2) - x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u + x_v)^2 >= 0` with Peano edge-additivity induction over Q[w, x] + Z3 (`0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, OCI v1.1 + Iroh BLAKE3 capsule verified).
+
+### `JRN-0696` — CONJ-AUTO-138..139 Certified (0 sorry): Robinson deg-6 Artin 5-Square SOS & Minimax/Bregman Cone
+
+- **Cycle:** `BICAMERAL-SELF-PLAY-V220-001` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `696`
+- **Valid Time:** `2027-01-01T03:12:07Z` | **Tx Time:** `2027-01-01T03:12:07Z`
+- **Merkle Link:** `3018058357e6` → `892e0bdc2866`
+- **Metadata:** `{"classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-138","CONJ-AUTO-139"],"wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
+
+Proved `CONJ-AUTO-138` (Robinson ternary deg-6 form * (x^2+y^2+z^2) as 5 exact rational squares via facial reduction) and `CONJ-AUTO-139` (minimax saddle-point cone & quadratic Bregman three-point identity) with `0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, and OCI v1.1 + Iroh BLAKE3 capsule verification.
 
 ---
 
@@ -6808,5 +6847,14 @@ Completed PLAN-103: clips=5 (daylight=3, dec29=2, isolated=True), pairs=350, ver
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"l4_rem_bursts_completed":8,"mission_settled_usd":0.279072,"plan_id":"PLAN-104","rem_ultradian_cycles_completed":16,"seed_gym_tasks_evaluated":2048,"self_requeue_work_orders_published":0,"utc_year_rollover_escrow_atomic_verified":true,"wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
 
 Completed PLAN-104: cycles=16/16, seed_gym=2048/2048 (0 duplicates), bursts=8, worlds=1048576, fuzz=69533696 (0 crashes), wall=3994.603s, settled=$0.27907, escrow=$0.000000, theorems=136, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0697` — Bicameral Alpha-Self-Play & W10 L4 Arena Sealed — v22.0.0 (`WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220`)
+
+- **Cycle:** `BICAMERAL-SELF-PLAY-V220-001` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `697`
+- **Valid Time:** `2027-01-01T03:12:07Z` | **Tx Time:** `2027-01-01T03:12:07Z`
+- **Merkle Link:** `892e0bdc2866` → `c5620e41faa1`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"l4_w10_bursts_completed":2,"plan_id":"PLAN-105","self_requeue_work_orders_published":0,"w10_settled_usd":0.069768,"wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
+
+Completed PLAN-105: bursts=2/2, rollouts=262144, dpp=256, fuzz=524288 (0 crashes), settled=$0.06977 <= $0.25, escrow=$0.000000, theorems=138, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

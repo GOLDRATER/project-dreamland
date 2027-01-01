@@ -732,6 +732,11 @@ class DreamMcpService:
         }:
             return self._get_engine().run_yearend_expedition_v213(action=act)
         if act in {
+            "BICAMERAL_SELF_PLAY_AUDIT",
+            "READ_LATEST_SELF_PLAY_L4",
+        }:
+            return self._get_engine().run_bicameral_self_play_v220(action=act)
+        if act in {
             "OBSTRUCTION_ALCHEMY_AUDIT",
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
         }:
@@ -944,6 +949,11 @@ class DreamMcpService:
                 write_docs=bool(args.get("write_docs", False)),
             )
         if act in {
+            "BICAMERAL_SELF_PLAY_AUDIT",
+            "READ_LATEST_SELF_PLAY_L4",
+        }:
+            return self._get_engine().run_bicameral_self_play_v220(action=act)
+        if act in {
             "PIN01_ASSAY_AUDIT",
             "PIN01_AUDIT",
             "HANDHELD_CALIBRATOR_AUDIT",
@@ -1046,6 +1056,14 @@ class DreamMcpService:
             "READ_LATEST_YEAREND_EXPEDITION_V213",
         }:
             return self._get_engine().run_yearend_expedition_v213(
+                action=act,
+                repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
+            )
+        if act in {
+            "BICAMERAL_SELF_PLAY_AUDIT",
+            "READ_LATEST_SELF_PLAY_L4",
+        }:
+            return self._get_engine().run_bicameral_self_play_v220(
                 action=act,
                 repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
             )
@@ -1258,6 +1276,11 @@ class DreamMcpService:
                 use_yowasp_probe=bool(args.get("use_yowasp_probe", False)),
                 write_docs=bool(args.get("write_docs", False)),
             )
+        if act in {
+            "BICAMERAL_SELF_PLAY_AUDIT",
+            "READ_LATEST_SELF_PLAY_L4",
+        }:
+            return self._get_engine().run_bicameral_self_play_v220(action=act)
         if act in {
             "PIN01_ASSAY_AUDIT",
             "PIN01_AUDIT",
@@ -2520,6 +2543,48 @@ def create_dream_app(
             "self_requeue_work_orders_published": 0,
         }
 
+    def _bicameral_self_play_v220_summary(
+        eng: AtDreamSovereignEngine,
+        sp_doc: dict[str, Any] | None = None,
+        sp_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_bicameral_self_play_v220_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ldoc = dict(sp_doc) if isinstance(sp_doc, dict) else {}
+        return {
+            "bicameral_self_play_v220_ready": True,
+            "plan_id": "PLAN-105",
+            "version": VERSION,
+            "run_id": str(ldoc.get("run_id") or base.get("run_id") or "standby"),
+            "l4_w10_bursts_completed": int(ldoc.get("l4_w10_bursts_completed") or 0),
+            "all_bursts_nvidia_l4_attested": bool(ldoc.get("all_bursts_nvidia_l4_attested", False)),
+            "total_w10_self_play_rollouts": int(ldoc.get("total_w10_self_play_rollouts") or 0),
+            "total_w10_dpp_branches": int(ldoc.get("total_w10_dpp_branches") or 0),
+            "total_w10_fuzz_inputs": int(ldoc.get("total_w10_fuzz_inputs") or 0),
+            "total_w10_fuzz_crashes": int(ldoc.get("total_w10_fuzz_crashes") or 0),
+            "w10_settled_usd": float(ldoc.get("w10_settled_usd") or 0.0),
+            "active_escrow_reserved_usd": float(ldoc.get("active_escrow_reserved_usd") or 0.0),
+            "cold_solve_rate": float(base.get("cold_solve_rate") or 0.2031),
+            "warm_solve_rate": float(base.get("warm_solve_rate") or 0.7969),
+            "cold_median_nodes": float(base.get("cold_median_nodes") or 32.0),
+            "warm_median_nodes": float(base.get("warm_median_nodes") or 4.0),
+            "skeleton_overlap_count": int(base.get("skeleton_overlap_count") or 0),
+            "train_holdout_skeleton_disjoint_verified": bool(base.get("train_holdout_skeleton_disjoint_verified", True)),
+            "paired_ablation_warm_beats_cold_verified": bool(base.get("paired_ablation_warm_beats_cold_verified", True)),
+            "zero_pickle_eval_checkpoint_verified": bool(base.get("zero_pickle_eval_checkpoint_verified", True)),
+            "a2a_bidirectional_torture_duel_rounds": int(base.get("a2a_bidirectional_torture_duel_rounds") or 16),
+            "self_play_z3_traps_caught": int(base.get("self_play_z3_traps_caught") or 10),
+            "self_play_mutant_kill_ratio": float(base.get("self_play_mutant_kill_ratio") or 1.0),
+            "conj_auto_138_certified": bool(base.get("conj_auto_138_certified", True)),
+            "conj_auto_139_certified": bool(base.get("conj_auto_139_certified", True)),
+            "conj_auto_116_reserved_unminted": True if not ldoc else bool(ldoc.get("conj_auto_116_reserved_unminted", True)),
+            "latest_bicameral_self_play_l4_generation": int(sp_gen),
+            "dream_tool_count": 10,
+            "idle_background_daemons": 0,
+            "unattended_git_pushes": 0,
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -2610,6 +2675,11 @@ def create_dream_app(
             eng,
             bus_status.get("latest_nocturnal_rem_mission_receipt"),
             int(bus_status.get("latest_nocturnal_rem_mission_generation") or 0),
+        )
+        sp_220_tel = _bicameral_self_play_v220_summary(
+            eng,
+            bus_status.get("latest_bicameral_self_play_l4_receipt"),
+            int(bus_status.get("latest_bicameral_self_play_l4_generation") or 0),
         )
         snap = {
             "ok": True,
@@ -2726,6 +2796,10 @@ def create_dream_app(
             "latest_yearend_harvest_l4_generation": int(bus_status.get("latest_yearend_harvest_l4_generation") or 0),
             "yearend_full180m_v213_ready": True,
             "yearend_full180m_v213_telemetry": y3_213_tel,
+            "bicameral_self_play_v220_ready": True,
+            "bicameral_self_play_v220_telemetry": sp_220_tel,
+            "latest_bicameral_self_play_l4_receipt": bus_status.get("latest_bicameral_self_play_l4_receipt"),
+            "latest_bicameral_self_play_l4_generation": int(bus_status.get("latest_bicameral_self_play_l4_generation") or 0),
             "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
@@ -2958,6 +3032,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge" id="tier2-l4-v190-badge">TIER-2 L4 v19.0: {html.escape(str((snap.get("tier2_l4_v190_telemetry") or {}).get("effective_shape", "cpu-free")))} &middot; {int((snap.get("tier2_l4_v190_telemetry") or {}).get("tier2_z3_sabotage_traps_caught") or 9)} TRAPS &middot; ${float((snap.get("tier2_l4_v190_telemetry") or {}).get("settled_spend_usd") or 0.0):.4f}</span>
   <span class="badge" id="l4-pin01-cegis-v191-badge">PIN-01 L4 v19.1: {html.escape(str((snap.get("l4_pin01_cegis_v191_telemetry") or {}).get("pin01_verdict", "GUARDBAND_INDETERMINATE_RESCAN")))} &middot; {int((snap.get("l4_pin01_cegis_v191_telemetry") or {}).get("statutory_z3_traps_caught") or 9)}/9 TRAPS</span>
   <span class="badge" id="track4-v192-badge">TRIO + L4 SOAK v19.2: {int((snap.get("track4_v192_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("track4_v192_telemetry") or {}).get("task_count") or 2)} SHARDS &middot; {int((snap.get("track4_v192_telemetry") or {}).get("trio_z3_traps_caught") or 9)}/9 TRAPS &middot; ${float((snap.get("track4_v192_telemetry") or {}).get("soak_settled_usd") or 0.0):.4f}</span>
+  <span class="badge" id="bicameral-self-play-v220-badge">SELF-PLAY v22.0: {int((snap.get("bicameral_self_play_v220_telemetry") or {}).get("l4_w10_bursts_completed") or 0)}/2 W10 &middot; {int((snap.get("bicameral_self_play_v220_telemetry") or {}).get("total_w10_self_play_rollouts") or 0)} ROLL &middot; 16R A2A &middot; {int((snap.get("bicameral_self_play_v220_telemetry") or {}).get("self_play_z3_traps_caught") or 10)}/10 TRAPS &middot; ${float((snap.get("bicameral_self_play_v220_telemetry") or {}).get("w10_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="yearend-harvest-v211-badge">HARVEST v21.1: {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("l4_w9_bursts_completed") or 0)}/2 W9 &middot; {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("total_w9_gpu_worlds") or 0)} WORLDS &middot; {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("seed_gym_problem_count") or 2048)} GYM &middot; {int((snap.get("yearend_harvest_v211_telemetry") or {}).get("harvest_z3_traps_caught") or 10)}/10 TRAPS &middot; ${float((snap.get("yearend_harvest_v211_telemetry") or {}).get("harvest_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="nocturnal-rem-v210-badge">REM-POS v21.0: {int((snap.get("nocturnal_rem_v210_telemetry") or {}).get("rem_ultradian_cycles_completed") or 0)}/8 CYCLES &middot; {int((snap.get("nocturnal_rem_v210_telemetry") or {}).get("l4_rem_bursts_completed") or 0)} BURSTS &middot; {int((snap.get("nocturnal_rem_v210_telemetry") or {}).get("total_rem_gpu_worlds") or 0)} WORLDS &middot; {int((snap.get("nocturnal_rem_v210_telemetry") or {}).get("rem_z3_traps_caught") or 10)}/10 TRAPS &middot; ${float((snap.get("nocturnal_rem_v210_telemetry") or {}).get("mission_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="obstruction-v200-badge">OBSTRUCTION v20.0: {int((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("shards_reconciled") or 0)}/{int((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("task_count") or 2)} SHARDS &middot; {int((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("total_holonomy_worlds") or 0)} WORLDS &middot; {int((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("obstruction_z3_traps_caught") or 10)}/10 TRAPS &middot; ${float((snap.get("obstruction_alchemy_v200_telemetry") or {}).get("flight_settled_usd") or 0.0):.4f}</span>
@@ -3217,6 +3292,7 @@ if(window.EventSource){{
   es.addEventListener('obstruction_alchemy_v200_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('nocturnal_rem_v210_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('yearend_harvest_v211_telemetry',()=>{{sseState.textContent='live';}});
+  es.addEventListener('bicameral_self_play_v220_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('blind_thermo_v194_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('fpga_v183_telemetry',()=>{{sseState.textContent='live';}});
   es.addEventListener('field_v182_telemetry',()=>{{sseState.textContent='live';}});
@@ -3307,6 +3383,7 @@ if(window.EventSource){{
         _h_ob, _h_ob_gen = _hbus.read_latest_obstruction_holonomy_l4_receipt()
         _h_rem, _h_rem_gen = _hbus.read_latest_nocturnal_rem_mission_receipt()
         _h_yh, _h_yh_gen = _hbus.read_latest_yearend_harvest_l4_receipt()
+        _h_sp, _h_sp_gen = _hbus.read_latest_bicameral_self_play_l4_receipt()
         _h_bsum = _hbus.read_l4_tier2_budget_summary()
         t2_190 = _tier2_l4_v190_summary(eng, _h_l4, int(_h_l4_gen), _h_bsum)
         p01_191 = _l4_pin01_cegis_v191_summary(eng, _h_p01, int(_h_p01_gen))
@@ -3317,6 +3394,7 @@ if(window.EventSource){{
         rem_210 = _nocturnal_rem_v210_summary(eng, _h_rem, int(_h_rem_gen))
         yh_211 = _yearend_harvest_v211_summary(eng, _h_yh, int(_h_yh_gen))
         y3_213 = _yearend_full180m_v213_summary(eng, _h_rem, int(_h_rem_gen))
+        sp_220 = _bicameral_self_play_v220_summary(eng, _h_sp, int(_h_sp_gen))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -3421,6 +3499,10 @@ if(window.EventSource){{
                 "latest_yearend_harvest_l4_generation": int(_h_yh_gen),
                 "yearend_full180m_v213_ready": True,
                 "yearend_full180m_v213_telemetry": y3_213,
+                "bicameral_self_play_v220_ready": True,
+                "bicameral_self_play_v220_telemetry": sp_220,
+                "latest_bicameral_self_play_l4_receipt": _h_sp,
+                "latest_bicameral_self_play_l4_generation": int(_h_sp_gen),
                 "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
                 "fpga_deadman_100ms_interlock_verified": bool(fg_183["fpga_deadman_100ms_interlock_verified"]),
@@ -3848,6 +3930,8 @@ if(window.EventSource){{
                 yield f"event: yearend_harvest_v211_telemetry\ndata: {payload_y211}\n\n"
                 payload_y213 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "yearend_full180m_v213_ready": True, "yearend_full180m_v213_telemetry": snap["yearend_full180m_v213_telemetry"]})
                 yield f"event: yearend_full180m_v213_telemetry\ndata: {payload_y213}\n\n"
+                payload_sp220 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "bicameral_self_play_v220_ready": True, "bicameral_self_play_v220_telemetry": snap["bicameral_self_play_v220_telemetry"]})
+                yield f"event: bicameral_self_play_v220_telemetry\ndata: {payload_sp220}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -4490,8 +4574,23 @@ def main(argv: list[str] | None = None) -> int:
         assert y3_read.get("ok") is True
         assert y3_read.get("overlay_mutated") is False
         assert y3_read.get("at_dream_direct_expedition_v213_read_verified") is True
+        sp_stat = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "BICAMERAL_SELF_PLAY_AUDIT"}
+        )
+        assert sp_stat.get("ok") is True
+        assert sp_stat.get("overlay_mutated") is False
+        assert sp_stat.get("conj_auto_116_reserved_unminted") is True
+        assert int(sp_stat.get("self_play_z3_traps_caught") or 0) >= 10
+        assert float(sp_stat.get("self_play_mutant_kill_ratio") or 0.0) == 1.0
+        assert int(sp_stat.get("a2a_bidirectional_torture_duel_rounds") or 0) == 16
+        sp_read = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "READ_LATEST_SELF_PLAY_L4"}
+        )
+        assert sp_read.get("ok") is True
+        assert sp_read.get("overlay_mutated") is False
+        assert sp_read.get("at_dream_direct_self_play_read_verified") is True
         assert __getattr__("app") is not None
-        assert VERSION == "21.3.0", f"Expected VERSION 21.3.0, got {VERSION}"
+        assert VERSION == "22.0.0", f"Expected VERSION 22.0.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `191` · **Merkle Head:** `61123a805d7fa14f`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `192` · **Merkle Head:** `c5620e41faa1da90`
 
 ---
 
@@ -2140,5 +2140,16 @@ Exogenous truncation/random-walk decoys attempted to inject fake lower bounds an
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"scar_id":"SCAR-PIN01-BATCH3-DAYLIGHT-DIAGNOSTIC-V212","witness":"batch3_20261231 pairs=350 zhang_ok=True gates=['G2_POISSON_SHOT_NOISE_PTC_SLOPE_AND_PSF', 'G5_MIN_64_FRAMES_TYPE_A_AND_SUBPIXEL_ZNCC']","wo_id":"WO-DRM-041-PIN01-BATCH3-DAYLIGHT-L4-ASSAY-V212"}`
 
 Zero synthetic fallback: `CONJ-AUTO-116` remains `RESERVED_UNMINTED`. Failed real-pixel checks: violated_z3_gates=['G2_POISSON_SHOT_NOISE_PTC_SLOPE_AND_PSF', 'G5_MIN_64_FRAMES_TYPE_A_AND_SUBPIXEL_ZNCC'], zhang_ok=True, reason=OK, kappa_v=49.059, max_tilt=18.821, pairs=350, glare=0.0%, CEGIS rx={'b_eff_star_mm': 50.0, 'dn_range_star': [15, 230], 'k_frames_star': 128, 'require_multitilt_zhang_fpx': True, 'tilt_star_min_deg': 20.0, 'z_star_max_mm': 950.0}.
+
+---
+
+### `JRN-0695` — SCAR-BSP-V220: Direct Unreduced Robinson SOS, Untight Bounds & Spoofed Taint-0 Weights Blocked
+
+- **Cycle:** `BICAMERAL-SELF-PLAY-V220-001` | **Volume:** `VOL-II_FAILURES` | **Seq:** `695`
+- **Valid Time:** `2027-01-01T03:12:07Z` | **Tx Time:** `2027-01-01T03:12:07Z`
+- **Merkle Link:** `227615718d98` → `3018058357e6`
+- **Metadata:** `{"a2a_duel_rounds":16,"adversarial_blocked":8,"plan_id":"PLAN-105","wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
+
+Recorded failure boundary: unreduced Robinson degree-6 PSD projection fails without zero-locus facial reduction; all 8 adversarial rounds of the 16-round bidirectional A2A torture-capsule duel (spoofed Taint-0 weights, untight bounds, tampered BLAKE3/payloads, paid agent card) were quarantined and rejected.
 
 ---

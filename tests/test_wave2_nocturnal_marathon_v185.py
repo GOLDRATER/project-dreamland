@@ -53,8 +53,8 @@ def readonly_marathon_audit() -> dict[str, object]:
 
 def test_v185_version_and_ten_sorted_dream_tools() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert VERSION == "21.3.0"
-    assert 'version = "21.3.0"' in pp
+    assert VERSION == "22.0.0"
+    assert 'version = "22.0.0"' in pp
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert MAX_MARATHON_WALL_MINUTES == 480.0
@@ -235,7 +235,7 @@ def test_server_health_console_sse_and_webgpu_observatory_marathon_card() -> Non
     hr = client.get("/health")
     assert hr.status_code == 200
     hd = hr.json()
-    assert hd["version"] == "21.3.0"
+    assert hd["version"] == "22.0.0"
     assert hd["tool_count"] == 10
     assert hd["marathon_v185_ready"] is True
     assert hd["marathon_v185_telemetry"]["at_dream_direct_soak_read_verified"] is True

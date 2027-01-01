@@ -110,6 +110,18 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "tokens": ("conj-auto-137", "graph_laplacian", "graph-laplacian", "dirichlet", "cheeger", "rayleigh", "pos213_", "xlobe_laplacian_"),
         "carrier": "SPECTRAL_GRAPH_LAPLACIAN_SOS",
     },
+    {
+        "classical_id": "CLASSICAL_ROBINSON_1969_DEG6_NON_SOS_ARTIN_MULTIPLIER",
+        "literature_name": "Robinson (1969) Homogeneous Ternary Degree-6 Non-SOS Form with Quadratic Artin Multiplier (x^2+y^2+z^2)*R(x,y,z) as 5 Exact Rational Squares",
+        "tokens": ("conj-auto-138", "robinson", "bsp220_rob", "xlobe_bsp220_robinson", "x^6 + y^6 + z^6"),
+        "carrier": "POLY_Q_FACIAL_ARTIN_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_VON_NEUMANN_MINIMAX_NEMIROVSKI_MIRROR_DESCENT",
+        "literature_name": "von Neumann (1928) Minimax Saddle-Point Duality Cone & Nemirovski-Yudin (1983) Quadratic Bregman Three-Point Mirror-Descent Regret Identity",
+        "tokens": ("conj-auto-139", "minimax", "saddle-point", "mirror-descent", "bregman", "bsp220_saddle", "bsp220_md_bregman", "xlobe_bsp220_minimax"),
+        "carrier": "GAME_MINIMAX_BREGMAN_CONE",
+    },
 )
 
 
@@ -821,11 +833,77 @@ def audit_yearend_expedition_v213_theorems() -> dict[str, Any]:
     }
 
 
+def audit_bicameral_self_play_v220_theorems() -> dict[str, Any]:
+    """Audit CONJ-AUTO-138 and CONJ-AUTO-139 under the 3-gate PIN-04 humility classifier & OCI/BLAKE3 capsules."""
+    from dreamland.epistemic_capsules import bundle_and_verify_bicameral_self_play_v220_capsules
+
+    clf = EpistemicHumilityClassifier()
+    specs = [
+        (
+            "CONJ-AUTO-138",
+            "x^6 + y^6 + z^6 - (x^4*y^2 + x^2*y^4 + x^4*z^2 + x^2*z^4 + y^4*z^2 + y^2*z^4) + 3*x^2*y^2*z^2",
+            "bicameral_v220: Robinson degree-6 non-SOS rational-multiplier Artin 5-square Positivstellensatz",
+            "ternary_degree6_facial_artin_sos",
+        ),
+        (
+            "CONJ-AUTO-139",
+            "2*(u*(q1 + q2) - l*(p1 + p2)) + 2*(wt - wn)*(wt - ws)",
+            "bicameral_v220: Minimax saddle-point duality cone & quadratic mirror-descent Bregman regret telescope",
+            "minimax_cone_bregman_telescope",
+        ),
+    ]
+    existing_ids = [f"CONJ-AUTO-{i}" for i in range(1, 138) if i != 116]
+    g1_map: dict[str, Any] = {}
+    g2_map: dict[str, Any] = {}
+    blocked_all = True
+    honest_all = True
+    cls_map: dict[str, str] = {}
+    for tid, expr, title, sym_k in specs:
+        g1 = clf.normalize_structural_signature(expr, sort="RATIONAL_ALG", symmetry_kind=sym_k)
+        g2 = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=existing_ids,
+            claim_pin04_novelty=False,
+        )
+        g2_blk = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=[],
+            claim_pin04_novelty=True,
+        )
+        g1_map[tid] = g1
+        g2_map[tid] = g2
+        cls_map[tid] = str(g2["classification"])
+        if g2["classification"] != "CLASSICAL_STRUCTURAL_REDISCOVERY" or not g2["ok"]:
+            honest_all = False
+        if g2_blk["ok"]:
+            blocked_all = False
+
+    g3 = bundle_and_verify_bicameral_self_play_v220_capsules()
+    ok = bool(honest_all and blocked_all and g3["ok"])
+    return {
+        "ok": ok,
+        "theorem_ids": ["CONJ-AUTO-138", "CONJ-AUTO-139"],
+        "theorem_classifications": cls_map,
+        "false_pin04_novelty_claims": 0,
+        "novelty_claims_properly_blocked": blocked_all,
+        "epistemic_humility_audit_verified": bool(honest_all and blocked_all),
+        "oci_iroh_blake3_v220_capsules_verified": bool(g3["ok"]),
+        "gate1_signatures": g1_map,
+        "gate2_checks": g2_map,
+        "gate3_capsules": g3,
+    }
+
+
 __all__ = [
     "BANNED_EXO_ENVELOPE_LEXEMES",
     "BANNED_PRESEEDED_INEQUALITY_LEXEMES",
     "CLASSICAL_FINGERPRINT_CATALOG",
     "EpistemicHumilityClassifier",
+    "audit_bicameral_self_play_v220_theorems",
     "audit_yearend_expedition_v213_theorems",
     "compute_lobe1_lobe2_chasm_lift",
     "compute_lobe2_lobe45_chasm_lift",

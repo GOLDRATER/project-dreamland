@@ -589,6 +589,7 @@ class LocalPreUploadMediaScrubberStager:
         bucket_name: str = DEFAULT_GCS_BUCKET,
         store: StateStore | None = None,
         clip_allowlist: Sequence[str] | None = None,
+        still_only: bool = False,
         apply_upload: bool = False,
         verify_post_scrub_fn: Any = None,
     ) -> dict[str, Any]:
@@ -600,12 +601,13 @@ class LocalPreUploadMediaScrubberStager:
         if not src_p.is_dir():
             raise FileNotFoundError(f"Dropzone source directory not found: {src_p}")
 
+        still_exts = {".jpg", ".jpeg", ".png"}
         allow = {os.path.basename(str(x)) for x in clip_allowlist} if clip_allowlist else None
         candidates = sorted(
             p
             for p in src_p.iterdir()
             if p.is_file()
-            and p.suffix.lower() in MEDIA_EXTENSIONS
+            and p.suffix.lower() in (still_exts if still_only else MEDIA_EXTENSIONS)
             and (allow is None or p.name in allow)
         )
         if not candidates:
@@ -616,11 +618,17 @@ class LocalPreUploadMediaScrubberStager:
         total_stripped = 0
         total_raw_bytes = 0
         total_scrubbed_bytes = 0
+        still_count = 0
+        video_count = 0
         all_clean = True
 
         for fp in candidates:
             raw = fp.read_bytes()
             ext = fp.suffix.lower()
+            if ext in still_exts:
+                still_count += 1
+            elif ext == ".mp4":
+                video_count += 1
             srep = scrub_media_container_bytes_in_memory(raw, ext)
             del raw
             if verify_post_scrub_fn is not None:
@@ -632,11 +640,14 @@ class LocalPreUploadMediaScrubberStager:
             scrubbed_bytes = bytes(srep["scrubbed_bytes"])
             blob_path = f"{prefix}/{fp.name}"
             if apply_upload:
-                ctype = (
-                    "video/mp4"
-                    if ext == ".mp4"
-                    else ("image/jpeg" if ext in (".jpg", ".jpeg") else "application/octet-stream")
-                )
+                if ext == ".mp4":
+                    ctype = "video/mp4"
+                elif ext in (".jpg", ".jpeg"):
+                    ctype = "image/jpeg"
+                elif ext == ".png":
+                    ctype = "image/png"
+                else:
+                    ctype = "application/octet-stream"
                 _upload_bytes_to_gcs(
                     bucket_name,
                     blob_path,
@@ -673,6 +684,8 @@ class LocalPreUploadMediaScrubberStager:
             "local_pre_upload_pii_scrub_verified": bool(all_clean and len(manifest_clips) > 0),
             "uploaded_to_gcs": bool(apply_upload),
             "clip_count": len(manifest_clips),
+            "still_count": still_count,
+            "video_count": video_count,
             "total_stripped_segments": int(total_stripped),
             "total_raw_bytes": int(total_raw_bytes),
             "total_scrubbed_bytes": int(total_scrubbed_bytes),

@@ -108,6 +108,14 @@ _FILENAME_SV_RE = re.compile(
     r"^SV_(?P<date>\d{8})_(?P<time>\d{6})(?:_[A-Za-z0-9]+)?$",
     re.IGNORECASE,
 )
+_FILENAME_SBS_STILL_RE = re.compile(
+    r"^SBS_(?P<date>\d{8})_(?P<time>\d{6})"
+    r"(?:_z(?P<range>\d{3,5}(?:p\d+)?))?"
+    r"(?:_tilt(?P<tilt>\d{1,2}(?:p\d+)?))?"
+    r"(?:_f(?P<frame>\d{1,3}))?"
+    r"(?:_[A-Za-z0-9]+)?$",
+    re.IGNORECASE,
+)
 _MP4_CONTAINER_BOX_TYPES: frozenset[bytes] = frozenset(
     {b"moov", b"trak", b"mdia", b"minf", b"stbl", b"edts", b"dinf"}
 )
@@ -253,6 +261,23 @@ def parse_dropzone_filename(filename: str) -> DropzoneMediaSpec | None:
             filename=base,
             stop_index=0,
             nominal_range_mm=0.0,
+            square_pitch_mm=25.0,
+            slide_baseline_mm=50.0,
+            bidirectional=False,
+            is_imu_sidecar=False,
+            media_ext=ext,
+            is_handheld_sv=True,
+            capture_timestamp_tag=ts_tag,
+        )
+    msbs = _FILENAME_SBS_STILL_RE.match(stem)
+    if msbs is not None and ext in (".jpg", ".jpeg", ".png"):
+        ts_tag = f"{msbs.group('date')}_{msbs.group('time')}"
+        z_mm = _parse_p_float(msbs.group("range")) if msbs.group("range") else 0.0
+        f_idx = int(msbs.group("frame")) if msbs.group("frame") else 0
+        return DropzoneMediaSpec(
+            filename=base,
+            stop_index=f_idx,
+            nominal_range_mm=round(z_mm, 3),
             square_pitch_mm=25.0,
             slide_baseline_mm=50.0,
             bidirectional=False,

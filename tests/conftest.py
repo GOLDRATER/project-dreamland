@@ -424,6 +424,30 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.l4_pin01_statutory_cegis", fromlist=["_V212_BATCH3_STATIC_CACHE"])._V212_BATCH3_STATIC_CACHE,
             lambda: __import__("dreamland.l4_pin01_statutory_cegis", fromlist=["run_pin01_batch3_v212_audit"]).run_pin01_batch3_v212_audit(repo_root=REPO_ROOT),
         ),
+        (
+            "yearend_full180m_v213",
+            (
+                "src/dreamland/self_play_seed_gym.py",
+                "src/dreamland/l4_tier2_governor.py",
+                "src/dreamland/nocturnal_rem_mission.py",
+                "src/dreamland/positivstellensatz_collider.py",
+                "src/dreamland/epistemic_humility.py",
+            ),
+            lambda: __import__("dreamland.self_play_seed_gym", fromlist=["_V213_EXPEDITION_AUDIT_CACHE"])._V213_EXPEDITION_AUDIT_CACHE,
+            lambda: __import__("dreamland.self_play_seed_gym", fromlist=["run_yearend_full180m_v213_audit"]).run_yearend_full180m_v213_audit(repo_root=REPO_ROOT, write_docs=False),
+        ),
+        (
+            "bicameral_self_play_v220",
+            (
+                "src/dreamland/bicameral_self_play.py",
+                "src/dreamland/positivstellensatz_collider.py",
+                "src/dreamland/epistemic_capsules.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/lean4_proof_kernel.py",
+            ),
+            lambda: __import__("dreamland.bicameral_self_play", fromlist=["_V220_AUDIT_CACHE"])._V220_AUDIT_CACHE,
+            lambda: __import__("dreamland.bicameral_self_play", fromlist=["run_bicameral_self_play_v220_audit"]).run_bicameral_self_play_v220_audit(repo_root=REPO_ROOT, write_docs=False),
+        ),
     )
 
     import fcntl

@@ -78,7 +78,7 @@ def _v163_gum_budgets():
 
 
 def test_v163_version_sorted_tools_and_gemini_bounds() -> None:
-    assert VERSION == "21.3.0"
+    assert VERSION == "22.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -420,7 +420,7 @@ def test_at_dream_zero_refresh_pmel_routing_across_modes(_v163_shared_runtime) -
 def test_console_health_and_sse_pmel_v163_badge_and_card(_v163_shared_runtime) -> None:
     _store, _svc, client = _v163_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "21.3.0"
+    assert hd["version"] == "22.0.0"
     assert hd["tool_count"] == 10
     assert hd["pmel_v163_ready"] is True
     assert hd["iso_gum_uncertainty_engine_verified"] is True

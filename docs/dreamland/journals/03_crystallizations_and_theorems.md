@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `124` · **Merkle Head:** `61123a805d7fa14f`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `125` · **Merkle Head:** `c5620e41faa1da90`
 
 ---
 
@@ -1391,5 +1391,16 @@ Certified `CONJ-AUTO-135` (3D orbital radial-transverse kinetic & apsidal sum-pr
 - **Metadata:** `{"certificate_sha256":"5d453d3caf3e3cf9e8242929754f673fc9f71fc9477502ac525bb61695b0dc19","classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_id":"CONJ-AUTO-137","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
 
 Proved `x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u - x_v)^2 >= 0` and `2*sum_{(u,v) in E} w_{uv}*(x_u^2 + x_v^2) - x^T L_G x == sum_{(u,v) in E} w_{uv}*(x_u + x_v)^2 >= 0` with Peano edge-additivity induction over Q[w, x] + Z3 (`0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, OCI v1.1 + Iroh BLAKE3 capsule verified).
+
+---
+
+### `JRN-0696` — CONJ-AUTO-138..139 Certified (0 sorry): Robinson deg-6 Artin 5-Square SOS & Minimax/Bregman Cone
+
+- **Cycle:** `BICAMERAL-SELF-PLAY-V220-001` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `696`
+- **Valid Time:** `2027-01-01T03:12:07Z` | **Tx Time:** `2027-01-01T03:12:07Z`
+- **Merkle Link:** `3018058357e6` → `892e0bdc2866`
+- **Metadata:** `{"classification":"CLASSICAL_STRUCTURAL_REDISCOVERY","conj_auto_116_reserved_unminted":true,"sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-138","CONJ-AUTO-139"],"wo_id":"WO-DRM-043-BICAMERAL-ALPHA-SELF-PLAY-CRUCIBLE-DUEL-V220"}`
+
+Proved `CONJ-AUTO-138` (Robinson ternary deg-6 form * (x^2+y^2+z^2) as 5 exact rational squares via facial reduction) and `CONJ-AUTO-139` (minimax saddle-point cone & quadratic Bregman three-point identity) with `0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `false_pin04_novelty_claims=0`, and OCI v1.1 + Iroh BLAKE3 capsule verification.
 
 ---

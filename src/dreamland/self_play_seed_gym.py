@@ -1066,6 +1066,62 @@ def run_yearend_full180m_v213_audit(
     return out
 
 
+def summarize_seed_bank_strata_for_saboteur(
+    *,
+    bank_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Read-only summary of v211_seed_bank.jsonl strata for ScarConditionedSaboteurPolicy weighting."""
+    root = Path(__file__).resolve().parents[2]
+    target = Path(bank_path) if bank_path is not None else (root / "data" / "gymnasium" / "v211_seed_bank.jsonl")
+    if not target.is_file():
+        if bank_path is not None:
+            return {"ok": False, "bank_found": False, "total_tasks": 0, "strata_counts": {}, "taint_level": 3}
+        ev = Disjoint16WaveSeedGymEvaluator()
+        counts_fb: dict[str, int] = {s: 0 for s in SEED_GYM_STRATA}
+        total_fb = 0
+        non_t3_fb = 0
+        for wave_num in range(1, ev.TOTAL_WAVES + 1):
+            for rec in ev.wave_tasks(wave_num):
+                total_fb += 1
+                st = str(rec.get("stratum") or "")
+                if st in counts_fb:
+                    counts_fb[st] += 1
+                if int(rec.get("taint_level", 3)) != 3:
+                    non_t3_fb += 1
+        return {
+            "ok": total_fb >= 2048 and non_t3_fb == 0,
+            "bank_found": False,
+            "source": "deterministic_in_memory_generator",
+            "total_tasks": total_fb,
+            "strata_counts": counts_fb,
+            "taint_level": 3,
+            "non_taint3_violations": non_t3_fb,
+        }
+    counts: dict[str, int] = {s: 0 for s in SEED_GYM_STRATA}
+    total = 0
+    non_taint3 = 0
+    raw = target.read_bytes()
+    for line in raw.decode("utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        total += 1
+        st = str(rec.get("stratum") or "")
+        if st in counts:
+            counts[st] += 1
+        if int(rec.get("taint_level", 3)) != 3:
+            non_taint3 += 1
+    return {
+        "ok": total >= 2048 and non_taint3 == 0,
+        "bank_found": True,
+        "total_tasks": total,
+        "strata_counts": counts,
+        "taint_level": 3,
+        "non_taint3_violations": non_taint3,
+        "bank_sha256": _sha256_bytes(raw),
+    }
+
+
 __all__ = [
     "Disjoint16WaveSeedGymEvaluator",
     "EXPEDITION_BUDGET_CAP_MILLI_USD",
@@ -1087,4 +1143,5 @@ __all__ = [
     "run_yearend_full180m_v213_audit",
     "run_yearend_harvest_mutant_kill_audit",
     "run_yearend_harvest_v211_audit",
+    "summarize_seed_bank_strata_for_saboteur",
 ]

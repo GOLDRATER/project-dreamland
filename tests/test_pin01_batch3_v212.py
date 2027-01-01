@@ -111,11 +111,11 @@ def _seed_tmp_journals_and_sidecars(tmp_path: Path) -> dict[str, Path]:
 
 
 def test_v212_version_and_docs_alignment() -> None:
-    assert VERSION == "21.3.0"
+    assert VERSION == "22.0.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "21.3.0"' in pp
+    assert 'version = "22.0.0"' in pp
     gemini_first = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()[0]
-    assert "v21.3.0" in gemini_first
+    assert "v22.0.0" in gemini_first
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v21.2.0" in readme and "PLAN-103" in readme and "v21.1.0" in readme
     assert (REPO_ROOT / "docs" / "dreamland" / "cathedral" / "PIN01_BATCH3_DAYLIGHT_L4_ASSAY_V212.md").is_file()
@@ -123,13 +123,13 @@ def test_v212_version_and_docs_alignment() -> None:
 
 def test_v212_infra_and_dockerfiles_aligned() -> None:
     yaml_t = (REPO_ROOT / "infra" / "cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v21.3.0" in yaml_t and "version: v21-3-0" in yaml_t
+    assert "dream-l4-sleep-job:v22.0.0" in yaml_t and "version: v22-0-0" in yaml_t
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     dfd = (REPO_ROOT / "Dockerfile.dream").read_text(encoding="utf-8")
     dfl4 = (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
-    assert "VERSION == '21.3.0'" in df and "Z3Batch3DaylightSaboteurGate" in df and "PIN01_BATCH3_V212_AUDIT" in df
-    assert "VERSION == '21.3.0'" in dfd and "Z3Batch3DaylightSaboteurGate" in dfd and "PIN01_BATCH3_V212_AUDIT" in dfd
-    assert "Z3Batch3DaylightSaboteurGate" in dfl4 and "v21.2" in dfl4
+    assert "VERSION == '22.0.0'" in df and "Z3Batch3DaylightSaboteurGate" in df and "PIN01_BATCH3_V212_AUDIT" in df
+    assert "VERSION == '22.0.0'" in dfd and "Z3Batch3DaylightSaboteurGate" in dfd and "PIN01_BATCH3_V212_AUDIT" in dfd
+    assert "Z3Batch3DaylightSaboteurGate" in dfl4 and "v22.0" in dfl4
 
 
 def test_v212_deploy_sleep_job_preserves_900s_and_forwards_300s_budget_wo() -> None:
@@ -137,8 +137,8 @@ def test_v212_deploy_sleep_job_preserves_900s_and_forwards_300s_budget_wo() -> N
     dm_text = (REPO_ROOT / "scripts" / "deploy_dream_mcp.sh").read_text(encoding="utf-8")
     pr_text = (REPO_ROOT / "scripts" / "provision_tier2_l4_job.sh").read_text(encoding="utf-8")
     assert "--task-timeout=900s" in ds_text
-    assert "version=v21-3-0" in dm_text
-    assert "v21.3.0" in pr_text
+    assert "version=v22-0-0" in dm_text
+    assert "v22.0.0" in pr_text
     proc = subprocess.run(
         [
             "bash",
@@ -170,7 +170,7 @@ def test_v212_deploy_sleep_job_preserves_900s_and_forwards_300s_budget_wo() -> N
     assert "--timeout-s=300" in proc.stdout
     assert "--run-budget-cap-usd=0.15" in proc.stdout
     assert "--wo-id=WO-DRM-041-PIN01-BATCH3-DAYLIGHT-L4-ASSAY-V212" in proc.stdout
-    assert "dream-l4-sleep-job:v21.3.0" in proc.stdout
+    assert "dream-l4-sleep-job:v22.0.0" in proc.stdout
 
 
 def test_v212_batch3_cohort_classification_isolation() -> None:
@@ -333,7 +333,7 @@ def test_v212_sync_cockpit_live_revision_fix_and_batch3_section() -> None:
     assert "## Latest Batch-3 Daylight PIN-01 L4 Photogrammetry (`v21.2.0`)" in md
     assert "`SV_20261231_*`: `3`" in md
     assert "`SV_20261229_*`: `2`" in md
-    assert any("NOTEBOOK_DELTA_V180_TO_V213" in t for t, _ in mod.NOTEBOOK_SYNC_TARGETS)
+    assert any("NOTEBOOK_DELTA_V180_TO_V220" in t for t, _ in mod.NOTEBOOK_SYNC_TARGETS)
 
     with patch.dict("os.environ", {"DREAMLAND_OFFLINE_CI": "0"}), patch(
         "shutil.which", return_value="/usr/bin/gcloud"
@@ -378,9 +378,9 @@ def test_v212_webgpu_panel15_strict_textcontent_and_http_health() -> None:
     app = create_dream_app(store=DreamScopedStore(InMemoryGcsStore()))
     client = TestClient(app)
     hd = client.get("/health").json()
-    assert hd["version"] == "21.3.0"
+    assert hd["version"] == "22.0.0"
     ac = client.get("/.well-known/agent-card.json")
-    assert ac.status_code == 200 and ac.json()["version"] == "21.3.0"
+    assert ac.status_code == 200 and ac.json()["version"] == "22.0.0"
 
 
 def test_v212_l4_run_coalesced_burst_enforces_run_budget_cap() -> None:

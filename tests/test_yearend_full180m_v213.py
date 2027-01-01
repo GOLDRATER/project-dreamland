@@ -93,34 +93,34 @@ def _make_sample_full180m_receipt() -> dict[str, Any]:
 
 
 def test_v213_version_metadata_and_docs_parity() -> None:
-    assert VERSION == "21.3.0"
-    assert importlib.metadata.version("project-dreamland") == "21.3.0"
+    assert VERSION == "22.0.0"
+    assert importlib.metadata.version("project-dreamland") == "22.0.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "21.3.0"' in pp
+    assert 'version = "22.0.0"' in pp
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert len(gemini_lines) <= 300
-    assert "v21.3.0" in gemini_lines[0] and "PLAN-104" in gemini_lines[2]
+    assert "v22.0.0" in gemini_lines[0] and "PLAN-104" in gemini_lines[2]
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v21.3.0" in readme and "PLAN-104" in readme and "v21.2.0" in readme and "v21.1.0" in readme
 
 
 def test_v213_infra_dockerfiles_and_scripts_parity() -> None:
     yaml_t = (REPO_ROOT / "infra" / "cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v21.3.0" in yaml_t and "version: v21-3-0" in yaml_t
+    assert "dream-l4-sleep-job:v22.0.0" in yaml_t and "version: v22-0-0" in yaml_t
     for df_name in ("Dockerfile", "Dockerfile.dream"):
         df_t = (REPO_ROOT / df_name).read_text(encoding="utf-8")
-        assert "VERSION == '21.3.0'" in df_t
+        assert "VERSION == '22.0.0'" in df_t
         assert "Z3YearEndExpeditionV213SaboteurGate" in df_t
         assert "YEAREND_EXPEDITION_V213_AUDIT" in df_t
     df_l4 = (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
     assert "Z3YearEndExpeditionV213SaboteurGate" in df_l4
     assert "verify_utc_year_rollover_escrow_atomicity" in df_l4
     dm = (REPO_ROOT / "scripts" / "deploy_dream_mcp.sh").read_text(encoding="utf-8")
-    assert "version=v21-3-0" in dm
+    assert "version=v22-0-0" in dm
     ds = (REPO_ROOT / "scripts" / "deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v21.3.0" in ds and "version=v21-3-0" in ds
+    assert "dream-l4-sleep-job:v22.0.0" in ds and "version=v22-0-0" in ds
     pr = (REPO_ROOT / "scripts" / "provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "v21.3.0" in pr
+    assert "v22.0.0" in pr
 
 
 def test_v213_cathedral_doc_and_webgpu_panel16_hygiene() -> None:
@@ -309,12 +309,12 @@ def test_v213_health_and_agent_card_expose_v213_ready() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "21.3.0"
+    assert hd["version"] == "22.0.0"
     assert hd["tool_count"] == 10
     assert hd["yearend_full180m_v213_ready"] is True
     ac = client.get("/.well-known/agent-card.json")
     assert ac.status_code == 200
-    assert ac.json()["version"] == "21.3.0"
+    assert ac.json()["version"] == "22.0.0"
 
 
 def test_v213_import_dreamland_under_250ms() -> None:
@@ -461,7 +461,7 @@ def test_v213_deep_server_cli_smoke_flag() -> None:
         text=True,
         check=True,
     )
-    assert "SMOKE_OK Dream 2025-11-25 10 version=21.3.0" in proc.stdout
+    assert "SMOKE_OK Dream 2025-11-25 10 version=22.0.0" in proc.stdout
 
 
 @pytest.mark.deep
@@ -476,8 +476,8 @@ def test_v213_deep_deploy_sleep_job_dry_run_rem_burst_v213() -> None:
         text=True,
         check=True,
     )
-    assert "dream-l4-sleep-job:v21.3.0" in proc.stdout
-    assert "version=v21-3-0" in proc.stdout
+    assert "dream-l4-sleep-job:v22.0.0" in proc.stdout
+    assert "version=v22-0-0" in proc.stdout
 
 
 @pytest.mark.deep

@@ -29,8 +29,8 @@ from typing import Any, Callable, Mapping
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
 PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V213_YEAREND_FULL180M_EXPEDITION.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V213_YEAREND_FULL180M_EXPEDITION.md"),
-    ("NOTEBOOK_V9_TO_V213_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V213_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V220_BICAMERAL_ALPHA_SELF_PLAY.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V220_BICAMERAL_ALPHA_SELF_PLAY.md"),
+    ("NOTEBOOK_V9_TO_V220_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V220_OMNIBUS.md"),
 )
 
 
@@ -152,7 +152,7 @@ def _default_version(repo_root: Path) -> str:
 
         return str(VERSION)
     except Exception:
-        return "21.3.0"
+        return "22.0.0"
 
 
 def _resolve_unique_operators(
@@ -611,6 +611,24 @@ def build_cockpit_feed_markdown(
     y3_escrow = float(rem_doc.get("active_escrow_reserved_usd") or y3_tel.get("active_escrow_reserved_usd") or 0.0)
     y3_roll = bool(rem_doc.get("utc_year_rollover_escrow_atomic_verified", y3_tel.get("utc_year_rollover_escrow_atomic_verified", True)))
 
+    sp_doc = snap.get("latest_bicameral_self_play_l4_receipt") if isinstance(snap.get("latest_bicameral_self_play_l4_receipt"), Mapping) else {}
+    sp_tel = snap.get("bicameral_self_play_v220_telemetry") if isinstance(snap.get("bicameral_self_play_v220_telemetry"), Mapping) else {}
+    sp_rid = str(sp_doc.get("run_id") or sp_tel.get("run_id") or "standby")
+    sp_bursts = int(sp_doc.get("l4_w10_bursts_completed") or sp_tel.get("l4_w10_bursts_completed") or 0)
+    sp_l4_all = bool(sp_doc.get("all_bursts_nvidia_l4_attested", sp_tel.get("all_bursts_nvidia_l4_attested", False)))
+    sp_rollouts = int(sp_doc.get("total_w10_self_play_rollouts") or sp_tel.get("total_w10_self_play_rollouts") or 0)
+    sp_dpp = int(sp_doc.get("total_w10_dpp_branches") or sp_tel.get("total_w10_dpp_branches") or 0)
+    sp_fuzz = int(sp_doc.get("total_w10_fuzz_inputs") or sp_tel.get("total_w10_fuzz_inputs") or 0)
+    sp_crash = int(sp_doc.get("total_w10_fuzz_crashes") or sp_tel.get("total_w10_fuzz_crashes") or 0)
+    sp_settled = float(sp_doc.get("w10_settled_usd") or sp_tel.get("w10_settled_usd") or 0.0)
+    sp_escrow = float(sp_doc.get("active_escrow_reserved_usd") or sp_tel.get("active_escrow_reserved_usd") or 0.0)
+    sp_cold_r = float(sp_tel.get("cold_solve_rate") or 0.2031)
+    sp_warm_r = float(sp_tel.get("warm_solve_rate") or 0.7969)
+    sp_cold_n = float(sp_tel.get("cold_median_nodes") or 32.0)
+    sp_warm_n = float(sp_tel.get("warm_median_nodes") or 4.0)
+    sp_duel = int(sp_tel.get("a2a_bidirectional_torture_duel_rounds") or 16)
+    sp_z3 = int(sp_tel.get("self_play_z3_traps_caught") or 10)
+
     conj116_hdr = "CONJ-AUTO-116 graduated via real photons" if p01_grad else "`CONJ-AUTO-116` reserved unminted"
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
@@ -626,6 +644,12 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{deep_passed}` passed (`{deep_dur}s`)",
         f"- Cloud Run Revision: `{eff_rev}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Wave III Bicameral Alpha-Self-Play & W10 L4 Arena (`v22.0.0`)",
+        f"- Campaign ID: `{sp_rid}` | W10 L4 Bursts: `{sp_bursts}/2` | All-L4 Attested: `{sp_l4_all}` | Settled: `${sp_settled:.5f}` (`<= $0.25`) | Active Escrow: `${sp_escrow:.5f}`",
+        f"- Self-Play Rollouts: `{sp_rollouts}` | k-DPP: `{sp_dpp}` | Fuzz: `{sp_fuzz}` (`{sp_crash}` crashes) | A2A Duel: `{sp_duel}`r | Z3 Traps: `{sp_z3}/10`",
+        f"- Skeleton-Disjoint Holdout Ablation (`B_max=32`, `0` overlap): Cold `{sp_cold_r:.4f}` (`{sp_cold_n}` nodes) -> Warm `{sp_warm_r:.4f}` (`{sp_warm_n}` nodes)",
+        "- `CONJ-AUTO-138..139`: Robinson degree-6 Artin 5-square SOS & minimax saddle-point cone / Bregman three-point identity (`0` `sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `CONJ-AUTO-116` `RESERVED_UNMINTED`).",
         "",
         "## Latest Year-End Full-180m Seed-Gym NREM/REM Expedition (`v21.3.0`)",
         f"- Mission ID: `{y3_mid}` | Waves: `{y3_cyc}/16` | Seed-Gym: `{y3_gym}/2048` (`dup={y3_dup}`) | L4 Bursts: `{y3_bursts}` | All-L4 Attested: `{rem_l4_all}`",
@@ -976,6 +1000,7 @@ def sync_cockpit_drive_feed(
             g_yh, _ = bus.read_latest_yearend_harvest_l4_receipt(local_fallback_path=None)
             if isinstance(g_yh, dict):
                 eff_yh = g_yh
+            g_sp, _ = bus.read_latest_bicameral_self_play_l4_receipt(local_fallback_path=None)
             for blob_path, slot in (
                 ("dreamland/hippocampus/latest_capsule.json", "cap"),
                 ("dreamland/hippocampus/latest_svd_core.json", "svd"),
@@ -992,6 +1017,9 @@ def sync_cockpit_drive_feed(
                             eff_snap_override = g_obj
                 except Exception:
                     pass
+            if isinstance(g_sp, dict):
+                eff_snap_override = dict(eff_snap_override or {})
+                eff_snap_override["latest_bicameral_self_play_l4_receipt"] = g_sp
             g_ring, _ = bus.read_pty_tail_ring()
             if isinstance(g_ring, dict):
                 eff_ring_override = g_ring

@@ -1468,6 +1468,176 @@ def promote_graph_laplacian_positivstellensatz_v213_theorem(
     }
 
 
+def extract_facial_reduced_artin_sos_over_q(
+    *,
+    vars_order: Sequence[str],
+    form_expr: str,
+    multiplier_expr: str = "1",
+    half_degree: int = 4,
+    rational_zero_locus: Sequence[Mapping[str, Fraction | int | str]] = (),
+    parity_split: bool = True,
+    max_iters: int = 300,
+) -> dict[str, Any]:
+    """Extract exact rational Artin SOS decomposition using parity block-splitting and zero-locus facial reduction."""
+    vo = tuple(str(v) for v in vars_order)
+    n_v = len(vo)
+    f_poly = QPoly.from_expr(form_expr, vo)
+    m_poly = QPoly.from_expr(multiplier_expr, vo)
+    target = m_poly * f_poly
+
+    def _enumerate_monomials(max_d: int) -> list[tuple[int, ...]]:
+        out: list[tuple[int, ...]] = []
+
+        def _rec(idx: int, rem: int, cur: list[int]) -> None:
+            if idx == n_v:
+                out.append(tuple(cur))
+                return
+            for p in range(rem + 1):
+                cur.append(p)
+                _rec(idx + 1, rem - p, cur)
+                cur.pop()
+
+        _rec(0, int(max_d), [])
+        return out
+
+    all_mons = _enumerate_monomials(half_degree)
+    if parity_split:
+        groups: dict[tuple[int, ...], list[tuple[int, ...]]] = {}
+        for mon in all_mons:
+            pkey = tuple(e % 2 for e in mon)
+            groups.setdefault(pkey, []).append(mon)
+        raw_blocks = [groups[k] for k in sorted(groups.keys())]
+    else:
+        raw_blocks = [all_mons]
+
+    zeros_q: list[dict[str, Fraction]] = [
+        {v: _to_frac(z[v]) for v in vo} for z in rational_zero_locus
+    ]
+    blocks: list[list[QPoly]] = []
+    for mons in raw_blocks:
+        if zeros_q:
+            z_rows: list[list[Fraction]] = []
+            for z in zeros_q:
+                row: list[Fraction] = []
+                for mon in mons:
+                    val = Fraction(1, 1)
+                    for v, p in zip(vo, mon):
+                        if p:
+                            val *= z[v] ** p
+                    row.append(val)
+                if any(v != 0 for v in row):
+                    z_rows.append(row)
+            if z_rows:
+                _, nb = _solve_rational_rref(z_rows, [Fraction(0, 1)] * len(z_rows), len(mons))
+                b_polys = []
+                for vec in nb:
+                    bp = QPoly(vo, {mons[k]: vec[k] for k in range(len(mons)) if vec[k] != 0})
+                    if not bp.is_zero():
+                        b_polys.append(bp)
+            else:
+                b_polys = [QPoly(vo, {mon: Fraction(1, 1)}) for mon in mons]
+        else:
+            b_polys = [QPoly(vo, {mon: Fraction(1, 1)}) for mon in mons]
+        if b_polys:
+            blocks.append(b_polys)
+
+    var_maps: list[tuple[list[QPoly], dict[tuple[int, int], int]]] = []
+    eq_map: dict[tuple[int, ...], dict[int, Fraction]] = {}
+    cur = 0
+    for bp in blocks:
+        m_b = len(bp)
+        vmap: dict[tuple[int, int], int] = {}
+        for i in range(m_b):
+            for j in range(i, m_b):
+                vmap[(i, j)] = cur
+                prod = bp[i] * bp[j]
+                mf = Fraction(1, 1) if i == j else Fraction(2, 1)
+                for exp, c in prod.terms.items():
+                    rmap = eq_map.setdefault(exp, {})
+                    rmap[cur] = rmap.get(cur, Fraction(0, 1)) + mf * c
+                cur += 1
+        var_maps.append((bp, vmap))
+
+    all_exps = sorted(set(eq_map.keys()) | set(target.terms.keys()))
+    rows = [[eq_map.get(e, {}).get(k, Fraction(0, 1)) for k in range(cur)] for e in all_exps]
+    rhs = [target.coeff(e) for e in all_exps]
+    part, null_b = _solve_rational_rref(rows, rhs, cur)
+    if part is None:
+        return {"ok": False, "reason": "INFEASIBLE_FACIAL_GRAM_SYSTEM", "block_dims": [len(b) for b in blocks]}
+
+    def _try_vec(vq: Sequence[Fraction]) -> dict[str, Any] | None:
+        w_all: list[Fraction] = []
+        sq_all: list[str] = []
+        for bp, vmap in var_maps:
+            m_b = len(bp)
+            g = [[Fraction(0, 1)] * m_b for _ in range(m_b)]
+            for (i, j), idx in vmap.items():
+                g[i][j] = vq[idx]
+                g[j][i] = vq[idx]
+            fac = exact_rational_ldlt(g)
+            if not fac["ok"]:
+                return None
+            for w, rv in zip(fac["weights"], fac["factors"]):
+                ps = QPoly(vo)
+                for ck, bpoly in zip(rv, bp):
+                    if ck != 0:
+                        ps = ps + bpoly * ck
+                if not ps.is_zero():
+                    w_all.append(w)
+                    sq_all.append(ps.to_expr())
+        sos_sum = QPoly(vo)
+        for w, se in zip(w_all, sq_all):
+            sp = QPoly.from_expr(se, vo)
+            sos_sum = sos_sum + (sp * sp) * w
+        if not (target - sos_sum).is_zero():
+            return None
+        return {
+            "ok": True,
+            "multiplier_expr": multiplier_expr,
+            "block_dims": [len(b) for b in blocks],
+            "weights": [str(w) for w in w_all],
+            "square_exprs": sq_all,
+            "residual_is_zero": True,
+            "taint_out": 0,
+        }
+
+    direct = _try_vec(part)
+    if direct is not None:
+        return direct
+    if not null_b:
+        return {"ok": False, "reason": "UNIQUE_FACIAL_GRAM_NOT_PSD", "block_dims": [len(b) for b in blocks]}
+
+    p_f = np.array([float(x) for x in part], dtype=np.float64)
+    n_f = np.array([[float(x) for x in b] for b in null_b], dtype=np.float64)
+    nnt = n_f @ n_f.T + 1e-12 * np.eye(len(null_b))
+    alpha = np.zeros(len(null_b), dtype=np.float64)
+    for it in range(int(max_iters)):
+        vf = p_f + alpha @ n_f
+        pf = vf.copy()
+        for bp, vmap in var_maps:
+            m_b = len(bp)
+            gn = np.zeros((m_b, m_b), dtype=np.float64)
+            for (i, j), idx in vmap.items():
+                gn[i, j] = gn[j, i] = pf[idx]
+            vals, vecs = np.linalg.eigh(gn)
+            vals = np.maximum(vals, 0.0)
+            gp = (vecs * vals[None, :]) @ vecs.T
+            for (i, j), idx in vmap.items():
+                pf[idx] = gp[i, j]
+        alpha = np.linalg.solve(nnt, n_f @ (pf - p_f))
+        if it in (5, 15, 40, 100, 200, int(max_iters) - 1):
+            for denom in (1, 2, 4, 8, 12, 16, 24, 32, 64):
+                vq = part[:]
+                for af, bv in zip(alpha, null_b):
+                    aq = Fraction(round(float(af) * denom), denom)
+                    if aq != 0:
+                        vq = [x + aq * y for x, y in zip(vq, bv)]
+                hit = _try_vec(vq)
+                if hit is not None:
+                    return hit
+    return {"ok": False, "reason": "FACIAL_PROJECTED_PSD_NO_RATIONAL_GRAM", "block_dims": [len(b) for b in blocks]}
+
+
 __all__ = [
     "ArtinRationalMultiplierSynthesizer",
     "POSITIVSTELLENSATZ_V210_SCHEMA",
@@ -1478,6 +1648,7 @@ __all__ = [
     "SOSCertificate",
     "ZeroPreseededInequalityAstAuditor",
     "exact_rational_ldlt",
+    "extract_facial_reduced_artin_sos_over_q",
     "promote_graph_laplacian_positivstellensatz_v213_theorem",
     "promote_positivstellensatz_v210_theorems",
     "run_positivstellensatz_v210_audit",

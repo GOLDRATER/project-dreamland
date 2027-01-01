@@ -40,9 +40,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v184_version_and_pyproject_no_core_opencv() -> None:
-    assert VERSION == "21.3.0"
+    assert VERSION == "22.0.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "21.3.0"' in pp
+    assert 'version = "22.0.0"' in pp
     deps_block = pp.split("[project.optional-dependencies]", 1)[0]
     assert "opencv" not in deps_block.lower()
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
@@ -152,7 +152,7 @@ def test_v184_mcp_routing_health_console_and_sse() -> None:
     assert r_w["ok"] is True and r_w["overlay_mutated"] is False
     client = TestClient(app)
     hj = client.get("/health").json()
-    assert hj["version"] == "21.3.0" and hj["pin01_v184_ready"] is True
+    assert hj["version"] == "22.0.0" and hj["pin01_v184_ready"] is True
     assert hj["pin01_v184_telemetry"]["real_sv_mp4_clips_discovered_count"] >= 6
     con = client.get("/console")
     assert con.status_code == 200

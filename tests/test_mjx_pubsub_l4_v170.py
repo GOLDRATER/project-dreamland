@@ -49,7 +49,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v170_version_and_frozen_physics_invariants() -> None:
-    assert VERSION == "21.3.0"
+    assert VERSION == "22.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     cap_path = REPO_ROOT / "docs" / "dreamland" / "sidecars" / "latest_capsule.json"
@@ -334,7 +334,7 @@ def test_server_health_console_and_sse_v170_badges() -> None:
     h_resp = client.get("/health")
     assert h_resp.status_code == 200
     hd = h_resp.json()
-    assert hd["version"] == "21.3.0"
+    assert hd["version"] == "22.0.0"
     assert hd["tool_count"] == 10
     assert hd["mjx_pubsub_v170_ready"] is True
     assert hd["mjcf_stl_inertia_closure_verified"] is True
