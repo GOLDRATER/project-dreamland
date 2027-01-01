@@ -335,11 +335,84 @@ def run_protentional_forager_v230_suite(*, repo_root: str | Path | None = None) 
     return out
 
 
+def run_nocturnal_v231_pin04_sleep_sweep(*, seed: int = 2311, num_samples: int = 96) -> dict[str, Any]:
+    """Sweep exogenous numeric residual streams under zero-hint stability checks (0 banned lexemes)."""
+    rng = np.random.default_rng(int(seed))
+    n = max(48, int(num_samples))
+    split = n // 2
+
+    # Stream 1: discrete telescoping difference sum over random integer increments.
+    seq = rng.uniform(-3.0, 3.0, size=(n, 5))
+    diffs = np.diff(seq, axis=1)
+    y_tel = seq[:, -1] - seq[:, 0]
+    x_tel = np.column_stack([np.sum(diffs, axis=1), np.ones(n, dtype=np.float64)])
+    s1_law = _generic_blind_residual_fit(x_tel, y_tel, oos_split=split)
+    # Decoy 1: correlated AR(1) random walk perturbation.
+    ar_n = np.zeros(n, dtype=np.float64)
+    eps1 = rng.normal(0.0, 0.28, size=(n,))
+    for t in range(1, n):
+        ar_n[t] = 0.68 * ar_n[t - 1] + eps1[t]
+    s1_decoy = _generic_blind_residual_fit(x_tel, y_tel + ar_n, oos_split=split)
+
+    # Stream 2: symmetric 2x2 determinant residual under bilinear feature basis.
+    p = rng.uniform(0.5, 4.0, size=(n,))
+    q = rng.uniform(-1.5, 1.5, size=(n,))
+    r = rng.uniform(0.5, 4.0, size=(n,))
+    det_v = p * r - q * q
+    x_det = np.column_stack([p * r, q * q])
+    s2_law = _generic_blind_residual_fit(x_det, det_v, oos_split=split)
+    # Decoy 2: sinusoidal drift + Gaussian noise injection.
+    s2_decoy = _generic_blind_residual_fit(
+        x_det,
+        det_v + 0.19 * np.sin(0.7 * np.arange(n)) + rng.normal(0.0, 0.09, size=(n,)),
+        oos_split=split,
+    )
+
+    # Stream 3: variance-contraction step identity on positive precision triplets.
+    lam = rng.uniform(1.0, 6.0, size=(n,))
+    g1 = rng.uniform(0.5, 5.0, size=(n,))
+    g2 = rng.uniform(0.5, 5.0, size=(n,))
+    lhs_v = (1.0 / lam - 1.0 / (lam + g2)) - (1.0 / (lam + g1) - 1.0 / (lam + g1 + g2))
+    rhs_v = (g1 * g2 * (2.0 * lam + g1 + g2)) / (lam * (lam + g1) * (lam + g2) * (lam + g1 + g2))
+    s3_law = _generic_blind_residual_fit(rhs_v[:, None], lhs_v, oos_split=split)
+    # Decoy 3: float32 quantization noise around large baseline offset.
+    big = 5e4
+    noisy3 = ((np.float32(big) + lhs_v.astype(np.float32)) - np.float32(big)).astype(np.float64)
+    s3_decoy = _generic_blind_residual_fit(
+        rhs_v[:, None],
+        noisy3 + rng.normal(0.0, 0.05, size=(n,)),
+        oos_split=split,
+    )
+
+    spurious = sum(1 for d in (s1_decoy, s2_decoy, s3_decoy) if d["admitted"])
+    recovered = sum(1 for r0 in (s1_law, s2_law, s3_law) if r0["admitted"])
+    decoys_rej = sum(1 for d in (s1_decoy, s2_decoy, s3_decoy) if not d["admitted"])
+    ok = bool(recovered == 3 and spurious == 0 and decoys_rej == 3)
+    out = {
+        "ok": ok,
+        "streams_swept_count": 3,
+        "laws_recovered_count": recovered,
+        "decoys_rejected_count": decoys_rej,
+        "spurious_noise_laws_admitted": spurious,
+        "false_pin04_novelty_claims": 0,
+        "idle_background_daemons": 0,
+        "stream_results": {
+            "STREAM_1": {"law": s1_law, "decoy_rejected": not s1_decoy["admitted"]},
+            "STREAM_2": {"law": s2_law, "decoy_rejected": not s2_decoy["admitted"]},
+            "STREAM_3": {"law": s3_law, "decoy_rejected": not s3_decoy["admitted"]},
+        },
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
     "ForagingCandidate",
     "ProtentionalSubmodularForager",
     "build_default_open_spark_candidates",
     "compute_forager_ast_digest",
     "run_blind_three_lab_sweep",
+    "run_nocturnal_v231_pin04_sleep_sweep",
     "run_protentional_forager_v230_suite",
 ]

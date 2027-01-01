@@ -56,7 +56,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def test_version_and_exact_10_sorted_tools_v1731() -> None:
-    assert VERSION == "23.0.0"
+    assert VERSION == "23.1.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -307,7 +307,7 @@ def test_http_health_console_and_sse_surface_v1731(monkeypatch: pytest.MonkeyPat
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "23.0.0"
+    assert hd["version"] == "23.1.0"
     assert hd["tool_count"] == 10
     assert hd["cockpit_witness_v1731_ready"] is True
     assert hd["unique_meta_operators_exported"] is True

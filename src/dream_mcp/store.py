@@ -209,14 +209,18 @@ class GcsJsonStore:
         from google.api_core import exceptions as api_exceptions
 
         bucket = self._get_bucket()
-        blob = bucket.blob(blob_path)
-        try:
-            blob.reload()
-            raw_bytes = blob.download_as_bytes()
-        except api_exceptions.NotFound:
-            return None, 0
-        generation = int(blob.generation or 0)
-        return strict_json_loads(raw_bytes), generation
+        for attempt in range(3):
+            blob = bucket.blob(blob_path)
+            try:
+                blob.reload()
+                raw_bytes = blob.download_as_bytes()
+                generation = int(blob.generation or 0)
+                return strict_json_loads(raw_bytes), generation
+            except api_exceptions.NotFound:
+                if blob.generation and attempt < 2:
+                    continue
+                return None, 0
+        return None, 0
 
     def write_json(
         self,

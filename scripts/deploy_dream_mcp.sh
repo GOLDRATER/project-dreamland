@@ -336,9 +336,13 @@ IMAGE_REF="${REGION}-docker.pkg.dev/${PROJECT_ID}/${AR_REPO}/${SERVICE_NAME}@${I
 echo "==> Resolved immutable image digest: ${IMAGE_REF}"
 
 # 6. Deploy scale-to-zero Cloud Run service (2 vCPU / 2 GiB / 300s / min-instances=0, $0.00 idle spend).
-# --allow-unauthenticated is required so MCP clients can reach
+# --allow-unauthenticated is required on initial bootstrap so MCP clients can reach
 # /.well-known/oauth-protected-resource/mcp, /.well-known/oauth-authorization-server,
 # /oauth/*, and the OAuth 2.1 Bearer-protected /mcp endpoint.
+ALLOW_UNAUTH_ARGS=()
+if [[ "${SKIP_BOOTSTRAP_IAM}" != "1" && -n "${ALLOW_UNAUTHENTICATED_FLAG}" ]]; then
+  ALLOW_UNAUTH_ARGS=("${ALLOW_UNAUTHENTICATED_FLAG}")
+fi
 echo "==> Deploying Cloud Run service ${SERVICE_NAME} (2 vCPU / 2 GiB / 300s / min-instances=0)"
 gcloud run deploy "${SERVICE_NAME}" \
   --project="${PROJECT_ID}" \
@@ -355,8 +359,8 @@ gcloud run deploy "${SERVICE_NAME}" \
   --port=8080 \
   --set-env-vars="GRA_STATE_BUCKET=${STATE_BUCKET},DREAMLAND_GCS_BUCKET=${STATE_BUCKET}" \
   --set-secrets="GRA_MCP_MASTER_KEY=GRA_MCP_MASTER_KEY:latest,GRA_MCP_OWNER_PASSCODE=GRA_MCP_OWNER_PASSCODE:latest" \
-  "${ALLOW_UNAUTHENTICATED_FLAG}" \
-  --labels="managed-by=project-dreamland,version=v23-0-0,work-package=wp4" \
+  "${ALLOW_UNAUTH_ARGS[@]}" \
+  --labels="managed-by=project-dreamland,version=v23-1-0,work-package=wp4" \
   --quiet
 
 SERVICE_URL="$(gcloud run services describe "${SERVICE_NAME}" \

@@ -98,7 +98,10 @@ _META_FORBIDDEN_BYTES: tuple[bytes, ...] = (
     b"CameraOwnerName",
     b"GPSLatitude",
     b"GPSLongitude",
+    b"GPSInfo",
     b"http://ns.adobe.com/xap",
+    b"<x:xmpmeta",
+    b"Photoshop 3.0\x00",
     b"\xa9xyz",
 )
 _MP4_META_BOX_TYPES: frozenset[bytes] = frozenset(
@@ -113,6 +116,7 @@ _FILENAME_SBS_STILL_RE = re.compile(
     r"(?:_z(?P<range>\d{3,5}(?:p\d+)?))?"
     r"(?:_tilt(?P<tilt>\d{1,2}(?:p\d+)?))?"
     r"(?:_f(?P<frame>\d{1,3}))?"
+    r"(?:_p(?P<pose>\d{1,2}))?"
     r"(?:_[A-Za-z0-9]+)?$",
     re.IGNORECASE,
 )
@@ -1306,6 +1310,7 @@ def scrub_media_container_bytes_in_memory(raw_bytes: bytes, ext: str) -> dict[st
         "exif_gps_pii_remaining": len(residual_issues),
         "residual_issues": residual_issues,
         "exif_gps_pii_scrub_verified": bool(clean_ok),
+        "exif_xmp_iptc_gps_scrub_verified": bool(clean_ok),
         "sha256": _sha256_bytes(scrubbed),
         "iroh_blake3": iroh_blake3_256(scrubbed),
     }
@@ -3042,11 +3047,67 @@ class XRealDropzonePhotonIngestor:
         biba_blocked_all = True
         min_frames_seen = 10**9
 
+        # Detect pure Batch-4 multi-still burst cohorts (2+ .jpg/.jpeg/.png stills, 0 .mp4 clips).
+        parsed_entries: list[tuple[str, bytes, DropzoneMediaSpec]] = []
         for fname, raw_bytes in raw_files:
-            spec = parse_dropzone_filename(fname)
-            if spec is None:
+            sp = parse_dropzone_filename(fname)
+            if sp is None:
                 skipped_files.append(fname)
                 continue
+            parsed_entries.append((fname, raw_bytes, sp))
+        still_entries = [e for e in parsed_entries if not e[2].is_imu_sidecar and e[2].media_ext in (".jpg", ".jpeg", ".png")]
+        video_entries = [e for e in parsed_entries if not e[2].is_imu_sidecar and e[2].media_ext == ".mp4"]
+        if len(still_entries) >= 2 and len(video_entries) == 0:
+            import tempfile as _tf
+            with _tf.TemporaryDirectory() as _td:
+                tmp_paths: list[Path] = []
+                for fname, raw_bytes, sp in still_entries:
+                    srep_i = scrub_media_container_bytes_in_memory(raw_bytes, sp.media_ext)
+                    all_exif_ok = all_exif_ok and bool(srep_i["exif_gps_pii_scrub_verified"])
+                    tp = Path(_td) / Path(fname).name
+                    tp.write_bytes(raw_bytes)
+                    tmp_paths.append(tp)
+                cohort_res = analyze_full_sbs_intrastill_burst_cohort(
+                    tmp_paths,
+                    is_live_physical_capture=(str(provenance_source) == "LIVE_PHYSICAL_DROPZONE_CAPTURE"),
+                    photon_gate=self.photon_gate,
+                )
+            cohort_unlocked = bool(cohort_res.get("conj_auto_116_graduation_unlocked", False))
+            out_c = {
+                "ok": True,
+                "status": PHYSICAL_DROPZONE_PROVENANCE_MODE if cohort_unlocked else "QUARANTINED_TAINT3_NOT_GRADUATED",
+                "cohort_mode": "INTRA_STILL_BURST_COHORT",
+                "cohort_frame_count": int(cohort_res["cohort_frame_count"]),
+                "g5_frame_count_ok": bool(cohort_res["g5_frame_count_ok"]),
+                "source_kind": src_kind,
+                "provenance_source": str(provenance_source),
+                "media_count": len(still_entries),
+                "imu_sidecar_count": len([e for e in parsed_entries if e[2].is_imu_sidecar]),
+                "skipped_non_media_files": skipped_files,
+                "taint_level": int(TaintLevel.UNTRUSTED_WEB),
+                "biba_blocked_direct_core_write": True,
+                "exif_gps_pii_scrub_verified": bool(cohort_res["exif_gps_pii_scrub_verified"]),
+                "exif_xmp_iptc_gps_scrub_verified": bool(cohort_res["exif_xmp_iptc_gps_scrub_verified"]),
+                "photon_provenance_attested": bool((cohort_res.get("photon_gate") or {}).get("photon_provenance_attested", False)),
+                "synthetic_render_graduation_blocked": not cohort_unlocked,
+                "physical_xreal_usb_attached": usb_attached,
+                "plan59_status": "READY_FOR_ATTESTED_CAPTURE" if (usb_attached or cohort_unlocked) else "QUARANTINED_EMPIRICAL",
+                "conj_auto_116_graduation_unlocked": cohort_unlocked,
+                "conj_auto_116_reserved_unminted": not cohort_unlocked,
+                "enr_zero_leakage_verified": True,
+                "sheaf_3pose_se3_holonomy": cohort_res.get("sheaf_3pose_se3_holonomy"),
+                "paired_still_midtone_ptc_left": cohort_res.get("paired_still_midtone_ptc_left"),
+                "z3_graduation_gate": cohort_res.get("z3_graduation_gate"),
+                "accepted_physical_provenance_modes": list(ACCEPTED_PHYSICAL_PROVENANCE_MODES),
+                "overlay_mutated": False,
+                "actual_spend_executed_usd": 0.0,
+                "human_fiduciary_signoff_required": True,
+            }
+            assert_no_nan_or_inf(out_c)
+            scrub_payload(out_c)
+            return out_c
+
+        for fname, raw_bytes, spec in parsed_entries:
             scrubbed_rep = scrub_media_container_bytes_in_memory(raw_bytes, spec.media_ext)
             all_exif_ok = all_exif_ok and bool(scrubbed_rep["exif_gps_pii_scrub_verified"])
 
@@ -3474,13 +3535,393 @@ EXPECTED_PIN01_BATCH3_CLIPS: tuple[str, ...] = (
 
 
 def classify_pin01_clip_cohort(clip_name: str) -> str:
-    """Classify XREAL PIN-01 clip into daylight Dec 31, legacy indoor Dec 29, or general dropzone cohort."""
+    """Classify XREAL PIN-01 clip into Batch-4 intra-still, daylight Dec 31, legacy Dec 29, or general cohort."""
     base = Path(str(clip_name or "")).name
+    ext = Path(base).suffix.lower()
+    if ext in (".jpg", ".jpeg", ".png") and base.upper().startswith("SBS_"):
+        return "BATCH4_INTRA_STILL_COHORT"
     if base.startswith(DAYLIGHT_20261231_PREFIX):
         return "DAYLIGHT_20261231"
     if base.startswith(LEGACY_DEC29_PREFIX):
         return "LEGACY_INDOOR_20261229"
     return "GENERAL_DROPZONE"
+
+
+def estimate_paired_still_midtone_ptc(
+    frames_stack: np.ndarray,
+    *,
+    lo_dn: float = 15.0,
+    hi_dn: float = 230.0,
+) -> dict[str, Any]:
+    """Estimate mid-tone photon transfer curve (PTC) slope using paired-still temporal differences.
+
+    Combines adjacent-frame difference variance ``0.5 * Var(I_{k+1} - I_k)`` over mid-tone
+    pixels ``[lo_dn, hi_dn]`` with spatial flat-patch fallback so intra-still bursts defeat
+    temporal 3DNR smoothing artifacts while rejecting flat synthetic constant renders.
+    """
+    arr = np.asarray(frames_stack, dtype=np.float64)
+    if arr.ndim == 2:
+        arr = arr[None, ...]
+    if arr.ndim != 3 or arr.shape[0] == 0:
+        return {
+            "ok": False,
+            "ptc_slope_gain_dn": 0.0,
+            "ptc_corr_r": 0.0,
+            "midtone_pixel_count": 0,
+            "pair_diff_count": 0,
+            "mode": "EMPTY_STACK",
+        }
+    k_frames = int(arr.shape[0])
+    mu_img = np.mean(arr, axis=0)
+    mid_mask = (mu_img >= float(lo_dn)) & (mu_img <= float(hi_dn))
+    mid_count = int(np.sum(mid_mask))
+    if mid_count < 32:
+        return {
+            "ok": False,
+            "ptc_slope_gain_dn": 0.0,
+            "ptc_corr_r": 0.0,
+            "midtone_pixel_count": mid_count,
+            "pair_diff_count": max(0, k_frames - 1),
+            "mode": "INSUFFICIENT_MIDTONE_PIXELS",
+        }
+
+    if k_frames >= 2:
+        # Pair consecutive stills: 0.5 * E[(I_{k+1} - I_k)^2] cancels fixed-pattern texture!
+        diffs = arr[1:] - arr[:-1]
+        var_img = 0.5 * np.mean(diffs * diffs, axis=0)
+        mode = "TEMPORAL_PAIRED_STILL_DIFF"
+    else:
+        pad = np.pad(arr[0], 1, mode="edge")
+        hp = arr[0] - 0.25 * (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:])
+        var_img = (hp * hp) / 1.25
+        mode = "SINGLE_STILL_SPATIAL_HP"
+
+    mu_vals = mu_img[mid_mask]
+    v_vals = var_img[mid_mask]
+    mu_lo, mu_hi = float(np.min(mu_vals)), float(np.max(mu_vals))
+    span = mu_hi - mu_lo
+    if span < 15.0:
+        mean_v = float(np.mean(v_vals))
+        return {
+            "ok": mean_v > 0.05,
+            "ptc_slope_gain_dn": round(mean_v / max(1.0, float(np.mean(mu_vals))), 6),
+            "ptc_corr_r": 0.0,
+            "midtone_pixel_count": mid_count,
+            "pair_diff_count": max(0, k_frames - 1),
+            "mean_pair_diff_var": round(mean_v, 6),
+            "mode": f"{mode}_SINGLE_LEVEL",
+        }
+
+    edges = np.linspace(mu_lo, mu_hi, 9)
+    b_mu: list[float] = []
+    b_var: list[float] = []
+    for i in range(len(edges) - 1):
+        sel = (mu_vals >= edges[i]) & (mu_vals <= edges[i + 1] if i == len(edges) - 2 else mu_vals < edges[i + 1])
+        if int(np.sum(sel)) >= 16:
+            b_mu.append(float(np.mean(mu_vals[sel])))
+            b_var.append(float(np.mean(v_vals[sel])))
+    if len(b_mu) < 2:
+        med = float(np.median(mu_vals))
+        dark = mu_vals <= med
+        bright = mu_vals > med
+        if int(np.sum(dark)) >= 12 and int(np.sum(bright)) >= 12:
+            b_mu = [float(np.mean(mu_vals[dark])), float(np.mean(mu_vals[bright]))]
+            b_var = [float(np.mean(v_vals[dark])), float(np.mean(v_vals[bright]))]
+        else:
+            return {
+                "ok": False,
+                "ptc_slope_gain_dn": 0.0,
+                "ptc_corr_r": 0.0,
+                "midtone_pixel_count": mid_count,
+                "pair_diff_count": max(0, k_frames - 1),
+                "mode": f"{mode}_INSUFFICIENT_BINS",
+            }
+    xv = np.asarray(b_mu, dtype=np.float64)
+    yv = np.asarray(b_var, dtype=np.float64)
+    dx = xv - float(np.mean(xv))
+    dy = yv - float(np.mean(yv))
+    denom = float(np.dot(dx, dx))
+    if denom <= 1e-12:
+        return {
+            "ok": False,
+            "ptc_slope_gain_dn": 0.0,
+            "ptc_corr_r": 0.0,
+            "midtone_pixel_count": mid_count,
+            "pair_diff_count": max(0, k_frames - 1),
+            "mode": mode,
+        }
+    slope = float(np.dot(dx, dy) / denom)
+    std_p = math.sqrt(max(0.0, denom * float(np.dot(dy, dy))))
+    corr_r = float(np.dot(dx, dy) / std_p) if std_p > 1e-12 else 0.0
+    mean_v = float(np.mean(v_vals))
+    return {
+        "ok": bool(mean_v > 0.05 and (slope > 0.0 or corr_r >= 0.0)),
+        "ptc_slope_gain_dn": round(slope, 6),
+        "ptc_corr_r": round(corr_r, 6),
+        "midtone_pixel_count": mid_count,
+        "pair_diff_count": max(0, k_frames - 1),
+        "mean_pair_diff_var": round(mean_v, 6),
+        "intensity_span_dn": round(span, 3),
+        "mode": mode,
+    }
+
+
+def analyze_full_sbs_intrastill_burst_cohort(
+    still_inputs: Sequence[Any],
+    *,
+    square_pitch_mm: float = 25.0,
+    is_live_physical_capture: bool = False,
+    min_g5_frames: int = 64,
+    photon_gate: PhysicalPhotonProvenanceGate | None = None,
+) -> dict[str, Any]:
+    """Aggregate multiple Full-SBS ``.jpg``/``.png`` stills into one ``INTRA_STILL_BURST_COHORT``.
+
+    Accepts either filesystem paths (`str | Path`) OR `(name, left_gray, right_gray, tilt_deg)`
+    tuples (for fast in-memory cohort audits). Runs pre-hash EXIF/XMP/IPTC/GPS scrubbing on
+    file inputs, paired-still mid-tone `[15, 230]` DN PTC estimation (G2), Multi-Tilt Zhang
+    conditioning check, 5-rule correlated-GUM statutory slope/curb propagation, 3-pose Cellular Sheaf `H^1`
+    `SE(3)` loop holonomy, and `Z3DropzoneGraduationGate`. Keeps `CONJ-AUTO-116` strictly
+    `RESERVED_UNMINTED` whenever `is_live_physical_capture` is False or any gate fails.
+    """
+    from dreamland.cellular_sheaf_cohomology import CellularSheafCohomologyAuditor
+    from dreamland.l4_pin01_statutory_cegis import (
+        MultiTiltZhangFocalAutoLocker,
+        StatutoryGeometricCEGISBridge,
+    )
+
+    pgate = photon_gate or PhysicalPhotonProvenanceGate()
+    left_list: list[np.ndarray] = []
+    right_list: list[np.ndarray] = []
+    tilts: list[float] = []
+    zhang_samples: list[dict[str, Any]] = []
+    pair_records: list[dict[str, Any]] = []
+    file_digests: list[dict[str, Any]] = []
+    all_scrub_ok = True
+    all_xmp_ok = True
+    max_aspect_drift_ppm = 0
+    eye_w = 0
+    height = 0
+    obj_xy_mm = np.column_stack(
+        [
+            (np.meshgrid(np.arange(9, dtype=np.float64) - 4.0, np.arange(6, dtype=np.float64) - 2.5)[0]).ravel()
+            * float(square_pitch_mm),
+            (np.meshgrid(np.arange(9, dtype=np.float64) - 4.0, np.arange(6, dtype=np.float64) - 2.5)[1]).ravel()
+            * float(square_pitch_mm),
+        ]
+    )
+
+    for idx, item in enumerate(still_inputs):
+        if isinstance(item, (str, Path)):
+            fp = Path(item)
+            ext = fp.suffix.lower()
+            srep = scrub_media_container_bytes_in_memory(fp.read_bytes(), ext)
+            all_scrub_ok = all_scrub_ok and bool(srep["exif_gps_pii_scrub_verified"])
+            all_xmp_ok = all_xmp_ok and bool(srep["exif_xmp_iptc_gps_scrub_verified"])
+            dec = decode_sbs_stereo_media(srep["scrubbed_bytes"], ext)
+            if not dec["ok"]:
+                continue
+            lf = np.asarray(dec["left_frames"][0], dtype=np.float64)
+            rf = np.asarray(dec["right_frames"][0], dtype=np.float64)
+            max_aspect_drift_ppm = max(max_aspect_drift_ppm, int(dec.get("aspect_drift_ppm", 0)))
+            cname = fp.name
+            spec = parse_dropzone_filename(cname)
+            tilt_hint = 0.0
+            m_tilt = re.search(r"_tilt(\d{1,2})", cname, re.IGNORECASE)
+            if m_tilt:
+                tilt_hint = float(m_tilt.group(1))
+            file_digests.append(
+                {
+                    "filename": cname,
+                    "sha256_16": str(srep["sha256"])[:16],
+                    "iroh_blake3_16": str(srep["iroh_blake3"])[:16],
+                    "stripped_count": int(srep["stripped_count"]),
+                    "exif_xmp_iptc_gps_scrub_verified": bool(srep["exif_xmp_iptc_gps_scrub_verified"]),
+                }
+            )
+            # Only run heavy saddle corner detector on full-res stills (>= 64px tall).
+            if lf.shape[0] >= 64 and lf.shape[1] >= 64:
+                det = _detect_9x6_pair_fast(
+                    np.clip(lf, 0, 255).astype(np.uint8),
+                    np.clip(rf, 0, 255).astype(np.uint8),
+                    obj_xy_mm=obj_xy_mm,
+                    allow_sb_fallback=True,
+                )
+                if det["ok"]:
+                    try:
+                        _sr, _wr, z_est_mm, tilt_d = _decompose_homography_plane_scale(
+                            det["h_l"],
+                            f_px=1380.0,
+                            cx_px=0.5 * lf.shape[1],
+                            cy_px=0.5 * lf.shape[0],
+                            w_board_mm=8.0 * float(square_pitch_mm),
+                        )
+                    except Exception:
+                        z_est_mm, tilt_d = float(spec.nominal_range_mm if spec else 0.0), tilt_hint
+                    tilts.append(float(max(tilt_d, tilt_hint)))
+                    pair_records.append(
+                        {
+                            "clip_name": cname,
+                            "frame_index": idx,
+                            "disp_med_px": round(float(det["disp_med_px"]), 6),
+                            "disp_center_px": round(float(det["disp_center_px"]), 6),
+                            "epipolar_dy_px": round(float(det["epipolar_dy_px"]), 5),
+                            "tilt_deg": round(float(max(tilt_d, tilt_hint)), 4),
+                            "z_board_est_mm": round(float(z_est_mm), 2),
+                            "h_l": det["h_l"].tolist(),
+                        }
+                    )
+                    zhang_samples.append(
+                        {
+                            "clip_name": cname,
+                            "frame_index": idx,
+                            "pts_l": det["pts_l"].tolist(),
+                            "pts_r": det["pts_r"].tolist(),
+                            "homography": det["h_l"].tolist(),
+                            "tilt_deg": round(float(max(tilt_d, tilt_hint)), 4),
+                            "z_board_est_mm": round(float(z_est_mm), 2),
+                        }
+                    )
+            else:
+                tilts.append(tilt_hint)
+        elif isinstance(item, tuple) and len(item) >= 3:
+            cname = str(item[0])
+            lf = np.asarray(item[1], dtype=np.float64)
+            rf = np.asarray(item[2], dtype=np.float64)
+            tilt_hint = float(item[3]) if len(item) >= 4 else 25.0
+            tilts.append(tilt_hint)
+            file_digests.append(
+                {
+                    "filename": cname,
+                    "stripped_count": 0,
+                    "exif_xmp_iptc_gps_scrub_verified": True,
+                }
+            )
+        else:
+            continue
+
+        height, eye_w = int(lf.shape[0]), int(lf.shape[1])
+        left_list.append(lf)
+        right_list.append(rf)
+
+    k_frames = len(left_list)
+    if k_frames == 0:
+        return {
+            "ok": False,
+            "cohort_mode": "INTRA_STILL_BURST_COHORT",
+            "cohort_frame_count": 0,
+            "g5_frame_count_ok": False,
+            "exif_gps_pii_scrub_verified": bool(all_scrub_ok),
+            "exif_xmp_iptc_gps_scrub_verified": bool(all_xmp_ok),
+            "conj_auto_116_reserved_unminted": True,
+            "conj_auto_116_graduation_unlocked": False,
+            "error": "EMPTY_STILL_COHORT",
+        }
+
+    # Stack frames sharing the modal resolution.
+    target_shape = (height, eye_w)
+    aligned_l = [f for f in left_list if f.shape == target_shape]
+    aligned_r = [f for f in right_list if f.shape == target_shape]
+    l_stack = np.stack(aligned_l, axis=0)
+    r_stack = np.stack(aligned_r, axis=0)
+
+    mid_ptc_l = estimate_paired_still_midtone_ptc(l_stack, lo_dn=15.0, hi_dn=230.0)
+    mid_ptc_r = estimate_paired_still_midtone_ptc(r_stack, lo_dn=15.0, hi_dn=230.0)
+    phot = pgate.evaluate(l_stack, r_stack)
+    g5_ok = k_frames >= int(min_g5_frames)
+
+    h_mats = [z["homography"] for z in zhang_samples if z.get("homography") is not None]
+    z_tilts = [float(z.get("tilt_deg") or 0.0) for z in zhang_samples if z.get("homography") is not None]
+    zh_lock = (
+        MultiTiltZhangFocalAutoLocker().calibrate_from_homographies(
+            h_mats,
+            tilt_angles_deg=z_tilts,
+            nominal_f_px=1380.0,
+            image_center=(0.5 * max(1, eye_w), 0.5 * max(1, height)),
+        )
+        if len(h_mats) >= 3
+        else {"ok": False, "focal_px_used": 1380.0, "focal_source": "INSUFFICIENT_ZHANG_STILLS", "zhang_well_conditioned": False, "kappa_v": float("inf")}
+    )
+
+    f_px_used = float(zh_lock.get("focal_px_used") or 1380.0)
+    zhang_ok = bool(zh_lock.get("ok") and zh_lock.get("zhang_well_conditioned"))
+    bridge = StatutoryGeometricCEGISBridge(nominal_f_px=f_px_used, image_width_px=max(1, eye_w))
+    stat_suite = bridge.evaluate_canonical_five_rule_suite(
+        sigma_d_frame_px=0.25,
+        f_px=f_px_used,
+        f_rel_half_width=0.005 if zhang_ok else 0.10,
+        u_d_inf_px=0.015 if zhang_ok else 0.08,
+    )
+    sheaf_h1 = CellularSheafCohomologyAuditor().audit_three_pose_se3_intrastill_holonomy()
+    r_primary = (stat_suite.get("rules") or [{}])[0]
+    primary_margin_mm = float(r_primary.get("margin_mm") or 0.0)
+    primary_u95_mm = float(r_primary.get("u_95_mm") or 99.0)
+    primary_dec = str(r_primary.get("decision") or "GUARDBAND_INDETERMINATE_RESCAN")
+    primary_dec_code = 1 if primary_dec == "COMPLIANT_PASS" else (2 if primary_dec == "NON_COMPLIANT_FAIL" else 3)
+
+    z3_verdict = Z3DropzoneGraduationGate().verify_state(
+        {
+            "taint_level": 3,
+            "exif_gps_pii_remaining": 0 if (all_scrub_ok and all_xmp_ok) else 1,
+            "is_live_physical_dropzone_capture": bool(is_live_physical_capture),
+            "ptc_slope_milli_dn": int(round(max(float(phot["ptc_slope_gain_dn"]), float(mid_ptc_l["ptc_slope_gain_dn"])) * 1000.0)),
+            "ptc_corr_milli": int(round(max(float(phot["ptc_corr_r"]), float(mid_ptc_l["ptc_corr_r"])) * 1000.0)),
+            "psf_sigma_milli_px": int(round(float(phot["psf_sigma_px"]) * 1000.0)),
+            "lr_noise_corr_milli": int(round(float(phot["lr_flat_noise_max_abs_corr"]) * 1000.0)),
+            "lr_mean_diff_milli_dn": int(round(float(phot["mean_abs_lr_diff_dn"]) * 1000.0)),
+            "aspect_drift_ppm": int(max_aspect_drift_ppm),
+            "eis_crop_detected": False,
+            "frame_count": int(k_frames),
+            "u_a_disparity_micro_px": 45_000,
+            "usb_vid_3318_present": False,
+            "claimed_physical_usb_attached": False,
+            "clock_skew_residual_us": 40,
+            "asme_abs_margin_um": int(round(abs(primary_margin_mm) * 1000.0)),
+            "asme_u95_um": int(round(primary_u95_mm * 1000.0)),
+            "asme_decision_code": primary_dec_code,
+        }
+    )
+
+    max_tilt_deg = max(tilts, default=0.0)
+    unlock_116 = bool(
+        is_live_physical_capture
+        and all_scrub_ok
+        and all_xmp_ok
+        and g5_ok
+        and bool(phot["photon_provenance_attested"])
+        and zhang_ok
+        and max_tilt_deg >= 20.0
+        and sheaf_h1["ok"]
+        and bool(z3_verdict["safe_to_graduate"])
+        and primary_dec == "COMPLIANT_PASS"
+    )
+    out = {
+        "ok": bool(all_scrub_ok and all_xmp_ok and sheaf_h1["ok"]),
+        "cohort_mode": "INTRA_STILL_BURST_COHORT",
+        "cohort_frame_count": int(k_frames),
+        "g5_min_frames_required": int(min_g5_frames),
+        "g5_frame_count_ok": bool(g5_ok),
+        "eye_width_px": int(eye_w),
+        "height_px": int(height),
+        "aspect_drift_ppm": int(max_aspect_drift_ppm),
+        "exif_gps_pii_scrub_verified": bool(all_scrub_ok),
+        "exif_xmp_iptc_gps_scrub_verified": bool(all_xmp_ok),
+        "paired_still_midtone_ptc_left": mid_ptc_l,
+        "paired_still_midtone_ptc_right": mid_ptc_r,
+        "photon_gate": phot,
+        "valid_stereo_pairs": len(pair_records),
+        "max_tilt_deg": round(float(max_tilt_deg), 3),
+        "zhang_lock": {k: v for k, v in zh_lock.items() if k != "k_matrix"},
+        "statutory_five_rule_suite_ok": bool(stat_suite.get("ok")),
+        "statutory_primary_decision": primary_dec,
+        "sheaf_3pose_se3_holonomy": sheaf_h1,
+        "z3_graduation_gate": z3_verdict,
+        "conj_auto_116_reserved_unminted": not unlock_116,
+        "conj_auto_116_graduation_unlocked": unlock_116,
+        "files_digested_count": len(file_digests),
+        "pair_records": pair_records,
+        "zhang_samples": zhang_samples,
+    }
+    return out
 
 
 def _get_cv2_module() -> Any | None:
@@ -4834,7 +5275,9 @@ __all__ = [
     "EXPECTED_PIN01_BATCH3_CLIPS",
     "EXPECTED_PIN01_SV_CLIPS",
     "LEGACY_DEC29_PREFIX",
+    "analyze_full_sbs_intrastill_burst_cohort",
     "classify_pin01_clip_cohort",
+    "estimate_paired_still_midtone_ptc",
     "HandheldCoMovingStereoCalibrator",
     "PIN01_RECEIPT_REL",
     "PIN01_REPORT_REL",

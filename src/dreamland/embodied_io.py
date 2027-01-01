@@ -692,6 +692,7 @@ def audit_public_github_release_readiness(repo_root: str | Path) -> dict[str, An
         "docs/dreamland/NOTEBOOK_V9_TO_V185_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V220_OMNIBUS.md",
         "docs/dreamland/NOTEBOOK_V9_TO_V230_OMNIBUS.md",
+        "docs/dreamland/NOTEBOOK_V9_TO_V231_OMNIBUS.md",
         "docs/dreamland/hardware_campaigns/",
         "docs/dreamland/quartermaster/",
         "docs/dreamland/pmel/",

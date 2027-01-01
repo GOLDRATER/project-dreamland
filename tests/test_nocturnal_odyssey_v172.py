@@ -65,7 +65,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v172_version_and_ten_sorted_dream_tools() -> None:
-    assert VERSION == "23.0.0"
+    assert VERSION == "23.1.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -262,7 +262,7 @@ def test_v172_http_health_console_sse_and_observatory() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "23.0.0"
+    assert hd["version"] == "23.1.0"
     assert hd["tool_count"] == 10
     assert hd["nocturnal_v172_ready"] is True
     assert hd["conj_auto_116_reserved_unminted"] is True

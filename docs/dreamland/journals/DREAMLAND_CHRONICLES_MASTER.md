@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `701`
-- **Merkle Head SHA-256:** `172c659409f5e8283dcc484496b6eb9d6e3a7c53eddfbf48919f63d849ebf38e`
+- **Entries:** `705`
+- **Merkle Head SHA-256:** `3283ba43519df092a3905af754a90d8f9b36e09786d08b8eaafc5cbe35a459c6`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -1032,6 +1032,15 @@ Paired S_n-equivariant Graph-DAG proposer (`pi_theta`, JAX-x64/NumPy parity, pur
 - **Metadata:** `{"plan_id":"PLAN-106","run_id":"W11-CATHEDRAL-V230-CAMPAIGN","wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
 
 Partitioned Dreamland into immutable SHA-256/BLAKE3-pinned K0 constitutional tier and mutable S1 solver leaves (QF_BV bisimulation + conservative extension, 0 unattended mutations). Deployed P_perp Krotov-Hopfield DenseAM + float64/Q Weierstrass-Lorentz hyperboloid tree fiber (depth>=16 NaN-free), GUM-weighted Cellular Sheaf H^1 loop holonomy auditor, and zero-daemon submodular Fisher-Landauer wake-boundary forager with blind 3-lab PIN-04 sweep.
+
+### `JRN-0702` — PLAN-107: Batch-4 Intra-Still Burst Cohort, Sub-5s MCP Cold-Start Reflex & Nocturnal K0->S1 Sleep
+
+- **Cycle:** `WO-DRM-045-V231` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `702`
+- **Valid Time:** `2027-01-01T08:59:58Z` | **Tx Time:** `2027-01-01T08:59:58Z`
+- **Merkle Link:** `172c659409f5` → `e7025c57d3f6`
+- **Metadata:** `{"plan_id":"PLAN-107","run_id":"W12-NOCTURNAL-V231-CAMPAIGN","wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
+
+Upgraded Full-SBS `.jpg`/`.png` dropzone ingestion to strip EXIF/XMP/IPTC/GPS pre-hash and aggregate bursts as a unified `INTRA_STILL_BURST_COHORT` (`K >= 64` for `G5`, paired-still mid-tone `[15, 230]` DN PTC, Multi-Tilt Zhang `f_px`, 5-rule ADA/IBC GUM, and 3-pose Cellular Sheaf `H^1` `SE(3)` loop holonomy). Refactored `dream_mcp.server` to defer heavy imports and serve `READ_LATEST_*` and persisted audit sidecars in O(1) (`< 5.0s` cold start). Certified 2 additional `S1` leaf kernels (`vectorized_weierstrass_lorentz_batch_chord`, `sparse_sheaf_coboundary_matvec`) with `0` `K0` mutations.
 
 ---
 
@@ -2811,6 +2820,15 @@ Recorded failure boundary: unreduced Robinson degree-6 PSD projection fails with
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-106","wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230","z3_traps":12}`
 
 Recorded failure boundaries: K0 self-modification, guardless SWAR borrow bleed, S1 holdout regression, float32 Poincare rim underflow, pairwise-only checks missing 3-cycle H^1 holonomy contradictions, pre-seeded PIN-04 lexemes, ARMA/truncation decoys, and spoofed Taint-0 A2A upgrade capsules all rejected (12/12 Z3, 10/10 mutants).
+
+### `JRN-0703` — SCAR-NOCT-V231: Residual XMP/IPTC, G5 Short Burst, SE(3) Pose Slip, Cold-Start >5s & Freeze Break Blocked
+
+- **Cycle:** `WO-DRM-045-V231` | **Volume:** `VOL-II_FAILURES` | **Seq:** `703`
+- **Valid Time:** `2027-01-01T08:59:58Z` | **Tx Time:** `2027-01-01T08:59:58Z`
+- **Merkle Link:** `e7025c57d3f6` → `a833bc64850b`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-107","wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231","z3_traps":10}`
+
+Verified 10/10 Z3 saboteur traps and 10/10 single-point mutants: residual XMP/IPTC/GPS metadata stripped pre-hash, `K < 64` intra-still cohorts rejected at `G5`, pairwise-passing `+0.42*U_95` 3-pose `SE(3)` loop slips caught by `H^1`, `> 5.0s` cold start rejected, broken synthetic-theorem freeze rejected, synthetic `CONJ-AUTO-116` mint blocked, `K0` mutations blocked, `< 4` `S1` leaves rejected, stale `workstation_status.json` rejected, and `> $0.10` `W12` spend blocked.
 
 ---
 
@@ -6232,6 +6250,15 @@ Preserved `CONJ-AUTO-116` `RESERVED_UNMINTED` and `SPARK-33D9C99C`/`SPARK-A9DCFC
 
 Restored H_free_epochs>=97, A_dreamland>=0.9990, effective_svd_rank>=79, all 10 off-diagonal 5x5 cortical bridge affinities>=0.35, 25/25 deduplicated MOPs across SVD/capsule/cockpit, and verified Deep Pytest header resolution alongside live Cloud Run revision.
 
+### `JRN-0704` — PLAN-107 Execution Plan: New Year's Morning Batch-4 Daylight Intra-Still Capture & Post-Deploy Sync
+
+- **Cycle:** `WO-DRM-045-V231` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `704`
+- **Valid Time:** `2027-01-01T08:59:58Z` | **Tx Time:** `2027-01-01T08:59:58Z`
+- **Merkle Link:** `a833bc64850b` → `7e079a1805e0`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-107","synthetic_theorem_freeze_honored":true,"wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
+
+Deliberate nocturnal synthetic-theorem freeze honored (`total_theorems_indexed == 141`, `0` Vol III entries appended). Next morning daylight protocol: capture 3 tilted Full-SBS poses (`24` stills/pose -> `72` total `>= 64` `G5`) at `Z <= 950 mm`, `tilt >= 20 deg` via `scripts/capture_beam_pro_sbs_stills.sh --pose-tag p1|p2|p3`, scrub & stage via `scripts/stage_xreal_batch_to_gcs.py --only-pin01-batch4 --apply --json`, and evaluate on Cloud L4 `W4`.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6903,5 +6930,14 @@ Completed PLAN-105: bursts=2/2, rollouts=262144, dpp=256, fuzz=524288 (0 crashes
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w11_bursts_completed":2,"plan_id":"PLAN-106","self_requeue_work_orders_published":0,"w11_settled_usd":0.069768,"wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
 
 Completed PLAN-106: bursts=2/2, worlds=262144, dpp=256, fuzz=524288 (0 crashes), settled=$0.06977 <= $0.25, escrow=$0.000000, theorems=141, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0705` — Nocturnal Sleep Cycle & Batch-4 Readiness Sealed — v23.1.0 (`WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231`)
+
+- **Cycle:** `WO-DRM-045-V231` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `705`
+- **Valid Time:** `2027-01-01T08:59:58Z` | **Tx Time:** `2027-01-01T08:59:58Z`
+- **Merkle Link:** `7e079a1805e0` → `3283ba43519d`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w12_bursts_completed":1,"plan_id":"PLAN-107","self_requeue_work_orders_published":0,"synthetic_theorem_freeze_honored":true,"w12_settled_usd":0.034884,"wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
+
+Completed PLAN-107: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.10, escrow=$0.000000, theorems=141 (frozen), CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

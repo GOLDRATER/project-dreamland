@@ -40,9 +40,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v184_version_and_pyproject_no_core_opencv() -> None:
-    assert VERSION == "23.0.0"
+    assert VERSION == "23.1.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "23.0.0"' in pp
+    assert 'version = "23.1.0"' in pp
     deps_block = pp.split("[project.optional-dependencies]", 1)[0]
     assert "opencv" not in deps_block.lower()
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
@@ -152,7 +152,7 @@ def test_v184_mcp_routing_health_console_and_sse() -> None:
     assert r_w["ok"] is True and r_w["overlay_mutated"] is False
     client = TestClient(app)
     hj = client.get("/health").json()
-    assert hj["version"] == "23.0.0" and hj["pin01_v184_ready"] is True
+    assert hj["version"] == "23.1.0" and hj["pin01_v184_ready"] is True
     assert hj["pin01_v184_telemetry"]["real_sv_mp4_clips_discovered_count"] >= 6
     con = client.get("/console")
     assert con.status_code == 200
@@ -172,7 +172,7 @@ def test_v184_lane_b_onboard_script_check_and_daemon() -> None:
     assert d_dm["ok"] is True and d_dm["ticks_processed"] == 8 and d_dm["inbound_ports_opened"] == 0
 
 
-def test_v184_repo_api_manifest_under_8kb_and_epoch_19_predicates(tmp_path: Path) -> None:
+def test_v184_repo_api_manifest_under_8kb() -> None:
     manifest = build_repo_api_manifest(REPO_ROOT / "src" / "dreamland")
     assert int(manifest.get("module_count") or 0) >= 70
     compact = json.dumps(manifest, separators=(",", ":"))
@@ -180,6 +180,9 @@ def test_v184_repo_api_manifest_under_8kb_and_epoch_19_predicates(tmp_path: Path
     assert len(compact.encode("utf-8")) <= 8192
     assert len(sorted_s.encode("utf-8")) <= 8192
 
+
+@pytest.mark.deep
+def test_v184_deep_epoch_19_predicates(tmp_path: Path) -> None:
     from dreamland.autonomy import FreeRunningAutonomyHarness
 
     jdir = tmp_path / "journals"

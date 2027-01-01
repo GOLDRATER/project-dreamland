@@ -89,6 +89,45 @@ def weierstrass_lorentz_distance(
     return float(math.acosh(1.0 + gap))
 
 
+def batch_weierstrass_lorentz_chord_gaps_scalar(
+    u_batch: np.ndarray,
+    v_batch: np.ndarray,
+) -> np.ndarray:
+    """Scalar reference computing ``2*||u-v||^2 / ((1-||u||^2)*(1-||v||^2))`` pair by pair."""
+    u_arr = np.asarray(u_batch, dtype=np.float64)
+    v_arr = np.asarray(v_batch, dtype=np.float64)
+    n = int(u_arr.shape[0])
+    d = int(u_arr.shape[1])
+    out = np.zeros(n, dtype=np.float64)
+    for i in range(n):
+        su = 0.0
+        sv = 0.0
+        sq_diff = 0.0
+        for j in range(d):
+            uj = float(u_arr[i, j])
+            vj = float(v_arr[i, j])
+            su += uj * uj
+            sv += vj * vj
+            df = uj - vj
+            sq_diff += df * df
+        out[i] = (2.0 * sq_diff) / ((1.0 - su) * (1.0 - sv))
+    return out
+
+
+def batch_weierstrass_lorentz_chord_gaps_vectorized(
+    u_batch: np.ndarray,
+    v_batch: np.ndarray,
+) -> np.ndarray:
+    """Vectorized S1 leaf computing Lorentzian chord gaps without rim cancellation."""
+    u_arr = np.asarray(u_batch, dtype=np.float64)
+    v_arr = np.asarray(v_batch, dtype=np.float64)
+    su = np.einsum("ij,ij->i", u_arr, u_arr)
+    sv = np.einsum("ij,ij->i", v_arr, v_arr)
+    diff = u_arr - v_arr
+    sq_diff = np.einsum("ij,ij->i", diff, diff)
+    return (2.0 * sq_diff) / ((1.0 - su) * (1.0 - sv))
+
+
 def _lorentz_boost_apply(tau: float, z: np.ndarray, direction: np.ndarray, rapidity: float) -> tuple[float, np.ndarray]:
     """Apply exact float64 SO^+(1, d) hyperbolic translation along unit ``direction``."""
     ch = math.cosh(rapidity)
@@ -421,6 +460,8 @@ def run_hyperbolic_dense_am_v230_suite(*, u_core: np.ndarray | None = None, seed
 
 __all__ = [
     "HyperbolicDenseAMHippocampus",
+    "batch_weierstrass_lorentz_chord_gaps_scalar",
+    "batch_weierstrass_lorentz_chord_gaps_vectorized",
     "poincare_to_weierstrass_lorentz",
     "poincare_to_weierstrass_lorentz_exact",
     "run_hyperbolic_dense_am_v230_suite",

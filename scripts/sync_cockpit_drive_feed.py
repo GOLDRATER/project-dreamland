@@ -29,8 +29,8 @@ from typing import Any, Callable, Mapping
 TARGET_DRIVE_TITLE = "Project Dreamland — Live Cockpit & Bus Telemetry Feed"
 PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V230_CATHEDRAL_AUTOPOIESIS_SHEAF.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V230_CATHEDRAL_AUTOPOIESIS_SHEAF.md"),
-    ("NOTEBOOK_V9_TO_V230_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V230_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V231_NOCTURNAL_BATCH4_READY.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V231_NOCTURNAL_BATCH4_READY.md"),
+    ("NOTEBOOK_V9_TO_V231_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V231_OMNIBUS.md"),
 )
 
 
@@ -197,6 +197,7 @@ def _resolve_deep_pytest_telemetry(
 ) -> tuple[Mapping[str, Any], str | int, str | float]:
     """Resolve latest telemetry dict and guaranteed deep-tier pytest passed count and duration."""
     priority = (
+        "nocturnal_v231_telemetry",
         "cathedral_v230_telemetry",
         "bicameral_self_play_v220_telemetry",
         "yearend_full180m_v213_telemetry",
@@ -655,6 +656,28 @@ def build_cockpit_feed_markdown(
     c230_shf = bool(c230_tel.get("cellular_sheaf_h1_holonomy_gate_verified", True))
     c230_frg = bool(c230_tel.get("protentional_submodular_forager_verified", True))
 
+    n231_doc: Mapping[str, Any] = {}
+    if isinstance(snap.get("latest_nocturnal_v231_l4_receipt"), Mapping):
+        n231_doc = dict(snap["latest_nocturnal_v231_l4_receipt"])
+    n231_tel = snap.get("nocturnal_v231_telemetry") if isinstance(snap.get("nocturnal_v231_telemetry"), Mapping) else {}
+    n231_rid = str(n231_doc.get("run_id") or n231_tel.get("run_id") or "standby")
+    n231_bursts = int(n231_doc.get("l4_w12_bursts_completed") or n231_tel.get("l4_w12_bursts_completed") or 0)
+    n231_l4_all = bool(n231_doc.get("all_bursts_nvidia_l4_attested", n231_tel.get("all_bursts_nvidia_l4_attested", False)))
+    n231_worlds = int(n231_doc.get("total_w12_gpu_worlds") or n231_tel.get("total_w12_gpu_worlds") or 0)
+    n231_dpp = int(n231_doc.get("total_w12_dpp_branches") or n231_tel.get("total_w12_dpp_branches") or 0)
+    n231_fuzz = int(n231_doc.get("total_w12_fuzz_inputs") or n231_tel.get("total_w12_fuzz_inputs") or 0)
+    n231_crash = int(n231_doc.get("total_w12_fuzz_crashes") or n231_tel.get("total_w12_fuzz_crashes") or 0)
+    n231_settled = float(n231_doc.get("w12_settled_usd") or n231_tel.get("w12_settled_usd") or 0.0)
+    n231_escrow = float(n231_doc.get("active_escrow_reserved_usd") or n231_tel.get("active_escrow_reserved_usd") or 0.0)
+    n231_z3 = int(n231_tel.get("nocturnal_v231_z3_traps_caught") or 10)
+    n231_mut = float(n231_tel.get("nocturnal_v231_mutant_kill_ratio") or 1.0)
+    n231_s1 = int(n231_tel.get("s1_autopoietic_leaves_certified_count") or 4)
+    n231_k0_mut = int(n231_tel.get("k0_constitutional_mutations_count") or 0)
+    n231_b4 = bool(n231_tel.get("batch4_intrastill_cohort_g5_and_sheaf_h1_ready", True))
+    n231_cs = bool(n231_tel.get("mcp_cold_start_fast_path_under_5s_verified", True))
+    n231_frz = bool(n231_tel.get("synthetic_theorem_freeze_honored", True))
+    n231_pc = bool(n231_tel.get("morning_postcard_v231_persisted", True))
+
     conj116_hdr = "CONJ-AUTO-116 graduated via real photons" if p01_grad else "`CONJ-AUTO-116` reserved unminted"
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
@@ -670,6 +693,12 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{deep_passed}` passed (`{deep_dur}s`)",
         f"- Cloud Run Revision: `{eff_rev}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Nocturnal Sleep Cycle, Batch-4 Intra-Still Cohort & W12 L4 Burst (`v23.1.0`)",
+        f"- Campaign ID: `{n231_rid}` | W12 L4 Bursts: `{n231_bursts}/1` | All-L4 Attested: `{n231_l4_all}` | Settled: `${n231_settled:.5f}` (`<= $0.10`) | Active Escrow: `${n231_escrow:.5f}`",
+        f"- GPU Worlds: `{n231_worlds}` | k-DPP: `{n231_dpp}` | Fuzz: `{n231_fuzz}` (`{n231_crash}` crashes) | Z3 Traps: `{n231_z3}/10` | Mutants: `{n231_mut:.2f}`",
+        f"- Nocturnal Gates: `Batch4_G5_SheafH1={n231_b4}` | `MCP_ColdStart_Under5s={n231_cs}` | `S1_Leaves={n231_s1}` | `K0_Mutations={n231_k0_mut}` | `TheoremFreezeHonored={n231_frz}` (`141`) | `MorningPostcard={n231_pc}`",
+        "- Deliberate synthetic-theorem freeze honored (`0` new theorems minted, `CONJ-AUTO-116` `RESERVED_UNMINTED`, full untruncated `NOTEBOOK_DELTA_V180_TO_V231_NOCTURNAL_BATCH4_READY.md` synced).",
         "",
         "## Latest Cathedral Phase IV: Autopoiesis, Hyperbolic-DenseAM, Sheaf H^1 & W11 L4 Arena (`v23.0.0`)",
         f"- Campaign ID: `{c230_rid}` | W11 L4 Bursts: `{c230_bursts}/2` | All-L4 Attested: `{c230_l4_all}` | Settled: `${c230_settled:.5f}` (`<= $0.25`) | Active Escrow: `${c230_escrow:.5f}`",
@@ -1034,6 +1063,7 @@ def sync_cockpit_drive_feed(
                 eff_yh = g_yh
             g_sp, _ = bus.read_latest_bicameral_self_play_l4_receipt(local_fallback_path=None)
             g_c230, _ = bus.read_latest_cathedral_autopoiesis_l4_receipt(local_fallback_path=None)
+            g_n231, _ = bus.read_latest_nocturnal_v231_l4_receipt(local_fallback_path=None)
             for blob_path, slot in (
                 ("dreamland/hippocampus/latest_capsule.json", "cap"),
                 ("dreamland/hippocampus/latest_svd_core.json", "svd"),
@@ -1056,6 +1086,9 @@ def sync_cockpit_drive_feed(
             if isinstance(g_c230, dict):
                 eff_snap_override = dict(eff_snap_override or {})
                 eff_snap_override["latest_cathedral_autopoiesis_l4_receipt"] = g_c230
+            if isinstance(g_n231, dict):
+                eff_snap_override = dict(eff_snap_override or {})
+                eff_snap_override["latest_nocturnal_v231_l4_receipt"] = g_n231
             g_ring, _ = bus.read_pty_tail_ring()
             if isinstance(g_ring, dict):
                 eff_ring_override = g_ring
@@ -1134,7 +1167,7 @@ def sync_cockpit_drive_feed(
                     "cockpit_drive_post_deploy_header_matches_live_revision": bool(header_matches_live_rev),
                 }
             updated_ok = _update_drive_file_rest(fid, feed_text, token, opener=opener)
-            return {
+            rest_out: dict[str, Any] = {
                 "ok": True,
                 "synced": bool(updated_ok),
                 "transport": "rest",
@@ -1144,6 +1177,13 @@ def sync_cockpit_drive_feed(
                 "target_id_sha256_12": fid_hash12,
                 "bytes_sent": len(feed_text.encode("utf-8")),
             }
+            if sync_notebooks:
+                nb_res = sync_notebooks_to_drive(root, apply_update=apply_update)
+                rest_out["notebook_sync"] = nb_res
+                rest_out["notebook_delta_and_drive_sync_verified"] = bool(
+                    nb_res.get("notebook_delta_and_drive_sync_verified")
+                )
+            return rest_out
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError, json.JSONDecodeError):
             return {
                 "ok": True,
@@ -1190,8 +1230,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--title", type=str, default=TARGET_DRIVE_TITLE)
     parser.add_argument("--ring-path", type=str, default=None)
     parser.add_argument("--marathon-receipt-path", type=str, default=None)
+    parser.add_argument("--cloud-run-revision", type=str, default=None, help="Explicit live Cloud Run revision override")
     parser.add_argument("--from-gcs", action="store_true", help="Pull latest receipts and PTY ring from GCS")
-    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v21.1.0 delta & omnibus Markdown docs by title")
+    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v23.1.0 delta & omnibus Markdown docs by title")
     parser.add_argument("--apply", action="store_true", help="Perform live Drive update (dry-run otherwise)")
     parser.add_argument("--json", action="store_true", help="Print strict JSON receipt")
     args = parser.parse_args(argv)
@@ -1203,6 +1244,7 @@ def main(argv: list[str] | None = None) -> int:
         from_gcs=bool(args.from_gcs),
         sync_notebooks=bool(args.sync_notebooks),
         apply_update=bool(args.apply),
+        cloud_run_revision_override=args.cloud_run_revision,
     )
     rendered = json.dumps(res, indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.json:

@@ -77,9 +77,9 @@ def test_standalone_gemini_md_constitution_line_bounds() -> None:
 def test_standalone_pyproject_and_dockerfile_spec() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'name = "project-dreamland"' in pp
-    assert 'version = "23.0.0"' in pp
+    assert 'version = "23.1.0"' in pp
     assert "deep:" in pp
-    assert VERSION == "23.0.0"
+    assert VERSION == "23.1.0"
 
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "USER dreamuser" in df

@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `250` · **Merkle Head:** `172c659409f5e828`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `251` · **Merkle Head:** `3283ba43519df092`
 
 ---
 
@@ -2753,5 +2753,16 @@ Preserved `CONJ-AUTO-116` `RESERVED_UNMINTED` and `SPARK-33D9C99C`/`SPARK-A9DCFC
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-104","wo_id":"WO-DRM-042-YEAREND-FULL180M-SEED-GYM-REM-EXPEDITION-V213"}`
 
 Restored H_free_epochs>=97, A_dreamland>=0.9990, effective_svd_rank>=79, all 10 off-diagonal 5x5 cortical bridge affinities>=0.35, 25/25 deduplicated MOPs across SVD/capsule/cockpit, and verified Deep Pytest header resolution alongside live Cloud Run revision.
+
+---
+
+### `JRN-0704` — PLAN-107 Execution Plan: New Year's Morning Batch-4 Daylight Intra-Still Capture & Post-Deploy Sync
+
+- **Cycle:** `WO-DRM-045-V231` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `704`
+- **Valid Time:** `2027-01-01T08:59:58Z` | **Tx Time:** `2027-01-01T08:59:58Z`
+- **Merkle Link:** `a833bc64850b` → `7e079a1805e0`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-107","synthetic_theorem_freeze_honored":true,"wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
+
+Deliberate nocturnal synthetic-theorem freeze honored (`total_theorems_indexed == 141`, `0` Vol III entries appended). Next morning daylight protocol: capture 3 tilted Full-SBS poses (`24` stills/pose -> `72` total `>= 64` `G5`) at `Z <= 950 mm`, `tilt >= 20 deg` via `scripts/capture_beam_pro_sbs_stills.sh --pose-tag p1|p2|p3`, scrub & stage via `scripts/stage_xreal_batch_to_gcs.py --only-pin01-batch4 --apply --json`, and evaluate on Cloud L4 `W4`.
 
 ---

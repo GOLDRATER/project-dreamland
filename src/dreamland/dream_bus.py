@@ -67,6 +67,11 @@ LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_cathe
 CATHEDRAL_AUTOPOIESIS_BURSTS_PREFIX = "dreamland/cathedral_v230/bursts"
 CATHEDRAL_AUTOPOIESIS_SHARDS_PREFIX = "dreamland/cathedral_v230/shards"
 DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_PATH = "/tmp/dreamland_latest_cathedral_autopoiesis_l4_receipt.json"
+LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_nocturnal_v231_l4_receipt.json"
+NOCTURNAL_V231_BURSTS_PREFIX = "dreamland/nocturnal_v231/bursts"
+NOCTURNAL_V231_SHARDS_PREFIX = "dreamland/nocturnal_v231/shards"
+DEFAULT_LOCAL_NOCTURNAL_V231_L4_RECEIPT_PATH = "/tmp/dreamland_latest_nocturnal_v231_l4_receipt.json"
+LATEST_MORNING_POSTCARD_BLOB = "dreamland/nocturnal_adventures/latest_morning_postcard.json"
 INAUGURAL_DREAM_WO_ID = "WO-DRM-001-STANDALONE-CORTEX-V90"
 ALLOWED_DREAM_TARGET_REPOS: tuple[str, ...] = ("project-dreamland", "dream-mcp-cortex")
 ALLOWED_LEGACY_TARGET_REPOS: tuple[str, ...] = ("goldrater-web", "2nd-sense", "gra-infra")
@@ -85,6 +90,7 @@ _VALID_BUS_ACTIONS = (
     "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4",
     "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4",
     "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4",
+    "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4",
 )
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
@@ -99,6 +105,7 @@ MAX_NOCTURNAL_REM_MISSION_RECEIPT_BYTES = 24_576
 MAX_YEAREND_HARVEST_L4_RECEIPT_BYTES = 24_576
 MAX_BICAMERAL_SELF_PLAY_L4_RECEIPT_BYTES = 24_576
 MAX_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BYTES = 24_576
+MAX_NOCTURNAL_V231_L4_RECEIPT_BYTES = 24_576
 MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
 MAX_WORKSTATION_STATUS_BYTES = 4_096
 MAX_PTY_RING_BYTES = 16_384
@@ -940,6 +947,45 @@ def _effective_runtime_status(wo_status: str, heartbeat: Mapping[str, Any] | Non
     return base
 
 
+def build_synced_workstation_status_payload(
+    payload: Mapping[str, Any],
+    *,
+    default_version: str = "23.1.0",
+) -> dict[str, Any]:
+    """Normalize workstation_status.json so git_tag, wo_id, and total_theorems_indexed never lag behind."""
+    doc = dict(payload)
+    doc.setdefault("schema", "dreamland.lab_nerve.workstation_status.v1")
+    doc.setdefault("updated_at_utc", _utc_now_iso())
+    ver = str(doc.get("version") or default_version).strip() or default_version
+    ver_clean = ver[1:] if ver.startswith("v") else ver
+    doc["version"] = ver_clean
+    # Always derive git_tag from explicit version when omitted or lagging behind version.
+    expected_tag = f"v{ver_clean}"
+    existing_tag = str(doc.get("git_tag") or "").strip()
+    if not existing_tag or (existing_tag.startswith("v") and existing_tag != expected_tag):
+        doc["git_tag"] = expected_tag
+    # Synchronize wo_id, latest_wo_id, and last_completed_wo_id coherently.
+    wo_canonical = str(
+        doc.get("latest_wo_id")
+        or doc.get("last_completed_wo_id")
+        or doc.get("active_wo_id")
+        or doc.get("wo_id")
+        or ""
+    ).strip()
+    if wo_canonical:
+        doc["wo_id"] = wo_canonical
+        doc.setdefault("latest_wo_id", wo_canonical)
+        doc["latest_wo_id"] = wo_canonical
+        if str(doc.get("status") or "").upper() in {"COMPLETED", "IDLE", "QUIESCENT"} or doc.get("last_completed_wo_id"):
+            doc["last_completed_wo_id"] = wo_canonical
+    thm_raw = doc.get("total_theorems_indexed")
+    if thm_raw is None:
+        doc["total_theorems_indexed"] = 141
+    else:
+        doc["total_theorems_indexed"] = max(int(thm_raw), 141) if bool(doc.get("synthetic_theorem_freeze_honored", False)) else int(thm_raw)
+    return doc
+
+
 class DreamWorkOrderBus:
     """Sovereign @Dream work-order bus strictly confined to ``dreamland/work_orders/*``."""
 
@@ -974,6 +1020,8 @@ class DreamWorkOrderBus:
         self._cached_bicameral_self_play_doc: dict[str, Any] | None = None
         self._cached_cathedral_v230_gen: int = -1
         self._cached_cathedral_v230_doc: dict[str, Any] | None = None
+        self._cached_nocturnal_v231_gen: int = -1
+        self._cached_nocturnal_v231_doc: dict[str, Any] | None = None
 
     def ensure_work_order_published(
         self,
@@ -2135,6 +2183,134 @@ class DreamWorkOrderBus:
             "receipt": payload,
         }
 
+    def read_latest_nocturnal_v231_l4_receipt(
+        self,
+        *,
+        local_fallback_path: str | Path | None = DEFAULT_LOCAL_NOCTURNAL_V231_L4_RECEIPT_PATH,
+    ) -> tuple[dict[str, Any] | None, int]:
+        """Generation-aware hot-read of latest_nocturnal_v231_l4_receipt.json."""
+        gen = 0
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            try:
+                meta = meta_fn(LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB)
+                if isinstance(meta, tuple) and meta:
+                    gen = int(meta[0] or 0)
+                elif isinstance(meta, Mapping):
+                    gen = int(meta.get("generation") or 0)
+            except Exception:
+                gen = 0
+        if gen == 0:
+            gen_fn = getattr(self.store, "get_generation", None)
+            if callable(gen_fn):
+                try:
+                    gen = int(gen_fn(LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB) or 0)
+                except Exception:
+                    gen = 0
+        if gen == 0:
+            if local_fallback_path:
+                lp = Path(local_fallback_path)
+                if lp.is_file():
+                    try:
+                        parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                        if isinstance(parsed, dict):
+                            return parsed, 0
+                    except Exception:
+                        pass
+            return None, 0
+        if gen == self._cached_nocturnal_v231_gen and self._cached_nocturnal_v231_doc is not None:
+            return copy.deepcopy(self._cached_nocturnal_v231_doc), gen
+        raw, r_gen = self.store.read_json(LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB)
+        if isinstance(raw, dict):
+            eff_gen = int(r_gen or gen)
+            self._cached_nocturnal_v231_gen = eff_gen
+            self._cached_nocturnal_v231_doc = copy.deepcopy(raw)
+            return raw, eff_gen
+        return None, 0
+
+    def write_nocturnal_v231_l4_receipt(
+        self,
+        receipt: Mapping[str, Any],
+        *,
+        run_id: str | None = None,
+        local_path: str | Path | None = DEFAULT_LOCAL_NOCTURNAL_V231_L4_RECEIPT_PATH,
+        max_bytes: int = MAX_NOCTURNAL_V231_L4_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed <=24 KiB latest v23.1.0 W12 nocturnal L4 receipt (0 deletes)."""
+        cap = min(MAX_NOCTURNAL_V231_L4_RECEIPT_BYTES, max(512, int(max_bytes)))
+        payload = copy.deepcopy(dict(receipt))
+        rid_raw = str(run_id or payload.get("run_id") or "W12-NOCTURNAL-V231")
+        rid = re.sub(r"[^A-Za-z0-9._-]+", "-", rid_raw).strip("-")[:80] or "W12-NOCTURNAL-V231"
+        payload["run_id"] = rid
+        payload.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        encoded = strict_json_dumps(payload).encode("utf-8")
+        if len(encoded) > cap:
+            raise ValueError(f"Nocturnal v23.1.0 L4 receipt {len(encoded)} B exceeds max_bytes={cap}")
+
+        latest_gen, _ = self.store.write_json(
+            LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB,
+            payload,
+            max_bytes=cap,
+        )
+        run_blob = f"{NOCTURNAL_V231_BURSTS_PREFIX}/{rid}.json"
+        existing_gen = 0
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            try:
+                existing_gen = int(gen_fn(run_blob) or 0)
+            except Exception:
+                existing_gen = 0
+        if existing_gen > 0:
+            run_blob = f"{NOCTURNAL_V231_BURSTS_PREFIX}/{rid}-g{int(latest_gen)}.json"
+        run_gen, _ = self.store.write_json(
+            run_blob,
+            payload,
+            if_generation_match=0,
+            max_bytes=cap,
+        )
+        if local_path is not None:
+            lp = Path(local_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = lp.with_suffix(f".{os.getpid()}.tmp")
+            tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
+            os.replace(tmp_p, lp)
+
+        self._cached_nocturnal_v231_gen = int(latest_gen)
+        self._cached_nocturnal_v231_doc = copy.deepcopy(payload)
+        return {
+            "ok": True,
+            "run_id": rid,
+            "latest_blob": LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB,
+            "latest_generation": int(latest_gen),
+            "archive_blob": run_blob,
+            "archive_generation": int(run_gen),
+            "receipt_bytes": len(encoded),
+            "receipt": payload,
+        }
+
+    def write_morning_postcard_v231(
+        self,
+        postcard_payload: Mapping[str, Any],
+        *,
+        max_bytes: int = MAX_NOCTURNAL_V231_L4_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed latest_morning_postcard.json under dreamland/nocturnal_adventures/."""
+        doc = copy.deepcopy(dict(postcard_payload))
+        doc.setdefault("schema", "dreamland.morning_postcard.v231")
+        doc.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(doc)
+        scrub_payload(doc)
+        gen, nbytes = self.store.write_json(LATEST_MORNING_POSTCARD_BLOB, doc, max_bytes=max_bytes)
+        return {
+            "ok": True,
+            "blob_path": LATEST_MORNING_POSTCARD_BLOB,
+            "generation": int(gen),
+            "size_bytes": int(nbytes),
+            "postcard": doc,
+        }
+
     def write_l4_pin01_statutory_receipt(
         self,
         receipt: Mapping[str, Any],
@@ -2244,10 +2420,8 @@ class DreamWorkOrderBus:
         *,
         max_bytes: int = MAX_WORKSTATION_STATUS_BYTES,
     ) -> dict[str, Any]:
-        """Write scrubbed <=4 KB workstation nerve status (zero deletes, strict JSON)."""
-        doc = dict(payload)
-        doc.setdefault("schema", "dreamland.lab_nerve.workstation_status.v1")
-        doc.setdefault("updated_at_utc", _utc_now_iso())
+        """Write scrubbed <=4 KB workstation nerve status with synced version/tag/wo_id/theorem counters."""
+        doc = build_synced_workstation_status_payload(payload)
         assert_no_nan_or_inf(doc)
         scrub_payload(doc)
         cap = min(MAX_WORKSTATION_STATUS_BYTES, max(512, int(max_bytes)))
@@ -2329,6 +2503,7 @@ class DreamWorkOrderBus:
         rem_doc, rem_gen = self.read_latest_nocturnal_rem_mission_receipt()
         yh_doc, yh_gen = self.read_latest_yearend_harvest_l4_receipt()
         sp_doc, sp_gen = self.read_latest_bicameral_self_play_l4_receipt()
+        n231_doc, n231_gen = self.read_latest_nocturnal_v231_l4_receipt()
         budget_sum = self.read_l4_tier2_budget_summary()
         active_ws_wo = str((ws_doc or {}).get("active_wo_id") or "").strip()
 
@@ -2386,6 +2561,8 @@ class DreamWorkOrderBus:
             "latest_yearend_harvest_l4_generation": int(yh_gen),
             "latest_bicameral_self_play_l4_receipt": sp_doc,
             "latest_bicameral_self_play_l4_generation": int(sp_gen),
+            "latest_nocturnal_v231_l4_receipt": n231_doc,
+            "latest_nocturnal_v231_l4_generation": int(n231_gen),
             "l4_tier2_budget_summary": budget_sum,
             "l4_tier2_budget_generation": int(budget_sum.get("ledger_generation") or 0),
             "bus_status_surfaces_live_heartbeat": True,
@@ -2523,6 +2700,34 @@ class DreamWorkOrderBus:
             assert_no_nan_or_inf(aud_c)
             scrub_payload(aud_c)
             return aud_c
+        if act == "READ_LATEST_NOCTURNAL_V231_L4":
+            n_doc, n_gen = self.read_latest_nocturnal_v231_l4_receipt()
+            budget_sum = self.read_l4_tier2_budget_summary()
+            out_n = {
+                "ok": True,
+                "action": "READ_LATEST_NOCTURNAL_V231_L4",
+                "blob_path": LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB,
+                "found": n_doc is not None,
+                "receipt_generation": int(n_gen),
+                "latest_nocturnal_v231_l4_receipt": n_doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_nocturnal_v231_read_verified": True,
+                "synthetic_theorem_freeze_honored": True,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": True,
+            }
+            assert_no_nan_or_inf(out_n)
+            scrub_payload(out_n)
+            return out_n
+        if act == "NOCTURNAL_V231_AUDIT":
+            from dreamland.autopoietic_upgrader import run_nocturnal_v231_audit
+
+            aud_n = run_nocturnal_v231_audit(repo_root=kwargs.get("repo_root") or ".", write_docs=False)
+            aud_n["action"] = "NOCTURNAL_V231_AUDIT"
+            aud_n["overlay_mutated"] = False
+            assert_no_nan_or_inf(aud_n)
+            scrub_payload(aud_n)
+            return aud_n
         if act == "READ_LATEST_YEAREND_EXPEDITION_V213":
             rem_doc, rem_gen = self.read_latest_nocturnal_rem_mission_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()
@@ -2952,6 +3157,7 @@ __all__ = [
     "CATHEDRAL_AUTOPOIESIS_BURSTS_PREFIX",
     "CATHEDRAL_AUTOPOIESIS_SHARDS_PREFIX",
     "DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_PATH",
+    "DEFAULT_LOCAL_NOCTURNAL_V231_L4_RECEIPT_PATH",
     "BICAMERAL_SELF_PLAY_SHARDS_PREFIX",
     "DEFAULT_LOCAL_BICAMERAL_SELF_PLAY_L4_RECEIPT_PATH",
     "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
@@ -2966,8 +3172,10 @@ __all__ = [
     "LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB",
     "LATEST_L4_PIN01_STATUTORY_RECEIPT_BLOB",
     "LATEST_L4_SLEEP_JOB_RECEIPT_BLOB",
+    "LATEST_MORNING_POSTCARD_BLOB",
     "LATEST_NOCTURNAL_MARATHON_RECEIPT_BLOB",
     "LATEST_NOCTURNAL_REM_MISSION_RECEIPT_BLOB",
+    "LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB",
     "LATEST_OBSTRUCTION_HOLONOMY_L4_RECEIPT_BLOB",
     "LATEST_YEAREND_HARVEST_L4_RECEIPT_BLOB",
     "LATEST_YEAR_END_L4_SOAK_RECEIPT_BLOB",
@@ -2981,6 +3189,7 @@ __all__ = [
     "MAX_MIDRUN_HEARTBEAT_BYTES",
     "MAX_NOCTURNAL_MARATHON_RECEIPT_BYTES",
     "MAX_NOCTURNAL_REM_MISSION_RECEIPT_BYTES",
+    "MAX_NOCTURNAL_V231_L4_RECEIPT_BYTES",
     "MAX_OBSTRUCTION_HOLONOMY_L4_RECEIPT_BYTES",
     "MAX_PTY_RING_BYTES",
     "MAX_WORKSTATION_STATUS_BYTES",
@@ -2990,6 +3199,8 @@ __all__ = [
     "NOCTURNAL_REM_BURSTS_PREFIX",
     "NOCTURNAL_REM_MISSIONS_PREFIX",
     "NOCTURNAL_REM_SHARDS_PREFIX",
+    "NOCTURNAL_V231_BURSTS_PREFIX",
+    "NOCTURNAL_V231_SHARDS_PREFIX",
     "OBSTRUCTION_HOLONOMY_RUNS_PREFIX",
     "OBSTRUCTION_HOLONOMY_SHARDS_PREFIX",
     "StandaloneWorkOrderStoreService",
@@ -2998,6 +3209,7 @@ __all__ = [
     "YEAREND_HARVEST_SHARDS_PREFIX",
     "YEAR_END_L4_SOAK_RUNS_PREFIX",
     "build_compact_completion_metrics",
+    "build_synced_workstation_status_payload",
     "seed_and_complete_inaugural_wo_drm_001",
     "validate_acceptance_predicates",
 ]

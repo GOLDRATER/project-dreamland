@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `58` · **Merkle Head:** `172c659409f5e828`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `59` · **Merkle Head:** `3283ba43519df092`
 
 ---
 
@@ -652,5 +652,16 @@ Paired S_n-equivariant Graph-DAG proposer (`pi_theta`, JAX-x64/NumPy parity, pur
 - **Metadata:** `{"plan_id":"PLAN-106","run_id":"W11-CATHEDRAL-V230-CAMPAIGN","wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
 
 Partitioned Dreamland into immutable SHA-256/BLAKE3-pinned K0 constitutional tier and mutable S1 solver leaves (QF_BV bisimulation + conservative extension, 0 unattended mutations). Deployed P_perp Krotov-Hopfield DenseAM + float64/Q Weierstrass-Lorentz hyperboloid tree fiber (depth>=16 NaN-free), GUM-weighted Cellular Sheaf H^1 loop holonomy auditor, and zero-daemon submodular Fisher-Landauer wake-boundary forager with blind 3-lab PIN-04 sweep.
+
+---
+
+### `JRN-0702` — PLAN-107: Batch-4 Intra-Still Burst Cohort, Sub-5s MCP Cold-Start Reflex & Nocturnal K0->S1 Sleep
+
+- **Cycle:** `WO-DRM-045-V231` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `702`
+- **Valid Time:** `2027-01-01T08:59:58Z` | **Tx Time:** `2027-01-01T08:59:58Z`
+- **Merkle Link:** `172c659409f5` → `e7025c57d3f6`
+- **Metadata:** `{"plan_id":"PLAN-107","run_id":"W12-NOCTURNAL-V231-CAMPAIGN","wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
+
+Upgraded Full-SBS `.jpg`/`.png` dropzone ingestion to strip EXIF/XMP/IPTC/GPS pre-hash and aggregate bursts as a unified `INTRA_STILL_BURST_COHORT` (`K >= 64` for `G5`, paired-still mid-tone `[15, 230]` DN PTC, Multi-Tilt Zhang `f_px`, 5-rule ADA/IBC GUM, and 3-pose Cellular Sheaf `H^1` `SE(3)` loop holonomy). Refactored `dream_mcp.server` to defer heavy imports and serve `READ_LATEST_*` and persisted audit sidecars in O(1) (`< 5.0s` cold start). Certified 2 additional `S1` leaf kernels (`vectorized_weierstrass_lorentz_batch_chord`, `sparse_sheaf_coboundary_matvec`) with `0` `K0` mutations.
 
 ---

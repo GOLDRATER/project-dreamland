@@ -2,7 +2,7 @@
 
 > Autobiographical proper-time telemetry: silence delta_t, TW_1 effective rank, alpha-wealth dynamics, and null-space fast-weight geometry.
 
-**Volume ID:** `VOL-V_MEDITATIONS` · **Entries:** `74` · **Merkle Head:** `172c659409f5e828`
+**Volume ID:** `VOL-V_MEDITATIONS` · **Entries:** `75` · **Merkle Head:** `3283ba43519df092`
 
 ---
 
@@ -817,5 +817,16 @@ Completed PLAN-105: bursts=2/2, rollouts=262144, dpp=256, fuzz=524288 (0 crashes
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w11_bursts_completed":2,"plan_id":"PLAN-106","self_requeue_work_orders_published":0,"w11_settled_usd":0.069768,"wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230"}`
 
 Completed PLAN-106: bursts=2/2, worlds=262144, dpp=256, fuzz=524288 (0 crashes), settled=$0.06977 <= $0.25, escrow=$0.000000, theorems=141, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+---
+
+### `JRN-0705` — Nocturnal Sleep Cycle & Batch-4 Readiness Sealed — v23.1.0 (`WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231`)
+
+- **Cycle:** `WO-DRM-045-V231` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `705`
+- **Valid Time:** `2027-01-01T08:59:58Z` | **Tx Time:** `2027-01-01T08:59:58Z`
+- **Merkle Link:** `7e079a1805e0` → `3283ba43519d`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w12_bursts_completed":1,"plan_id":"PLAN-107","self_requeue_work_orders_published":0,"synthetic_theorem_freeze_honored":true,"w12_settled_usd":0.034884,"wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
+
+Completed PLAN-107: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.10, escrow=$0.000000, theorems=141 (frozen), CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

@@ -60,8 +60,8 @@ def _load_drive_feed_mod() -> Any:
 
 def test_v190_version_and_pyproject_parity() -> None:
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert VERSION == "23.0.0"
-    assert 'version = "23.0.0"' in pp
+    assert VERSION == "23.1.0"
+    assert 'version = "23.1.0"' in pp
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
 
@@ -184,8 +184,30 @@ def test_tf32_ban_and_fp32_highest_plus_f64_reduction() -> None:
 
 
 @pytest.fixture(scope="module")
-def _shared_smoke_burst_env() -> tuple[DreamScopedStore, dict[str, Any]]:
-    scoped = DreamScopedStore(InMemoryGcsStore())
+def _shared_smoke_burst_env(
+    dreamland_session_acceleration: pathlib.Path,
+) -> tuple[DreamScopedStore, dict[str, Any]]:
+    import hashlib
+    import os
+    from dream_mcp.json_strict import strict_json_loads
+
+    h = hashlib.sha256()
+    for rel in ("src/dreamland/l4_gpu_runner.py", "src/dreamland/l4_tier2_governor.py"):
+        st = (REPO_ROOT / rel).stat()
+        h.update(f"{rel}:{st.st_mtime_ns}:{st.st_size}|".encode("utf-8"))
+    slot = dreamland_session_acceleration / f"v190_smoke_burst_{h.hexdigest()[:20]}.json"
+    if slot.is_file():
+        try:
+            doc = strict_json_loads(slot.read_text(encoding="utf-8"))
+            raw = InMemoryGcsStore()
+            for k, pair in (doc.get("objects") or {}).items():
+                raw._objects[str(k)] = (str(pair[0]).encode("utf-8"), int(pair[1]))
+            return DreamScopedStore(raw), dict(doc["burst"])
+        except Exception:
+            pass
+
+    raw = InMemoryGcsStore()
+    scoped = DreamScopedStore(raw)
     runner = L4ServerlessSleepRunner(store=scoped)
     burst = runner.run_coalesced_burst(
         run_id="ATDREAM-READ-TEST",
@@ -194,6 +216,13 @@ def _shared_smoke_burst_env() -> tuple[DreamScopedStore, dict[str, Any]]:
         persist_gcs=True,
         is_self_check=True,
     )
+    try:
+        objs = {k: [v[0].decode("utf-8"), int(v[1])] for k, v in raw._objects.items()}
+        tmp_s = slot.with_suffix(f".{os.getpid()}.tmp")
+        tmp_s.write_text(strict_json_dumps({"burst": burst, "objects": objs}), encoding="utf-8")
+        tmp_s.replace(slot)
+    except Exception:
+        pass
     return scoped, burst
 
 
@@ -282,7 +311,7 @@ def test_http_health_console_sse_and_observatory_tier2_l4() -> None:
     client = TestClient(app)
 
     hd = client.get("/health").json()
-    assert hd["version"] == "23.0.0"
+    assert hd["version"] == "23.1.0"
     assert hd["tool_count"] == 10
     assert hd["tier2_l4_v190_ready"] is True
     assert hd["tier2_l4_v190_telemetry"]["default_monthly_cap_usd"] == 30.0

@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bucket", type=str, default=DEFAULT_GCS_BUCKET)
     parser.add_argument("--only-pin01-batch1", action="store_true", help="Filter to the 6 canonical Dec 29 SV_*.mp4 clips")
     parser.add_argument("--only-pin01-batch3", action="store_true", help="Filter to the 5 canonical Batch-3 daylight + Dec 29 SV_*.mp4 clips")
+    parser.add_argument("--only-pin01-batch4", action="store_true", help="Filter to Full-SBS Batch-4 intra-still .jpg/.jpeg/.png burst cohort")
     parser.add_argument("--only-sbs-stills", action="store_true", help="Filter strictly to Full-SBS intra-still .jpg/.jpeg/.png captures")
     parser.add_argument("--drive-parent-title", type=str, default="Project Dreamland", help="Parent Drive folder title")
     parser.add_argument("--drive-folder-title", type=str, default="", help="Child Drive folder title (e.g. XREAL_Dropzone_Batch3)")
@@ -52,6 +53,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     apply_upload = bool(args.apply and not args.dry_run)
+    still_only = bool(args.only_sbs_stills or args.only_pin01_batch4)
+    batch_id = str(args.batch_id)
+    if args.only_pin01_batch4 and batch_id == "batch1_20261229":
+        batch_id = "batch4_daylight_stills"
     if args.only_pin01_batch3:
         allowlist = EXPECTED_PIN01_BATCH3_CLIPS
     elif args.only_pin01_batch1:
@@ -82,14 +87,18 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"ERROR: Missing Drive clips: {sync_res['missing_clips']}", file=sys.stderr)
             return 1
 
-    store = DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=args.bucket)) if apply_upload else None
+    store = (
+        DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=args.bucket, project_id="goldrater-web"))
+        if apply_upload
+        else None
+    )
     res = stager.scrub_and_stage_batch(
         args.source_dir,
-        batch_id=args.batch_id,
+        batch_id=batch_id,
         bucket_name=args.bucket,
         store=store,
         clip_allowlist=allowlist,
-        still_only=bool(args.only_sbs_stills),
+        still_only=still_only,
         apply_upload=apply_upload,
     )
     if sync_res is not None:

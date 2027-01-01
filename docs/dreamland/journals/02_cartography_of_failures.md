@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `193` · **Merkle Head:** `172c659409f5e828`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `194` · **Merkle Head:** `3283ba43519df092`
 
 ---
 
@@ -2162,5 +2162,16 @@ Recorded failure boundary: unreduced Robinson degree-6 PSD projection fails with
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-106","wo_id":"WO-DRM-044-CATHEDRAL-AUTOPOIESIS-SHEAF-H1-HYPERBOLIC-DENSEAM-V230","z3_traps":12}`
 
 Recorded failure boundaries: K0 self-modification, guardless SWAR borrow bleed, S1 holdout regression, float32 Poincare rim underflow, pairwise-only checks missing 3-cycle H^1 holonomy contradictions, pre-seeded PIN-04 lexemes, ARMA/truncation decoys, and spoofed Taint-0 A2A upgrade capsules all rejected (12/12 Z3, 10/10 mutants).
+
+---
+
+### `JRN-0703` — SCAR-NOCT-V231: Residual XMP/IPTC, G5 Short Burst, SE(3) Pose Slip, Cold-Start >5s & Freeze Break Blocked
+
+- **Cycle:** `WO-DRM-045-V231` | **Volume:** `VOL-II_FAILURES` | **Seq:** `703`
+- **Valid Time:** `2027-01-01T08:59:58Z` | **Tx Time:** `2027-01-01T08:59:58Z`
+- **Merkle Link:** `e7025c57d3f6` → `a833bc64850b`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-107","wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231","z3_traps":10}`
+
+Verified 10/10 Z3 saboteur traps and 10/10 single-point mutants: residual XMP/IPTC/GPS metadata stripped pre-hash, `K < 64` intra-still cohorts rejected at `G5`, pairwise-passing `+0.42*U_95` 3-pose `SE(3)` loop slips caught by `H^1`, `> 5.0s` cold start rejected, broken synthetic-theorem freeze rejected, synthetic `CONJ-AUTO-116` mint blocked, `K0` mutations blocked, `< 4` `S1` leaves rejected, stale `workstation_status.json` rejected, and `> $0.10` `W12` spend blocked.
 
 ---
