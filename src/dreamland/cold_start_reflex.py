@@ -26,7 +26,7 @@ from typing import Any, Mapping
 import numpy as np
 
 from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_dumps, strict_json_loads
-from dream_mcp.scrubber import scrub_payload
+from dream_mcp.scrubber import scrub_payload, scrub_text
 
 SLAB_MAGIC = "DRMSLAB1"
 SLAB_SCHEMA = "dreamland.svd_denseam_slab.v232"
@@ -128,7 +128,7 @@ def export_svd_denseam_binary_slab(
 
     raw_buf = b"".join(chunks)
     raw_sha = hashlib.sha256(raw_buf).hexdigest()
-    b64_payload = base64.b64encode(raw_buf).decode("ascii")
+    hex_payload = raw_buf.hex()
 
     cap_taste = (
         capsule_doc.get("theorem_taste_index")
@@ -183,6 +183,7 @@ def export_svd_denseam_binary_slab(
     header: dict[str, Any] = {
         "magic": SLAB_MAGIC,
         "schema": SLAB_SCHEMA,
+        "payload_encoding": "hex",
         "merkle_head_sha256": str(svd_core_doc.get("journal_merkle_head_sha256") or ""),
         "calibrated_at_utc": str(svd_core_doc.get("calibrated_at_utc") or ""),
         "generated_at_utc": str(svd_core_doc.get("generated_at_utc") or ""),
@@ -205,7 +206,8 @@ def export_svd_denseam_binary_slab(
     }
     assert_no_nan_or_inf(header)
     scrub_payload(header)
-    text_out = f"{strict_json_dumps(header)}\n{b64_payload}\n"
+    text_out = f"{strict_json_dumps(header)}\n{hex_payload}\n"
+    scrub_text(text_out, "latest_svd_slab.b64")
     if output_path is not None:
         out_p = Path(output_path)
         out_p.parent.mkdir(parents=True, exist_ok=True)
@@ -257,10 +259,15 @@ def _decode_slab_bytes(
     while end > start and mv[end - 1] in (9, 10, 13, 32):
         end -= 1
 
+    enc = str(header.get("payload_encoding") or "base64").lower()
     try:
-        raw_bytes = binascii.a2b_base64(mv[start:end], strict_mode=True)
+        raw_bytes = (
+            binascii.unhexlify(mv[start:end])
+            if enc == "hex"
+            else binascii.a2b_base64(mv[start:end], strict_mode=True)
+        )
     except Exception as exc:
-        raise SlabIntegrityError(f"INVALID_BASE64_SLAB: {exc}") from exc
+        raise SlabIntegrityError(f"INVALID_BASE64_OR_HEX_SLAB: {exc}") from exc
     if any(raw_bytes.startswith(m) for m in _PICKLE_MAGIC_PREFIXES):
         raise SlabIntegrityError("PICKLE_PAYLOAD_REJECTED")
 
