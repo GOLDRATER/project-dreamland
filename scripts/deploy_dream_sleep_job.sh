@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project Dreamland v23.1.0 — Cloud Run Sleep Job Deploy Helper (CPU Free-Tier + Tier-2 NVIDIA L4 GPU)
+# Project Dreamland v23.2.0 — Cloud Run Sleep Job Deploy Helper (CPU Free-Tier + Tier-2 NVIDIA L4 GPU)
 # Hard Fiduciary Air-Gap: --profile gpu-l4 refuses deployment or execution unless
 # DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 is explicitly exported by the human custodian.
 set -euo pipefail
@@ -11,8 +11,8 @@ PROJECT_ID="${DREAMLAND_GCP_PROJECT:-goldrater-web}"
 REGION="${DREAMLAND_GCP_REGION:-us-central1}"
 BUCKET_NAME="${DREAMLAND_GCS_BUCKET:-goldrater-aurora-artifacts}"
 SA_EMAIL="${DREAMLAND_SERVICE_ACCOUNT:-gra-ops-mcp-sa@goldrater-web.iam.gserviceaccount.com}"
-CPU_IMAGE_URI="${DREAMLAND_CPU_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-cpu-sleep-job:v23.1.0}"
-L4_IMAGE_URI="${DREAMLAND_L4_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-l4-sleep-job:v23.1.0}"
+CPU_IMAGE_URI="${DREAMLAND_CPU_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-cpu-sleep-job:v23.2.0}"
+L4_IMAGE_URI="${DREAMLAND_L4_JOB_IMAGE:-us-central1-docker.pkg.dev/${PROJECT_ID}/gra-ops-repo/dream-l4-sleep-job:v23.2.0}"
 PROFILE="cpu-free"
 SHAPE="cpu-free"
 GCS_XREAL_BATCH=""
@@ -25,6 +25,7 @@ W9_HARVEST=0
 W10_SELF_PLAY=0
 W11_CATHEDRAL=0
 W12_NOCTURNAL=0
+W13_EDGES=0
 TASKS="1"
 TASK_TIMEOUT="900s"
 TASK_TIMEOUT_FLAG="--task-timeout=900s"
@@ -151,6 +152,13 @@ while [[ $# -gt 0 ]]; do
       fi
       shift
       ;;
+    --w13-edges)
+      W13_EDGES=1
+      if [[ "${TASKS}" == "1" ]]; then
+        TASKS="2"
+      fi
+      shift
+      ;;
     --async-execute)
       ASYNC_EXEC=1
       shift
@@ -177,7 +185,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       cat <<'USAGE'
-Usage: deploy_dream_sleep_job.sh [--profile cpu-free|gpu-l4] [--shape cpu-free|l4-4c16g|l4-8c32g] [--year-end-soak|--exo-astro-flight|--blind-thermo-flight|--obstruction-flight|--rem-burst|--w9-harvest|--w10-self-play|--w11-cathedral|--w12-nocturnal] [--tasks N] [--task-timeout 1s..900s] [--run-budget-cap-usd USD] [--wo-id ID] [--parallelism P] [--run-id ID] [--gcs-xreal-batch BATCH_ID] [--project ID] [--region REGION] [--dry-run|--apply] [--execute] [--async-execute]
+Usage: deploy_dream_sleep_job.sh [--profile cpu-free|gpu-l4] [--shape cpu-free|l4-4c16g|l4-8c32g] [--year-end-soak|--exo-astro-flight|--blind-thermo-flight|--obstruction-flight|--rem-burst|--w9-harvest|--w10-self-play|--w11-cathedral|--w12-nocturnal|--w13-edges] [--tasks N] [--task-timeout 1s..900s] [--run-budget-cap-usd USD] [--wo-id ID] [--parallelism P] [--run-id ID] [--gcs-xreal-batch BATCH_ID] [--project ID] [--region REGION] [--dry-run|--apply] [--execute] [--async-execute]
 Hard Fiduciary Air-Gap: --profile gpu-l4 requires DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 when --apply or --execute is used.
 USAGE
       exit 0
@@ -238,7 +246,10 @@ if [[ -n "${WO_ID}" ]]; then
 fi
 ACTION_NAME="run-tier2-burst"
 TASK_COUNT_ARG=""
-if [[ "${W12_NOCTURNAL}" -eq 1 ]]; then
+if [[ "${W13_EDGES}" -eq 1 ]]; then
+  ACTION_NAME="run-w13-edges-burst"
+  TASK_COUNT_ARG=",--task-count=${TASKS}"
+elif [[ "${W12_NOCTURNAL}" -eq 1 ]]; then
   ACTION_NAME="run-w12-nocturnal-burst"
   TASK_COUNT_ARG=",--task-count=${TASKS}"
 elif [[ "${W11_CATHEDRAL}" -eq 1 ]]; then
@@ -275,7 +286,9 @@ if [[ -n "${GIT_HEAD_SHA}" ]]; then
   SHA_ENV=",DREAMLAND_GIT_HEAD_SHA=${GIT_HEAD_SHA}"
 fi
 RUN_ENV=""
-if [[ "${W12_NOCTURNAL}" -eq 1 && -n "${RUN_ID}" ]]; then
+if [[ "${W13_EDGES}" -eq 1 && -n "${RUN_ID}" ]]; then
+  RUN_ENV=",DREAMLAND_W13_EDGES_RUN_ID=${RUN_ID}"
+elif [[ "${W12_NOCTURNAL}" -eq 1 && -n "${RUN_ID}" ]]; then
   RUN_ENV=",DREAMLAND_W12_NOCTURNAL_RUN_ID=${RUN_ID}"
 elif [[ "${W11_CATHEDRAL}" -eq 1 && -n "${RUN_ID}" ]]; then
   RUN_ENV=",DREAMLAND_W11_CATHEDRAL_RUN_ID=${RUN_ID}"
@@ -293,7 +306,7 @@ fi
 
 if [[ "${PROFILE}" == "cpu-free" ]]; then
   JOB_NAME="dream-cpu-sleep-job"
-  echo "Project Dreamland v23.1.0 — Cloud Run Sleep Job (${PROFILE} | free-tier 240k vCPU-s / 450k GiB-s)"
+  echo "Project Dreamland v23.2.0 — Cloud Run Sleep Job (${PROFILE} | free-tier 240k vCPU-s / 450k GiB-s)"
   run_or_preview gcloud run jobs deploy "${JOB_NAME}" \
     --project="${PROJECT_ID}" \
     "${BILLING_ARGS[@]}" \
@@ -308,7 +321,7 @@ if [[ "${PROFILE}" == "cpu-free" ]]; then
     "${PARALLEL_FLAGS[@]}" \
     --args="--action=${ACTION_NAME},--profile=cpu-free,--shape=cpu-free,--scale=production,--persist-gcs${TASK_COUNT_ARG}${RUN_ID_SUFFIX}${BATCH_ARG_SUFFIX}${EXTRA_ARG_SUFFIX},--json" \
     --set-env-vars="DREAMLAND_GCS_BUCKET=${BUCKET_NAME},XLA_PYTHON_CLIENT_PREALLOCATE=false,JAX_ENABLE_X64=1,JAX_DEFAULT_MATMUL_PRECISION=highest,JAX_COMPILATION_CACHE_DIR=/tmp/dreamland_xla_cache${SHA_ENV}${RUN_ENV}" \
-    --labels="managed-by=project-dreamland,version=v23-1-0,work-package=wp4,profile=cpu-free" \
+    --labels="managed-by=project-dreamland,version=v23-2-0,work-package=wp4,profile=cpu-free" \
     --quiet
 else
   JOB_NAME="dream-l4-sleep-job"
@@ -316,7 +329,7 @@ else
   if [[ "${SHAPE}" == "l4-8c32g" ]]; then
     L4_SHAPE_FLAGS=(--cpu=8 --memory=32Gi)
   fi
-  echo "Project Dreamland v23.1.0 — Cloud Run Sleep Job (${PROFILE} / ${SHAPE} | tasks=${TASKS} | timeout=${TASK_TIMEOUT} | non-zonal NVIDIA L4 GPU)"
+  echo "Project Dreamland v23.2.0 — Cloud Run Sleep Job (${PROFILE} / ${SHAPE} | tasks=${TASKS} | timeout=${TASK_TIMEOUT} | non-zonal NVIDIA L4 GPU)"
   run_or_preview gcloud run jobs deploy "${JOB_NAME}" \
     --project="${PROJECT_ID}" \
     "${BILLING_ARGS[@]}" \
@@ -333,7 +346,7 @@ else
     "${PARALLEL_FLAGS[@]}" \
     --args="--action=${ACTION_NAME},--profile=gpu-l4,--shape=${SHAPE},--scale=production,--use-jax-mjx,--persist-gcs${TASK_COUNT_ARG}${RUN_ID_SUFFIX}${BATCH_ARG_SUFFIX}${EXTRA_ARG_SUFFIX},--json" \
     --set-env-vars="DREAMLAND_GCS_BUCKET=${BUCKET_NAME},XLA_PYTHON_CLIENT_PREALLOCATE=false,JAX_ENABLE_X64=1,JAX_DEFAULT_MATMUL_PRECISION=highest,JAX_COMPILATION_CACHE_DIR=/tmp/dreamland_xla_cache,MUJOCO_GL=egl,DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF=true${SHA_ENV}${RUN_ENV}" \
-    --labels="managed-by=project-dreamland,version=v23-1-0,work-package=wp4,profile=gpu-l4" \
+    --labels="managed-by=project-dreamland,version=v23-2-0,work-package=wp4,profile=gpu-l4" \
     --quiet
 fi
 

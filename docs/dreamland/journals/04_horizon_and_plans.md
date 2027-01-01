@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `251` · **Merkle Head:** `3283ba43519df092`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `252` · **Merkle Head:** `0149f35423e35d09`
 
 ---
 
@@ -2764,5 +2764,16 @@ Restored H_free_epochs>=97, A_dreamland>=0.9990, effective_svd_rank>=79, all 10 
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-107","synthetic_theorem_freeze_honored":true,"wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
 
 Deliberate nocturnal synthetic-theorem freeze honored (`total_theorems_indexed == 141`, `0` Vol III entries appended). Next morning daylight protocol: capture 3 tilted Full-SBS poses (`24` stills/pose -> `72` total `>= 64` `G5`) at `Z <= 950 mm`, `tilt >= 20 deg` via `scripts/capture_beam_pro_sbs_stills.sh --pose-tag p1|p2|p3`, scrub & stage via `scripts/stage_xreal_batch_to_gcs.py --only-pin01-batch4 --apply --json`, and evaluate on Cloud L4 `W4`.
+
+---
+
+### `JRN-0708` — PLAN-108 Execution Plan: NWS KDMX Dense Fog Hold & Post-Seal Batch-4 Daylight Intra-Still Readiness
+
+- **Cycle:** `CYCLE-V23.2-AUTOPOIETIC-PARETO-MVCC-COLDSTART` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `708`
+- **Valid Time:** `2027-01-01T20:37:11Z` | **Tx Time:** `2027-01-01T20:37:11Z`
+- **Merkle Link:** `184b1f313368` → `86d6fe7517cb`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-108","synthetic_theorem_freeze_honored":true,"wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
+
+Honored NWS KDMX Dense Fog weather hold (`total_theorems_indexed == 141`, `0` Vol III entries appended, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`). Next clear daylight window: execute `scripts/capture_beam_pro_sbs_stills.sh` for 3 tilted Full-SBS poses (`K >= 64..72` stills, `Z <= 950 mm`, `tilt >= 20 deg`), scrub & stage via `scripts/stage_xreal_batch_to_gcs.py --only-pin01-batch4 --apply --json`, and evaluate Cloud L4 `W4`.
 
 ---

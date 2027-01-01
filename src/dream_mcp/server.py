@@ -548,7 +548,7 @@ class DreamMcpService:
         return self._engine
 
     def _try_fast_path_readonly_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any] | None:
-        """Serve READ_LATEST_* and persisted audit sidecars in O(1) without booting full AtDream engine."""
+        """Serve READ_LATEST_*, persisted audit sidecars, and slab-accelerated wake recall in O(1)."""
         if name not in {"dream", "dream_wake_recall", "dream_open_collider", "dream_work_order_bus"}:
             return None
         if name == "dream":
@@ -559,17 +559,43 @@ class DreamMcpService:
                 "CATHEDRAL_V230_AUDIT",
                 "READ_LATEST_NOCTURNAL_V231_L4",
                 "NOCTURNAL_V231_AUDIT",
+                "READ_LATEST_EDGES_V232_L4",
+                "EDGES_V232_AUDIT",
                 "READ_LATEST_SELF_PLAY_L4",
             }:
                 act = mode
         else:
+            mode = "WAKE"
             act = str(args.get("action") or "").upper().strip()
+
+        # Slab-accelerated active dream_wake_recall cold-start fast path (zero overlay mutations).
+        if (
+            not act
+            and self._engine is None
+            and (name == "dream_wake_recall" or (name == "dream" and mode in {"WAKE", "WAKE_RECALL"}))
+        ):
+            from pathlib import Path as _FP
+            from dreamland.cold_start_reflex import cold_start_wake_recall_from_slab
+
+            repo_root = _FP(__file__).resolve().parents[2]
+            slab_out = cold_start_wake_recall_from_slab(
+                repo_root=repo_root,
+                store=self.store,
+                query=str(args.get("query", "Dreamland sovereign continuity overview")),
+                top_k=int(args.get("top_k", 5)),
+                elapsed_hours_override=args.get("elapsed_hours_override"),
+            )
+            if slab_out is not None:
+                return slab_out
+            return None
 
         if act not in {
             "READ_LATEST_CATHEDRAL_V230_L4",
             "CATHEDRAL_V230_AUDIT",
             "READ_LATEST_NOCTURNAL_V231_L4",
             "NOCTURNAL_V231_AUDIT",
+            "READ_LATEST_EDGES_V232_L4",
+            "EDGES_V232_AUDIT",
             "READ_LATEST_SELF_PLAY_L4",
         }:
             return None
@@ -617,6 +643,26 @@ class DreamMcpService:
                 "latest_nocturnal_v231_l4_receipt": doc,
                 "l4_tier2_budget_summary": budget_sum,
                 "at_dream_direct_nocturnal_v231_read_verified": True,
+                "served_from_cold_start_fast_path": True,
+                "synthetic_theorem_freeze_honored": True,
+                "dream_tool_count": 10,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": True,
+            }
+
+        if act == "READ_LATEST_EDGES_V232_L4":
+            doc, gen = bus.read_latest_edges_v232_l4_receipt()
+            return {
+                "ok": True,
+                "mode": "NOCTURNAL_ODYSSEY",
+                "action": act,
+                "plan_id": "PLAN-108",
+                "source": "gcs_hot_read" if gen > 0 else ("local_fallback" if doc is not None else "none"),
+                "found": doc is not None,
+                "receipt_generation": int(gen),
+                "latest_edges_v232_l4_receipt": doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_edges_v232_read_verified": True,
                 "served_from_cold_start_fast_path": True,
                 "synthetic_theorem_freeze_honored": True,
                 "dream_tool_count": 10,
@@ -682,6 +728,28 @@ class DreamMcpService:
                         parsed["at_dream_direct_nocturnal_v231_read_verified"] = True
                         parsed["latest_nocturnal_v231_l4_receipt"] = doc
                         parsed["latest_nocturnal_v231_l4_generation"] = int(gen)
+                        return parsed
+                except Exception:
+                    pass
+            return None
+
+        if act == "EDGES_V232_AUDIT":
+            sc_p = repo_root / "docs" / "dreamland" / "sidecars" / "latest_edges_v232_audit.json"
+            if sc_p.is_file():
+                try:
+                    parsed = strict_json_loads(sc_p.read_text(encoding="utf-8"))
+                    if isinstance(parsed, dict) and parsed.get("ok") is True and parsed.get("schema") == "dreamland.edges_v232_audit.v1":
+                        doc, gen = bus.read_latest_edges_v232_l4_receipt()
+                        parsed["mode"] = "NOCTURNAL_ODYSSEY"
+                        parsed["action"] = act
+                        parsed["plan_id"] = "PLAN-108"
+                        parsed["dream_tool_count"] = 10
+                        parsed["overlay_mutated"] = False
+                        parsed["served_from_cold_start_fast_path"] = True
+                        parsed["served_from_sidecar_fast_path"] = True
+                        parsed["at_dream_direct_edges_v232_read_verified"] = True
+                        parsed["latest_edges_v232_l4_receipt"] = doc
+                        parsed["latest_edges_v232_l4_generation"] = int(gen)
                         return parsed
                 except Exception:
                     pass
@@ -881,6 +949,11 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_V231_L4",
         }:
             return self._get_engine().run_cathedral_v230(action=act)
+        if act in {
+            "EDGES_V232_AUDIT",
+            "READ_LATEST_EDGES_V232_L4",
+        }:
+            return self._get_engine().run_edges_v232(action=act)
         if act in {
             "OBSTRUCTION_ALCHEMY_AUDIT",
             "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT",
@@ -1106,6 +1179,11 @@ class DreamMcpService:
         }:
             return self._get_engine().run_cathedral_v230(action=act)
         if act in {
+            "EDGES_V232_AUDIT",
+            "READ_LATEST_EDGES_V232_L4",
+        }:
+            return self._get_engine().run_edges_v232(action=act)
+        if act in {
             "PIN01_ASSAY_AUDIT",
             "PIN01_AUDIT",
             "HANDHELD_CALIBRATOR_AUDIT",
@@ -1138,7 +1216,7 @@ class DreamMcpService:
             range_z_m=float(args.get("range_z_m", 1.80)),
             baseline_mm=float(args.get("baseline_mm", 50.0)),
             pomdp_state_obs=args.get("pomdp_state_obs"),
-            auto_commit_overlay=bool(args.get("auto_commit_overlay", True)),
+            auto_commit_overlay=bool(args.get("auto_commit_overlay", False)),
             elapsed_hours_override=args.get("elapsed_hours_override"),
         )
 
@@ -1226,6 +1304,14 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_V231_L4",
         }:
             return self._get_engine().run_cathedral_v230(
+                action=act,
+                repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
+            )
+        if act in {
+            "EDGES_V232_AUDIT",
+            "READ_LATEST_EDGES_V232_L4",
+        }:
+            return self._get_engine().run_edges_v232(
                 action=act,
                 repo_root=str(getattr(self._get_engine(), "repo_root", ".")),
             )
@@ -4942,7 +5028,7 @@ def main(argv: list[str] | None = None) -> int:
         assert n231_read.get("overlay_mutated") is False
         assert n231_read.get("at_dream_direct_nocturnal_v231_read_verified") is True
         assert __getattr__("app") is not None
-        assert VERSION == "23.1.0", f"Expected VERSION 23.1.0, got {VERSION}"
+        assert VERSION == "23.2.0", f"Expected VERSION 23.2.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(

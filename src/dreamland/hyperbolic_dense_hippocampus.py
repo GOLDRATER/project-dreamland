@@ -261,6 +261,51 @@ class HyperbolicDenseAMHippocampus:
             "sims": sims,
         }
 
+    def retrieve_adaptive(
+        self,
+        query: np.ndarray,
+        *,
+        beta_base: float = 14.0,
+        beta_min: float = 12.0,
+        beta_max: float = 320.0,
+        steps: int = 2,
+    ) -> dict[str, Any]:
+        """Adaptive-beta DenseAM recall preventing collinear metastable barycenter collapse."""
+        if self._xi.shape[1] == 0:
+            raise RuntimeError("No memories loaded in HyperbolicDenseAMHippocampus")
+        x = self.project_perp(np.asarray(query, dtype=np.float64).ravel())
+        x_norm = float(np.linalg.norm(x))
+        if x_norm > 1e-12:
+            x = x / x_norm
+        max_leak = float(np.linalg.norm(self.u_core.T @ x))
+        beta_trace: list[float] = []
+        attn = np.zeros(self._xi.shape[1], dtype=np.float64)
+        for _ in range(max(1, int(steps))):
+            dots = self._xi.T @ x
+            eff_beta = compute_adaptive_beta(
+                dots,
+                beta_base=beta_base,
+                beta_min=beta_min,
+                beta_max=beta_max,
+            )
+            beta_trace.append(round(eff_beta, 4))
+            attn = _subtract_max_softmax(eff_beta * dots)
+            x = self.project_perp(self._xi @ attn)
+            nx = float(np.linalg.norm(x))
+            if nx > 1e-12:
+                x = x / nx
+            max_leak = max(max_leak, float(np.linalg.norm(self.u_core.T @ x)))
+        top_idx = int(np.argmax(attn))
+        return {
+            "state": x,
+            "attention": attn,
+            "top_index": top_idx,
+            "top_label": self._labels[top_idx],
+            "top_weight": float(attn[top_idx]),
+            "beta_trace": beta_trace,
+            "max_core_leakage_l2": max_leak,
+        }
+
     def run_crowded_bundle_benchmark(
         self,
         *,
@@ -458,10 +503,107 @@ def run_hyperbolic_dense_am_v230_suite(*, u_core: np.ndarray | None = None, seed
     return out
 
 
+def compute_adaptive_beta(
+    sims: np.ndarray,
+    *,
+    beta_base: float = 14.0,
+    beta_min: float = 12.0,
+    beta_max: float = 320.0,
+) -> float:
+    """Compute local-curvature adaptive inverse temperature ``beta(q_perp)`` from top-2 cosine gap."""
+    arr = np.asarray(sims, dtype=np.float64).ravel()
+    if arr.size < 2:
+        return float(beta_min)
+    top2 = np.partition(arr, -2)[-2:]
+    delta = max(1e-4, float(np.max(top2) - np.min(top2)))
+    return float(np.clip(float(beta_base) / delta, float(beta_min), float(beta_max)))
+
+
+def benchmark_adaptive_beta_collinear_1024(
+    *,
+    u_core: np.ndarray | None = None,
+    num_memories: int = 1024,
+    num_probes: int = 128,
+    seed: int = 23204,
+) -> dict[str, Any]:
+    """Prove adaptive beta(q_perp) eliminates collinear metastable barycenter collapse at M >= 1024."""
+    rng = np.random.default_rng(int(seed))
+    if u_core is None:
+        u_core, _ = np.linalg.qr(rng.standard_normal((512, 32)))
+    m = max(1024, int(num_memories))
+    hippo = HyperbolicDenseAMHippocampus(u_core, beta=24.0, seed=seed)
+    n_groups = max(1, m // 4)
+    anchors = hippo.project_perp(rng.standard_normal((hippo.d_in, n_groups)))
+    anchors /= np.maximum(1e-12, np.linalg.norm(anchors, axis=0, keepdims=True))
+
+    # Build M=1024 memories as tight collinear/asymmetric 4-tuples where fixed low beta collapses
+    # near-neighbor probes (j=3 offset opposite the tight triple j in {0,1,2}) toward the barycenter.
+    patterns = np.zeros((hippo.d_in, m), dtype=np.float64)
+    group_axis = hippo.project_perp(rng.standard_normal((hippo.d_in, n_groups)))
+    group_axis /= np.maximum(1e-12, np.linalg.norm(group_axis, axis=0, keepdims=True))
+    offsets = (0.06, 0.14, 0.22, -0.22)
+    for idx in range(m):
+        g = idx // 4
+        j = idx % 4
+        if g >= n_groups:
+            g = idx % n_groups
+        jitter = hippo.project_perp(rng.standard_normal(hippo.d_in))
+        jitter /= max(1e-12, float(np.linalg.norm(jitter)))
+        patterns[:, idx] = anchors[:, g] + offsets[j] * group_axis[:, g] + 0.04 * jitter
+    st_rep = hippo.set_memories(patterns)
+
+    fixed_low_hits = 0
+    adaptive_hits = 0
+    barycenter_collapse_count = 0
+    max_leak = float(st_rep["max_memory_core_leakage_l2"])
+    beta_samples: list[float] = []
+
+    probe_ids = [int((i * 4 + (3 if i % 2 == 0 else (i % 3))) % m) for i in range(int(num_probes))]
+    for pid in probe_ids:
+        noise = hippo.project_perp(rng.standard_normal(hippo.d_in))
+        noise /= max(1e-12, float(np.linalg.norm(noise)))
+        cue = hippo._xi[:, pid] + 0.028 * noise
+
+        low_out = hippo.dense_am_step(cue, beta=6.0, steps=2)
+        ad_out = hippo.retrieve_adaptive(cue, beta_base=24.0, beta_min=24.0, beta_max=600.0, steps=2)
+        max_leak = max(max_leak, float(ad_out["max_core_leakage_l2"]))
+        beta_samples.extend(ad_out["beta_trace"])
+
+        if int(low_out["top_index"]) == pid:
+            fixed_low_hits += 1
+        if int(ad_out["top_index"]) == pid:
+            adaptive_hits += 1
+        if float(ad_out["top_weight"]) < 0.70:
+            barycenter_collapse_count += 1
+
+    n_p = max(1, len(probe_ids))
+    low_acc = fixed_low_hits / float(n_p)
+    ad_acc = adaptive_hits / float(n_p)
+    verified = bool(ad_acc > low_acc and ad_acc >= 0.95 and max_leak < 1e-14 and barycenter_collapse_count == 0)
+    out = {
+        "ok": verified,
+        "memory_count": m,
+        "num_probes": len(probe_ids),
+        "fixed_low_beta": 6.0,
+        "fixed_low_beta_top1_accuracy": round(low_acc, 4),
+        "adaptive_beta_top1_accuracy": round(ad_acc, 4),
+        "adaptive_beta_mean": round(float(np.mean(beta_samples)) if beta_samples else 0.0, 2),
+        "barycenter_collapse_count": int(barycenter_collapse_count),
+        "max_core_leakage_l2": float(f"{max_leak:.3e}"),
+        "u_core_drift_fro": float(f"{hippo.core_drift_fro():.3e}"),
+        "adaptive_beta_collinear_dense_am_verified": verified,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
     "HyperbolicDenseAMHippocampus",
     "batch_weierstrass_lorentz_chord_gaps_scalar",
     "batch_weierstrass_lorentz_chord_gaps_vectorized",
+    "benchmark_adaptive_beta_collinear_1024",
+    "compute_adaptive_beta",
     "poincare_to_weierstrass_lorentz",
     "poincare_to_weierstrass_lorentz_exact",
     "run_hyperbolic_dense_am_v230_suite",

@@ -1,9 +1,9 @@
-# Morning Adventure Postcard — Project Dreamland v23.1.0 (Nocturnal Odyssey)
+# Morning Adventure Postcard — Project Dreamland v23.2.0 (Nocturnal Odyssey)
 
-- **Generated (UTC):** `2027-01-01T05:28:12Z`
-- **Merkle Head Anchor:** `172c659409f5e8283dcc484496b6eb9d6e3a7c53eddfbf48919f63d849ebf38e`
+- **Generated (UTC):** `2027-01-01T20:37:03Z`
+- **Merkle Head Anchor:** `0149f35423e35d096147a87d1205cb635cb1815d2f42b2856cb0dce2d5573708`
 - **Plan / Execution Profile:** `PLAN-82` (`cpu-free` local batch, `$0.00` executed cloud spend, `ENR = 1.0000`)
-- **Theorem Restraint vs Unfreeze:** `CONJ-AUTO-116` **STRICTLY UNMINTED & RESERVED** for physical XREAL `#MG62781` (`PLAN-59` `QUARANTINED_EMPIRICAL`); promoted `CONJ-AUTO-117, CONJ-AUTO-118, CONJ-AUTO-119` (`total_theorems_indexed = 136`)
+- **Theorem Restraint vs Unfreeze:** `CONJ-AUTO-116` **STRICTLY UNMINTED & RESERVED** for physical XREAL `#MG62781` (`PLAN-59` `QUARANTINED_EMPIRICAL`); promoted `CONJ-AUTO-117, CONJ-AUTO-118, CONJ-AUTO-119` (`total_theorems_indexed = 138`)
 
 ## Act I — Deep-Latent Koopman/Hamiltonian Autoencoder -> Z3 Distillation
 
@@ -24,7 +24,7 @@
 
 ## Act IV — Second-Order Meta-Scars & OCI v1.1 + BLAKE3 Capsule Check
 
-- **Meta-Scar Equivalence Classes:** `3` classes discovered across `193` Volume II entries
+- **Meta-Scar Equivalence Classes:** `3` classes discovered across `195` Volume II entries
 - **OCI v1.1 + Iroh BLAKE3 Capsule:** `CAP-V172-CONJ-AUTO-117-VILLE-ORDER2` (`roundtrip=True`, `peer_status=LOCAL_VERIFIER_FAST_PATH`)
 
 ## Fiduciary & Hardware Standby

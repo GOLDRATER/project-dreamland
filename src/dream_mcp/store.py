@@ -174,12 +174,49 @@ class InMemoryGcsStore:
             return new_gen, len(raw)
 
 
-class GcsJsonStore:
-    """Production Google Cloud Storage JSON store with lazy client initialization."""
+def configure_gcs_keep_alive_pool(
+    client: Any,
+    *,
+    pool_connections: int = 16,
+    pool_maxsize: int = 16,
+) -> dict[str, Any]:
+    """Mount persistent HTTP Keep-Alive connection pool on a google-cloud-storage Client session."""
+    http_sess = getattr(client, "_http", None)
+    if http_sess is None:
+        return {"ok": False, "keep_alive_mounted": False, "reason": "no_http_session"}
+    try:
+        from requests.adapters import HTTPAdapter
 
-    def __init__(self, bucket_name: str = DEFAULT_STATE_BUCKET) -> None:
+        adapter = HTTPAdapter(
+            pool_connections=max(1, int(pool_connections)),
+            pool_maxsize=max(1, int(pool_maxsize)),
+            max_retries=2,
+        )
+        mount_fn = getattr(http_sess, "mount", None)
+        if callable(mount_fn):
+            mount_fn("https://", adapter)
+            mount_fn("http://", adapter)
+        hdrs = getattr(http_sess, "headers", None)
+        if isinstance(hdrs, dict):
+            hdrs["Connection"] = "keep-alive"
+        return {
+            "ok": True,
+            "keep_alive_mounted": True,
+            "pool_connections": int(pool_connections),
+            "pool_maxsize": int(pool_maxsize),
+        }
+    except Exception as exc:
+        return {"ok": False, "keep_alive_mounted": False, "reason": str(exc)[:120]}
+
+
+class GcsJsonStore:
+    """Production Google Cloud Storage JSON store with lazy client initialization & HTTPS Keep-Alive."""
+
+    def __init__(self, bucket_name: str = DEFAULT_STATE_BUCKET, *, pool_size: int = 16) -> None:
         self.bucket_name = bucket_name
+        self.pool_size = max(1, int(pool_size))
         self._client: Any | None = None
+        self._keep_alive_info: dict[str, Any] = {}
         self._lock = threading.RLock()
 
     def _get_bucket(self) -> Any:
@@ -188,6 +225,11 @@ class GcsJsonStore:
                 from google.cloud import storage
 
                 self._client = storage.Client()
+                self._keep_alive_info = configure_gcs_keep_alive_pool(
+                    self._client,
+                    pool_connections=self.pool_size,
+                    pool_maxsize=self.pool_size,
+                )
             return self._client.bucket(self.bucket_name)
 
     def get_generation(self, blob_path: str) -> int:

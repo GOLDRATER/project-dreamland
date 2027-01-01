@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `59` · **Merkle Head:** `3283ba43519df092`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `60` · **Merkle Head:** `0149f35423e35d09`
 
 ---
 
@@ -663,5 +663,16 @@ Partitioned Dreamland into immutable SHA-256/BLAKE3-pinned K0 constitutional tie
 - **Metadata:** `{"plan_id":"PLAN-107","run_id":"W12-NOCTURNAL-V231-CAMPAIGN","wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
 
 Upgraded Full-SBS `.jpg`/`.png` dropzone ingestion to strip EXIF/XMP/IPTC/GPS pre-hash and aggregate bursts as a unified `INTRA_STILL_BURST_COHORT` (`K >= 64` for `G5`, paired-still mid-tone `[15, 230]` DN PTC, Multi-Tilt Zhang `f_px`, 5-rule ADA/IBC GUM, and 3-pose Cellular Sheaf `H^1` `SE(3)` loop holonomy). Refactored `dream_mcp.server` to defer heavy imports and serve `READ_LATEST_*` and persisted audit sidecars in O(1) (`< 5.0s` cold start). Certified 2 additional `S1` leaf kernels (`vectorized_weierstrass_lorentz_batch_chord`, `sparse_sheaf_coboundary_matvec`) with `0` `K0` mutations.
+
+---
+
+### `JRN-0706` — PLAN-108: Regime-Gated 6/6 S1 Autopoiesis, Epoch-Cut MVCC, Binary-Slab Cold-Start & W13 L4 Arena
+
+- **Cycle:** `CYCLE-V23.2-AUTOPOIETIC-PARETO-MVCC-COLDSTART` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `706`
+- **Valid Time:** `2027-01-01T20:37:11Z` | **Tx Time:** `2027-01-01T20:37:11Z`
+- **Merkle Link:** `3283ba43519d` → `c130345a1179`
+- **Metadata:** `{"plan_id":"PLAN-108","run_id":"","wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
+
+Upgraded `AutopoieticKernelUpgrader` to certify all `6/6` registered `S1` leaves with non-empty 64-hex OCI v1.1 + Iroh BLAKE3 upgrade capsules (`0` `K0` mutations), replaced Python sheaf loops with vectorized `int32` gather/scatter gated by Z3 `QF_LIA`-verified crossover `E_star = 128`, verified 2-step chain `S1^(0)->S1^(1)->S1^(2)` plus automatic rollback, added local-curvature adaptive-beta DenseAM at `M=1024`, implemented atomic `dreamland/manifest/latest_epoch_cut.json` MVCC (`16`-thread chaos, `0` torn reads), isolated read-only `dream_reality_transducer` (`auto_commit_overlay=False`), enforced replay-idempotent L4 settlement (`sha256(run_id:lease_id)`), and added persistent HTTPS `Keep-Alive` + zero-pickle `float64` `latest_svd_slab.b64` cold-start hydration.
 
 ---

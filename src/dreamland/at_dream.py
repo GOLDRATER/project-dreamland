@@ -3109,7 +3109,7 @@ class AtDreamSovereignEngine:
         range_z_m: float = 1.80,
         baseline_mm: float = 50.0,
         pomdp_state_obs: Optional[Sequence[float]] = None,
-        auto_commit_overlay: bool = True,
+        auto_commit_overlay: bool = False,
         elapsed_hours_override: Optional[float] = None,
     ) -> Dict[str, Any]:
         """Gift #2: Live silicon micro-bursts + POMDP latent drift + stereo P(flip) gate + BEL-03 recalibration."""
@@ -3736,7 +3736,7 @@ class AtDreamSovereignEngine:
                 range_z_m=float(kwargs.get("range_z_m", 1.80)),
                 baseline_mm=float(kwargs.get("baseline_mm", 50.0)),
                 pomdp_state_obs=kwargs.get("pomdp_state_obs"),
-                auto_commit_overlay=bool(kwargs.get("auto_commit_overlay", True)),
+                auto_commit_overlay=bool(kwargs.get("auto_commit_overlay", False)),
                 elapsed_hours_override=kwargs.get("elapsed_hours_override"),
             )
         if m in ("CHRONICLE", "MEDITATE", "JOURNAL", "CHRONICLE_MEDITATE"):
@@ -5273,6 +5273,61 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(aud_n)
         scrub_payload(aud_n)
         return aud_n
+
+    def run_edges_v232(
+        self,
+        *,
+        action: str = "EDGES_V232_AUDIT",
+        repo_root: Optional[str] = None,
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v23.2.0 autopoiesis/MVCC/DenseAM audit or W13 L4 hot-read (O(1) sidecar fast path)."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_loads
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.l4_gpu_runner import read_latest_edges_v232_l4_receipt
+
+        _ = write_docs
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "EDGES_V232_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "READ_LATEST_EDGES_V232_L4":
+            res_e = read_latest_edges_v232_l4_receipt(store=self.store, repo_root=root)
+            res_e["mode"] = "NOCTURNAL_ODYSSEY"
+            res_e["plan_id"] = "PLAN-108"
+            res_e["dream_tool_count"] = 10
+            res_e["overlay_mutated"] = False
+            res_e["at_dream_direct_edges_v232_read_verified"] = True
+            assert_no_nan_or_inf(res_e)
+            scrub_payload(res_e)
+            return res_e
+
+        sidecar_p = root / "docs" / "dreamland" / "sidecars" / "latest_edges_v232_audit.json"
+        aud_e: Dict[str, Any] | None = None
+        if sidecar_p.is_file():
+            try:
+                parsed = strict_json_loads(sidecar_p.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict) and parsed.get("ok") is True and parsed.get("schema") == "dreamland.edges_v232_audit.v1":
+                    aud_e = parsed
+                    aud_e["served_from_sidecar_fast_path"] = True
+            except Exception:
+                aud_e = None
+        if aud_e is None:
+            from dreamland.autopoietic_upgrader import run_edges_v232_audit
+
+            aud_e = run_edges_v232_audit(repo_root=root)
+        live_e = read_latest_edges_v232_l4_receipt(store=self.store, repo_root=root)
+        aud_e["mode"] = "NOCTURNAL_ODYSSEY"
+        aud_e["action"] = act
+        aud_e["plan_id"] = "PLAN-108"
+        aud_e["dream_tool_count"] = 10
+        aud_e["overlay_mutated"] = False
+        aud_e["at_dream_direct_edges_v232_read_verified"] = True
+        aud_e["latest_edges_v232_l4_receipt"] = live_e.get("latest_edges_v232_l4_receipt")
+        aud_e["latest_edges_v232_l4_generation"] = int(live_e.get("receipt_generation") or 0)
+        assert_no_nan_or_inf(aud_e)
+        scrub_payload(aud_e)
+        return aud_e
 
     def run_bicameral_self_play_v220(
         self,

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "23.1.0"
-description = "Project Dreamland v23.1.0 — PLAN-107: Nocturnal Batch-4 Full-SBS Intra-Still Cohort & 3-Pose Sheaf H^1, Sub-5s MCP Cold-Start Reflex, K0->S1 Sleep Leaves, W12 L4 PIN-04 Sweep, Morning Postcard & Untruncated Notebook Delta (atop PLAN-106 v23.0.0)"
+version = "23.2.0"
+description = "Project Dreamland v23.2.0 — PLAN-107: Nocturnal Batch-4 Full-SBS Intra-Still Cohort & 3-Pose Sheaf H^1, Sub-5s MCP Cold-Start Reflex, K0->S1 Sleep Leaves, W12 L4 PIN-04 Sweep, Morning Postcard & Untruncated Notebook Delta (atop PLAN-106 v23.0.0)"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

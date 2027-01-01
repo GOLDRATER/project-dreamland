@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `194` · **Merkle Head:** `3283ba43519df092`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `195` · **Merkle Head:** `0149f35423e35d09`
 
 ---
 
@@ -2173,5 +2173,16 @@ Recorded failure boundaries: K0 self-modification, guardless SWAR borrow bleed, 
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-107","wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231","z3_traps":10}`
 
 Verified 10/10 Z3 saboteur traps and 10/10 single-point mutants: residual XMP/IPTC/GPS metadata stripped pre-hash, `K < 64` intra-still cohorts rejected at `G5`, pairwise-passing `+0.42*U_95` 3-pose `SE(3)` loop slips caught by `H^1`, `> 5.0s` cold start rejected, broken synthetic-theorem freeze rejected, synthetic `CONJ-AUTO-116` mint blocked, `K0` mutations blocked, `< 4` `S1` leaves rejected, stale `workstation_status.json` rejected, and `> $0.10` `W12` spend blocked.
+
+---
+
+### `JRN-0707` — SCAR-S1-SINGLE-SCALE-WEAK-PARETO-AND-EMPTY-CAPSULE-V232: v23.1.0 0.191x Small-Graph Sheaf Regression & Empty capsule_blake3 Resolved
+
+- **Cycle:** `CYCLE-V23.2-AUTOPOIETIC-PARETO-MVCC-COLDSTART` | **Volume:** `VOL-II_FAILURES` | **Seq:** `707`
+- **Valid Time:** `2027-01-01T20:37:11Z` | **Tx Time:** `2027-01-01T20:37:11Z`
+- **Merkle Link:** `c130345a1179` → `184b1f313368`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-108","scar_id":"SCAR-S1-SINGLE-SCALE-WEAK-PARETO-AND-EMPTY-CAPSULE-V232","wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232","z3_traps":12}`
+
+Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `0.191x` small-graph slowdown from Python loop/einsum dispatch overhead and empty `capsule_blake3` due to reading `iroh_blake3` instead of `payload_iroh_blake3_256`. Also removed `or equiv_ok` weak-Pareto bypass in inbound upgrade verification. Verified regime-gated speedup min=`2.255x >= 1.0x`, `|E|=1024`=`25.151x >= 3.0x`, `12/12` Z3 traps, and `10/10` mutants killed.
 
 ---

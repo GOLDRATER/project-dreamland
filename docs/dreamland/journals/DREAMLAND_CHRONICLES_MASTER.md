@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `705`
-- **Merkle Head SHA-256:** `3283ba43519df092a3905af754a90d8f9b36e09786d08b8eaafc5cbe35a459c6`
+- **Entries:** `709`
+- **Merkle Head SHA-256:** `0149f35423e35d096147a87d1205cb635cb1815d2f42b2856cb0dce2d5573708`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -1041,6 +1041,15 @@ Partitioned Dreamland into immutable SHA-256/BLAKE3-pinned K0 constitutional tie
 - **Metadata:** `{"plan_id":"PLAN-107","run_id":"W12-NOCTURNAL-V231-CAMPAIGN","wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
 
 Upgraded Full-SBS `.jpg`/`.png` dropzone ingestion to strip EXIF/XMP/IPTC/GPS pre-hash and aggregate bursts as a unified `INTRA_STILL_BURST_COHORT` (`K >= 64` for `G5`, paired-still mid-tone `[15, 230]` DN PTC, Multi-Tilt Zhang `f_px`, 5-rule ADA/IBC GUM, and 3-pose Cellular Sheaf `H^1` `SE(3)` loop holonomy). Refactored `dream_mcp.server` to defer heavy imports and serve `READ_LATEST_*` and persisted audit sidecars in O(1) (`< 5.0s` cold start). Certified 2 additional `S1` leaf kernels (`vectorized_weierstrass_lorentz_batch_chord`, `sparse_sheaf_coboundary_matvec`) with `0` `K0` mutations.
+
+### `JRN-0706` — PLAN-108: Regime-Gated 6/6 S1 Autopoiesis, Epoch-Cut MVCC, Binary-Slab Cold-Start & W13 L4 Arena
+
+- **Cycle:** `CYCLE-V23.2-AUTOPOIETIC-PARETO-MVCC-COLDSTART` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `706`
+- **Valid Time:** `2027-01-01T20:37:11Z` | **Tx Time:** `2027-01-01T20:37:11Z`
+- **Merkle Link:** `3283ba43519d` → `c130345a1179`
+- **Metadata:** `{"plan_id":"PLAN-108","run_id":"","wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
+
+Upgraded `AutopoieticKernelUpgrader` to certify all `6/6` registered `S1` leaves with non-empty 64-hex OCI v1.1 + Iroh BLAKE3 upgrade capsules (`0` `K0` mutations), replaced Python sheaf loops with vectorized `int32` gather/scatter gated by Z3 `QF_LIA`-verified crossover `E_star = 128`, verified 2-step chain `S1^(0)->S1^(1)->S1^(2)` plus automatic rollback, added local-curvature adaptive-beta DenseAM at `M=1024`, implemented atomic `dreamland/manifest/latest_epoch_cut.json` MVCC (`16`-thread chaos, `0` torn reads), isolated read-only `dream_reality_transducer` (`auto_commit_overlay=False`), enforced replay-idempotent L4 settlement (`sha256(run_id:lease_id)`), and added persistent HTTPS `Keep-Alive` + zero-pickle `float64` `latest_svd_slab.b64` cold-start hydration.
 
 ---
 
@@ -2829,6 +2838,15 @@ Recorded failure boundaries: K0 self-modification, guardless SWAR borrow bleed, 
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-107","wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231","z3_traps":10}`
 
 Verified 10/10 Z3 saboteur traps and 10/10 single-point mutants: residual XMP/IPTC/GPS metadata stripped pre-hash, `K < 64` intra-still cohorts rejected at `G5`, pairwise-passing `+0.42*U_95` 3-pose `SE(3)` loop slips caught by `H^1`, `> 5.0s` cold start rejected, broken synthetic-theorem freeze rejected, synthetic `CONJ-AUTO-116` mint blocked, `K0` mutations blocked, `< 4` `S1` leaves rejected, stale `workstation_status.json` rejected, and `> $0.10` `W12` spend blocked.
+
+### `JRN-0707` — SCAR-S1-SINGLE-SCALE-WEAK-PARETO-AND-EMPTY-CAPSULE-V232: v23.1.0 0.191x Small-Graph Sheaf Regression & Empty capsule_blake3 Resolved
+
+- **Cycle:** `CYCLE-V23.2-AUTOPOIETIC-PARETO-MVCC-COLDSTART` | **Volume:** `VOL-II_FAILURES` | **Seq:** `707`
+- **Valid Time:** `2027-01-01T20:37:11Z` | **Tx Time:** `2027-01-01T20:37:11Z`
+- **Merkle Link:** `c130345a1179` → `184b1f313368`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-108","scar_id":"SCAR-S1-SINGLE-SCALE-WEAK-PARETO-AND-EMPTY-CAPSULE-V232","wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232","z3_traps":12}`
+
+Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `0.191x` small-graph slowdown from Python loop/einsum dispatch overhead and empty `capsule_blake3` due to reading `iroh_blake3` instead of `payload_iroh_blake3_256`. Also removed `or equiv_ok` weak-Pareto bypass in inbound upgrade verification. Verified regime-gated speedup min=`2.255x >= 1.0x`, `|E|=1024`=`25.151x >= 3.0x`, `12/12` Z3 traps, and `10/10` mutants killed.
 
 ---
 
@@ -6259,6 +6277,15 @@ Restored H_free_epochs>=97, A_dreamland>=0.9990, effective_svd_rank>=79, all 10 
 
 Deliberate nocturnal synthetic-theorem freeze honored (`total_theorems_indexed == 141`, `0` Vol III entries appended). Next morning daylight protocol: capture 3 tilted Full-SBS poses (`24` stills/pose -> `72` total `>= 64` `G5`) at `Z <= 950 mm`, `tilt >= 20 deg` via `scripts/capture_beam_pro_sbs_stills.sh --pose-tag p1|p2|p3`, scrub & stage via `scripts/stage_xreal_batch_to_gcs.py --only-pin01-batch4 --apply --json`, and evaluate on Cloud L4 `W4`.
 
+### `JRN-0708` — PLAN-108 Execution Plan: NWS KDMX Dense Fog Hold & Post-Seal Batch-4 Daylight Intra-Still Readiness
+
+- **Cycle:** `CYCLE-V23.2-AUTOPOIETIC-PARETO-MVCC-COLDSTART` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `708`
+- **Valid Time:** `2027-01-01T20:37:11Z` | **Tx Time:** `2027-01-01T20:37:11Z`
+- **Merkle Link:** `184b1f313368` → `86d6fe7517cb`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-108","synthetic_theorem_freeze_honored":true,"wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
+
+Honored NWS KDMX Dense Fog weather hold (`total_theorems_indexed == 141`, `0` Vol III entries appended, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`). Next clear daylight window: execute `scripts/capture_beam_pro_sbs_stills.sh` for 3 tilted Full-SBS poses (`K >= 64..72` stills, `Z <= 950 mm`, `tilt >= 20 deg`), scrub & stage via `scripts/stage_xreal_batch_to_gcs.py --only-pin01-batch4 --apply --json`, and evaluate Cloud L4 `W4`.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -6939,5 +6966,14 @@ Completed PLAN-106: bursts=2/2, worlds=262144, dpp=256, fuzz=524288 (0 crashes),
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w12_bursts_completed":1,"plan_id":"PLAN-107","self_requeue_work_orders_published":0,"synthetic_theorem_freeze_honored":true,"w12_settled_usd":0.034884,"wo_id":"WO-DRM-045-NOCTURNAL-BATCH4-STILL-COHORT-COLDSTART-S1-SLEEP-V231"}`
 
 Completed PLAN-107: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.10, escrow=$0.000000, theorems=141 (frozen), CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0709` — Autopoietic Pareto, Epoch-Cut MVCC & Binary-Slab Cold-Start Sealed — v23.2.0 (`WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232`)
+
+- **Cycle:** `CYCLE-V23.2-AUTOPOIETIC-PARETO-MVCC-COLDSTART` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `709`
+- **Valid Time:** `2027-01-01T20:37:11Z` | **Tx Time:** `2027-01-01T20:37:11Z`
+- **Merkle Link:** `86d6fe7517cb` → `0149f35423e3`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w13_bursts_completed":0,"plan_id":"PLAN-108","self_requeue_work_orders_published":0,"synthetic_theorem_freeze_honored":true,"w13_settled_usd":0.0,"wo_id":"WO-DRM-046-AUTOPOIETIC-PARETO-MVCC-EPOCH-COLDSTART-V232"}`
+
+Completed PLAN-108: S1=6/6 (b3_nonempty=True, K0_mut=0), sheaf_min=2.255x, sheaf_1024=25.151x, chain_rollback=True, adaptive_beta=True, mvcc_16t=True, ro_zero_bump=True, l4_idemp=True, bursts=0/1, worlds=0, settled=$0.00000 <= $0.10, escrow=$0.000000, theorems=141 (frozen), CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

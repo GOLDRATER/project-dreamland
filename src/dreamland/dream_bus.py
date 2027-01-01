@@ -71,6 +71,21 @@ LATEST_NOCTURNAL_V231_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_nocturnal_v2
 NOCTURNAL_V231_BURSTS_PREFIX = "dreamland/nocturnal_v231/bursts"
 NOCTURNAL_V231_SHARDS_PREFIX = "dreamland/nocturnal_v231/shards"
 DEFAULT_LOCAL_NOCTURNAL_V231_L4_RECEIPT_PATH = "/tmp/dreamland_latest_nocturnal_v231_l4_receipt.json"
+LATEST_EDGES_V232_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_edges_v232_l4_receipt.json"
+EDGES_V232_BURSTS_PREFIX = "dreamland/edges_v232/bursts"
+EDGES_V232_SHARDS_PREFIX = "dreamland/edges_v232/shards"
+DEFAULT_LOCAL_EDGES_V232_L4_RECEIPT_PATH = "/tmp/dreamland_latest_edges_v232_l4_receipt.json"
+MAX_EDGES_V232_L4_RECEIPT_BYTES = 24_576
+LATEST_EPOCH_CUT_BLOB = "dreamland/manifest/latest_epoch_cut.json"
+EPOCH_CUT_SNAPSHOTS_PREFIX = "dreamland/manifest/cuts"
+EPOCH_CUT_SIDECAR_BLOBS: tuple[str, ...] = (
+    "dreamland/hippocampus/latest_capsule.json",
+    "dreamland/hippocampus/latest_svd_core.json",
+    "dreamland/hippocampus/latest_snapshot.json",
+    "dreamland/live_overlay/overlay_state.json",
+    "dreamland/lab_nerve/workstation_status.json",
+    "dreamland/lab_nerve/pty_tail_ring.json",
+)
 LATEST_MORNING_POSTCARD_BLOB = "dreamland/nocturnal_adventures/latest_morning_postcard.json"
 INAUGURAL_DREAM_WO_ID = "WO-DRM-001-STANDALONE-CORTEX-V90"
 ALLOWED_DREAM_TARGET_REPOS: tuple[str, ...] = ("project-dreamland", "dream-mcp-cortex")
@@ -91,6 +106,7 @@ _VALID_BUS_ACTIONS = (
     "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4",
     "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4",
     "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4",
+    "EDGES_V232_AUDIT", "READ_LATEST_EDGES_V232_L4",
 )
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 MAX_COMPLETION_RECEIPT_BYTES = 24_576
@@ -950,7 +966,7 @@ def _effective_runtime_status(wo_status: str, heartbeat: Mapping[str, Any] | Non
 def build_synced_workstation_status_payload(
     payload: Mapping[str, Any],
     *,
-    default_version: str = "23.1.0",
+    default_version: str = "23.2.0",
 ) -> dict[str, Any]:
     """Normalize workstation_status.json so git_tag, wo_id, and total_theorems_indexed never lag behind."""
     doc = dict(payload)
@@ -1022,6 +1038,8 @@ class DreamWorkOrderBus:
         self._cached_cathedral_v230_doc: dict[str, Any] | None = None
         self._cached_nocturnal_v231_gen: int = -1
         self._cached_nocturnal_v231_doc: dict[str, Any] | None = None
+        self._cached_edges_v232_gen: int = -1
+        self._cached_edges_v232_doc: dict[str, Any] | None = None
 
     def ensure_work_order_published(
         self,
@@ -2290,6 +2308,231 @@ class DreamWorkOrderBus:
             "receipt": payload,
         }
 
+    def read_latest_edges_v232_l4_receipt(
+        self,
+        *,
+        local_fallback_path: str | Path | None = DEFAULT_LOCAL_EDGES_V232_L4_RECEIPT_PATH,
+    ) -> tuple[dict[str, Any] | None, int]:
+        """Generation-aware hot-read of latest_edges_v232_l4_receipt.json."""
+        gen = 0
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            try:
+                meta = meta_fn(LATEST_EDGES_V232_L4_RECEIPT_BLOB)
+                if isinstance(meta, tuple) and meta:
+                    gen = int(meta[0] or 0)
+                elif isinstance(meta, Mapping):
+                    gen = int(meta.get("generation") or 0)
+            except Exception:
+                gen = 0
+        if gen == 0:
+            gen_fn = getattr(self.store, "get_generation", None)
+            if callable(gen_fn):
+                try:
+                    gen = int(gen_fn(LATEST_EDGES_V232_L4_RECEIPT_BLOB) or 0)
+                except Exception:
+                    gen = 0
+        if gen == 0:
+            if local_fallback_path:
+                lp = Path(local_fallback_path)
+                if lp.is_file():
+                    try:
+                        parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                        if isinstance(parsed, dict):
+                            return parsed, 0
+                    except Exception:
+                        pass
+            return None, 0
+        if gen == self._cached_edges_v232_gen and self._cached_edges_v232_doc is not None:
+            return copy.deepcopy(self._cached_edges_v232_doc), gen
+        raw, r_gen = self.store.read_json(LATEST_EDGES_V232_L4_RECEIPT_BLOB)
+        if isinstance(raw, dict):
+            eff_gen = int(r_gen or gen)
+            self._cached_edges_v232_gen = eff_gen
+            self._cached_edges_v232_doc = copy.deepcopy(raw)
+            return raw, eff_gen
+        return None, 0
+
+    def write_edges_v232_l4_receipt(
+        self,
+        receipt: Mapping[str, Any],
+        *,
+        run_id: str | None = None,
+        local_path: str | Path | None = DEFAULT_LOCAL_EDGES_V232_L4_RECEIPT_PATH,
+        max_bytes: int = MAX_EDGES_V232_L4_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed <=24 KiB latest v23.2.0 W13 L4 receipt (0 deletes)."""
+        cap = min(MAX_EDGES_V232_L4_RECEIPT_BYTES, max(512, int(max_bytes)))
+        payload = copy.deepcopy(dict(receipt))
+        rid_raw = str(run_id or payload.get("run_id") or "W13-EDGES-V232")
+        rid = re.sub(r"[^A-Za-z0-9._-]+", "-", rid_raw).strip("-")[:80] or "W13-EDGES-V232"
+        payload["run_id"] = rid
+        payload.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        encoded = strict_json_dumps(payload).encode("utf-8")
+        if len(encoded) > cap:
+            raise ValueError(f"Edges v23.2.0 L4 receipt {len(encoded)} B exceeds max_bytes={cap}")
+        latest_gen, _ = self.store.write_json(LATEST_EDGES_V232_L4_RECEIPT_BLOB, payload, max_bytes=cap)
+        run_blob = f"{EDGES_V232_BURSTS_PREFIX}/{rid}.json"
+        existing_gen = 0
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            try:
+                existing_gen = int(gen_fn(run_blob) or 0)
+            except Exception:
+                existing_gen = 0
+        if existing_gen > 0:
+            run_blob = f"{EDGES_V232_BURSTS_PREFIX}/{rid}-g{int(latest_gen)}.json"
+        run_gen, _ = self.store.write_json(run_blob, payload, if_generation_match=0, max_bytes=cap)
+        if local_path is not None:
+            lp = Path(local_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = lp.with_suffix(f".{os.getpid()}.tmp")
+            tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
+            os.replace(tmp_p, lp)
+        self._cached_edges_v232_gen = int(latest_gen)
+        self._cached_edges_v232_doc = copy.deepcopy(payload)
+        return {
+            "ok": True,
+            "run_id": rid,
+            "latest_blob": LATEST_EDGES_V232_L4_RECEIPT_BLOB,
+            "latest_generation": int(latest_gen),
+            "archive_blob": run_blob,
+            "archive_generation": int(run_gen),
+            "receipt_bytes": len(encoded),
+            "receipt": payload,
+        }
+
+    def write_epoch_cut_manifest(
+        self,
+        *,
+        epoch_id: str,
+        merkle_head_sha256: str = "",
+        sidecar_blobs: Sequence[str] = EPOCH_CUT_SIDECAR_BLOBS,
+        sidecar_docs: Mapping[str, tuple[Mapping[str, Any], int]] | None = None,
+        write_immutable_cut_bundle: bool = False,
+    ) -> dict[str, Any]:
+        """Atomically pin {blob_path: {generation, sha256}} across telemetry sidecars in latest_epoch_cut.json."""
+        import hashlib
+
+        safe_epoch = re.sub(r"[^A-Za-z0-9._-]+", "-", str(epoch_id or "EPOCH-V232")).strip("-")[:80] or "EPOCH-V232"
+        pins: dict[str, dict[str, Any]] = {}
+        bundle_payloads: dict[str, Any] = {}
+        for blob in sidecar_blobs:
+            if sidecar_docs is not None and blob in sidecar_docs:
+                doc, gen = sidecar_docs[blob]
+            else:
+                doc, gen = self.store.read_json(blob)
+            if doc is None:
+                continue
+            enc = strict_json_dumps(doc).encode("utf-8")
+            sha_hex = hashlib.sha256(enc).hexdigest()
+            pins[blob] = {"generation": int(gen), "sha256": sha_hex, "size_bytes": len(enc)}
+            if write_immutable_cut_bundle:
+                bundle_payloads[blob] = doc
+
+        cut_bundle_blob = ""
+        if write_immutable_cut_bundle and bundle_payloads:
+            cut_bundle_blob = f"{EPOCH_CUT_SNAPSHOTS_PREFIX}/{safe_epoch}.json"
+            bundle_doc = {
+                "schema": "dreamland.epoch_cut_bundle.v232",
+                "epoch_id": safe_epoch,
+                "merkle_head_sha256": str(merkle_head_sha256 or ""),
+                "sidecar_pins": pins,
+                "sidecar_docs": bundle_payloads,
+                "created_at_utc": _utc_now_iso(),
+            }
+            self.store.write_json(cut_bundle_blob, bundle_doc)
+
+        manifest = {
+            "schema": "dreamland.epoch_cut.v232",
+            "epoch_id": safe_epoch,
+            "merkle_head_sha256": str(merkle_head_sha256 or ""),
+            "sidecar_count": len(pins),
+            "sidecars": pins,
+            "immutable_cut_bundle_blob": cut_bundle_blob,
+            "updated_at_utc": _utc_now_iso(),
+        }
+        assert_no_nan_or_inf(manifest)
+        scrub_payload(manifest)
+        cut_gen, cut_bytes = self.store.write_json(LATEST_EPOCH_CUT_BLOB, manifest)
+        return {
+            "ok": True,
+            "blob_path": LATEST_EPOCH_CUT_BLOB,
+            "generation": int(cut_gen),
+            "size_bytes": int(cut_bytes),
+            "manifest": manifest,
+        }
+
+    def read_consistent_epoch_cut(
+        self,
+        *,
+        sidecar_blobs: Sequence[str] = EPOCH_CUT_SIDECAR_BLOBS,
+        max_retries: int = 64,
+    ) -> dict[str, Any]:
+        """Read a torn-read-free multi-sidecar snapshot pinned by latest_epoch_cut.json."""
+        import hashlib
+
+        for attempt in range(max(1, int(max_retries))):
+            manifest, m_gen = self.store.read_json(LATEST_EPOCH_CUT_BLOB)
+            if not isinstance(manifest, Mapping):
+                raise RuntimeError("Missing latest_epoch_cut.json manifest")
+            pins = manifest.get("sidecars") or {}
+            if not isinstance(pins, Mapping):
+                continue
+            target_blobs = [b for b in sidecar_blobs if b in pins] or list(pins.keys())
+            docs: dict[str, Any] = {}
+            all_match = True
+            for blob in target_blobs:
+                pin = pins[blob]
+                doc, gen = self.store.read_json(blob)
+                if doc is None:
+                    all_match = False
+                    break
+                sha_hex = hashlib.sha256(strict_json_dumps(doc).encode("utf-8")).hexdigest()
+                if int(gen) != int(pin["generation"]) or sha_hex != str(pin["sha256"]):
+                    all_match = False
+                    break
+                docs[blob] = doc
+            if all_match:
+                return {
+                    "ok": True,
+                    "epoch_id": str(manifest.get("epoch_id") or ""),
+                    "merkle_head_sha256": str(manifest.get("merkle_head_sha256") or ""),
+                    "manifest_generation": int(m_gen),
+                    "source": "live_pinned_generation",
+                    "retries_used": attempt,
+                    "torn_read": False,
+                    "sidecar_docs": docs,
+                    "sidecars": dict(pins),
+                }
+            # Fallback to immutable epoch-addressed cut bundle if mutable pointers advanced mid-read.
+            bundle_blob = str(manifest.get("immutable_cut_bundle_blob") or "")
+            if bundle_blob:
+                bdoc, _bgen = self.store.read_json(bundle_blob)
+                if isinstance(bdoc, Mapping):
+                    b_docs = bdoc.get("sidecar_docs") or {}
+                    b_pins = bdoc.get("sidecar_pins") or {}
+                    if isinstance(b_docs, Mapping) and all(b in b_docs for b in target_blobs):
+                        if all(
+                            hashlib.sha256(strict_json_dumps(b_docs[b]).encode("utf-8")).hexdigest()
+                            == str((b_pins.get(b) or {}).get("sha256") or "")
+                            for b in target_blobs
+                        ):
+                            return {
+                                "ok": True,
+                                "epoch_id": str(bdoc.get("epoch_id") or manifest.get("epoch_id") or ""),
+                                "merkle_head_sha256": str(bdoc.get("merkle_head_sha256") or ""),
+                                "manifest_generation": int(m_gen),
+                                "source": "immutable_cut_bundle",
+                                "retries_used": attempt,
+                                "torn_read": False,
+                                "sidecar_docs": {b: b_docs[b] for b in target_blobs},
+                                "sidecars": dict(b_pins),
+                            }
+        raise RuntimeError(f"Exceeded {max_retries} retries reading consistent epoch cut")
+
     def write_morning_postcard_v231(
         self,
         postcard_payload: Mapping[str, Any],
@@ -3135,10 +3378,105 @@ def seed_and_complete_inaugural_wo_drm_001(
     return completed
 
 
+def verify_mvcc_epoch_cut_16thread_chaos() -> dict[str, Any]:
+    """Verify 0 torn reads across 16 concurrent threads (4 writers, 12 readers) via latest_epoch_cut.json."""
+    import threading
+    from dream_mcp.store import DreamScopedStore, InMemoryGcsStore
+
+    raw = InMemoryGcsStore()
+    scoped = DreamScopedStore(raw)
+    bus = DreamWorkOrderBus(scoped)
+    write_lock = threading.Lock()
+    epoch_counter = [0]
+    errors: list[str] = []
+    torn_reads = [0]
+    total_reads = [0]
+    reads_lock = threading.Lock()
+
+    def _publish_epoch(epoch_id: str) -> None:
+        sidecar_docs: dict[str, tuple[dict[str, Any], int]] = {}
+        for blob in EPOCH_CUT_SIDECAR_BLOBS:
+            doc = {"epoch_id": epoch_id, "blob": blob, "version": "23.2.0", "theorems": 141}
+            gen, _ = scoped.write_json(blob, doc)
+            sidecar_docs[blob] = (doc, gen)
+        bus.write_epoch_cut_manifest(
+            epoch_id=epoch_id,
+            merkle_head_sha256=hashlib.sha256(epoch_id.encode("utf-8")).hexdigest(),
+            sidecar_blobs=EPOCH_CUT_SIDECAR_BLOBS,
+            sidecar_docs=sidecar_docs,
+            write_immutable_cut_bundle=True,
+        )
+
+    _publish_epoch("EPOCH-INIT-000")
+
+    def _writer(wid: int) -> None:
+        try:
+            for step in range(4):
+                with write_lock:
+                    epoch_counter[0] += 1
+                    eid = f"EPOCH-W{wid}-{epoch_counter[0]:03d}"
+                # Write individual sidecars outside cut lock to induce real interleaving with readers.
+                docs_map: dict[str, tuple[dict[str, Any], int]] = {}
+                for blob in EPOCH_CUT_SIDECAR_BLOBS:
+                    doc = {"epoch_id": eid, "blob": blob, "writer": wid, "step": step}
+                    gen, _ = scoped.write_json(blob, doc)
+                    docs_map[blob] = (doc, gen)
+                bus.write_epoch_cut_manifest(
+                    epoch_id=eid,
+                    merkle_head_sha256=hashlib.sha256(eid.encode("utf-8")).hexdigest(),
+                    sidecar_blobs=EPOCH_CUT_SIDECAR_BLOBS,
+                    sidecar_docs=docs_map,
+                    write_immutable_cut_bundle=True,
+                )
+        except Exception as exc:
+            with reads_lock:
+                errors.append(f"writer-{wid}:{exc}")
+
+    def _reader(rid: int) -> None:
+        local_torn = 0
+        local_cnt = 0
+        try:
+            for _ in range(32):
+                cut = bus.read_consistent_epoch_cut(sidecar_blobs=EPOCH_CUT_SIDECAR_BLOBS, max_retries=64)
+                local_cnt += 1
+                sdocs = cut.get("sidecar_docs") or {}
+                eids = {str(d.get("epoch_id") or "") for d in sdocs.values() if isinstance(d, Mapping)}
+                if len(sdocs) != len(EPOCH_CUT_SIDECAR_BLOBS) or len(eids) != 1 or next(iter(eids)) != cut["epoch_id"]:
+                    local_torn += 1
+        except Exception as exc:
+            with reads_lock:
+                errors.append(f"reader-{rid}:{exc}")
+        with reads_lock:
+            torn_reads[0] += local_torn
+            total_reads[0] += local_cnt
+
+    threads = [threading.Thread(target=_writer, args=(w,)) for w in range(4)] + [
+        threading.Thread(target=_reader, args=(r,)) for r in range(12)
+    ]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join(timeout=15.0)
+
+    ok = bool(len(threads) == 16 and not errors and torn_reads[0] == 0 and total_reads[0] == 384)
+    return {
+        "ok": ok,
+        "threads_total": len(threads),
+        "writer_threads": 4,
+        "reader_threads": 12,
+        "epochs_published": int(epoch_counter[0]) + 1,
+        "total_reads": int(total_reads[0]),
+        "torn_reads": int(torn_reads[0]),
+        "errors": errors,
+        "mvcc_epoch_cut_16thread_zero_torn_reads_verified": ok,
+    }
+
+
 __all__ = [
     "ALLOWED_DREAM_TARGET_REPOS",
     "ALLOWED_LEGACY_TARGET_REPOS",
     "COCKPIT_PTY_RING_BLOB",
+    "DEFAULT_LOCAL_EDGES_V232_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_EXO_ASTRO_L4_FLIGHT_RECEIPT_PATH",
     "DEFAULT_LOCAL_FROZEN_BLIND_THERMO_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_L4_PIN01_RECEIPT_PATH",
@@ -3158,6 +3496,10 @@ __all__ = [
     "CATHEDRAL_AUTOPOIESIS_SHARDS_PREFIX",
     "DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_NOCTURNAL_V231_L4_RECEIPT_PATH",
+    "EDGES_V232_BURSTS_PREFIX",
+    "EDGES_V232_SHARDS_PREFIX",
+    "EPOCH_CUT_SIDECAR_BLOBS",
+    "EPOCH_CUT_SNAPSHOTS_PREFIX",
     "BICAMERAL_SELF_PLAY_SHARDS_PREFIX",
     "DEFAULT_LOCAL_BICAMERAL_SELF_PLAY_L4_RECEIPT_PATH",
     "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
@@ -3168,6 +3510,8 @@ __all__ = [
     "L4_SLEEP_JOB_RUNS_PREFIX",
     "LATEST_BICAMERAL_SELF_PLAY_L4_RECEIPT_BLOB",
     "LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB",
+    "LATEST_EDGES_V232_L4_RECEIPT_BLOB",
+    "LATEST_EPOCH_CUT_BLOB",
     "LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB",
     "LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB",
     "LATEST_L4_PIN01_STATUTORY_RECEIPT_BLOB",
@@ -3182,6 +3526,7 @@ __all__ = [
     "MAX_BICAMERAL_SELF_PLAY_L4_RECEIPT_BYTES",
     "MAX_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BYTES",
     "MAX_COMPLETION_RECEIPT_BYTES",
+    "MAX_EDGES_V232_L4_RECEIPT_BYTES",
     "MAX_EXO_ASTRO_L4_FLIGHT_RECEIPT_BYTES",
     "MAX_FROZEN_BLIND_THERMO_L4_RECEIPT_BYTES",
     "MAX_L4_PIN01_STATUTORY_RECEIPT_BYTES",
@@ -3212,4 +3557,5 @@ __all__ = [
     "build_synced_workstation_status_payload",
     "seed_and_complete_inaugural_wo_drm_001",
     "validate_acceptance_predicates",
+    "verify_mvcc_epoch_cut_16thread_chaos",
 ]

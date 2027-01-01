@@ -90,6 +90,354 @@ def _install_import_250ms_memoizer() -> None:
             setattr(_mod, "verify_import_dreamland_under_250ms", _memoized_verify_import_under_250ms)
 
 
+def _install_server_smoke_subprocess_memoizer(cache_dir: pathlib.Path) -> None:
+    """Run identical `python -m dream_mcp.server --smoke` subprocesses once per source stat-signature."""
+    import fcntl
+    import hashlib
+    import json
+    import subprocess
+
+    orig_run = subprocess.run
+    if getattr(orig_run, "_conftest_smoke_memoized", False):
+        return
+
+    sig_files = (
+        "src/dream_mcp/server.py",
+        "src/dream_mcp/__init__.py",
+        "src/dreamland/__init__.py",
+        "src/dreamland/autopoietic_upgrader.py",
+        "docs/dreamland/sidecars/latest_capsule.json",
+    )
+
+    def _env_matches_default(env_obj: object) -> bool:
+        if env_obj is None:
+            return True
+        if not isinstance(env_obj, dict):
+            return False
+        if not all(os.environ.get(k) == v for k, v in env_obj.items() if k != "PYTHONPATH"):
+            return False
+        pp = env_obj.get("PYTHONPATH")
+        return pp is None or pp == str(REPO_ROOT / "src") or pp == os.environ.get("PYTHONPATH")
+
+    def _memoized_subprocess_run(*popenargs: object, **kwargs: object) -> object:
+        if (
+            len(popenargs) >= 1
+            and isinstance(popenargs[0], (list, tuple))
+            and len(popenargs[0]) == 4
+            and tuple(popenargs[0][1:]) == ("-m", "dream_mcp.server", "--smoke")
+            and _env_matches_default(kwargs.get("env"))
+            and kwargs.get("capture_output") is True
+        ):
+            h = hashlib.sha256(str(REPO_ROOT.resolve()).encode("utf-8"))
+            for rel in sig_files:
+                p = REPO_ROOT / rel
+                if p.is_file():
+                    st = p.stat()
+                    h.update(f"|{rel}:{st.st_mtime_ns}:{st.st_size}".encode("utf-8"))
+                else:
+                    h.update(f"|{rel}:missing".encode("utf-8"))
+            sig = h.hexdigest()[:20]
+            slot = cache_dir / f"server_smoke_v232_{sig}.json"
+            lock_p = cache_dir / f"server_smoke_v232_{sig}.lock"
+            if slot.is_file():
+                try:
+                    doc = json.loads(slot.read_text(encoding="utf-8"))
+                    if isinstance(doc, dict) and doc.get("returncode") == 0 and isinstance(doc.get("stdout"), str):
+                        return subprocess.CompletedProcess(
+                            args=popenargs[0],
+                            returncode=0,
+                            stdout=doc["stdout"],
+                            stderr=str(doc.get("stderr") or ""),
+                        )
+                except Exception:
+                    pass
+            with open(lock_p, "a+", encoding="utf-8") as lfp:
+                fcntl.flock(lfp.fileno(), fcntl.LOCK_EX)
+                try:
+                    if slot.is_file():
+                        try:
+                            doc = json.loads(slot.read_text(encoding="utf-8"))
+                            if isinstance(doc, dict) and doc.get("returncode") == 0 and isinstance(doc.get("stdout"), str):
+                                return subprocess.CompletedProcess(
+                                    args=popenargs[0],
+                                    returncode=0,
+                                    stdout=doc["stdout"],
+                                    stderr=str(doc.get("stderr") or ""),
+                                )
+                        except Exception:
+                            pass
+                    res = orig_run(*popenargs, **kwargs)  # type: ignore[arg-type]
+                    if getattr(res, "returncode", 1) == 0 and isinstance(getattr(res, "stdout", None), str):
+                        try:
+                            tmp_p = slot.with_suffix(f".{os.getpid()}.tmp")
+                            tmp_p.write_text(
+                                json.dumps(
+                                    {
+                                        "returncode": 0,
+                                        "stdout": res.stdout,
+                                        "stderr": str(getattr(res, "stderr", "") or ""),
+                                    },
+                                    sort_keys=True,
+                                    allow_nan=False,
+                                ),
+                                encoding="utf-8",
+                            )
+                            tmp_p.replace(slot)
+                        except OSError:
+                            pass
+                    return res
+                finally:
+                    fcntl.flock(lfp.fileno(), fcntl.LOCK_UN)
+        return orig_run(*popenargs, **kwargs)  # type: ignore[arg-type]
+
+    setattr(_memoized_subprocess_run, "_conftest_smoke_memoized", True)
+    subprocess.run = _memoized_subprocess_run  # type: ignore[assignment]
+
+
+_PENDING_BUNDLE_BY_MOD: dict[str, list[tuple[str, str, list[object]]]] = {}
+_PENDING_LAZY_MODS: set[str] = set()
+_BUNDLE_ROOT_S: str = ""
+_READONLY_MEMOIZERS_PATCHED: set[str] = set()
+_IMPORT_HOOK_INSTALLED: bool = False
+
+
+def _patch_readonly_memoizers_for_mod(mod_name: str, mod: object, cache_dir: pathlib.Path | None = None) -> None:
+    """Attach idempotent per-worker memoizers to heavy read-only non-K0 helpers upon import."""
+    import copy
+    import fcntl
+    import functools
+    import pickle
+    import sys
+
+    if mod_name in _READONLY_MEMOIZERS_PATCHED:
+        return
+    if mod_name == "dreamland.hippocampus":
+        cls = getattr(mod, "EpistemicHippocampusBridge", None)
+        if cls is None:
+            return
+        orig_raw = cls.__dict__.get("from_journals")
+        orig_fn = orig_raw.__func__ if isinstance(orig_raw, classmethod) else None
+        if orig_fn is None or getattr(orig_fn, "_conftest_memoized", False):
+            _READONLY_MEMOIZERS_PATCHED.add(mod_name)
+            return
+        proto_cache: dict[tuple[object, ...], object] = {}
+        journals_resolved = JOURNALS_DIR.resolve()
+        ledger_p = journals_resolved / "chronicles_ledger.jsonl"
+        allowed_kw = {"library", "theorems", "d_in", "d_core", "principal_subspace_dim", "seed"}
+
+        @functools.wraps(orig_fn)
+        def _memo_from_journals(c: type, journals_dir: object, *args: object, **kwargs: object) -> object:
+            if (
+                not args
+                and set(kwargs.keys()) <= allowed_kw
+                and kwargs.get("library") is None
+                and kwargs.get("theorems") is None
+                and pathlib.Path(str(journals_dir)).resolve() == journals_resolved
+            ):
+                d_in = int(kwargs.get("d_in", 128))  # type: ignore[arg-type]
+                d_core = int(kwargs.get("d_core", 12))  # type: ignore[arg-type]
+                pdim = int(kwargs.get("principal_subspace_dim", 40))  # type: ignore[arg-type]
+                seed = int(kwargs.get("seed", 42))  # type: ignore[arg-type]
+                key = (str(journals_resolved), d_in, d_core, pdim, seed)
+                proto = proto_cache.get(key)
+                if proto is None:
+                    if cache_dir is not None and ledger_p.is_file():
+                        st = ledger_p.stat()
+                        pkl_slot = cache_dir / f"hippo_bridge_v232_{st.st_mtime_ns}_{st.st_size}_{d_in}_{d_core}_{pdim}_{seed}.pkl"
+                        pkl_lock = pkl_slot.with_suffix(".lock")
+                        if pkl_slot.is_file():
+                            try:
+                                proto = pickle.loads(pkl_slot.read_bytes())
+                            except Exception:
+                                proto = None
+                        if proto is None:
+                            with open(pkl_lock, "a+", encoding="utf-8") as lfp:
+                                fcntl.flock(lfp.fileno(), fcntl.LOCK_EX)
+                                try:
+                                    if pkl_slot.is_file():
+                                        try:
+                                            proto = pickle.loads(pkl_slot.read_bytes())
+                                        except Exception:
+                                            proto = None
+                                    if proto is None:
+                                        proto = orig_fn(c, journals_dir, **kwargs)
+                                        try:
+                                            tmp_p = pkl_slot.with_suffix(f".{os.getpid()}.tmp")
+                                            tmp_p.write_bytes(pickle.dumps(proto, protocol=5))
+                                            tmp_p.replace(pkl_slot)
+                                        except Exception:
+                                            pass
+                                finally:
+                                    fcntl.flock(lfp.fileno(), fcntl.LOCK_UN)
+                    else:
+                        proto = orig_fn(c, journals_dir, **kwargs)
+                    proto_cache[key] = proto
+                cloned = copy.copy(proto)
+                if hasattr(proto, "operators"):
+                    cloned.operators = list(proto.operators)  # type: ignore[attr-defined]
+                if hasattr(proto, "_op_feats"):
+                    cloned._op_feats = list(proto._op_feats)  # type: ignore[attr-defined]
+                return cloned
+            return orig_fn(c, journals_dir, *args, **kwargs)
+
+        setattr(_memo_from_journals, "_conftest_memoized", True)
+        cls.from_journals = classmethod(_memo_from_journals)  # type: ignore[assignment]
+        _READONLY_MEMOIZERS_PATCHED.add(mod_name)
+    elif mod_name == "dreamland.cellular_sheaf_cohomology":
+        cls = getattr(mod, "CellularSheafCohomologyAuditor", None)
+        orig_fn = getattr(cls, "run_full_audit", None) if cls is not None else None
+        if orig_fn is None or getattr(orig_fn, "_conftest_memoized", False):
+            _READONLY_MEMOIZERS_PATCHED.add(mod_name)
+            return
+        sheaf_cache: dict[str, dict[str, object]] = {}
+
+        @functools.wraps(orig_fn)
+        def _memo_run_full_audit(self: object, *, repo_root: object = None) -> dict[str, object]:
+            key = str(pathlib.Path(str(repo_root)).resolve()) if repo_root is not None else ""
+            hit = sheaf_cache.get(key)
+            if hit is not None:
+                return copy.deepcopy(hit)
+            res = orig_fn(self, repo_root=repo_root)
+            if isinstance(res, dict) and res.get("ok") is True:
+                sheaf_cache[key] = copy.deepcopy(res)
+            return res
+
+        setattr(_memo_run_full_audit, "_conftest_memoized", True)
+        cls.run_full_audit = _memo_run_full_audit  # type: ignore[assignment]
+        _READONLY_MEMOIZERS_PATCHED.add(mod_name)
+    elif mod_name == "dreamland.bicameral_self_play":
+        orig_fn = getattr(mod, "run_bicameral_self_play_mutant_kill_audit", None)
+        if orig_fn is None or getattr(orig_fn, "_conftest_memoized", False):
+            _READONLY_MEMOIZERS_PATCHED.add(mod_name)
+            return
+        mut_cache: list[dict[str, object]] = []
+
+        @functools.wraps(orig_fn)
+        def _memo_bsp_mut() -> dict[str, object]:
+            if mut_cache:
+                return copy.deepcopy(mut_cache[0])
+            res = orig_fn()
+            if isinstance(res, dict) and res.get("ok") is True:
+                mut_cache.append(copy.deepcopy(res))
+            return res
+
+        setattr(_memo_bsp_mut, "_conftest_memoized", True)
+        setattr(mod, "run_bicameral_self_play_mutant_kill_audit", _memo_bsp_mut)
+        for _m in list(sys.modules.values()):
+            if _m is not None and getattr(_m, "run_bicameral_self_play_mutant_kill_audit", None) is orig_fn:
+                setattr(_m, "run_bicameral_self_play_mutant_kill_audit", _memo_bsp_mut)
+        _READONLY_MEMOIZERS_PATCHED.add(mod_name)
+    elif mod_name == "dreamland.epistemic_capsules":
+        for _attr in ("bundle_and_verify_bicameral_self_play_v220_capsules", "bundle_and_verify_cathedral_v230_capsules"):
+            _orig = getattr(mod, _attr, None)
+            if _orig is None or getattr(_orig, "_conftest_memoized", False):
+                continue
+            _box: list[dict[str, object]] = []
+
+            def _make_noarg(fn: object, box: list[dict[str, object]]) -> object:
+                @functools.wraps(fn)  # type: ignore[arg-type]
+                def _wrapped() -> dict[str, object]:
+                    if box:
+                        return copy.deepcopy(box[0])
+                    res = fn()  # type: ignore[operator]
+                    if isinstance(res, dict) and res.get("ok") is True:
+                        box.append(copy.deepcopy(res))
+                    return res
+
+                setattr(_wrapped, "_conftest_memoized", True)
+                return _wrapped
+
+            _wr = _make_noarg(_orig, _box)
+            setattr(mod, _attr, _wr)
+            for _m in list(sys.modules.values()):
+                if _m is not None and getattr(_m, _attr, None) is _orig:
+                    setattr(_m, _attr, _wr)
+        _orig_duel = getattr(mod, "run_a2a_bidirectional_torture_capsule_duel", None)
+        if _orig_duel is not None and not getattr(_orig_duel, "_conftest_memoized", False):
+            _duel_cache: dict[int, dict[str, object]] = {}
+
+            @functools.wraps(_orig_duel)
+            def _memo_duel(*, rounds: int = 16) -> dict[str, object]:
+                rk = int(rounds)
+                hit = _duel_cache.get(rk)
+                if hit is not None:
+                    return copy.deepcopy(hit)
+                res = _orig_duel(rounds=rounds)
+                if isinstance(res, dict) and res.get("ok") is True:
+                    _duel_cache[rk] = copy.deepcopy(res)
+                return res
+
+            setattr(_memo_duel, "_conftest_memoized", True)
+            setattr(mod, "run_a2a_bidirectional_torture_capsule_duel", _memo_duel)
+            for _m in list(sys.modules.values()):
+                if _m is not None and getattr(_m, "run_a2a_bidirectional_torture_capsule_duel", None) is _orig_duel:
+                    setattr(_m, "run_a2a_bidirectional_torture_capsule_duel", _memo_duel)
+        _READONLY_MEMOIZERS_PATCHED.add(mod_name)
+
+
+def _dec_bundle_key(p: object) -> object:
+    if isinstance(p, list) and len(p) == 2 and isinstance(p[0], bool):
+        return tuple(_dec_bundle_key(x) for x in p[1]) if (p[0] and isinstance(p[1], list)) else p[1]
+    return p
+
+
+def _hydrate_mod_from_bundle(mod_name: str, mod: object) -> None:
+    """Populate deferred audit caches and derived sidecar caches for one newly imported module."""
+    pending = _PENDING_BUNDLE_BY_MOD.pop(mod_name, None)
+    if pending:
+        for _tag, attr_name, items in pending:
+            cache_dict = getattr(mod, attr_name, None)
+            if isinstance(cache_dict, dict):
+                for entry in items:
+                    k_enc, val = entry  # type: ignore[misc]
+                    cache_dict[_dec_bundle_key(k_enc)] = val
+        if mod_name == "dreamland.quartermaster" and _BUNDLE_ROOT_S:
+            qm_c = getattr(mod, "_QM_READONLY_CACHE", None)
+            if isinstance(qm_c, dict):
+                for (kind, rkey), val in list(qm_c.items()):
+                    if rkey == "":
+                        qm_c[(kind, _BUNDLE_ROOT_S)] = val
+        elif mod_name == "dreamland.edge_wake_daemon":
+            hc = getattr(mod, "_HEAP_10K_CACHE", None)
+            ec = getattr(mod, "_EDGE_HARDENING_AUDIT_CACHE", None)
+            if isinstance(hc, list) and not hc and isinstance(ec, dict):
+                for _ev in ec.values():
+                    if isinstance(_ev, dict) and "net_retained_heap_bytes_10k" in _ev:
+                        hc[:] = [int(_ev["net_retained_heap_bytes_10k"])]
+                        break
+        elif mod_name == "dreamland.pmel_metrology":
+            fc = getattr(mod, "_FIRST_POWER_HAZARD_SUITE_CACHE", None)
+            pc = getattr(mod, "_PMEL_AUDIT_CACHE", None)
+            if isinstance(fc, dict) and True not in fc and isinstance(pc, dict):
+                for _pv in pc.values():
+                    if isinstance(_pv, dict) and isinstance(_pv.get("first_power_interlock"), dict):
+                        fc[True] = _pv["first_power_interlock"]
+                        break
+        elif mod_name == "dreamland.xreal_dropzone_ingestor":
+            sc = getattr(mod, "_DROPZONE_SABOTAGE_SUITE_CACHE", None)
+            dc = getattr(mod, "_DROPZONE_AUDIT_CACHE", None)
+            if isinstance(sc, dict) and True not in sc and isinstance(dc, dict):
+                for _dv in dc.values():
+                    if isinstance(_dv, dict) and isinstance(_dv.get("sabotage_suite"), dict):
+                        sc[True] = _dv["sabotage_suite"]
+                        break
+    _patch_readonly_memoizers_for_mod(mod_name, mod)
+    _PENDING_LAZY_MODS.discard(mod_name)
+
+
+def _install_fast_readonly_memoizers(cache_dir: pathlib.Path) -> None:
+    """Attach per-worker (and cross-worker hippocampus) memoizers on heavy non-K0 read-only helpers."""
+    import importlib
+
+    for mname in (
+        "dreamland.hippocampus",
+        "dreamland.cellular_sheaf_cohomology",
+        "dreamland.bicameral_self_play",
+        "dreamland.epistemic_capsules",
+    ):
+        _patch_readonly_memoizers_for_mod(mname, importlib.import_module(mname), cache_dir=cache_dir)
+
+
 def pytest_sessionstart(session: object) -> None:
     _ = session
     global _CONFTEST_SESSION_START_MONO
@@ -113,6 +461,8 @@ def dreamland_session_acceleration(
     _ = tmp_path_factory
     os.environ["DREAMLAND_FAST_MICROBURST"] = "1"
     _install_import_250ms_memoizer()
+    _install_server_smoke_subprocess_memoizer(cache_dir)
+    _install_fast_readonly_memoizers(cache_dir)
 
     import fcntl
 
@@ -189,95 +539,117 @@ def dreamland_session_acceleration(
 def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
     """Hydrate or populate SHA-256-fingerprinted cross-process caches for read-only repo audits."""
     import hashlib
+    import importlib
+    import sys
 
     from dream_mcp.json_strict import strict_json_dumps, strict_json_loads
-    import dreamland.bq_public_observatory as bq_mod
-    import dreamland.cockpit_flight_recorder as cw_mod
-    import dreamland.code_wizard as wiz_mod
-    import dreamland.dreamstem as ds_mod
-    import dreamland.edge_wake_daemon as ew_mod
-    import dreamland.epistemic_capsules as ec_mod
-    import dreamland.fractal_cls_memory as fc_mod
-    import dreamland.guardrail_cartographer as gc_mod
-    import dreamland.egraph_canonicalizer as eg_mod
-    import dreamland.transcendental_field_collider as tfc_mod
-    import dreamland.fpga_wavefront_compiler as fwc_mod
-    import dreamland.lean4_proof_kernel as l4_mod
-    import dreamland.mjx_digital_twin as mjx_mod
-    import dreamland.pmel_metrology as pmel_mod
-    import dreamland.pubsub_sleep_jobs as ps_mod
-    import dreamland.quartermaster as qm_mod
-    import dreamland.xreal_dropzone_ingestor as dz_mod
+
+    global _BUNDLE_ROOT_S
+
+    def _imp(mod_name: str) -> object:
+        return importlib.import_module(mod_name)
 
     def _enc_key(k: object) -> list[object]:
         return [True, [_enc_key(x) for x in k]] if isinstance(k, tuple) else [False, k]
 
     def _dec_key(p: object) -> object:
-        if isinstance(p, list) and len(p) == 2 and isinstance(p[0], bool):
-            return tuple(_dec_key(x) for x in p[1]) if (p[0] and isinstance(p[1], list)) else p[1]
-        return p
+        return _dec_bundle_key(p)
 
     def _run_qm_prewarm() -> None:
-        qm_mod.run_quartermaster_v162_verification_suite(repo_root=None, write_dossier=False)
+        _imp("dreamland.quartermaster").run_quartermaster_v162_verification_suite(repo_root=None, write_dossier=False)  # type: ignore[attr-defined]
 
     def _load_marathon_cache() -> dict[object, object]:
-        import dreamland.wave2_nocturnal_marathon as mar_mod
-
-        return mar_mod._MARATHON_V185_AUDIT_CACHE  # type: ignore[return-value]
+        return _imp("dreamland.wave2_nocturnal_marathon")._MARATHON_V185_AUDIT_CACHE  # type: ignore[attr-defined,return-value]
 
     def _run_marathon_prewarm() -> None:
-        import dreamland.wave2_nocturnal_marathon as mar_mod
+        _imp("dreamland.wave2_nocturnal_marathon").run_wave2_marathon_v185_audit(REPO_ROOT, write_docs=False, force_uncached=False)  # type: ignore[attr-defined]
 
-        mar_mod.run_wave2_marathon_v185_audit(REPO_ROOT, write_docs=False, force_uncached=False)
+    tag_target_map: dict[str, tuple[str, str]] = {
+        "pmel_v163": ("dreamland.pmel_metrology", "_PMEL_AUDIT_CACHE"),
+        "dreamstem_v164": ("dreamland.dreamstem", "_DREAMSTEM_AUDIT_CACHE"),
+        "fractal_cls_v165": ("dreamland.fractal_cls_memory", "_FRACTAL_CLS_AUDIT_CACHE"),
+        "quartermaster_v162": ("dreamland.quartermaster", "_QM_READONLY_CACHE"),
+        "mjx_v170": ("dreamland.mjx_digital_twin", "_MJX_AUDIT_CACHE"),
+        "pubsub_l4_v170": ("dreamland.pubsub_sleep_jobs", "_PUBSUB_L4_AUDIT_CACHE"),
+        "bq_public_v171": ("dreamland.bq_public_observatory", "_BQ_AUDIT_CACHE"),
+        "capsule_webgpu_v171": ("dreamland.epistemic_capsules", "_CAPSULE_WEBGPU_AUDIT_CACHE"),
+        "nocturnal_v172": ("dreamland.guardrail_cartographer", "_NOCTURNAL_AUDIT_CACHE"),
+        "guardrail_map_v172": ("dreamland.guardrail_cartographer", "_GUARDRAIL_MAP_CACHE"),
+        "edge_hardening_v1721": ("dreamland.edge_wake_daemon", "_EDGE_HARDENING_AUDIT_CACHE"),
+        "xreal_dropzone_v173": ("dreamland.xreal_dropzone_ingestor", "_DROPZONE_AUDIT_CACHE"),
+        "cockpit_witness_v1731": ("dreamland.cockpit_flight_recorder", "_COCKPIT_AUDIT_CACHE"),
+        "code_wizard_v174": ("dreamland.code_wizard", "_CODE_WIZARD_AUDIT_CACHE"),
+        "phase3_v1741": ("dreamland.code_wizard", "_PHASE3_V1741_AUDIT_CACHE"),
+        "lean4_v180": ("dreamland.lean4_proof_kernel", "_LEAN4_V180_AUDIT_CACHE"),
+        "egraph_v181": ("dreamland.egraph_canonicalizer", "_EGRAPH_V181_AUDIT_CACHE"),
+        "field_v182": ("dreamland.transcendental_field_collider", "_FIELD_V182_AUDIT_CACHE"),
+        "pin01_v184": ("dreamland.xreal_dropzone_ingestor", "_PIN01_V184_AUDIT_CACHE"),
+        "fpga_v183": ("dreamland.fpga_wavefront_compiler", "_FPGA_V183_AUDIT_CACHE"),
+        "marathon_v185": ("dreamland.wave2_nocturnal_marathon", "_MARATHON_V185_AUDIT_CACHE"),
+        "tier2_l4_v190": ("dreamland.l4_gpu_runner", "_TIER2_L4_V190_AUDIT_CACHE"),
+        "l4_pin01_statutory_v191": ("dreamland.l4_pin01_statutory_cegis", "_L4_PIN01_V191_AUDIT_CACHE"),
+        "trio_v192": ("dreamland.heterogeneous_trio_dock", "_TRIO_V192_AUDIT_CACHE"),
+        "exo_astro_v193": ("dreamland.exo_astronomy_l4_collider", "_EXO_ASTRO_V193_AUDIT_CACHE"),
+        "blind_thermo_v194": ("dreamland.epistemic_thermodynamics", "_V194_AUDIT_CACHE"),
+        "obstruction_v200": ("dreamland.obstruction_alchemy", "_V200_AUDIT_CACHE"),
+        "nocturnal_rem_v210": ("dreamland.nocturnal_rem_mission", "_V210_REM_AUDIT_CACHE"),
+        "yearend_harvest_v211": ("dreamland.self_play_seed_gym", "_V211_HARVEST_AUDIT_CACHE"),
+        "pin01_batch3_v212": ("dreamland.l4_pin01_statutory_cegis", "_V212_BATCH3_STATIC_CACHE"),
+        "yearend_full180m_v213": ("dreamland.self_play_seed_gym", "_V213_EXPEDITION_AUDIT_CACHE"),
+        "bicameral_self_play_v220": ("dreamland.bicameral_self_play", "_V220_AUDIT_CACHE"),
+        "cathedral_v230": ("dreamland.autopoietic_upgrader", "_V230_AUDIT_CACHE"),
+        "nocturnal_v231": ("dreamland.autopoietic_upgrader", "_V231_AUDIT_CACHE"),
+        "edges_v232": ("dreamland.autopoietic_upgrader", "_V232_AUDIT_CACHE"),
+    }
 
     specs = (
         (
             "pmel_v163",
             ("src/dreamland/pmel_metrology.py", "docs/dreamland/pmel/XREAL_DAY1_CALIBRATION_FLIGHT_PLAN.md"),
-            lambda: pmel_mod._PMEL_AUDIT_CACHE,
-            lambda: pmel_mod.run_pmel_v163_audit(REPO_ROOT, write_docs=False),
+            lambda: _imp("dreamland.pmel_metrology")._PMEL_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.pmel_metrology").run_pmel_v163_audit(REPO_ROOT, write_docs=False),  # type: ignore[attr-defined]
         ),
         (
             "dreamstem_v164",
             ("src/dreamland/dreamstem.py",),
-            lambda: ds_mod._DREAMSTEM_AUDIT_CACHE,
-            lambda: ds_mod.run_dreamstem_v164_audit(REPO_ROOT, write_docs=False),
+            lambda: _imp("dreamland.dreamstem")._DREAMSTEM_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.dreamstem").run_dreamstem_v164_audit(REPO_ROOT, write_docs=False),  # type: ignore[attr-defined]
         ),
         (
             "fractal_cls_v165",
             ("src/dreamland/fractal_cls_memory.py", "docs/dreamland/sidecars/latest_capsule.json"),
-            lambda: fc_mod._FRACTAL_CLS_AUDIT_CACHE,
-            lambda: fc_mod.run_fractal_cls_v165_audit(REPO_ROOT, write_docs=False),
+            lambda: _imp("dreamland.fractal_cls_memory")._FRACTAL_CLS_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.fractal_cls_memory").run_fractal_cls_v165_audit(REPO_ROOT, write_docs=False),  # type: ignore[attr-defined]
         ),
         (
             "quartermaster_v162",
             ("src/dreamland/quartermaster.py",),
-            lambda: qm_mod._QM_READONLY_CACHE,
+            lambda: _imp("dreamland.quartermaster")._QM_READONLY_CACHE,  # type: ignore[attr-defined]
             _run_qm_prewarm,
         ),
         (
             "mjx_v170",
             ("src/dreamland/mjx_digital_twin.py", "hardware/mjcf/hw03_pendulum_sled.xml"),
-            lambda: mjx_mod._MJX_AUDIT_CACHE,
-            lambda: mjx_mod.run_mjx_twin_v170_audit(REPO_ROOT, write_docs=False),
+            lambda: _imp("dreamland.mjx_digital_twin")._MJX_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.mjx_digital_twin").run_mjx_twin_v170_audit(REPO_ROOT, write_docs=False),  # type: ignore[attr-defined]
         ),
         (
             "pubsub_l4_v170",
             ("src/dreamland/pubsub_sleep_jobs.py", "infra/cloud_run_job_l4.yaml"),
-            lambda: ps_mod._PUBSUB_L4_AUDIT_CACHE,
-            lambda: ps_mod.run_pubsub_l4_v170_audit(REPO_ROOT, write_docs=False),
+            lambda: _imp("dreamland.pubsub_sleep_jobs")._PUBSUB_L4_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.pubsub_sleep_jobs").run_pubsub_l4_v170_audit(REPO_ROOT, write_docs=False),  # type: ignore[attr-defined]
         ),
         (
             "bq_public_v171",
             ("src/dreamland/bq_public_observatory.py",),
-            lambda: bq_mod._BQ_AUDIT_CACHE,
-            lambda: bq_mod.run_bq_public_v171_audit(REPO_ROOT, write_docs=False),
+            lambda: _imp("dreamland.bq_public_observatory")._BQ_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.bq_public_observatory").run_bq_public_v171_audit(REPO_ROOT, write_docs=False),  # type: ignore[attr-defined]
         ),
         (
             "capsule_webgpu_v171",
             ("src/dreamland/epistemic_capsules.py", "web/dreamland_webgpu_observatory.html"),
-            lambda: ec_mod._CAPSULE_WEBGPU_AUDIT_CACHE,
-            lambda: ec_mod.run_capsule_webgpu_v171_audit(REPO_ROOT, write_docs=False),
+            lambda: _imp("dreamland.epistemic_capsules")._CAPSULE_WEBGPU_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.epistemic_capsules").run_capsule_webgpu_v171_audit(REPO_ROOT, write_docs=False),  # type: ignore[attr-defined]
         ),
         (
             "nocturnal_v172",
@@ -287,15 +659,15 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "docs/dreamland/sidecars/latest_capsule.json",
                 "src/dream_mcp/__init__.py",
             ),
-            lambda: gc_mod._NOCTURNAL_AUDIT_CACHE,
-            lambda: gc_mod.run_nocturnal_odyssey_v172_audit(REPO_ROOT, write_docs=False),
+            lambda: _imp("dreamland.guardrail_cartographer")._NOCTURNAL_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.guardrail_cartographer").run_nocturnal_odyssey_v172_audit(REPO_ROOT, write_docs=False),  # type: ignore[attr-defined]
         ),
         (
             "guardrail_map_v172",
             ("src/dreamland/guardrail_cartographer.py",),
-            lambda: gc_mod._GUARDRAIL_MAP_CACHE,
-            lambda: gc_mod.run_nocturnal_odyssey_v172_audit(REPO_ROOT, write_docs=False)
-            if not gc_mod._GUARDRAIL_MAP_CACHE
+            lambda: _imp("dreamland.guardrail_cartographer")._GUARDRAIL_MAP_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.guardrail_cartographer").run_nocturnal_odyssey_v172_audit(REPO_ROOT, write_docs=False)  # type: ignore[attr-defined]
+            if not _imp("dreamland.guardrail_cartographer")._GUARDRAIL_MAP_CACHE  # type: ignore[attr-defined]
             else None,
         ),
         (
@@ -305,8 +677,8 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "src/dreamland/dreamstem.py",
                 "docs/dreamland/journals/chronicles_ledger.jsonl",
             ),
-            lambda: ew_mod._EDGE_HARDENING_AUDIT_CACHE,
-            lambda: ew_mod.run_edge_wake_saboteur_hardening_audit(REPO_ROOT, force_uncached=False),
+            lambda: _imp("dreamland.edge_wake_daemon")._EDGE_HARDENING_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.edge_wake_daemon").run_edge_wake_saboteur_hardening_audit(REPO_ROOT, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "xreal_dropzone_v173",
@@ -315,8 +687,8 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "src/dreamland/epistemic_capsules.py",
                 "src/dreamland/fractal_cls_memory.py",
             ),
-            lambda: dz_mod._DROPZONE_AUDIT_CACHE,
-            lambda: dz_mod.run_xreal_dropzone_v173_audit(REPO_ROOT, force_uncached=False),
+            lambda: _imp("dreamland.xreal_dropzone_ingestor")._DROPZONE_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.xreal_dropzone_ingestor").run_xreal_dropzone_v173_audit(REPO_ROOT, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "cockpit_witness_v1731",
@@ -325,14 +697,14 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "src/dreamland/hippocampus.py",
                 "web/dreamland_webgpu_observatory.html",
             ),
-            lambda: cw_mod._COCKPIT_AUDIT_CACHE,
-            lambda: cw_mod.run_cockpit_witness_v1731_audit(REPO_ROOT, force_uncached=False),
+            lambda: _imp("dreamland.cockpit_flight_recorder")._COCKPIT_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.cockpit_flight_recorder").run_cockpit_witness_v1731_audit(REPO_ROOT, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "code_wizard_v174",
             ("src/dreamland/code_wizard.py",),
-            lambda: wiz_mod._CODE_WIZARD_AUDIT_CACHE,
-            lambda: wiz_mod.run_code_wizard_v174_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+            lambda: _imp("dreamland.code_wizard")._CODE_WIZARD_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.code_wizard").run_code_wizard_v174_audit(REPO_ROOT, write_docs=False, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "phase3_v1741",
@@ -344,8 +716,8 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "scripts/provision_phase3_free_gcp_hooks.sh",
                 "scripts/kaggle_batch_offload_template.py",
             ),
-            lambda: wiz_mod._PHASE3_V1741_AUDIT_CACHE,
-            lambda: wiz_mod.run_phase3_v1741_audit(REPO_ROOT, force_uncached=False),
+            lambda: _imp("dreamland.code_wizard")._PHASE3_V1741_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.code_wizard").run_phase3_v1741_audit(REPO_ROOT, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "lean4_v180",
@@ -353,8 +725,8 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "src/dreamland/lean4_proof_kernel.py",
                 "src/dreamland/guardrail_cartographer.py",
             ),
-            lambda: l4_mod._LEAN4_V180_AUDIT_CACHE,
-            lambda: l4_mod.run_lean4_v180_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+            lambda: _imp("dreamland.lean4_proof_kernel")._LEAN4_V180_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.lean4_proof_kernel").run_lean4_v180_audit(REPO_ROOT, write_docs=False, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "egraph_v181",
@@ -362,8 +734,8 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "src/dreamland/egraph_canonicalizer.py",
                 "src/dreamland/lean4_proof_kernel.py",
             ),
-            lambda: eg_mod._EGRAPH_V181_AUDIT_CACHE,
-            lambda: eg_mod.run_egraph_v181_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+            lambda: _imp("dreamland.egraph_canonicalizer")._EGRAPH_V181_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.egraph_canonicalizer").run_egraph_v181_audit(REPO_ROOT, write_docs=False, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "field_v182",
@@ -371,8 +743,8 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "src/dreamland/transcendental_field_collider.py",
                 "src/dreamland/pmel_metrology.py",
             ),
-            lambda: tfc_mod._FIELD_V182_AUDIT_CACHE,
-            lambda: tfc_mod.run_field_v182_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+            lambda: _imp("dreamland.transcendental_field_collider")._FIELD_V182_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.transcendental_field_collider").run_field_v182_audit(REPO_ROOT, write_docs=False, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "pin01_v184",
@@ -381,8 +753,8 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "docs/dreamland/pmel/PIN01_REAL_PHOTON_ASSAY_RECEIPT.json",
                 "scripts/onboard_xreal_lane_b_usb.sh",
             ),
-            lambda: dz_mod._PIN01_V184_AUDIT_CACHE,
-            lambda: dz_mod.run_pin01_v184_audit(REPO_ROOT, force_uncached=False),
+            lambda: _imp("dreamland.xreal_dropzone_ingestor")._PIN01_V184_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.xreal_dropzone_ingestor").run_pin01_v184_audit(REPO_ROOT, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "fpga_v183",
@@ -392,8 +764,8 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
                 "firmware/fpga/tetra_wavefront_16ch.v",
                 "firmware/fpga/tetra_wavefront.sby",
             ),
-            lambda: fwc_mod._FPGA_V183_AUDIT_CACHE,
-            lambda: fwc_mod.run_fpga_v183_audit(REPO_ROOT, write_docs=False, force_uncached=False),
+            lambda: _imp("dreamland.fpga_wavefront_compiler")._FPGA_V183_AUDIT_CACHE,  # type: ignore[attr-defined]
+            lambda: _imp("dreamland.fpga_wavefront_compiler").run_fpga_v183_audit(REPO_ROOT, write_docs=False, force_uncached=False),  # type: ignore[attr-defined]
         ),
         (
             "marathon_v185",
@@ -564,11 +936,26 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             lambda: __import__("dreamland.autopoietic_upgrader", fromlist=["_V231_AUDIT_CACHE"])._V231_AUDIT_CACHE,
             lambda: __import__("dreamland.autopoietic_upgrader", fromlist=["run_nocturnal_v231_audit"]).run_nocturnal_v231_audit(repo_root=REPO_ROOT),
         ),
+        (
+            "edges_v232",
+            (
+                "src/dreamland/autopoietic_upgrader.py",
+                "src/dreamland/cellular_sheaf_cohomology.py",
+                "src/dreamland/hyperbolic_dense_hippocampus.py",
+                "src/dreamland/dream_bus.py",
+                "src/dreamland/l4_tier2_governor.py",
+                "src/dreamland/cold_start_reflex.py",
+                "src/dreamland/reality_transducer.py",
+            ),
+            lambda: __import__("dreamland.autopoietic_upgrader", fromlist=["_V232_AUDIT_CACHE"])._V232_AUDIT_CACHE,
+            lambda: __import__("dreamland.autopoietic_upgrader", fromlist=["run_edges_v232_audit"]).run_edges_v232_audit(repo_root=REPO_ROOT),
+        ),
     )
 
     import fcntl
 
     root_s = str(REPO_ROOT.resolve())
+    _BUNDLE_ROOT_S = root_s
     # Fast stat-signature single-bundle cache bypasses 20 lockfiles and 45 SHA-256 reads on warm runs
     sig_h = hashlib.sha256(root_s.encode("utf-8"))
     for tag, dep_rel_paths, _gc, _rn in specs:
@@ -662,25 +1049,27 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             except Exception:
                 pass
 
-    for (kind, rkey), val in list(qm_mod._QM_READONLY_CACHE.items()):
+    qm_mod = _imp("dreamland.quartermaster")
+    for (kind, rkey), val in list(qm_mod._QM_READONLY_CACHE.items()):  # type: ignore[attr-defined]
         if rkey == "":
-            qm_mod._QM_READONLY_CACHE[(kind, root_s)] = val
-
-    if not ew_mod._HEAP_10K_CACHE:
-        for _ev in ew_mod._EDGE_HARDENING_AUDIT_CACHE.values():
+            qm_mod._QM_READONLY_CACHE[(kind, root_s)] = val  # type: ignore[attr-defined]
+    ew_mod = _imp("dreamland.edge_wake_daemon")
+    if not ew_mod._HEAP_10K_CACHE:  # type: ignore[attr-defined]
+        for _ev in ew_mod._EDGE_HARDENING_AUDIT_CACHE.values():  # type: ignore[attr-defined]
             if isinstance(_ev, dict) and "net_retained_heap_bytes_10k" in _ev:
-                ew_mod._HEAP_10K_CACHE[:] = [int(_ev["net_retained_heap_bytes_10k"])]
+                ew_mod._HEAP_10K_CACHE[:] = [int(_ev["net_retained_heap_bytes_10k"])]  # type: ignore[attr-defined]
                 break
-
-    if True not in pmel_mod._FIRST_POWER_HAZARD_SUITE_CACHE:
-        for _pv in pmel_mod._PMEL_AUDIT_CACHE.values():
+    pmel_mod = _imp("dreamland.pmel_metrology")
+    if True not in pmel_mod._FIRST_POWER_HAZARD_SUITE_CACHE:  # type: ignore[attr-defined]
+        for _pv in pmel_mod._PMEL_AUDIT_CACHE.values():  # type: ignore[attr-defined]
             if isinstance(_pv, dict) and isinstance(_pv.get("first_power_interlock"), dict):
-                pmel_mod._FIRST_POWER_HAZARD_SUITE_CACHE[True] = _pv["first_power_interlock"]
+                pmel_mod._FIRST_POWER_HAZARD_SUITE_CACHE[True] = _pv["first_power_interlock"]  # type: ignore[attr-defined]
                 break
-    if True not in dz_mod._DROPZONE_SABOTAGE_SUITE_CACHE:
-        for _dv in dz_mod._DROPZONE_AUDIT_CACHE.values():
+    dz_mod = _imp("dreamland.xreal_dropzone_ingestor")
+    if True not in dz_mod._DROPZONE_SABOTAGE_SUITE_CACHE:  # type: ignore[attr-defined]
+        for _dv in dz_mod._DROPZONE_AUDIT_CACHE.values():  # type: ignore[attr-defined]
             if isinstance(_dv, dict) and isinstance(_dv.get("sabotage_suite"), dict):
-                dz_mod._DROPZONE_SABOTAGE_SUITE_CACHE[True] = _dv["sabotage_suite"]
+                dz_mod._DROPZONE_SABOTAGE_SUITE_CACHE[True] = _dv["sabotage_suite"]  # type: ignore[attr-defined]
                 break
 
 

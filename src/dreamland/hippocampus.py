@@ -3288,6 +3288,49 @@ def _compile_svd_sidecar_matrices(svd_core_doc: Mapping[str, Any]) -> dict[str, 
     if cached is not None:
         return cached
 
+    merkle_head = str(svd_core_doc.get("journal_merkle_head_sha256") or "")
+    if merkle_head:
+        slab_path = Path(__file__).resolve().parents[2] / "docs" / "dreamland" / "sidecars" / "latest_svd_slab.b64"
+        if slab_path.is_file():
+            try:
+                from dreamland.cold_start_reflex import load_svd_denseam_binary_slab
+
+                sl = load_svd_denseam_binary_slab(slab_path, expected_merkle_head=merkle_head, use_cache=True)
+                sh = sl["header"]
+                sa = sl["arrays"]
+                if (
+                    int(sh.get("d_in") or 0) == d_in
+                    and int(sh.get("d_core") or 0) == d_core
+                    and int(sa["thm_key_perp_mat"].shape[0]) == len(thms)
+                    and int(sa["op_feat_mat"].shape[0]) == len(ops)
+                    and int(sa["scar_feat_mat"].shape[0]) == len(scars)
+                ):
+                    c_sl = sa.get("c_lift")
+                    u_sl = sa["u_core"]
+                    p_sl = sa.get("p_perp")
+                    if p_sl is None:
+                        p_sl = np.eye(d_in, dtype=np.float64) - (u_sl @ u_sl.T)
+                        p_sl.setflags(write=False)
+                    compiled_sl: dict[str, Any] = {
+                        "d_in": d_in,
+                        "u_core": u_sl,
+                        "b_r": sa["b_r"],
+                        "a_r": sa["a_r"],
+                        "lift_e": sa["lift_e"],
+                        "p_perp": p_sl,
+                        "c_lift": c_sl if (c_sl is not None and c_sl.size > 0) else None,
+                        "thm_feat_mat": sa["thm_feat_mat"],
+                        "thm_key_perp_mat": sa["thm_key_perp_mat"],
+                        "op_feat_mat": sa["op_feat_mat"],
+                        "scar_feat_mat": sa["scar_feat_mat"],
+                    }
+                    if len(_COMPILED_SVD_SIDECAR_CACHE) >= 24:
+                        _COMPILED_SVD_SIDECAR_CACHE.clear()
+                    _COMPILED_SVD_SIDECAR_CACHE[cache_key] = compiled_sl
+                    return compiled_sl
+            except Exception:
+                pass
+
     u_core = np.asarray(svd_core_doc["u_core"], dtype=np.float64)
     b_r = np.asarray(svd_core_doc["b_r"], dtype=np.float64)
     a_r = np.asarray(svd_core_doc["a_r"], dtype=np.float64)

@@ -130,28 +130,28 @@ def _make_poisson_still_tuples(count: int, *, seed: int = 231) -> list[tuple[str
 
 
 def test_v231_version_metadata_docs_and_deploy_configs() -> None:
-    assert VERSION == "23.1.0"
-    assert importlib.metadata.version("project-dreamland") == "23.1.0"
+    assert VERSION == "23.2.0"
+    assert importlib.metadata.version("project-dreamland") == "23.2.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "23.1.0"' in pp and "PLAN-107" in pp
+    assert 'version = "23.2.0"' in pp and "PLAN-107" in pp
     gemini = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert len(gemini) <= 300
-    assert "v23.1.0" in gemini[0] and "PLAN-107" in gemini[2] and "PLAN-106" in gemini[2]
+    assert "v23.2.0" in gemini[0] and "PLAN-107" in gemini[2] and "PLAN-106" in gemini[2]
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "v23.1.0" in readme and "PLAN-107" in readme and "v23.0.0" in readme
+    assert "v23.2.0" in readme and "PLAN-107" in readme and "v23.0.0" in readme
     yaml_t = (REPO_ROOT / "infra/cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v23.1.0" in yaml_t and "version: v23-1-0" in yaml_t
+    assert "dream-l4-sleep-job:v23.2.0" in yaml_t and "version: v23-2-0" in yaml_t
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     dfd = (REPO_ROOT / "Dockerfile.dream").read_text(encoding="utf-8")
     assert df == dfd
-    assert "VERSION == '23.1.0'" in df and "Z3NocturnalBatch4SaboteurGate" in df
+    assert "VERSION == '23.2.0'" in df and "Z3NocturnalBatch4SaboteurGate" in df
     assert "Z3NocturnalBatch4SaboteurGate" in (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
     dm = (REPO_ROOT / "scripts/deploy_dream_mcp.sh").read_text(encoding="utf-8")
-    assert "version=v23-1-0" in dm and "ALLOW_UNAUTH_ARGS" in dm
+    assert "version=v23-2-0" in dm and "ALLOW_UNAUTH_ARGS" in dm
     ds = (REPO_ROOT / "scripts/deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
-    assert "--w12-nocturnal" in ds and "v23.1.0" in ds
+    assert "--w12-nocturnal" in ds and "v23.2.0" in ds
     pr = (REPO_ROOT / "scripts/provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "v23.1.0" in pr
+    assert "v23.2.0" in pr
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
 
 
@@ -321,11 +321,11 @@ def test_v231_http_health_agent_card_observatory_and_auth_lock() -> None:
     assert h.status_code == 200
     hd = h.json()
     assert hd["ok"] is True
-    assert hd["version"] == "23.1.0"
+    assert hd["version"] == "23.2.0"
     assert hd["tool_count"] == 10
     assert hd["nocturnal_v231_ready"] is True
     ac = client.get("/.well-known/agent-card.json")
-    assert ac.status_code == 200 and ac.json()["version"] == "23.1.0"
+    assert ac.status_code == 200 and ac.json()["version"] == "23.2.0"
     obs = client.get("/observatory")
     assert obs.status_code == 200 and "panel-nocturnal-v231-batch4-sleep" in obs.text
     mcp_unauth = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
@@ -426,10 +426,10 @@ def test_v231_workstation_status_parity_payload() -> None:
             "cloud_run_revision": "dream-mcp-cortex-00052-abc",
         }
     )
-    assert synced["git_tag"] == "v23.1.0"
+    assert synced["git_tag"] == "v23.2.0"
     assert synced["wo_id"] == WO_ID_V231
     assert synced["total_theorems_indexed"] == 141
-    assert synced["version"] == "23.1.0"
+    assert synced["version"] == "23.2.0"
 
 
 def test_v231_audit_cached_and_zero_drive_ids() -> None:
@@ -456,8 +456,8 @@ def test_v231_webgpu_panel18_strict_textcontent() -> None:
 def test_v231_sync_cockpit_drive_feed_targets_and_markdown() -> None:
     mod = _load_script_module("scripts/sync_cockpit_drive_feed.py", "sync_cockpit_v231_t")
     titles = [t for t, _ in mod.NOTEBOOK_SYNC_TARGETS]
-    assert "NOTEBOOK_DELTA_V180_TO_V231_NOCTURNAL_BATCH4_READY.md" in titles
-    assert "NOTEBOOK_V9_TO_V231_OMNIBUS.md" in titles
+    assert "NOTEBOOK_DELTA_V180_TO_V232_AUTOPOIETIC_MVCC_COLDSTART.md" in titles
+    assert "NOTEBOOK_V9_TO_V232_OMNIBUS.md" in titles
     md = mod.build_cockpit_feed_markdown(
         REPO_ROOT,
         version="23.1.0",
@@ -478,7 +478,7 @@ def test_v231_deploy_sleep_job_w12_dry_run_and_fiduciary_block() -> None:
     )
     assert dry.returncode == 0, dry.stderr
     assert "run-w12-nocturnal-burst" in dry.stdout
-    assert "dream-l4-sleep-job:v23.1.0" in dry.stdout
+    assert "dream-l4-sleep-job:v23.2.0" in dry.stdout
     env = dict(os.environ)
     env.pop("DREAMLAND_ALLOW_PAID_L4_EXECUTION", None)
     blocked = subprocess.run(
@@ -659,7 +659,7 @@ def test_v231_deep_cold_start_and_server_smoke_subprocess() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
-    assert "SMOKE_OK Dream 2025-11-25 10 version=23.1.0" in proc.stdout
+    assert "SMOKE_OK Dream 2025-11-25 10 version=23.2.0" in proc.stdout
 
 
 @pytest.mark.deep

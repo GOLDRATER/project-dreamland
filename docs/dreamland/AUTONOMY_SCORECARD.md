@@ -1,10 +1,10 @@
-# Project Dreamland v23.1.0 Autonomy Scorecard (`WO-DRM-045-V231`)
+# Project Dreamland v23.2.0 Autonomy Scorecard (`CYCLE-V23.2-AUTOPOIETIC-PARETO-MVCC-COLDSTART`)
 
-- **Merkle Head:** `3283ba43519df092a3905af754a90d8f9b36e09786d08b8eaafc5cbe35a459c6` (`705` entries)
-- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=101`, `A_dreamland=0.9994`, `effective_svd_rank=84`, `min_5x5_bridge=0.3920`, `MOPs=25/25`
-- **Nocturnal Sleep & Batch-4 (`PLAN-107`):** `Batch4Ready=True`, `ColdStart<5s=True`, `S1Leaves=4`, `K0Mut=0`, `theorems=141 (frozen)`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `z3_traps=10/10`, `mutants=1.0`, `w12_bursts=1/1`, `worlds=131072`, `settled=$0.03488`, `escrow=$0.000000`, `cloud_run_v231=True`, `rev=pending`
+- **Merkle Head:** `0149f35423e35d096147a87d1205cb635cb1815d2f42b2856cb0dce2d5573708` (`709` entries)
+- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=102`, `A_dreamland=0.9994`, `effective_svd_rank=85`, `min_5x5_bridge=0.3928`, `MOPs=25/25`
+- **Edges & Cold-Start (`PLAN-108`):** `S1=6/6` (b3_nonempty=`True`, `K0Mut=0`), `sheaf_min=1.95x`, `sheaf_1024=15.23x`, `chain_rollback=True`, `adaptive_beta=True`, `mvcc_16t=True`, `ro_zero_bump=True`, `l4_idemp=True`, `theorems=141 (frozen)`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `z3_traps=12/12`, `mutants=1.0`, `w13_bursts=1/1`, `worlds=131072`, `settled=$0.03488`, `escrow=$0.000000`, `rev=pending`
 
-<!-- DREAMLAND_V231_HEADER_END -->
+<!-- DREAMLAND_V232_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -323,6 +323,8 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
+
 
 
 

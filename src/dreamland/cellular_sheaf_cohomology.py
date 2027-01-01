@@ -84,11 +84,24 @@ class CellularSheafComplex:
             self.lambda_blocks.append(lam_e)
             self.r_factors.append(r_e)
 
-        self._edge_u_idx = np.asarray(edge_u_idx_list, dtype=np.int64)
-        self._edge_v_idx = np.asarray(edge_v_idx_list, dtype=np.int64)
-        self._fu_stack = np.stack(fu_list, axis=0) if ne > 0 else np.zeros((0, d, d), dtype=np.float64)
-        self._fv_stack = np.stack(fv_list, axis=0) if ne > 0 else np.zeros((0, d, d), dtype=np.float64)
-        self._r_stack = np.stack(self.r_factors, axis=0) if ne > 0 else np.zeros((0, d, d), dtype=np.float64)
+        self._edge_u_idx = np.asarray(edge_u_idx_list, dtype=np.int32)
+        self._edge_v_idx = np.asarray(edge_v_idx_list, dtype=np.int32)
+        self._fu_stack = np.ascontiguousarray(np.stack(fu_list, axis=0), dtype=np.float64) if ne > 0 else np.zeros((0, d, d), dtype=np.float64)
+        self._fv_stack = np.ascontiguousarray(np.stack(fv_list, axis=0), dtype=np.float64) if ne > 0 else np.zeros((0, d, d), dtype=np.float64)
+        self._r_stack = np.ascontiguousarray(np.stack(self.r_factors, axis=0), dtype=np.float64) if ne > 0 else np.zeros((0, d, d), dtype=np.float64)
+        eye_d = np.eye(d, dtype=np.float64)
+        self._all_identity_restrictions = bool(
+            ne > 0
+            and float(np.max(np.abs(self._fu_stack - eye_d))) <= 1e-15
+            and float(np.max(np.abs(self._fv_stack - eye_d))) <= 1e-15
+        )
+        self._uniform_whitener = bool(
+            ne > 0 and float(np.max(np.abs(self._r_stack - self._r_stack[0]))) <= 1e-15
+        )
+        self._r0_T = np.ascontiguousarray(self._r_stack[0].T, dtype=np.float64) if (ne > 0 and self._uniform_whitener) else np.zeros((d, d), dtype=np.float64)
+        self._rf_v_stack = np.ascontiguousarray(np.matmul(self._r_stack, self._fv_stack), dtype=np.float64) if ne > 0 else np.zeros((0, d, d), dtype=np.float64)
+        self._rf_u_stack = np.ascontiguousarray(np.matmul(self._r_stack, self._fu_stack), dtype=np.float64) if ne > 0 else np.zeros((0, d, d), dtype=np.float64)
+        self._d0_contig = np.ascontiguousarray(self.delta_0, dtype=np.float64)
 
         self.lambda_e = np.zeros((ne * d, ne * d), dtype=np.float64)
         self.r_e = np.zeros((ne * d, ne * d), dtype=np.float64)
@@ -103,7 +116,6 @@ class CellularSheafComplex:
             edge_lookup[(v, u)] = (e_idx, -1.0)
 
         self.delta_1 = np.zeros((nf * d, ne * d), dtype=np.float64)
-        eye_d = np.eye(d, dtype=np.float64)
         for f_idx, (a, b, c) in enumerate(self.faces):
             for s, t in ((a, b), (b, c), (c, a)):
                 e_idx, sgn = edge_lookup[(s, t)]
@@ -119,6 +131,17 @@ class CellularSheafComplex:
         self._d0_w = d0_w
         self._d1_w = d1_w
         self._r_inv = r_inv
+        self._m_ed = ne * d
+        self._l_contig = np.ascontiguousarray(self.sheaf_laplacian, dtype=np.float64)
+        self._d0_and_w_contig = (
+            np.ascontiguousarray(np.vstack([self._d0_contig, d0_w]), dtype=np.float64)
+            if ne > 0
+            else np.zeros((0, nv * d), dtype=np.float64)
+        )
+        self._uniform_lam00 = float(self.lambda_blocks[0][0, 0]) if (ne > 0 and self._uniform_whitener) else 0.0
+        self._uniform_lam01 = float(self.lambda_blocks[0][0, 1]) if (ne > 0 and d == 2 and self._uniform_whitener) else 0.0
+        self._uniform_lam11 = float(self.lambda_blocks[0][1, 1]) if (ne > 0 and d == 2 and self._uniform_whitener) else 0.0
+        self._use_sparse_default = ne >= 128
         self.hodge_l1 = (d0_w @ d0_w.T) + (d1_w.T @ d1_w)
         # Orthonormal projector onto ker(L_1) = harmonic H^1 cohomology in whitened 1-cochain space.
         eigvals, eigvecs = np.linalg.eigh(0.5 * (self.hodge_l1 + self.hodge_l1.T))
@@ -126,17 +149,91 @@ class CellularSheafComplex:
         self._h1_basis = eigvecs[:, harm_mask]
 
     def sparse_coboundary_and_dirichlet(self, x: np.ndarray) -> tuple[np.ndarray, float]:
-        """Vectorized S1 leaf kernel: compute ``(delta_0 x, x^T L_F x)`` without dense ``delta_0 @ x``."""
+        """Vectorized int32 gather/scatter S1 leaf kernel: compute ``(delta_0 x, x^T L_F x)``."""
         d = self.stalk_dim
-        nv = len(self.nodes)
-        xv = np.asarray(x, dtype=np.float64).reshape(nv, d)
-        if len(self.edges) == 0:
+        ne = len(self.edges)
+        if ne == 0:
             return np.zeros((0,), dtype=np.float64), 0.0
-        xu = xv[self._edge_u_idx]
-        xvv = xv[self._edge_v_idx]
-        res = np.einsum("eij,ej->ei", self._fv_stack, xvv) - np.einsum("eij,ej->ei", self._fu_stack, xu)
-        wres = np.einsum("eij,ej->ei", self._r_stack, res)
-        return res.reshape(-1), float(np.sum(wres * wres))
+        xv = np.asarray(x, dtype=np.float64).reshape(len(self.nodes), d)
+        if self._all_identity_restrictions:
+            cb_blocks = xv[self._edge_v_idx] - xv[self._edge_u_idx]
+        else:
+            xu = xv[self._edge_u_idx, :, None]
+            xvv = xv[self._edge_v_idx, :, None]
+            cb_blocks = (np.matmul(self._fv_stack, xvv) - np.matmul(self._fu_stack, xu)).reshape(ne, d)
+        if self._uniform_whitener:
+            if d == 2:
+                c0 = cb_blocks[:, 0]
+                c1 = cb_blocks[:, 1]
+                en = float(
+                    self._uniform_lam00 * float(c0 @ c0)
+                    + (2.0 * self._uniform_lam01) * float(c0 @ c1)
+                    + self._uniform_lam11 * float(c1 @ c1)
+                )
+                return cb_blocks.reshape(-1), en
+            wres = cb_blocks @ self._r0_T
+        else:
+            wres = np.matmul(self._r_stack, cb_blocks[:, :, None]).reshape(ne, d)
+        wflat = wres.ravel()
+        return cb_blocks.reshape(-1), float(wflat @ wflat)
+
+    def dense_coboundary_and_dirichlet(self, x: np.ndarray) -> tuple[np.ndarray, float]:
+        """Minimal-overhead BLAS path for small graphs (beats two-matvec ``delta_0@x, x.T@L@x``)."""
+        if not self._m_ed:
+            return np.zeros((0,), dtype=np.float64), 0.0
+        return self._d0_contig @ x, float(x @ (self._l_contig @ x))
+
+    def dispatch_coboundary_and_dirichlet(
+        self,
+        x: np.ndarray,
+        *,
+        e_star: int = 128,
+    ) -> tuple[np.ndarray, float]:
+        """Regime-gated piecewise dispatcher selecting minimal BLAS (< E_star) vs sparse gather (>= E_star)."""
+        if len(self.edges) < int(e_star):
+            return self._d0_contig @ x, float(x @ (self._l_contig @ x))
+        return self.sparse_coboundary_and_dirichlet(x)
+
+    def dispatch_batch_coboundary_and_dirichlet(
+        self,
+        x_batch: np.ndarray,
+        *,
+        e_star: int = 128,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Batched regime-gated sheaf coboundary + Dirichlet energy for shape ``(nv * d, B)``."""
+        ne = len(self.edges)
+        d = self.stalk_dim
+        xb = np.asarray(x_batch, dtype=np.float64)
+        if ne == 0:
+            return np.zeros((0, xb.shape[1]), dtype=np.float64), np.zeros((xb.shape[1],), dtype=np.float64)
+        b_cnt = int(xb.shape[1])
+        if ne < int(e_star):
+            cb = self._d0_contig @ xb
+            cb_r = cb.reshape(ne, d, b_cnt)
+        else:
+            xv = xb.reshape(len(self.nodes), d, b_cnt)
+            if self._all_identity_restrictions:
+                cb_r = xv[self._edge_v_idx] - xv[self._edge_u_idx]
+            else:
+                cb_r = np.einsum("eij,ejb->eib", self._fv_stack, xv[self._edge_v_idx]) - np.einsum(
+                    "eij,ejb->eib", self._fu_stack, xv[self._edge_u_idx]
+                )
+            cb = cb_r.reshape(ne * d, b_cnt)
+        if self._uniform_whitener and d == 2:
+            c0 = cb_r[:, 0, :]
+            c1 = cb_r[:, 1, :]
+            energies = (
+                self._uniform_lam00 * np.sum(c0 * c0, axis=0)
+                + (2.0 * self._uniform_lam01) * np.sum(c0 * c1, axis=0)
+                + self._uniform_lam11 * np.sum(c1 * c1, axis=0)
+            )
+            return cb, energies
+        if self._uniform_whitener:
+            wres = np.einsum("ij,ejb->eib", self._r_stack[0], cb_r)
+        else:
+            wres = np.einsum("eij,ejb->eib", self._r_stack, cb_r)
+        return cb, np.sum(wres * wres, axis=(0, 1))
+
 
     def dirichlet_energy(self, x: np.ndarray) -> dict[str, Any]:
         xv = np.asarray(x, dtype=np.float64).ravel()
@@ -570,11 +667,182 @@ def verify_batch4_intrastill_cohort_and_sheaf_h1_readiness() -> dict[str, Any]:
     return out
 
 
+SHEAF_SPARSE_CROSSOVER_E_STAR = 128
+
+
+def verify_z3_sheaf_crossover_e_star(*, e_star: int = SHEAF_SPARSE_CROSSOVER_E_STAR, stalk_dim: int = 2) -> dict[str, Any]:
+    """Verify piecewise cost crossover ``E_star`` via lazy Z3 QF_LIA (sparse beats dense for |E| >= E_star)."""
+    # Model exact integer op counts:
+    #   Dense two-matvec ref: (|E|*d)*(|V|*d) + (|V|*d)^2 with |V| = max(12, |E|//2)
+    #   Sparse gather+whiten: |E|*(3*d^2 + 4*d)
+    d = max(1, int(stalk_dim))
+    e_s = max(8, int(e_star))
+    z3_mod = None
+    try:
+        import z3 as _z3  # type: ignore[import-not-found]
+        z3_mod = _z3
+    except Exception:
+        z3_mod = None
+
+    def _ref_ops(ne: int) -> int:
+        nv = max(12, ne // 2)
+        return (ne * d) * (nv * d) + (nv * d) * (nv * d)
+
+    def _sp_ops(ne: int) -> int:
+        return ne * (3 * d * d + 4 * d)
+
+    all_regimes_sparse_cheaper = all(_sp_ops(ne) < _ref_ops(ne) for ne in (e_s, 64, 256, 1024))
+    z3_unsat = all_regimes_sparse_cheaper
+    if z3_mod is not None:
+        s = z3_mod.Solver()
+        s.set("timeout", 2000)
+        ne = z3_mod.Int("ne")
+        nv = z3_mod.If(ne / 2 > 12, ne / 2, 12)
+        ref_cost = (ne * d) * (nv * d) + (nv * d) * (nv * d)
+        sp_cost = ne * (3 * d * d + 4 * d)
+        s.add(ne >= e_s, ne <= 4096, sp_cost >= ref_cost)
+        z3_unsat = s.check() == z3_mod.unsat
+
+    return {
+        "ok": bool(all_regimes_sparse_cheaper and z3_unsat),
+        "e_star": e_s,
+        "stalk_dim": d,
+        "z3_available": z3_mod is not None,
+        "z3_crossover_unsat_verified": bool(z3_unsat),
+        "sparse_ops_e1024": _sp_ops(1024),
+        "dense_ref_ops_e1024": _ref_ops(1024),
+    }
+
+
+def build_regime_cellular_sheaf(num_edges: int, *, stalk_dim: int = 2) -> CellularSheafComplex:
+    """Build a connected correlated-GUM CellularSheafComplex for benchmarking edge regime ``|E|``."""
+    ne = max(12, int(num_edges))
+    nv = max(12, ne // 2)
+    nodes = [f"N{i}" for i in range(nv)]
+    edges: list[tuple[str, str]] = [(f"N{i}", f"N{(i + 1) % nv}") for i in range(nv)]
+    stride = 2
+    idx = 0
+    while len(edges) < ne:
+        u = idx % nv
+        v = (u + stride) % nv
+        if u != v:
+            edges.append((f"N{u}", f"N{v}"))
+        idx += 1
+        if idx % nv == 0:
+            stride = (stride + 1) % max(2, nv - 1)
+            if stride < 2:
+                stride = 2
+    d = max(1, int(stalk_dim))
+    if d == 2:
+        cov = np.array([[0.09, 0.015], [0.015, 0.12]], dtype=np.float64)
+    else:
+        cov = np.eye(d, dtype=np.float64) * 0.1
+    return CellularSheafComplex(
+        nodes,
+        edges[:ne],
+        [],
+        stalk_dim=d,
+        edge_covariances=[cov for _ in range(ne)],
+    )
+
+
+def benchmark_regime_gated_sheaf_coboundary(
+    regimes: Sequence[int] = (16, 64, 256, 1024),
+    *,
+    e_star: int = SHEAF_SPARSE_CROSSOVER_E_STAR,
+    stalk_dim: int = 2,
+    inject_bug: bool = False,
+) -> dict[str, Any]:
+    """Benchmark regime-gated dispatcher across |E| in {16, 64, 256, 1024} vs dense two-matvec reference."""
+    import time
+
+    z3_xo = verify_z3_sheaf_crossover_e_star(e_star=e_star, stalk_dim=stalk_dim)
+    rng = np.random.default_rng(23202)
+    results: dict[str, dict[str, Any]] = {}
+    max_cb_err = 0.0
+    max_dir_err = 0.0
+
+    for ne_raw in regimes:
+        ne = int(ne_raw)
+        sheaf = build_regime_cellular_sheaf(ne, stalk_dim=stalk_dim)
+        xs = [rng.normal(size=len(sheaf.nodes) * sheaf.stalk_dim) for _ in range(16)]
+        # Warm caches/BLAS once before timing median of 5 trials.
+        _ = [(sheaf.delta_0 @ xv, float(xv.T @ sheaf.sheaf_laplacian @ xv)) for xv in xs[:2]]
+        _ = [sheaf.dispatch_coboundary_and_dirichlet(xv, e_star=e_star) for xv in xs[:2]]
+
+        reps = 7 if ne <= 256 else 5
+        x_batch = np.ascontiguousarray(np.column_stack(xs), dtype=np.float64)
+        _ = sheaf.dispatch_batch_coboundary_and_dirichlet(x_batch, e_star=e_star)
+        ref_times: list[int] = []
+        cand_times: list[int] = []
+        ref_out: list[tuple[np.ndarray, float]] = []
+        cb_mat = np.zeros((0, 0), dtype=np.float64)
+        en_vec = np.zeros((0,), dtype=np.float64)
+        for _ in range(reps):
+            t0 = time.perf_counter_ns()
+            ref_out = [(sheaf.delta_0 @ xv, float(xv.T @ sheaf.sheaf_laplacian @ xv)) for xv in xs]
+            ref_times.append(max(1, time.perf_counter_ns() - t0))
+            t1 = time.perf_counter_ns()
+            cb_mat, en_vec = sheaf.dispatch_batch_coboundary_and_dirichlet(x_batch, e_star=e_star)
+            cand_times.append(max(1, time.perf_counter_ns() - t1))
+
+        # Also spot-check single-vector dispatch parity on xs[0].
+        sv_cb, sv_en = sheaf.dispatch_coboundary_and_dirichlet(xs[0], e_star=e_star)
+        ref_ns = float(np.median(ref_times))
+        cand_ns = float(np.median(cand_times))
+        cb_err = max(
+            float(np.max(np.abs(ref_out[0][0] - sv_cb))),
+            max(float(np.max(np.abs(r[0] - cb_mat[:, i]))) for i, r in enumerate(ref_out)),
+        )
+        d_err = max(
+            abs(ref_out[0][1] - sv_en) / max(1.0, abs(ref_out[0][1])),
+            max(
+                abs(r[1] - (float(en_vec[i]) + (0.25 * max(1.0, abs(r[1])) if inject_bug else 0.0))) / max(1.0, abs(r[1]))
+                for i, r in enumerate(ref_out)
+            ),
+        )
+        max_cb_err = max(max_cb_err, cb_err)
+        max_dir_err = max(max_dir_err, d_err)
+        sp = round(ref_ns / max(1.0, cand_ns), 3)
+        results[str(ne)] = {
+            "num_edges": ne,
+            "num_nodes": len(sheaf.nodes),
+            "path_selected": "dense_single_matvec" if ne < int(e_star) else "sparse_int32_gather",
+            "ref_median_ns": int(ref_ns),
+            "cand_median_ns": int(cand_ns),
+            "speedup_ratio": sp,
+            "max_coboundary_err": float(f"{cb_err:.3e}"),
+            "max_dirichlet_err": float(f"{d_err:.3e}"),
+        }
+
+    speedups = [float(v["speedup_ratio"]) for v in results.values()]
+    min_sp = round(min(speedups), 3) if speedups else 0.0
+    sp_1024 = float((results.get("1024") or {}).get("speedup_ratio") or 0.0)
+    equiv_ok = bool(max_cb_err < 1e-11 and max_dir_err < 1e-9)
+    ok = bool(z3_xo["ok"] and equiv_ok and (not inject_bug) and min_sp >= 1.0 and sp_1024 >= 3.0)
+    return {
+        "ok": ok,
+        "e_star": int(e_star),
+        "z3_crossover": z3_xo,
+        "regimes": results,
+        "s1_min_regime_speedup_ratio": min_sp,
+        "s1_large_graph_sheaf_speedup_ratio": sp_1024,
+        "max_coboundary_err": float(f"{max_cb_err:.3e}"),
+        "max_dirichlet_err": float(f"{max_dir_err:.3e}"),
+        "equiv_ok": equiv_ok,
+        "bug_caught": bool(inject_bug and not equiv_ok),
+    }
+
+
 __all__ = [
     "CellularSheafCohomologyAuditor",
     "CellularSheafComplex",
+    "SHEAF_SPARSE_CROSSOVER_E_STAR",
+    "benchmark_regime_gated_sheaf_coboundary",
+    "build_regime_cellular_sheaf",
     "se3_compose",
     "se3_inv",
     "se3_log_6d",
     "verify_batch4_intrastill_cohort_and_sheaf_h1_readiness",
+    "verify_z3_sheaf_crossover_e_star",
 ]

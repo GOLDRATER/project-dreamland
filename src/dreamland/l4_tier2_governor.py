@@ -114,6 +114,14 @@ def _utc_month_key(now: dt.datetime | None = None) -> str:
     return cur.strftime("%Y-%m")
 
 
+def compute_settlement_idempotency_key(run_id: str, lease_id: str) -> str:
+    """Deterministic SHA-256 settlement idempotency key ``sha256(run_id + ':' + lease_id)``."""
+    import hashlib
+
+    raw = f"{str(run_id or '').strip()}:{str(lease_id or '').strip()}".encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def _validate_month_key(month_key: str | None) -> str:
     mk = _utc_month_key() if month_key is None else str(month_key).strip()
     if not _MONTH_RE.match(mk):
@@ -850,14 +858,18 @@ class Tier2L4BudgetGovernor:
         run_id: str,
         actual_wall_s: float,
         month_key: str | None = None,
+        lease_id: str | None = None,
+        idempotent_replay: bool = False,
         execution_succeeded_on_l4: bool = True,
         note: str = "",
         include_lifecycle_buffer: bool = True,
     ) -> dict[str, Any]:
-        """Phase B: atomically settle actual billed wall-seconds and release unused escrow."""
+        """Phase B: atomically settle actual billed wall-seconds; replay-idempotent when lease_id is provided."""
         clean_run = str(run_id or "").strip()
         mk = _validate_month_key(month_key)
         wall_s = max(0.0, _validate_finite_float(actual_wall_s, "actual_wall_s"))
+        eff_lease_arg = str(lease_id).strip() if lease_id is not None else None
+        allow_idempotent = bool(idempotent_replay or eff_lease_arg)
 
         def _settle_once(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
             months = doc.setdefault("months", {})
@@ -866,7 +878,37 @@ class Tier2L4BudgetGovernor:
                 raise ValueError(f"Unknown Tier-2 lease run_id={clean_run!r} in month {mk}")
             mstate = months[eff_mk]
             lease = mstate["leases"][clean_run]
+            stored_lease_id = str(lease.get("lease_id") or f"LEASE-{clean_run}")
+            eff_lid = eff_lease_arg if eff_lease_arg is not None else stored_lease_id
+            idem_key = compute_settlement_idempotency_key(clean_run, eff_lid)
+            stored_idem = str(
+                lease.get("settlement_idempotency_key")
+                or compute_settlement_idempotency_key(clean_run, stored_lease_id)
+            )
+            if eff_lease_arg is not None and idem_key != stored_idem:
+                raise ValueError(f"Mismatched settlement idempotency key for run_id={clean_run!r}")
+
+            settled_keys = mstate.setdefault("settled_idempotency_keys", {})
             if str(lease.get("phase") or "").startswith("PHASE_B_"):
+                if allow_idempotent:
+                    return doc, {
+                        "ok": True,
+                        "idempotent_replay": True,
+                        "settlement_idempotency_key": stored_idem,
+                        **copy.deepcopy(lease),
+                        "active_monthly_cap_usd": float(mstate["active_monthly_cap_usd"]),
+                        "monthly_settled_spend_usd": float(mstate["settled_spend_usd"]),
+                        "active_escrow_reserved_usd": float(mstate["active_escrow_reserved_usd"]),
+                        "remaining_allowance_usd": round(
+                            max(
+                                0.0,
+                                float(mstate["active_monthly_cap_usd"])
+                                - float(mstate["settled_spend_usd"])
+                                - float(mstate["active_escrow_reserved_usd"]),
+                            ),
+                            6,
+                        ),
+                    }
                 raise ValueError(f"Lease run_id={clean_run!r} already settled")
 
             eff_shape = str(lease["effective_shape"])
@@ -892,6 +934,8 @@ class Tier2L4BudgetGovernor:
             mstate["settled_spend_usd"] = round(float(mstate["settled_spend_usd"]) + settled_usd, 6)
             active_cap = float(mstate["active_monthly_cap_usd"])
 
+            lease["lease_id"] = stored_lease_id
+            lease["settlement_idempotency_key"] = stored_idem
             lease["phase"] = "PHASE_B_SETTLED"
             lease["actual_wall_s"] = round(wall_s, 3)
             lease["billed_seconds_per_task"] = billed_s
@@ -900,12 +944,18 @@ class Tier2L4BudgetGovernor:
             lease["execution_succeeded_on_l4"] = bool(execution_succeeded_on_l4 and eff_shape != "cpu-free")
             lease["settlement_note"] = str(note or "")[:200]
             lease["settled_at_utc"] = _utc_now_iso()
+            settled_keys[stored_idem] = {
+                "run_id": clean_run,
+                "settled_usd": settled_usd,
+                "settled_at_utc": lease["settled_at_utc"],
+            }
 
             doc.setdefault("ledger_events", []).append(
                 {
                     "event": "PHASE_B_SETTLED",
                     "run_id": clean_run,
                     "month_key": eff_mk,
+                    "settlement_idempotency_key": stored_idem,
                     "effective_shape": eff_shape,
                     "escrowed_usd": escrowed,
                     "settled_usd": settled_usd,
@@ -917,6 +967,7 @@ class Tier2L4BudgetGovernor:
             )
             res = {
                 "ok": True,
+                "idempotent_replay": False,
                 **copy.deepcopy(lease),
                 "active_monthly_cap_usd": active_cap,
                 "monthly_settled_spend_usd": float(mstate["settled_spend_usd"]),
@@ -936,9 +987,13 @@ class Tier2L4BudgetGovernor:
                 timeout_s=MAX_TASK_TIMEOUT_S,
                 include_lifecycle_buffer=include_lifecycle_buffer,
             )
+            eff_lid = eff_lease_arg or f"LEASE-{clean_run}"
             return {
                 "ok": True,
+                "idempotent_replay": False,
                 "run_id": clean_run,
+                "lease_id": eff_lid,
+                "settlement_idempotency_key": compute_settlement_idempotency_key(clean_run, eff_lid),
                 "month_key": mk,
                 "phase": "PHASE_B_SETTLED",
                 "settled_usd": settled_usd,
@@ -950,6 +1005,11 @@ class Tier2L4BudgetGovernor:
         for _ in range(self.max_cas_retries):
             cur_doc, cur_gen = self.read_ledger()
             next_doc, res = _settle_once(cur_doc)
+            if res.get("idempotent_replay"):
+                res["ledger_generation"] = cur_gen
+                assert_no_nan_or_inf(res)
+                scrub_payload(res)
+                return res
             try:
                 new_gen = self._write_ledger_cas(next_doc, cur_gen)
                 res["ledger_generation"] = new_gen
@@ -1111,15 +1171,17 @@ class Tier2L4BudgetGovernor:
         shard_index: int,
         actual_wall_s: float,
         month_key: str | None = None,
+        lease_id: str | None = None,
         execution_succeeded_on_l4: bool = True,
         note: str = "",
         include_lifecycle_buffer: bool = True,
     ) -> dict[str, Any]:
-        """Record one shard's billed wall-seconds under CAS; settle lease atomically once all K shards report."""
+        """Record one shard's billed wall-seconds under CAS; settle lease idempotently once all K shards report."""
         clean_run = str(run_id or "").strip()
         mk = _validate_month_key(month_key)
         wall_s = max(0.0, _validate_finite_float(actual_wall_s, "actual_wall_s"))
         skey = str(int(shard_index))
+        eff_lease_arg = str(lease_id).strip() if lease_id is not None else None
 
         def _apply(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
             months = doc.setdefault("months", {})
@@ -1128,9 +1190,23 @@ class Tier2L4BudgetGovernor:
                 raise ValueError(f"Unknown sharded lease run_id={clean_run!r} in month {mk}")
             mstate = months[eff_mk]
             lease = mstate["leases"][clean_run]
+            stored_lease_id = str(lease.get("lease_id") or f"LEASE-{clean_run}")
+            eff_lid = eff_lease_arg if eff_lease_arg is not None else stored_lease_id
+            idem_key = compute_settlement_idempotency_key(clean_run, eff_lid)
+            stored_idem = str(
+                lease.get("settlement_idempotency_key")
+                or compute_settlement_idempotency_key(clean_run, stored_lease_id)
+            )
+            if eff_lease_arg is not None and idem_key != stored_idem:
+                raise ValueError(f"Mismatched settlement idempotency key for sharded run_id={clean_run!r}")
+
             if str(lease.get("phase") or "").startswith("PHASE_B_"):
                 return doc, {
-                    "ok": True, "all_shards_reported": True, "settled": True,
+                    "ok": True,
+                    "idempotent_replay": True,
+                    "settlement_idempotency_key": stored_idem,
+                    "all_shards_reported": True,
+                    "settled": True,
                     **copy.deepcopy(lease),
                     "monthly_settled_spend_usd": float(mstate["settled_spend_usd"]),
                     "active_escrow_reserved_usd": float(mstate["active_escrow_reserved_usd"]),
@@ -1154,10 +1230,18 @@ class Tier2L4BudgetGovernor:
             }
             if len(reports) < expected_k:
                 return doc, {
-                    "ok": True, "all_shards_reported": False, "settled": False,
-                    "shards_reported": len(reports), "shards_expected": expected_k,
-                    "run_id": clean_run, "month_key": eff_mk, "effective_shape": eff_shape,
-                    "escrowed_usd": escrowed, "settled_usd": 0.0,
+                    "ok": True,
+                    "idempotent_replay": False,
+                    "settlement_idempotency_key": stored_idem,
+                    "all_shards_reported": False,
+                    "settled": False,
+                    "shards_reported": len(reports),
+                    "shards_expected": expected_k,
+                    "run_id": clean_run,
+                    "month_key": eff_mk,
+                    "effective_shape": eff_shape,
+                    "escrowed_usd": escrowed,
+                    "settled_usd": 0.0,
                     "active_escrow_reserved_usd": float(mstate["active_escrow_reserved_usd"]),
                 }
 
@@ -1167,6 +1251,8 @@ class Tier2L4BudgetGovernor:
             released = round(max(0.0, escrowed - settled_usd), 6)
             mstate["active_escrow_reserved_usd"] = round(max(0.0, float(mstate["active_escrow_reserved_usd"]) - escrowed), 6)
             mstate["settled_spend_usd"] = round(float(mstate["settled_spend_usd"]) + settled_usd, 6)
+            lease["lease_id"] = stored_lease_id
+            lease["settlement_idempotency_key"] = stored_idem
             lease["phase"] = "PHASE_B_SETTLED"
             lease["actual_wall_s"] = round(sum(float(r["wall_s"]) for r in reports.values()), 3)
             lease["settled_usd"] = settled_usd
@@ -1174,9 +1260,15 @@ class Tier2L4BudgetGovernor:
             lease["execution_succeeded_on_l4"] = any(bool(r.get("l4_ok")) for r in reports.values())
             lease["settlement_note"] = str(note or "")[:200]
             lease["settled_at_utc"] = _utc_now_iso()
+            mstate.setdefault("settled_idempotency_keys", {})[stored_idem] = {
+                "run_id": clean_run,
+                "settled_usd": settled_usd,
+                "settled_at_utc": lease["settled_at_utc"],
+            }
             doc.setdefault("ledger_events", []).append(
                 {
                     "event": "PHASE_B_SETTLED", "run_id": clean_run, "month_key": eff_mk,
+                    "settlement_idempotency_key": stored_idem,
                     "effective_shape": eff_shape, "task_count": expected_k,
                     "escrowed_usd": escrowed, "settled_usd": settled_usd,
                     "released_escrow_usd": released, "note": lease["settlement_note"],
@@ -1184,19 +1276,39 @@ class Tier2L4BudgetGovernor:
                 }
             )
             return doc, {
-                "ok": True, "all_shards_reported": True, "settled": True,
-                "shards_reported": len(reports), "shards_expected": expected_k,
+                "ok": True,
+                "idempotent_replay": False,
+                "settlement_idempotency_key": stored_idem,
+                "all_shards_reported": True,
+                "settled": True,
+                "shards_reported": len(reports),
+                "shards_expected": expected_k,
                 **copy.deepcopy(lease),
                 "monthly_settled_spend_usd": float(mstate["settled_spend_usd"]),
                 "active_escrow_reserved_usd": float(mstate["active_escrow_reserved_usd"]),
             }
 
         if self.store is None:
-            return {"ok": True, "all_shards_reported": True, "settled": True, "settled_usd": 0.0, "active_escrow_reserved_usd": 0.0, "ledger_generation": 0}
+            eff_lid = eff_lease_arg or f"LEASE-{clean_run}"
+            return {
+                "ok": True,
+                "idempotent_replay": False,
+                "settlement_idempotency_key": compute_settlement_idempotency_key(clean_run, eff_lid),
+                "all_shards_reported": True,
+                "settled": True,
+                "settled_usd": 0.0,
+                "active_escrow_reserved_usd": 0.0,
+                "ledger_generation": 0,
+            }
 
         for _ in range(self.max_cas_retries):
             cur_doc, cur_gen = self.read_ledger()
             next_doc, res = _apply(cur_doc)
+            if res.get("idempotent_replay"):
+                res["ledger_generation"] = cur_gen
+                assert_no_nan_or_inf(res)
+                scrub_payload(res)
+                return res
             try:
                 new_gen = self._write_ledger_cas(next_doc, cur_gen)
                 res["ledger_generation"] = new_gen
@@ -1468,6 +1580,70 @@ def verify_utc_year_rollover_escrow_atomicity() -> dict[str, Any]:
     }
 
 
+def verify_idempotent_lease_settlement() -> dict[str, Any]:
+    """Verify sha256(run_id:lease_id) replay-idempotent settlement across single & 2-shard leases + forged key block."""
+    from dream_mcp.store import InMemoryGcsStore
+
+    mem = DreamScopedStore(InMemoryGcsStore())
+    gov = Tier2L4BudgetGovernor(store=mem, default_monthly_cap_usd=30.0)
+    run1, lid1 = "w13-idem-single-01", "LEASE-w13-idem-single-01"
+    gov.reserve_escrow(
+        run_id=run1, shape="l4-4c16g", task_count=1, timeout_s=300.0,
+        wo_id="WO-DRM-046-IDEM-TEST", month_key="2027-01", human_fiduciary_signoff=True,
+    )
+    s1 = gov.settle_lease(run_id=run1, lease_id=lid1, actual_wall_s=40.0, month_key="2027-01")
+    gen_after_first = int(s1["ledger_generation"])
+    s2 = gov.settle_lease(run_id=run1, lease_id=lid1, actual_wall_s=40.0, month_key="2027-01")
+    s3 = gov.settle_lease(run_id=run1, lease_id=lid1, actual_wall_s=40.0, month_key="2027-01")
+
+    forged_blocked = False
+    try:
+        gov.settle_lease(run_id=run1, lease_id="LEASE-FORGED-999", actual_wall_s=40.0, month_key="2027-01")
+    except ValueError as exc:
+        forged_blocked = "Mismatched settlement idempotency key" in str(exc)
+
+    run2, lid2 = "w13-idem-2shard-01", "LEASE-w13-idem-2shard-01"
+    gov.reserve_or_join_sharded_escrow(
+        run_id=run2, shard_index=0, task_count=2, shape="l4-4c16g", timeout_s=300.0,
+        wo_id="WO-DRM-046-IDEM-TEST", month_key="2027-01", human_fiduciary_signoff=True,
+    )
+    gov.reserve_or_join_sharded_escrow(
+        run_id=run2, shard_index=1, task_count=2, shape="l4-4c16g", timeout_s=300.0,
+        wo_id="WO-DRM-046-IDEM-TEST", month_key="2027-01", human_fiduciary_signoff=True,
+    )
+    _ = gov.record_shard_and_maybe_settle(run_id=run2, shard_index=0, lease_id=lid2, actual_wall_s=35.0, month_key="2027-01")
+    sh1 = gov.record_shard_and_maybe_settle(run_id=run2, shard_index=1, lease_id=lid2, actual_wall_s=38.0, month_key="2027-01")
+    sh_rep = gov.record_shard_and_maybe_settle(run_id=run2, shard_index=1, lease_id=lid2, actual_wall_s=38.0, month_key="2027-01")
+
+    exp_key1 = compute_settlement_idempotency_key(run1, lid1)
+    msum = gov.summarize_month("2027-01")
+    expected_total = round(float(s1["settled_usd"]) + float(sh1["settled_usd"]), 6)
+    ok = bool(
+        s1["idempotent_replay"] is False
+        and s2["idempotent_replay"] is True
+        and s3["idempotent_replay"] is True
+        and int(s2["ledger_generation"]) == gen_after_first
+        and int(s3["ledger_generation"]) == gen_after_first
+        and s1["settlement_idempotency_key"] == exp_key1
+        and forged_blocked
+        and sh1["idempotent_replay"] is False
+        and sh_rep["idempotent_replay"] is True
+        and int(sh_rep["ledger_generation"]) == int(sh1["ledger_generation"])
+        and abs(float(msum["settled_spend_usd"]) - expected_total) < 1e-6
+        and float(msum["active_escrow_reserved_usd"]) == 0.0
+    )
+    return {
+        "ok": ok,
+        "l4_idempotent_lease_settlement_verified": ok,
+        "single_idempotency_key": exp_key1,
+        "forged_lease_id_blocked": forged_blocked,
+        "single_replay_generation_unchanged": int(s3["ledger_generation"]) == gen_after_first,
+        "sharded_replay_generation_unchanged": int(sh_rep["ledger_generation"]) == int(sh1["ledger_generation"]),
+        "total_settled_usd": float(msum["settled_spend_usd"]),
+        "active_escrow_reserved_usd": float(msum["active_escrow_reserved_usd"]),
+    }
+
+
 __all__ = [
     "BILLING_QUANTUM_S",
     "CPU_USD_PER_VCPU_S",
@@ -1491,9 +1667,11 @@ __all__ = [
     "compute_billed_seconds",
     "compute_escrow_usd",
     "compute_settled_usd",
+    "compute_settlement_idempotency_key",
     "get_shape_spec",
     "quantize_billing_quantum_s",
     "run_tier2_governor_mutant_kill_audit",
     "validate_monthly_cap_usd",
+    "verify_idempotent_lease_settlement",
     "verify_utc_year_rollover_escrow_atomicity",
 ]
