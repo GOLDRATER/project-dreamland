@@ -332,17 +332,17 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
-<section class="panel" id="panel-frp-v240-reconsolidation" data-panel-slot="20" style="margin-top:16px" aria-label="Functorial Reconsolidation Pass FRP/1.0, Tubular DenseAM, Minkowski Retraction and W13-FRP L4 Arena">
+<section class="panel" id="panel-frp-v240-reconsolidation" data-panel-slot="20" style="margin-top:16px" aria-label="Anisotropic Functorial Reconsolidation Pass FRP/1.1, Gram-Schmidt Awakening, M3 Spinal Tap and W14 L4 Arena">
   <div class="controls" style="justify-content:space-between">
-    <h2 style="margin:0">20. Functorial Reconsolidation Pass FRP/1.0, Tubular DenseAM, Minkowski Retraction &amp; W13-FRP L4 Arena (v24.0.0)</h2>
+    <h2 style="margin:0">20. Anisotropic FRP/1.1, 24/24 Gram-Schmidt Awakening, M3 Q16.16 RNE Spinal Tap &amp; W14 L4 Arena (v24.1.0)</h2>
     <div class="controls">
-      <button id="btn-frp-v240-sample" type="button">Load Sample v24.0 Telemetry</button>
-      <button id="btn-frp-v240-fetch" type="button">Refresh v24.0 from /health</button>
+      <button id="btn-frp-v240-sample" type="button">Load Sample v24.1 Telemetry</button>
+      <button id="btn-frp-v240-fetch" type="button">Refresh v24.1 from /health</button>
     </div>
   </div>
   <div class="kv" id="frp-v240-kv"></div>
   <div class="controls">
-    <span id="frp-v240-meta">CRUCIBLE/1.0 Three-Flag Split (V_core &oplus; V_scar &oplus; H_plastic) &middot; CONJ-AUTO-120 (25&rarr;1, n=40 Mirage Quarantined) &middot; Bessel Ceiling S_P&le;1 &middot; Minkowski Mass M&sup2;=6785/2214 &middot; CONJ-AUTO-143..145 (0 sorry) &middot; 144 Theorems &middot; 7/7 S1 Leaves &middot; 12/12 Z3 &middot; 10/10 Mutants &middot; W13-FRP L4 (&le; $0.25) &middot; CONJ-AUTO-116 reserved &middot; textContent-only</span>
+    <span id="frp-v240-meta">CRUCIBLE/1.1 Anisotropic Usage-Prior SVD (F_&Pi; = F_pl&middot;diag(&radic;&pi;)) &middot; 24/24 Gram-Schmidt Tail Awakening (Bessel S_P&le;1, n=40 Quarantined) &middot; M3 Q16.16 RNE Spinal Tap (0 DC drift, &le;k/2 LSB QF_BV+QF_LIA) &middot; CONJ-AUTO-146..147 (0 sorry) &middot; 146 Theorems &middot; 8/8 S1 Leaves &middot; 12/12 Z3 &middot; 10/10 Mutants &middot; W14 L4 (&le; $0.10) &middot; CONJ-AUTO-116 reserved &middot; textContent-only</span>
   </div>
 </section>
 
@@ -1617,17 +1617,17 @@ function wireControls() {
     while (kv.firstChild) kv.removeChild(kv.firstChild);
     const items = [
       ["Campaign / Run ID", String(rec.run_id || "standby")],
-      ["Tier-L0 Compression", String(rec.active_l0_theorems_before ?? 25) + " -> " + String(rec.active_l0_theorems_after ?? 1) + " (CONJ-AUTO-120)"],
-      ["Mirage Quarantined", String(rec.mirage_quarantined_witness || "REFUTED_AT_WITNESS_n=40")],
-      ["Parent Mass (Before->After)", String(rec.parent_boltzmann_mass_before ?? 0.231166) + " -> " + String(rec.parent_boltzmann_mass_after ?? 1.0)],
-      ["Exact sigma_- (CONJ-143)", String(rec.svd_distinguishing_sigma_minus ?? 0.09599)],
-      ["Minkowski M^2 (CONJ-145)", String(rec.lorentz_minkowski_mass_sq ?? 3.06458898) + " (6785/2214)"],
-      ["S1 Leaves / K0 Mut", String(rec.s1_autopoietic_leaves_certified_count ?? 7) + "/7 certified / " + String(rec.k0_constitutional_mutations_count ?? 0) + " K0 mut"],
-      ["Theorems Indexed", String(rec.total_theorems_indexed ?? 144) + " (CONJ-143..145 0 sorry, CONJ-116 RESERVED)"],
-      ["W13-FRP L4 Bursts", String(rec.l4_w13_bursts_completed || 0) + "/1 (L4=" + String(Boolean(rec.all_bursts_nvidia_l4_attested)) + ")"],
-      ["W13-FRP Worlds / k-DPP", String(rec.total_w13_gpu_worlds || 0) + " / " + String(rec.total_w13_dpp_branches || 0)],
-      ["W13-FRP Fuzz Inputs", String(rec.total_w13_fuzz_inputs || 0) + " (crashes=" + String(rec.total_w13_fuzz_crashes || 0) + ")"],
-      ["Z3 / Mutants / Spend", String(rec.frp_v240_z3_traps_caught || 12) + "/12 | " + String(rec.frp_v240_mutant_kill_ratio ?? 1.0) + " | $" + Number(rec.w13_settled_usd || 0).toFixed(5) + " | gen=" + String(gen || 0)],
+      ["Aniso vs Iso Risk (r=6)", String(rec.anisotropic_risk_r6 ?? 0.02606354) + " < " + String(rec.isotropic_risk_r6 ?? 0.12282332) + " (beats=" + String(rec.anisotropic_prior_svd_beats_isotropic_risk_verified ?? true) + ")"],
+      ["Adaptive Rank / Coverage", "r*=" + String(rec.adaptive_rank_r_f_star ?? 19) + " -> " + String(rec.final_awakened_rank ?? 24) + " | boosted=" + String(rec.children_boosted_count ?? 24) + "/24"],
+      ["Mirage & Bessel Safe", String(rec.mirage_quarantined_witness || "REFUTED_AT_WITNESS_n=40") + " | safe=" + String(rec.gram_schmidt_tail_awakening_bessel_safe_verified ?? true)],
+      ["M3 Q16.16 RNE Spinal Tap", "fold_ok=" + String(rec.m3_q16_16_rne_spinal_tap_fold_verified ?? true) + " (0 DC drift, <=k/2 LSB)"],
+      ["S1 Leaves / K0 Mut", String(rec.s1_autopoietic_leaves_certified_count ?? 8) + "/8 certified / " + String(rec.k0_constitutional_mutations_count ?? 0) + " K0 mut"],
+      ["Theorems Indexed", String(rec.total_theorems_indexed ?? 146) + " (CONJ-146..147 0 sorry, CONJ-116 RESERVED)"],
+      ["W14 L4 Bursts", String(rec.l4_w14_bursts_completed ?? rec.l4_w13_bursts_completed ?? 0) + "/1 (L4=" + String(Boolean(rec.all_bursts_nvidia_l4_attested)) + ")"],
+      ["W14 Worlds / k-DPP", String(rec.total_w14_gpu_worlds ?? rec.total_w13_gpu_worlds ?? 0) + " / " + String(rec.total_w14_dpp_branches ?? rec.total_w13_dpp_branches ?? 0)],
+      ["W14 Fuzz Inputs", String(rec.total_w14_fuzz_inputs ?? rec.total_w13_fuzz_inputs ?? 0) + " (crashes=" + String(rec.total_w14_fuzz_crashes ?? rec.total_w13_fuzz_crashes ?? 0) + ")"],
+      ["Z3 / Mutants / Spend", String(rec.frp11_v241_z3_traps_caught ?? rec.frp_v240_z3_traps_caught ?? 12) + "/12 | " + String(rec.frp11_v241_mutant_kill_ratio ?? rec.frp_v240_mutant_kill_ratio ?? 1.0) + " | $" + Number(rec.w14_settled_usd ?? rec.w13_settled_usd ?? 0).toFixed(5) + " | gen=" + String(gen || 0)],
+      ["Active Escrow", "$" + Number(rec.active_escrow_reserved_usd || 0).toFixed(5)],
     ];
     for (const [k, v] of items) {
       const box = document.createElement("div");
@@ -1644,16 +1644,16 @@ function wireControls() {
   const bF240S = document.getElementById("btn-frp-v240-sample");
   const bF240F = document.getElementById("btn-frp-v240-fetch");
   if (bF240S) bF240S.addEventListener("click", () => {
-    renderFrpV240({ run_id: "W13-FRP-V240-CAMPAIGN", l4_w13_bursts_completed: 1, all_bursts_nvidia_l4_attested: true, total_w13_gpu_worlds: 131072, total_w13_dpp_branches: 128, total_w13_fuzz_inputs: 262144, total_w13_fuzz_crashes: 0, w13_settled_usd: 0.035, active_escrow_reserved_usd: 0.0, active_l0_theorems_before: 25, active_l0_theorems_after: 1, mirage_quarantined_witness: "REFUTED_AT_WITNESS_n=40", parent_boltzmann_mass_before: 0.231166, parent_boltzmann_mass_after: 1.0, svd_distinguishing_sigma_minus: 0.09599, lorentz_minkowski_mass_sq: 3.06458898, s1_autopoietic_leaves_certified_count: 7, k0_constitutional_mutations_count: 0, total_theorems_indexed: 144, frp_v240_z3_traps_caught: 12, frp_v240_mutant_kill_ratio: 1.0 }, 1);
+    renderFrpV240({ run_id: "W14-FRP11-V241-CAMPAIGN", l4_w14_bursts_completed: 1, all_bursts_nvidia_l4_attested: true, total_w14_gpu_worlds: 131072, total_w14_dpp_branches: 128, total_w14_fuzz_inputs: 262144, total_w14_fuzz_crashes: 0, w14_settled_usd: 0.032, active_escrow_reserved_usd: 0.0, anisotropic_risk_r6: 0.02606354, isotropic_risk_r6: 0.12282332, anisotropic_prior_svd_beats_isotropic_risk_verified: true, adaptive_rank_r_f_star: 19, final_awakened_rank: 24, children_boosted_count: 24, mirage_quarantined_witness: "REFUTED_AT_WITNESS_n=40", gram_schmidt_tail_awakening_bessel_safe_verified: true, m3_q16_16_rne_spinal_tap_fold_verified: true, s1_autopoietic_leaves_certified_count: 8, k0_constitutional_mutations_count: 0, total_theorems_indexed: 146, frp11_v241_z3_traps_caught: 12, frp11_v241_mutant_kill_ratio: 1.0 }, 1);
   });
   if (bF240F) bF240F.addEventListener("click", async () => {
     try {
       const resp = await fetch("/health", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
-      const f240 = data.frp_v240_telemetry || {};
-      const rec = data.latest_frp_v240_l4_receipt || {};
-      renderFrpV240(Object.assign({}, f240, rec), data.latest_frp_v240_l4_generation || 0);
+      const f241 = data.frp11_v241_telemetry || data.frp_v240_telemetry || {};
+      const rec = data.latest_frp11_v241_l4_receipt || data.latest_frp_v240_l4_receipt || {};
+      renderFrpV240(Object.assign({}, f241, rec), data.latest_frp11_v241_l4_generation || data.latest_frp_v240_l4_generation || 0);
     } catch (_err) {
       renderFrpV240({ run_id: "offline-file-mode" }, 0);
     }

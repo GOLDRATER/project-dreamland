@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `253` · **Merkle Head:** `5443517333c6aea4`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `254` · **Merkle Head:** `33a8f4f517c63eaa`
 
 ---
 
@@ -2786,5 +2786,16 @@ Honored NWS KDMX Dense Fog weather hold (`total_theorems_indexed == 141`, `0` Vo
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-109","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
 
 Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures. Track future anisotropic singular-value fiber compression so learned usage weights break symmetry across isotropic corollary bundles.
+
+---
+
+### `JRN-0718` — PLAN-110 Next Horizon: Empirical Query-Prior Online Estimation & Live PIN-01 Batch-4 Capture
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `718`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `7934d628eac5` → `2e5ab13cfb2a`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-110","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
+
+Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures. Future work tracks online Laplace usage-count decay across episodic sleep cycles alongside full-SBS daylight optical calibration.
 
 ---

@@ -1081,6 +1081,56 @@ class RenormalizationSleepConsolidator:
             "core_subspace_leakage_fro": float(core_leakage_fro),
         }
 
+    def consolidate_procedural_spinal_taps(
+        self,
+        taps: Sequence[Any] | None = None,
+        *,
+        verify_z3: bool = True,
+    ) -> dict[str, Any]:
+        """FRP/1.1 Stage 5: collapse k K0-verified collinear DRP-STEM/1.0 Q16.16 RNE taps into 1 parent tap."""
+        from dreamland.dreamstem import (
+            CollinearSpinalTapSpec,
+            DRP_STEM_CH_ALL_MASK,
+            DRP_STEM_CH_OPT_ACOUSTIC,
+            fold_collinear_q16_16_rne_spinal_taps,
+        )
+
+        eff_taps = list(taps) if taps is not None else [
+            CollinearSpinalTapSpec("TAP-106-A", "CONJ-AUTO-106", 0, True, DRP_STEM_CH_OPT_ACOUSTIC, 32768, 13107),
+            CollinearSpinalTapSpec("TAP-106-B", "CONJ-AUTO-106", 0, True, DRP_STEM_CH_OPT_ACOUSTIC, 49152, 9831),
+            CollinearSpinalTapSpec("TAP-106-C", "CONJ-AUTO-106", 0, True, DRP_STEM_CH_OPT_ACOUSTIC, 16385, 22937),
+            CollinearSpinalTapSpec("TAP-106-D", "CONJ-AUTO-106", 0, True, DRP_STEM_CH_OPT_ACOUSTIC, 26215, 19661),
+        ]
+        res = fold_collinear_q16_16_rne_spinal_taps(eff_taps, verify_z3=verify_z3)
+
+        # Verify Taint-3 and global sensory-deafness mask (0x07) taps are rejected
+        taint3_blocked = False
+        try:
+            fold_collinear_q16_16_rne_spinal_taps([
+                eff_taps[0],
+                CollinearSpinalTapSpec("TAP-BAD-TAINT3", "UNVERIFIED", 3, False, DRP_STEM_CH_OPT_ACOUSTIC, 1024, 1024),
+            ], verify_z3=False)
+        except PermissionError:
+            taint3_blocked = True
+
+        deaf_blocked = False
+        try:
+            fold_collinear_q16_16_rne_spinal_taps([
+                CollinearSpinalTapSpec("TAP-BAD-DEAF-A", "CONJ-AUTO-106", 0, True, DRP_STEM_CH_ALL_MASK, 1024, 1024),
+                CollinearSpinalTapSpec("TAP-BAD-DEAF-B", "CONJ-AUTO-106", 0, True, DRP_STEM_CH_ALL_MASK, 1024, 1024),
+            ], verify_z3=False)
+        except PermissionError:
+            deaf_blocked = True
+
+        ok = bool(res["ok"] and taint3_blocked and deaf_blocked)
+        return {
+            **res,
+            "ok": ok,
+            "m3_q16_16_rne_spinal_tap_fold_verified": ok,
+            "taint3_tap_blocked": taint3_blocked,
+            "deafening_mask_tap_blocked": deaf_blocked,
+        }
+
 
 CANONICAL_CLS_SAFETY_STATE: dict[str, int] = {
     "taint_level": 0,

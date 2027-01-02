@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `196` · **Merkle Head:** `5443517333c6aea4`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `197` · **Merkle Head:** `33a8f4f517c63eaa`
 
 ---
 
@@ -2195,5 +2195,16 @@ Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-109","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION","z3_traps":12}`
 
 12/12 Z3 traps and 10/10 single-point mutants killed (plus 8/8 CRUCIBLE/1.0 verifier mutants): scar-tainted high-cosine `n=40` Euler-cliff mirage rejected by `K0` (`REFUTED_AT_WITNESS_n=40`), unquarantined mirage ablation drops parent Boltzmann mass to `0.703239` vs `1.0` quarantined, zero core/scar tube pull, `eta_f=1.45` Bessel spoof and mirage-fold capsule spoof quarantined at `TaintLevel=3`.
+
+---
+
+### `JRN-0716` — SCAR-FRP11-V241: Isotropic Tail Blindness, Legacy Floor DC Drift, Odd-k Tie & Merkle-Prefix SHA
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-II_FAILURES` | **Seq:** `716`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `f7a0f957e03a` → `78da8da67a9e`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-110","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241","z3_traps":12}`
+
+12/12 Z3 traps and 10/10 mutants killed: eliminated isotropic `r_f=6` tail omission (`23/24 -> 24/24`), proved legacy floor-shift `DRP-STEM/1.0` DC drift (`-252` LSB) vs `0` LSB for `Q16.16 RNE` (4 -> 1 taps, `<= 2.0` LSB even-`k` bound in compositional `QF_BV+QF_LIA`), rejected `TaintLevel=3` and `0x07` deafening-mask taps, and backfilled `WO-DRM-047` Merkle-prefix SHA to exact 40-hex `git rev-parse v24.0.0^{commit}`.
 
 ---

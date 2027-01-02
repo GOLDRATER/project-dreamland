@@ -51,6 +51,7 @@ _V2_SUBCOMMANDS = frozenset(
         "nocturnal-v231",
         "edges-v232",
         "frp-v240",
+        "frp11-v241",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2073,7 +2074,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4", "run-w11-cathedral-burst", "read-latest-cathedral-v230-l4", "run-w12-nocturnal-burst", "read-latest-nocturnal-v231-l4", "run-w13-edges-burst", "read-latest-edges-v232-l4", "run-w13-frp-burst", "read-latest-frp-v240-l4"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4", "run-w11-cathedral-burst", "read-latest-cathedral-v230-l4", "run-w12-nocturnal-burst", "read-latest-nocturnal-v231-l4", "run-w13-edges-burst", "read-latest-edges-v232-l4", "run-w13-frp-burst", "read-latest-frp-v240-l4", "run-w14-frp11-burst", "read-latest-frp11-v241-l4"],
         default="audit",
         help="Sleep job action to execute",
     )
@@ -2375,6 +2376,24 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_f240.add_argument("--repo-root", type=str, default=None)
     p_f240.add_argument("--out", type=str, default=None)
     p_f240.add_argument("--json", action="store_true")
+
+    p_f241 = subs.add_parser(
+        "frp11-v241",
+        help="Anisotropic Functorial Reconsolidation Pass v24.1.0 (FRP/1.1, CRUCIBLE/1.1, M3 Spinal Tap, CONJ-AUTO-146..147 & W14 L4 Arena) CLI",
+    )
+    p_f241.add_argument(
+        "--action",
+        choices=["audit", "verify-crucible", "run", "run-l4", "read-latest", "z3-gate", "mutant-kill", "spinal-tap"],
+        default="audit",
+    )
+    p_f241.add_argument("--bursts", type=int, default=1)
+    p_f241.add_argument("--l4-burst-mode", choices=["local-sim", "cloud-run-l4"], default="local-sim")
+    p_f241.add_argument("--scale", choices=["smoke", "production"], default="smoke")
+    p_f241.add_argument("--persist-gcs", action="store_true")
+    p_f241.add_argument("--write-docs", action="store_true")
+    p_f241.add_argument("--repo-root", type=str, default=None)
+    p_f241.add_argument("--out", type=str, default=None)
+    p_f241.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -4390,7 +4409,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "tier2-audit"
             res_sj["profile"] = profile
-        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4", "run-w11-cathedral-burst", "read-latest-cathedral-v230-l4", "run-w12-nocturnal-burst", "read-latest-nocturnal-v231-l4", "run-w13-edges-burst", "read-latest-edges-v232-l4", "run-w13-frp-burst", "read-latest-frp-v240-l4"}:
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4", "run-w11-cathedral-burst", "read-latest-cathedral-v230-l4", "run-w12-nocturnal-burst", "read-latest-nocturnal-v231-l4", "run-w13-edges-burst", "read-latest-edges-v232-l4", "run-w13-frp-burst", "read-latest-frp-v240-l4", "run-w14-frp11-burst", "read-latest-frp11-v241-l4"}:
             import shutil
 
             def _resolve_tier2_store(persist_gcs: bool) -> Any:
@@ -4417,6 +4436,38 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
                 res_sj = Tier2L4BudgetGovernor(store=eff_store).summarize_month()
                 res_sj["action"] = "budget-audit"
+            elif sj_act == "read-latest-frp11-v241-l4":
+                from dreamland.l4_gpu_runner import read_latest_frp11_v241_l4_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_frp11_v241_l4_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-frp11-v241-l4"
+            elif sj_act == "run-w14-frp11-burst":
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_frp11_v241_sharded_l4_burst(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count) if args.task_count else None,
+                    simulate_all_shards_locally=not bool(args.persist_gcs),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    use_jax_mjx=bool(args.use_jax_mjx or profile == "gpu-l4"),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                    seed=int(args.seed),
+                )
+                res_sj["action"] = "run-w14-frp11-burst"
             elif sj_act == "read-latest-frp-v240-l4":
                 from dreamland.l4_gpu_runner import read_latest_frp_v240_l4_receipt
 
@@ -5512,6 +5563,73 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             sys.stdout.write(rendered_f)
         else:
             print(f"DREAMLAND FRP v24.0 | action={f_act} | ok={res_f.get('ok')}")
+        return 0 if res_f.get("ok") else 1
+
+    if args.command == "frp11-v241":
+        import os
+        import shutil
+
+        from dream_mcp.store import DreamScopedStore, GcsJsonStore, InMemoryGcsStore
+        from dreamland.fractal_cls_memory import RenormalizationSleepConsolidator
+        from dreamland.functorial_reconsolidation import (
+            Z3Frp11SpinalSaboteurGate,
+            run_frp11_v241_audit,
+            run_frp11_v241_mutant_kill_audit,
+            run_frp11_v241_verification,
+        )
+        from dreamland.l4_gpu_runner import (
+            execute_live_frp11_v241_w14_campaign,
+            read_latest_frp11_v241_l4_receipt,
+        )
+
+        root_f = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        f_act = str(args.action or "audit").strip().lower()
+
+        def _resolve_f11_store(persist_gcs: bool) -> Any:
+            if not persist_gcs:
+                return DreamScopedStore(InMemoryGcsStore())
+            bucket = os.environ.get("DREAMLAND_GCS_BUCKET", "goldrater-aurora-artifacts").strip() or "goldrater-aurora-artifacts"
+            if shutil.which("gcloud") and (
+                os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN")
+                or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")
+            ):
+                from dreamland.bus_relay import GcloudWorkOrderBusStore
+
+                return DreamScopedStore(GcloudWorkOrderBusStore(bucket_name=bucket, project_id="goldrater-web"))
+            return DreamScopedStore(GcsJsonStore(bucket_name=bucket))
+
+        if f_act == "z3-gate":
+            res_f = Z3Frp11SpinalSaboteurGate().run_all_traps()
+        elif f_act == "mutant-kill":
+            res_f = run_frp11_v241_mutant_kill_audit(repo_root=root_f)
+        elif f_act == "verify-crucible":
+            res_f = run_frp11_v241_verification()
+        elif f_act == "spinal-tap":
+            res_f = RenormalizationSleepConsolidator().consolidate_procedural_spinal_taps(verify_z3=True)
+        elif f_act == "read-latest":
+            eff_store = _resolve_f11_store(True) if args.persist_gcs else None
+            res_f = read_latest_frp11_v241_l4_receipt(store=eff_store, repo_root=root_f)
+        elif f_act in {"run", "run-l4"}:
+            eff_store = _resolve_f11_store(bool(args.persist_gcs))
+            res_f = execute_live_frp11_v241_w14_campaign(
+                repo_root=root_f,
+                store=eff_store,
+                bursts=int(args.bursts or 1),
+                l4_burst_mode="cloud-run-l4" if f_act == "run-l4" else str(args.l4_burst_mode or "local-sim"),
+                persist_gcs=bool(args.persist_gcs),
+                is_self_check=not bool(args.persist_gcs),
+            )
+        else:
+            res_f = run_frp11_v241_audit(repo_root=root_f, write_docs=bool(args.write_docs))
+        res_f["action"] = f_act
+        rendered_f = json.dumps(res_f, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_f, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_f)
+        else:
+            print(f"DREAMLAND FRP/1.1 v24.1 | action={f_act} | ok={res_f.get('ok')}")
         return 0 if res_f.get("ok") else 1
 
     if args.command == "self-play":

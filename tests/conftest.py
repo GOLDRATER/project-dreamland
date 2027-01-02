@@ -328,7 +328,12 @@ def _patch_readonly_memoizers_for_mod(mod_name: str, mod: object, cache_dir: pat
                 setattr(_m, "run_bicameral_self_play_mutant_kill_audit", _memo_bsp_mut)
         _READONLY_MEMOIZERS_PATCHED.add(mod_name)
     elif mod_name == "dreamland.epistemic_capsules":
-        for _attr in ("bundle_and_verify_bicameral_self_play_v220_capsules", "bundle_and_verify_cathedral_v230_capsules"):
+        for _attr in (
+            "bundle_and_verify_bicameral_self_play_v220_capsules",
+            "bundle_and_verify_cathedral_v230_capsules",
+            "bundle_and_verify_frp_v240_capsules",
+            "bundle_and_verify_frp11_v241_capsules",
+        ):
             _orig = getattr(mod, _attr, None)
             if _orig is None or getattr(_orig, "_conftest_memoized", False):
                 continue
@@ -372,6 +377,34 @@ def _patch_readonly_memoizers_for_mod(mod_name: str, mod: object, cache_dir: pat
             for _m in list(sys.modules.values()):
                 if _m is not None and getattr(_m, "run_a2a_bidirectional_torture_capsule_duel", None) is _orig_duel:
                     setattr(_m, "run_a2a_bidirectional_torture_capsule_duel", _memo_duel)
+        _READONLY_MEMOIZERS_PATCHED.add(mod_name)
+    elif mod_name == "dreamland.functorial_reconsolidation":
+        for _attr in ("run_functorial_reconsolidation_verification", "run_frp11_v241_verification"):
+            _orig = getattr(mod, _attr, None)
+            if _orig is None or getattr(_orig, "_conftest_memoized", False):
+                continue
+            _box_f: list[dict[str, object]] = []
+
+            def _make_def_seed(fn: object, box: list[dict[str, object]]) -> object:
+                @functools.wraps(fn)  # type: ignore[arg-type]
+                def _wrapped(*args: object, **kwargs: object) -> dict[str, object]:
+                    if not args and not kwargs:
+                        if box:
+                            return copy.deepcopy(box[0])
+                        res = fn()  # type: ignore[operator]
+                        if isinstance(res, dict) and res.get("ok") is True:
+                            box.append(copy.deepcopy(res))
+                        return res
+                    return fn(*args, **kwargs)  # type: ignore[operator]
+
+                setattr(_wrapped, "_conftest_memoized", True)
+                return _wrapped
+
+            _wr_f = _make_def_seed(_orig, _box_f)
+            setattr(mod, _attr, _wr_f)
+            for _m in list(sys.modules.values()):
+                if _m is not None and getattr(_m, _attr, None) is _orig:
+                    setattr(_m, _attr, _wr_f)
         _READONLY_MEMOIZERS_PATCHED.add(mod_name)
 
 
@@ -434,6 +467,7 @@ def _install_fast_readonly_memoizers(cache_dir: pathlib.Path) -> None:
         "dreamland.cellular_sheaf_cohomology",
         "dreamland.bicameral_self_play",
         "dreamland.epistemic_capsules",
+        "dreamland.functorial_reconsolidation",
     ):
         _patch_readonly_memoizers_for_mod(mname, importlib.import_module(mname), cache_dir=cache_dir)
 
@@ -962,6 +996,20 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: __import__("dreamland.functorial_reconsolidation", fromlist=["_FRP_V240_AUDIT_CACHE"])._FRP_V240_AUDIT_CACHE,
             lambda: __import__("dreamland.functorial_reconsolidation", fromlist=["run_frp_v240_audit"]).run_frp_v240_audit(repo_root=REPO_ROOT, write_docs=False, force_uncached=False),
+        ),
+        (
+            "frp11_v241",
+            (
+                "src/dreamland/functorial_reconsolidation.py",
+                "src/dreamland/dreamstem.py",
+                "src/dreamland/fractal_cls_memory.py",
+                "src/dreamland/autopoietic_upgrader.py",
+                "src/dreamland/epistemic_capsules.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/lean4_proof_kernel.py",
+            ),
+            lambda: __import__("dreamland.functorial_reconsolidation", fromlist=["_FRP11_V241_AUDIT_CACHE"])._FRP11_V241_AUDIT_CACHE,
+            lambda: __import__("dreamland.functorial_reconsolidation", fromlist=["run_frp11_v241_audit"]).run_frp11_v241_audit(repo_root=REPO_ROOT, write_docs=False, force_uncached=False),
         ),
     )
 

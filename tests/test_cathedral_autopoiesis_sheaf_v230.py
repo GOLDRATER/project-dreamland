@@ -80,30 +80,30 @@ def _load_sync_script():
 
 
 def test_v230_version_pins_and_constitution_surface() -> None:
-    assert VERSION == "24.0.0"
-    assert importlib.metadata.version("project-dreamland") == "24.0.0"
+    assert VERSION == "24.1.0"
+    assert importlib.metadata.version("project-dreamland") == "24.1.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.0.0"' in pp
+    assert 'version = "24.1.0"' in pp
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert len(gemini_lines) <= 300
-    assert "v24.0.0" in gemini_lines[0] and "PLAN-106" in gemini_lines[2]
+    assert "v24.1.0" in gemini_lines[0] and "PLAN-106" in gemini_lines[2]
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v23.0.0" in readme and "PLAN-106" in readme
     yaml_t = (REPO_ROOT / "infra" / "cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v24.0.0" in yaml_t and "version: v24-0-0" in yaml_t
+    assert "dream-l4-sleep-job:v24.1.0" in yaml_t and "version: v24-1-0" in yaml_t
     for df_name in ("Dockerfile", "Dockerfile.dream"):
         df_t = (REPO_ROOT / df_name).read_text(encoding="utf-8")
-        assert "VERSION == '24.0.0'" in df_t
+        assert "VERSION == '24.1.0'" in df_t
         assert "Z3CathedralAutopoiesisSaboteurGate" in df_t
         assert "capture_beam_pro_sbs_stills.sh" in df_t
     dl4 = (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
     assert "Z3CathedralAutopoiesisSaboteurGate" in dl4
     dm = (REPO_ROOT / "scripts" / "deploy_dream_mcp.sh").read_text(encoding="utf-8")
-    assert "version=v24-0-0" in dm
+    assert "version=v24-1-0" in dm
     ds = (REPO_ROOT / "scripts" / "deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
     assert "--w11-cathedral" in ds and "run-w11-cathedral-burst" in ds
     pr = (REPO_ROOT / "scripts" / "provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "v24.0.0" in pr
+    assert "v24.1.0" in pr
 
 
 def test_v230_repo_api_manifest_under_8kb() -> None:
@@ -340,7 +340,7 @@ def test_v230_health_endpoint_no_name_error() -> None:
     r = client.get("/health")
     assert r.status_code == 200
     body = r.json()
-    assert body["version"] == "24.0.0"
+    assert body["version"] == "24.1.0"
     assert body["tool_count"] == 10
     assert body["cathedral_v230_ready"] is True
     assert isinstance(body["cathedral_v230_telemetry"], dict)
@@ -384,7 +384,7 @@ def test_v230_sync_cockpit_header_matches_live_revision_and_zero_drive_ids(monke
     )
     assert "- Cloud Run Revision: `dream-mcp-cortex-00051-v23`" in md
     assert "Latest Cathedral Phase IV" in md
-    assert "NOTEBOOK_V9_TO_V240_OMNIBUS.md" in json.dumps(mod.NOTEBOOK_SYNC_TARGETS)
+    assert "NOTEBOOK_V9_TO_V241_OMNIBUS.md" in json.dumps(mod.NOTEBOOK_SYNC_TARGETS)
     # No raw Google Drive IDs or URLs inside script or generated markdown.
     scrub_text(md, "feed.md")
     assert "drive.google.com" not in md

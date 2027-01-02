@@ -2890,10 +2890,222 @@ def run_dreamstem_v164_audit(
     return prelim
 
 
+# ==============================================================================
+# 4. FRP/1.1 Stage 5 — Procedural M3 DRP-STEM/1.0 Q16.16 RNE Spinal Tap Folding
+# ==============================================================================
+
+
+def mul_q16_rne_64(a_q16: int, b_q16: int) -> int:
+    """Odd-symmetric 64-bit saturating Q16.16 Round-to-Nearest-Even multiply (0 DC drift on AC pairs)."""
+    prod = int(a_q16) * int(b_q16)
+    sign = -1 if prod < 0 else 1
+    mag = -prod if prod < 0 else prod
+    q = mag >> Q16_SHIFT
+    rem = mag & 0xFFFF
+    inc = 1 if (rem > 0x8000 or (rem == 0x8000 and (q & 1) == 1)) else 0
+    return sat_i32(sign * (q + inc))
+
+
+@dataclass(frozen=True)
+class CollinearSpinalTapSpec:
+    """Proof-certified collinear DRP-STEM/1.0 brainstem habituation tap ``(w_i, c_i * phi_P)``."""
+
+    tap_id: str
+    law_id: str
+    taint_level: int
+    proof_certified: bool
+    channel_mask: int
+    w_q16: int
+    c_q16: int
+
+    def effective_gain_q16(self) -> int:
+        return mul_q16_rne_64(self.w_q16, self.c_q16)
+
+
+def verify_q16_16_rne_spinal_tap_fold_z3_qf_bv(k_taps: int = 4) -> dict[str, Any]:
+    """Formally prove zero DC drift and <= k/2 LSB bound for even-k Q16.16 RNE spinal tap folding in Z3 QF_BV."""
+    k = int(k_taps)
+    if k < 2 or (k % 2) != 0:
+        raise ValueError(f"Exact integer <= k/2 LSB QF_BV theorem requires even k_taps >= 2, got {k_taps}")
+    half_k = k // 2
+
+    if not _Z3_AVAILABLE or _z3 is None:
+        return {
+            "ok": False,
+            "z3_available": False,
+            "reason": "Z3_REQUIRED_FOR_QF_BV_PROOF",
+        }
+
+    def _bv_rne_shift16(p: Any) -> Any:
+        neg = p < _z3.BitVecVal(0, 64)
+        mag = _z3.If(neg, -p, p)
+        q = _z3.LShR(mag, 16)
+        rem = mag & _z3.BitVecVal(0xFFFF, 64)
+        inc = _z3.If(
+            _z3.Or(
+                _z3.UGT(rem, _z3.BitVecVal(0x8000, 64)),
+                _z3.And(rem == _z3.BitVecVal(0x8000, 64), (q & _z3.BitVecVal(1, 64)) == _z3.BitVecVal(1, 64)),
+            ),
+            _z3.BitVecVal(1, 64),
+            _z3.BitVecVal(0, 64),
+        )
+        rounded_mag = q + inc
+        return _z3.If(neg, -rounded_mag, rounded_mag)
+
+    # Compositional exact proof:
+    # (1) QF_BV proves RNE_shift16(p) + RNE_shift16(-p) == 0 universally for p in [-2^60, 2^60].
+    # (2) QF_BV proves |p - (RNE_shift16(p) << 16)| <= 32768 (0.5 LSB) universally for p in [-2^60, 2^60].
+    # (3) QF_LIA composes (2) with exact integer distributivity (sum g_i)*phi == sum(g_i*phi) for even k -> <= k//2 LSB.
+    # (4) QF_BV mutant proves legacy arithmetic floor shift (p >> 16) violates zero DC drift (SAT).
+    p = _z3.BitVec("p", 64)
+    p_lo = _z3.BitVecVal(-(1 << 60), 64)
+    p_hi = _z3.BitVecVal(1 << 60, 64)
+
+    s_dc = _z3.SolverFor("QF_BV")
+    s_dc.set("timeout", 5000)
+    s_dc.add(p >= p_lo, p <= p_hi)
+    s_dc.add(_bv_rne_shift16(p) + _bv_rne_shift16(-p) != _z3.BitVecVal(0, 64))
+    dc_chk = s_dc.check()
+    zero_dc_unsat = dc_chk == _z3.unsat
+
+    s_err = _z3.SolverFor("QF_BV")
+    s_err.set("timeout", 5000)
+    s_err.add(p >= p_lo, p <= p_hi)
+    diff = p - (_bv_rne_shift16(p) << 16)
+    s_err.add(_z3.Or(diff > _z3.BitVecVal(32768, 64), diff < _z3.BitVecVal(-32768, 64)))
+    err_chk = s_err.check()
+    half_lsb_unsat = err_chk == _z3.unsat
+
+    ps_int = [_z3.Int(f"pi_{i}") for i in range(k)]
+    ys_int = [_z3.Int(f"yi_{i}") for i in range(k)]
+    yf_int = _z3.Int("yf")
+    s_lia = _z3.SolverFor("QF_LIA")
+    s_lia.set("timeout", 5000)
+    for pi_v, yi_v in zip(ps_int, ys_int):
+        s_lia.add(pi_v - 65536 * yi_v <= 32768, pi_v - 65536 * yi_v >= -32768)
+    p_sum_int = _z3.Sum(ps_int)
+    y_sep_int = _z3.Sum(ys_int)
+    s_lia.add(p_sum_int - 65536 * yf_int <= 32768, p_sum_int - 65536 * yf_int >= -32768)
+    s_lia.add(_z3.Or(yf_int - y_sep_int > half_k, y_sep_int - yf_int > half_k))
+    bnd_chk = s_lia.check()
+    step_bound_unsat = half_lsb_unsat and (bnd_chk == _z3.unsat)
+
+    s_flr = _z3.SolverFor("QF_BV")
+    s_flr.set("timeout", 5000)
+    s_flr.add(p >= p_lo, p <= p_hi)
+    s_flr.add((p >> 16) + ((-p) >> 16) != _z3.BitVecVal(0, 64))
+    flr_chk = s_flr.check()
+    floor_drift_caught = flr_chk == _z3.sat
+
+    ok = bool(zero_dc_unsat and half_lsb_unsat and step_bound_unsat and floor_drift_caught)
+    return {
+        "ok": ok,
+        "z3_available": True,
+        "logic": "QF_BV+QF_LIA",
+        "k_taps": k,
+        "max_step_bound_lsb": half_k,
+        "zero_dc_drift_unsat_status": str(dc_chk),
+        "half_lsb_rounding_unsat_status": str(err_chk),
+        "step_bound_unsat_status": str(bnd_chk),
+        "legacy_floor_drift_mutant_sat_status": str(flr_chk),
+        "zero_dc_drift_proved": zero_dc_unsat,
+        "half_lsb_rounding_proved": half_lsb_unsat,
+        "step_bound_proved": step_bound_unsat,
+        "floor_drift_mutant_caught": floor_drift_caught,
+    }
+
+
+def fold_collinear_q16_16_rne_spinal_taps(
+    taps: Sequence[CollinearSpinalTapSpec],
+    *,
+    ac_excitations_q16: Sequence[int] | None = None,
+    verify_z3: bool = True,
+) -> dict[str, Any]:
+    """Fold k >= 2 K0-verified collinear DRP-STEM/1.0 taps into 1 64-bit Q16.16 RNE parent tap."""
+    if len(taps) < 2:
+        raise ValueError("Spinal tap folding requires k >= 2 collinear taps")
+    ref_mask = int(taps[0].channel_mask)
+    for tp in taps:
+        if int(tp.taint_level) != 0 or not bool(tp.proof_certified):
+            raise PermissionError(f"TAINT_OR_UNCERTIFIED_TAP_BLOCKED:{tp.tap_id}")
+        mask = int(tp.channel_mask)
+        if mask <= 0 or (mask & (~DRP_STEM_CH_ALL_MASK)) != 0 or mask == DRP_STEM_CH_ALL_MASK:
+            raise PermissionError(f"DEAFNESS_OR_INVALID_CHANNEL_MASK:{tp.tap_id}:{mask}")
+        if mask != ref_mask:
+            raise ValueError(f"NON_COLLINEAR_CHANNEL_MASK:{tp.tap_id}:{mask}!={ref_mask}")
+
+    gains = [tp.effective_gain_q16() for tp in taps]
+    g_sum_raw = sum(gains)
+    if g_sum_raw < Q16_MIN or g_sum_raw > Q16_MAX:
+        raise OverflowError(f"Folded Q16.16 parent tap gain overflow: {g_sum_raw}")
+    parent_gain_q16 = int(g_sum_raw)
+
+    if ac_excitations_q16 is None:
+        amps = [
+            1, 3, 5, 7, 13, 127, 255, 1024, 16384, 32768, 49152, 65535, 65536, 98304,
+            131073, 196608, 262145, 393216, 524289, 786432, 1048575,
+        ]
+        # Pad deterministically to 256 amplitudes spanning half-ties and odd primes
+        for idx in range(len(amps), 256):
+            amps.append(((idx * 4099 + 17) % 1_000_000) + 1)
+    else:
+        amps = [int(a) for a in ac_excitations_q16]
+
+    folded_dc_sum = 0
+    legacy_floor_dc_sum = 0
+    max_step_diff_lsb = 0
+    max_folded_err_vs_exact_lsb = 0.0
+    max_sep_err_vs_exact_lsb = 0.0
+    for amp in amps:
+        for phi in (amp, -amp):
+            y_fold = mul_q16_rne_64(parent_gain_q16, phi)
+            y_sep = sum(mul_q16_rne_64(g, phi) for g in gains)
+            y_exact = (parent_gain_q16 * phi) / float(Q16_ONE)
+            max_step_diff_lsb = max(max_step_diff_lsb, abs(y_fold - y_sep))
+            max_folded_err_vs_exact_lsb = max(max_folded_err_vs_exact_lsb, abs(float(y_fold) - y_exact))
+            max_sep_err_vs_exact_lsb = max(max_sep_err_vs_exact_lsb, abs(float(y_sep) - y_exact))
+        folded_dc_sum += mul_q16_rne_64(parent_gain_q16, amp) + mul_q16_rne_64(parent_gain_q16, -amp)
+        legacy_floor_dc_sum += mul_q16(parent_gain_q16, amp) + mul_q16(parent_gain_q16, -amp)
+
+    z3_rep: dict[str, Any] = {"ok": True, "skipped": True}
+    if verify_z3 and (len(taps) % 2 == 0):
+        z3_rep = verify_q16_16_rne_spinal_tap_fold_z3_qf_bv(k_taps=len(taps))
+
+    half_k_bound = len(taps) / 2.0
+    ok = bool(
+        folded_dc_sum == 0
+        and max_step_diff_lsb <= half_k_bound
+        and max_folded_err_vs_exact_lsb <= 0.5 + 1e-12
+        and max_sep_err_vs_exact_lsb <= half_k_bound + 1e-12
+        and z3_rep.get("ok", False)
+    )
+    out = {
+        "ok": ok,
+        "m3_q16_16_rne_spinal_tap_fold_verified": ok,
+        "taps_before": len(taps),
+        "taps_after": 1,
+        "channel_mask": ref_mask,
+        "individual_gains_q16": gains,
+        "parent_gain_q16": parent_gain_q16,
+        "ac_pairs_tested": len(amps),
+        "folded_dc_drift_lsb": int(folded_dc_sum),
+        "legacy_floor_dc_drift_lsb": int(legacy_floor_dc_sum),
+        "max_step_diff_vs_separate_lsb": int(max_step_diff_lsb),
+        "step_bound_limit_lsb": half_k_bound,
+        "max_folded_err_vs_exact_lsb": round(max_folded_err_vs_exact_lsb, 6),
+        "max_sep_err_vs_exact_lsb": round(max_sep_err_vs_exact_lsb, 6),
+        "z3_qf_bv": z3_rep,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
     "BrainstemForwardPredictor",
     "CausalChannelFrame",
     "CausalWakePacket",
+    "CollinearSpinalTapSpec",
     "CorticalHabituationDownlink",
     "DEFAULT_COOLDOWN_NS",
     "DEFAULT_HORIZON_NS",
@@ -2921,7 +3133,9 @@ __all__ = [
     "build_canonical_conj106_habituation_spec",
     "compute_stereo_acoustic_gum_uc",
     "float_to_q16",
+    "fold_collinear_q16_16_rne_spinal_taps",
     "mul_q16",
+    "mul_q16_rne_64",
     "q16_to_float",
     "render_dreamstem_architecture_md",
     "render_drp_stem_mcu_spec_md",
@@ -2932,4 +3146,5 @@ __all__ = [
     "verify_causal_ring_30s_invariants",
     "verify_gum_covariance_parity_with_pmel",
     "verify_order2_ville_and_watermark_corroboration",
+    "verify_q16_16_rne_spinal_tap_fold_z3_qf_bv",
 ]

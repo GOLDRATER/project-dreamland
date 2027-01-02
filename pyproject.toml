@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "24.0.0"
-description = "Project Dreamland v24.0.0 — PLAN-109: Functorial Reconsolidation Pass (FRP/1.0), Three-Flag Split, Tubular DenseAM, Exact Minkowski Retraction, CONJ-AUTO-143..145, 7/7 S1 Leaves & W13-FRP L4 Arena (atop PLAN-108 v23.2.0, PLAN-107 v23.1.0)"
+version = "24.1.0"
+description = "Project Dreamland v24.1.0 — PLAN-110: Anisotropic FRP/1.1 Usage-Prior SVD, 24/24 Gram-Schmidt Tail Awakening, M3 Q16.16 RNE Spinal Tap, 8/8 S1 Leaves, CONJ-AUTO-146..147 & W14 L4 Arena (atop PLAN-109 v24.0.0, PLAN-108 v23.2.0, PLAN-107 v23.1.0)"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

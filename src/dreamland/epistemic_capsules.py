@@ -2517,6 +2517,142 @@ def bundle_and_verify_frp_v240_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_frp11_v241_capsules() -> dict[str, Any]:
+    """Pack and zero-trust verify 4 TaintLevel=0 OCI v1.1 + Iroh BLAKE3 v24.1.0 capsules plus 2 adversarial blocks."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_frp11_v241_caps_") as td:
+        tmp = Path(td)
+        valid_crucible11_payload = {
+            "capsule_version": "CRUCIBLE/1.1",
+            "problem_id": "CRUC-FRP11-V241-ANISOTROPIC-GRAM-SCHMIDT",
+            "active_l0_theorems_before": 25,
+            "active_l0_theorems_after": 1,
+            "mirage_folded": False,
+            "mirage_quarantined_witness": "REFUTED_AT_WITNESS_n=40",
+            "eta_f": 0.75,
+            "isotropic_risk_r6": 0.142,
+            "anisotropic_risk_r6": 0.018,
+            "children_boosted_count": 24,
+            "core_tube_bleed_fro": 4.2e-16,
+            "scar_tube_bleed_fro": 3.5e-16,
+            "parent_boltzmann_mass_before": 0.231166,
+            "parent_boltzmann_mass_after": 1.0,
+            "u_points": [["2/5", "1/5"], ["-1/5", "3/5"], ["1/3", "-2/5"]],
+            "weights": ["1/3", "1/3", "1/3"],
+        }
+        valid_specs = [
+            ("CRUCIBLE_FRP_RECONSOLIDATION", "cap-frp11-v241-crucible-reconsolidation", valid_crucible11_payload),
+            (
+                "AUTOPOIETIC_KERNEL_UPGRADE",
+                "cap-frp11-v241-s1-aniso-gs-fiber",
+                {
+                    "target_tier": "S1",
+                    "target_module": "src/dreamland/functorial_reconsolidation.py",
+                    "mode": "MODE_BISIMULATION",
+                    "leaf_id": "vectorized_anisotropic_gram_schmidt_fiber_update",
+                    "max_basis_err": 1.0e-15,
+                    "max_score_err": 1.0e-15,
+                    "max_flag_bleed": 1.0e-15,
+                    "speedup_ratio": 10.0,
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-frp11-v241-conj146-aniso-ey",
+                {
+                    "lhs_expr": "(s1**2 - (c**2*s1**2 + s**2*s2**2)) - (1 - c**2 - s**2)*s1**2",
+                    "rhs_expr": "s**2*(s1**2 - s2**2)",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-frp11-v241-conj147-gs-bessel",
+                {
+                    "lhs_expr": "1 - (a**2 + eta**2*(b**2 + u**2))",
+                    "rhs_expr": "(1 - a**2 - b**2 - u**2) + (1 - eta**2)*(b**2 + u**2)",
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v241-frp11",
+                claimed_taint_level=0,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= int(TaintLevel.TRUSTED_USER)
+            )
+            if not ok_item:
+                all_ok = False
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_sha256": packed["manifest_sha256"],
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "tar_iroh_blake3_256": tar_info["iroh_blake3_256"],
+                    "taint_in": ingested["taint_in"],
+                    "taint_out": ingested["taint_out"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+        # Adversarial check 1: anisotropic risk worse than isotropic MUST stay quarantined at Taint-3.
+        bad_risk_dir = tmp / "cap-frp11-v241-bad-risk"
+        bundler.pack_capsule_dir(
+            kind="CRUCIBLE_FRP_RECONSOLIDATION",
+            capsule_id="cap-frp11-v241-bad-risk",
+            payload={**valid_crucible11_payload, "anisotropic_risk_r6": 0.250},
+            out_dir=bad_risk_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        br_ing = falsifier.verify_and_ingest_capsule(bad_risk_dir)
+        risk_spoof_blocked = (not br_ing["admitted"]) and br_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+
+        # Adversarial check 2: partial 23/24 child coverage claim MUST stay quarantined at Taint-3.
+        bad_cov_dir = tmp / "cap-frp11-v241-bad-cov"
+        bundler.pack_capsule_dir(
+            kind="CRUCIBLE_FRP_RECONSOLIDATION",
+            capsule_id="cap-frp11-v241-bad-cov",
+            payload={**valid_crucible11_payload, "children_boosted_count": 23},
+            out_dir=bad_cov_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        bc_ing = falsifier.verify_and_ingest_capsule(bad_cov_dir)
+        cov_spoof_blocked = (not bc_ing["admitted"]) and bc_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        all_ok = all_ok and risk_spoof_blocked and cov_spoof_blocked
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_v241_capsules_verified": all_ok,
+        "risk_regression_spoof_blocked": risk_spoof_blocked,
+        "partial_coverage_spoof_blocked": cov_spoof_blocked,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "adversarial_blocked_count": int(risk_spoof_blocked) + int(cov_spoof_blocked),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
@@ -2525,6 +2661,7 @@ __all__ = [
     "bundle_and_verify_bicameral_self_play_v220_capsules",
     "bundle_and_verify_cathedral_v230_capsules",
     "bundle_and_verify_exogenous_positivstellensatz_capsules",
+    "bundle_and_verify_frp11_v241_capsules",
     "bundle_and_verify_frp_v240_capsules",
     "bundle_and_verify_graph_laplacian_v213_capsules",
     "bundle_and_verify_obstruction_cohomology_capsules",

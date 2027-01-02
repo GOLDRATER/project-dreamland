@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `714`
-- **Merkle Head SHA-256:** `5443517333c6aea4a2d3ceaeb6eb12a4ceb945b67ca2b389ab24c39f2ef4ba18`
+- **Entries:** `719`
+- **Merkle Head SHA-256:** `33a8f4f517c63eaad669b016eb260a688d9176fc4c0fff4a213504fd70feb3ca`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -357,6 +357,10 @@
 | `XLOBE_frp240_bessel_ceil_rhs` | `b**2 + r**2 + (1 - eta**2)*f**2` | `104.25` | `12d6c33a1cf5` |
 | `FRP240_mink_mass_lhs` | `(g1*t1 + g2*t2 + g3*t3)**2 - (g1*z1 + g2*z2 + g3*z3)**2 - (g1**2*(t1**2 - z1**2) + g2**2*(t2**2 - z2**2) + g3**2*(t3**2 - z3**2))` | `387.56` | `b28118c881cb` |
 | `XLOBE_frp240_mink_mass_rhs` | `2*(g1*g2*(t1*t2 - z1*z2) + g1*g3*(t1*t3 - z1*z3) + g2*g3*(t2*t3 - z2*z3))` | `230.50` | `43bad8065389` |
+| `FRP241_ey_risk_lhs` | `(s1**2 - (c**2*s1**2 + s**2*s2**2)) - (1 - c**2 - s**2)*s1**2` | `201.79` | `11f19854a7b0` |
+| `XLOBE_frp241_ey_risk_rhs` | `s**2*(s1**2 - s2**2)` | `68.46` | `482959c84b00` |
+| `FRP241_gs_bessel_lhs` | `1 - (a**2 + eta**2*(b**2 + u**2))` | `104.25` | `2e0ef4da8310` |
+| `XLOBE_frp241_gs_bessel_rhs` | `(1 - a**2 - b**2 - u**2) + (1 - eta**2)*(b**2 + u**2)` | `164.42` | `5110268c79c1` |
 
 ## Verified Endogenous Theorems
 
@@ -504,6 +508,8 @@
 - **`CONJ-AUTO-143`** (frp_v240:xlobe_arrowhead_gram_2x2_discriminant_sos): `w^2*((2 + (k - 1)*a^2)^2 - 4*((1 + k*a^2)*(1 - a^2) - k*a^2*(1 - a^2))) == w^2*a^2*(4*k + (k - 1)^2*a^2) (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`131` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-144`** (frp_v240:xlobe_tubular_bessel_parseval_unit_ceiling_sos): `(b^2 + f^2 + r^2) - eta^2*f^2 == b^2 + r^2 + (1 - eta^2)*f^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`131` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-145`** (frp_v240:xlobe_weierstrass_lorentz_minkowski_barycenter_mass_sos): `M^2 == 1 + 4*sum_{i<j} g_i*g_j*||u_i - u_j||^2 / ((1-||u_i||^2)*(1-||u_j||^2)) >= 1 (exact Q 6785/2214, CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-146`** (frp11_v241:xlobe_anisotropic_eckart_young_2x2_excess_risk_sos): `(s1^2 - (c^2*s1^2 + s^2*s2^2)) - (1 - c^2 - s^2)*s1^2 == s^2*(s1^2 - s2^2) >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-147`** (frp11_v241:xlobe_gram_schmidt_awakening_monotonic_gain_bessel_sos): `1 - (a^2 + eta^2*(b^2 + u^2)) == (1 - a^2 - b^2 - u^2) + (1 - eta^2)*(b^2 + u^2) >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -1068,6 +1074,15 @@ Upgraded `AutopoieticKernelUpgrader` to certify all `6/6` registered `S1` leaves
 - **Metadata:** `{"plan_id":"PLAN-109","run_id":"W13-FRP-V240-CAMPAIGN","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
 
 Implemented CRUCIBLE/1.0 FRP/1.0 (`3bdbc122867ec211`): Three-Flag orthogonal split `R^512 = V_core (+) V_scar (+) H_plastic` (`< 1e-14` BLAS tolerance), immutable `K0` specialization morphism oracle folding 24 verified children of `CONJ-AUTO-120` into a rank-6 scar-orthogonal plastic fiber tube `U_{F,P}` (`25 -> 1` Tier-L0 compression, `tyranny_ratio=2.903898x`, `r_f=6` covers `23/24` isotropic fibers), and exact rational Weierstrass-Lorentz Minkowski barycenter mass retraction (`M^2=6785/2214`).
+
+### `JRN-0715` — PLAN-110: Anisotropic FRP/1.1 Usage-Prior SVD, Adaptive Rank & 24/24 Gram-Schmidt Tail Awakening
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `715`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `5443517333c6` → `f7a0f957e03a`
+- **Metadata:** `{"plan_id":"PLAN-110","run_id":"W14-FRP11-V241-CAMPAIGN","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
+
+Evolved `JRN-0713` into CRUCIBLE/1.1 `FRP/1.1` (`27c0f9b61cfbde90`): weighted Tier-L1 plastic residuals with Laplace-smoothed usage priors `pi_i = (n_i + tau_0) / sum_j(n_j + tau_0) > 0` (`F_Pi = F_pl * diag(sqrt(pi))`), beating isotropic unweighted SVD risk (`risk_aniso_r6=0.02606354 < risk_iso_r6=0.12282332`). Adaptive spectral-energy rank `r_f*=19` paired with `O(d*r_f)` Three-Flag-projected rank-1 Gram-Schmidt tail awakening lifted routing coverage from `23/24` to `24/24` (`final_rank=24`, `< 1e-14` bleed to `U_core`, `Q_scar`, `xi_P`, Bessel `S_P^+ <= 1`, `n=40` mirage quarantined).
 
 ---
 
@@ -2875,6 +2890,15 @@ Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `
 
 12/12 Z3 traps and 10/10 single-point mutants killed (plus 8/8 CRUCIBLE/1.0 verifier mutants): scar-tainted high-cosine `n=40` Euler-cliff mirage rejected by `K0` (`REFUTED_AT_WITNESS_n=40`), unquarantined mirage ablation drops parent Boltzmann mass to `0.703239` vs `1.0` quarantined, zero core/scar tube pull, `eta_f=1.45` Bessel spoof and mirage-fold capsule spoof quarantined at `TaintLevel=3`.
 
+### `JRN-0716` — SCAR-FRP11-V241: Isotropic Tail Blindness, Legacy Floor DC Drift, Odd-k Tie & Merkle-Prefix SHA
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-II_FAILURES` | **Seq:** `716`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `f7a0f957e03a` → `78da8da67a9e`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-110","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241","z3_traps":12}`
+
+12/12 Z3 traps and 10/10 mutants killed: eliminated isotropic `r_f=6` tail omission (`23/24 -> 24/24`), proved legacy floor-shift `DRP-STEM/1.0` DC drift (`-252` LSB) vs `0` LSB for `Q16.16 RNE` (4 -> 1 taps, `<= 2.0` LSB even-`k` bound in compositional `QF_BV+QF_LIA`), rejected `TaintLevel=3` and `0x07` deafening-mask taps, and backfilled `WO-DRM-047` Merkle-prefix SHA to exact 40-hex `git rev-parse v24.0.0^{commit}`.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -4047,6 +4071,15 @@ Proved `CONJ-AUTO-140` (Weierstrass-Lorentz hyperboloid invariant & arbitrary-di
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-109","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-143","CONJ-AUTO-144","CONJ-AUTO-145"],"wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
 
 Proved `CONJ-AUTO-143` (arrowhead 2x2 corollary-bundle Gram determinant & discriminant SOS), `CONJ-AUTO-144` (Bessel-Parseval orthogonal projection unit ceiling for Tubular DenseAM), and `CONJ-AUTO-145` (Weierstrass-Lorentz Minkowski convex barycenter mass excess Positivstellensatz, exact Q `6785/2214`). All three honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
+
+### `JRN-0717` — CONJ-AUTO-146..147 Certified (0 sorry): Anisotropic Eckart-Young 2x2 Excess-Risk & Gram-Schmidt Bessel SOS
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `717`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `78da8da67a9e` → `7934d628eac5`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-110","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-146","CONJ-AUTO-147"],"wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
+
+Proved `CONJ-AUTO-146` (Anisotropic prior-weighted Eckart-Young 2x2 excess-risk Positivstellensatz SOS) and `CONJ-AUTO-147` (Rank-1 Gram-Schmidt fiber awakening monotonic gain & Bessel ceiling SOS). Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
 
 ---
 
@@ -6331,6 +6364,15 @@ Honored NWS KDMX Dense Fog weather hold (`total_theorems_indexed == 141`, `0` Vo
 
 Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures. Track future anisotropic singular-value fiber compression so learned usage weights break symmetry across isotropic corollary bundles.
 
+### `JRN-0718` — PLAN-110 Next Horizon: Empirical Query-Prior Online Estimation & Live PIN-01 Batch-4 Capture
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `718`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `7934d628eac5` → `2e5ab13cfb2a`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-110","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
+
+Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures. Future work tracks online Laplace usage-count decay across episodic sleep cycles alongside full-SBS daylight optical calibration.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -7029,5 +7071,14 @@ Completed PLAN-108: S1=6/6 (b3_nonempty=True, K0_mut=0), sheaf_min=2.255x, sheaf
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w13_bursts_completed":1,"plan_id":"PLAN-109","self_requeue_work_orders_published":0,"w13_settled_usd":0.034884,"wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
 
 Completed PLAN-109: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.25, escrow=$0.000000, theorems=144, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0719` — Anisotropic FRP/1.1 & M3 Spinal Tap Sealed — v24.1.0 (`WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241`)
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `719`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `2e5ab13cfb2a` → `33a8f4f517c6`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w14_bursts_completed":1,"plan_id":"PLAN-110","self_requeue_work_orders_published":0,"w14_settled_usd":0.034884,"wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
+
+Completed PLAN-110: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.10, escrow=$0.000000, S1Leaves=8/8, K0Mut=0, boosted=24/24, theorems=146, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

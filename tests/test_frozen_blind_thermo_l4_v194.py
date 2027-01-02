@@ -54,12 +54,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_version_194_and_constitution_bounds() -> None:
-    assert VERSION == "24.0.0"
+    assert VERSION == "24.1.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.0.0"' in pp
+    assert 'version = "24.1.0"' in pp
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert 180 <= len(gemini_lines) <= 300
-    assert "v24.0.0" in gemini_lines[0]
+    assert "v24.1.0" in gemini_lines[0]
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v19.4.0" in readme and "PLAN-99" in readme
     assert "Z3FrozenBlindThermoSaboteurGate" in (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
@@ -275,7 +275,7 @@ def test_http_health_console_sse_and_observatory_panel11() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "24.0.0" and hd["blind_thermo_v194_ready"] is True
+    assert hd["version"] == "24.1.0" and hd["blind_thermo_v194_ready"] is True
     assert hd["tool_count"] == 10
     c = client.get("/console")
     assert c.status_code == 200
@@ -314,7 +314,7 @@ def test_deploy_script_and_dockerfile_job_l4_v194() -> None:
         check=True,
         env={"PATH": "/usr/bin:/bin", "DREAMLAND_ALLOW_PAID_L4_EXECUTION": "1"},
     )
-    assert "dream-l4-sleep-job:v24.0.0" in proc.stdout
+    assert "dream-l4-sleep-job:v24.1.0" in proc.stdout
     assert "--action=run-blind-thermo-flight" in proc.stdout
     assert "DREAMLAND_BLIND_THERMO_RUN_ID=BT-DRY-RUN" in proc.stdout
     dj = (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")

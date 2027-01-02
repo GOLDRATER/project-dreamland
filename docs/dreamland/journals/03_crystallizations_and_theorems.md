@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `127` · **Merkle Head:** `5443517333c6aea4`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `128` · **Merkle Head:** `33a8f4f517c63eaa`
 
 ---
 
@@ -1424,5 +1424,16 @@ Proved `CONJ-AUTO-140` (Weierstrass-Lorentz hyperboloid invariant & arbitrary-di
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-109","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-143","CONJ-AUTO-144","CONJ-AUTO-145"],"wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
 
 Proved `CONJ-AUTO-143` (arrowhead 2x2 corollary-bundle Gram determinant & discriminant SOS), `CONJ-AUTO-144` (Bessel-Parseval orthogonal projection unit ceiling for Tubular DenseAM), and `CONJ-AUTO-145` (Weierstrass-Lorentz Minkowski convex barycenter mass excess Positivstellensatz, exact Q `6785/2214`). All three honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
+
+---
+
+### `JRN-0717` — CONJ-AUTO-146..147 Certified (0 sorry): Anisotropic Eckart-Young 2x2 Excess-Risk & Gram-Schmidt Bessel SOS
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `717`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `78da8da67a9e` → `7934d628eac5`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-110","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-146","CONJ-AUTO-147"],"wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
+
+Proved `CONJ-AUTO-146` (Anisotropic prior-weighted Eckart-Young 2x2 excess-risk Positivstellensatz SOS) and `CONJ-AUTO-147` (Rank-1 Gram-Schmidt fiber awakening monotonic gain & Bessel ceiling SOS). Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
 
 ---

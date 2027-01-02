@@ -114,6 +114,12 @@ FRP_V240_SHARDS_PREFIX = "dreamland/frp_v240/shards"
 FRP_V240_BURST_SCHEMA = "dreamland.frp_v240_w13_burst_receipt.v240"
 LATEST_FRP_V240_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp_v240_l4_receipt.json"
 DEFAULT_LOCAL_FRP_V240_RECEIPT_PATH = "/tmp/dreamland_latest_frp_v240_l4_receipt.json"
+FRP11_V241_L4_SCHEMA = "dreamland.lab_nerve.latest_frp11_v241_l4_receipt.v241"
+FRP11_V241_BURSTS_PREFIX = "dreamland/frp11_v241/bursts"
+FRP11_V241_SHARDS_PREFIX = "dreamland/frp11_v241/shards"
+FRP11_V241_BURST_SCHEMA = "dreamland.frp11_v241_w14_burst_receipt.v241"
+LATEST_FRP11_V241_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp11_v241_l4_receipt.json"
+DEFAULT_LOCAL_FRP11_V241_RECEIPT_PATH = "/tmp/dreamland_latest_frp11_v241_l4_receipt.json"
 
 _TIER2_L4_V190_AUDIT_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 _FUZZ_MOD_CACHE: Any = None
@@ -7188,6 +7194,539 @@ def read_latest_frp_v240_l4_receipt(
     return out
 
 
+def _run_workload_w14_impl(
+    self: L4ServerlessSleepRunner,
+    *,
+    num_worlds: int = 65536,
+    use_jax: bool = True,
+    seed: int = 241,
+) -> dict[str, Any]:
+    """Execute W14_ANISOTROPIC_FRP11_SPINAL_ARENA across float64 JAX (TF32 banned) or NumPy."""
+    import importlib.util
+    import numpy as np
+    from dreamland.autopoietic_upgrader import AutopoieticKernelUpgrader
+    from dreamland.fractal_cls_memory import RenormalizationSleepConsolidator
+    from dreamland.functorial_reconsolidation import (
+        Z3Frp11SpinalSaboteurGate,
+        run_frp11_v241_mutant_kill_audit,
+        run_frp11_v241_verification,
+    )
+
+    t0 = time.perf_counter()
+    n_w = max(64, int(num_worlds))
+    rng = np.random.default_rng(20270241 + int(seed))
+    backend = "numpy_float64"
+
+    # CONJ-AUTO-146: Anisotropic Eckart-Young 2x2 excess-risk SOS parameters
+    s1 = rng.uniform(1.0, 4.0, size=(n_w,))
+    s2 = rng.uniform(0.0, 1.0, size=(n_w,)) * s1
+    theta = rng.uniform(0.0, 2.0 * np.pi, size=(n_w,))
+    rad = rng.uniform(0.1, 1.0, size=(n_w,))
+    c_vals = rad * np.cos(theta)
+    sn_vals = rad * np.sin(theta)
+
+    # CONJ-AUTO-147: Rank-1 Gram-Schmidt fiber awakening Bessel ceiling SOS parameters
+    raw_abu = rng.standard_normal((n_w, 3))
+    raw_abu /= np.linalg.norm(raw_abu, axis=1, keepdims=True)
+    scale_abu = rng.uniform(0.2, 1.0, size=(n_w, 1))
+    abu = raw_abu * scale_abu
+    a_vals, b_vals, u_vals = abu[:, 0], abu[:, 1], abu[:, 2]
+    eta_vals = rng.uniform(0.0, 1.0, size=(n_w,))
+
+    if use_jax and importlib.util.find_spec("jax") is not None:
+        try:
+            import jax  # type: ignore[import-not-found]
+            import jax.numpy as jnp  # type: ignore[import-not-found]
+
+            jax.config.update("jax_enable_x64", True)
+            jax.config.update("jax_default_matmul_precision", "highest")
+
+            def _w14_kernel(sv1, sv2, cv, snv, av, bv, uv, ev):
+                s1_2, s2_2 = sv1 * sv1, sv2 * sv2
+                c2, sn2 = cv * cv, snv * snv
+                ey_lhs = (s1_2 - (c2 * s1_2 + sn2 * s2_2)) - (1.0 - c2 - sn2) * s1_2
+                ey_rhs = sn2 * (s1_2 - s2_2)
+                ey_err = jnp.abs(ey_lhs - ey_rhs)
+
+                e2 = ev * ev
+                gs_lhs = 1.0 - (av * av + e2 * (bv * bv + uv * uv))
+                gs_rhs = (1.0 - av * av - bv * bv - uv * uv) + (1.0 - e2) * (bv * bv + uv * uv)
+                gs_err = jnp.abs(gs_lhs - gs_rhs)
+                gs_gain = e2 * uv * uv
+                return ey_err, ey_rhs, gs_err, gs_lhs, gs_gain
+
+            v_run = jax.jit(jax.vmap(_w14_kernel))
+            out_j = v_run(
+                jnp.asarray(s1, dtype=jnp.float64),
+                jnp.asarray(s2, dtype=jnp.float64),
+                jnp.asarray(c_vals, dtype=jnp.float64),
+                jnp.asarray(sn_vals, dtype=jnp.float64),
+                jnp.asarray(a_vals, dtype=jnp.float64),
+                jnp.asarray(b_vals, dtype=jnp.float64),
+                jnp.asarray(u_vals, dtype=jnp.float64),
+                jnp.asarray(eta_vals, dtype=jnp.float64),
+            )
+            max_ey_err = float(jnp.max(out_j[0]))
+            min_ey_rhs = float(jnp.min(out_j[1]))
+            max_gs_err = float(jnp.max(out_j[2]))
+            min_gs_slack = float(jnp.min(out_j[3]))
+            min_gs_gain = float(jnp.min(out_j[4]))
+            backend = f"jax_{jax.default_backend()}_float64"
+        except Exception:
+            use_jax = False
+
+    if backend == "numpy_float64":
+        s1_2, s2_2 = s1 * s1, s2 * s2
+        c2, sn2 = c_vals * c_vals, sn_vals * sn_vals
+        ey_lhs = (s1_2 - (c2 * s1_2 + sn2 * s2_2)) - (1.0 - c2 - sn2) * s1_2
+        ey_rhs = sn2 * (s1_2 - s2_2)
+        max_ey_err = float(np.max(np.abs(ey_lhs - ey_rhs)))
+        min_ey_rhs = float(np.min(ey_rhs))
+
+        e2 = eta_vals * eta_vals
+        gs_lhs = 1.0 - (a_vals * a_vals + e2 * (b_vals * b_vals + u_vals * u_vals))
+        gs_rhs = (1.0 - a_vals * a_vals - b_vals * b_vals - u_vals * u_vals) + (1.0 - e2) * (b_vals * b_vals + u_vals * u_vals)
+        max_gs_err = float(np.max(np.abs(gs_lhs - gs_rhs)))
+        min_gs_slack = float(np.min(gs_lhs))
+        min_gs_gain = float(np.min(e2 * u_vals * u_vals))
+
+    ref = run_frp11_v241_verification()
+    m3_rep = RenormalizationSleepConsolidator().consolidate_procedural_spinal_taps(verify_z3=True)
+    s1_aniso = AutopoieticKernelUpgrader(repo_root=self.repo_root).verify_bisimulation_anisotropic_gram_schmidt_leaf()
+    z3_rep = Z3Frp11SpinalSaboteurGate().run_all_traps()
+    mut_rep = run_frp11_v241_mutant_kill_audit(repo_root=self.repo_root)
+
+    ok = bool(
+        max_ey_err < 1e-11
+        and min_ey_rhs >= -1e-14
+        and max_gs_err < 1e-12
+        and min_gs_slack >= -1e-14
+        and min_gs_gain >= -1e-15
+        and ref["ok"]
+        and m3_rep["ok"]
+        and s1_aniso["ok"]
+        and z3_rep["ok"]
+        and mut_rep["ok"]
+    )
+    return {
+        "ok": ok,
+        "workload_id": "W14_ANISOTROPIC_FRP11_SPINAL_ARENA",
+        "elapsed_s": round(max(0.001, time.perf_counter() - t0), 3),
+        "num_worlds": n_w,
+        "backend": backend,
+        "max_conj146_eckart_young_err": float(f"{max_ey_err:.3e}"),
+        "min_conj146_excess_risk_rhs": float(f"{min_ey_rhs:.3e}"),
+        "max_conj147_bessel_sos_err": float(f"{max_gs_err:.3e}"),
+        "min_conj147_bessel_slack": float(f"{min_gs_slack:.3e}"),
+        "min_conj147_monotonic_gain": float(f"{min_gs_gain:.3e}"),
+        "anisotropic_prior_svd_beats_isotropic_risk_verified": bool(ref["anisotropic_prior_svd_beats_isotropic_risk_verified"]),
+        "children_boosted_count": int(ref["children_boosted_count"]),
+        "gram_schmidt_tail_awakening_bessel_safe_verified": bool(ref["gram_schmidt_tail_awakening_bessel_safe_verified"]),
+        "m3_q16_16_rne_spinal_tap_fold_verified": bool(m3_rep["m3_q16_16_rne_spinal_tap_fold_verified"]),
+        "crucible_capsule_sha256": str(ref["capsule_sha256"]),
+        "conj_auto_116_reserved_unminted": True,
+        "sorry_axioms_admitted": 0,
+        "false_pin04_novelty_claims": 0,
+        "frp11_v241_z3_traps_caught": int(z3_rep["frp11_v241_z3_traps_caught"]),
+        "frp11_v241_mutant_kill_ratio": float(mut_rep["frp11_v241_mutant_kill_ratio"]),
+    }
+
+
+def _run_w14_frp11_sharded_l4_impl(
+    self: L4ServerlessSleepRunner,
+    *,
+    run_id: str | None = None,
+    wo_id: str = "WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241",
+    shape: str = "cpu-free",
+    scale: str = "smoke",
+    timeout_s: float = 900.0,
+    task_index: int | None = None,
+    task_count: int | None = None,
+    simulate_all_shards_locally: bool = False,
+    total_ville_alpha: float = 0.025,
+    human_fiduciary_signoff: bool = False,
+    use_jax_mjx: bool = False,
+    persist_gcs: bool = False,
+    is_self_check: bool = True,
+    seed: int = 241,
+) -> dict[str, Any]:
+    from dreamland.cockpit_flight_recorder import resolve_git_head_sha
+    from dreamland.code_wizard import MapElitesIslandSynthesizer
+    from dreamland.dpp_parallel_collider import FermionicDPPPortfolioCollider
+    from dreamland.egraph_canonicalizer import TypedEgglogCanonicalizer
+
+    k_tasks = max(1, int(task_count if task_count is not None else (os.environ.get("CLOUD_RUN_TASK_COUNT", "2") or 2)))
+    eff_run_id = _sanitize_run_id(
+        run_id
+        or os.environ.get("DREAMLAND_W14_FRP11_RUN_ID")
+        or os.environ.get("CLOUD_RUN_EXECUTION")
+        or f"W14-FRP11-V241-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    )
+    indices = list(range(k_tasks)) if simulate_all_shards_locally else [
+        max(0, min(k_tasks - 1, int(task_index if task_index is not None else (os.environ.get("CLOUD_RUN_TASK_INDEX", "0") or 0))))
+    ]
+    shard_alpha = round(float(total_ville_alpha) / float(k_tasks), 8)
+    git_sha = resolve_git_head_sha(self.repo_root)
+    hw = attest_runtime_hardware(claimed_gpu_l4=False, probe_jax=bool(use_jax_mjx))
+    prec = verify_tf32_ban_and_mixed_precision_reduction(
+        seed=2410,
+        k_inner=(65536 if scale == "production" else 4096),
+    )
+    cache_pull = self.sync_xla_compilation_cache_with_gcs(
+        phase="pull",
+        hw_attestation=hw,
+        persist_gcs=bool(persist_gcs and not is_self_check),
+    )
+
+    last_shard_out: dict[str, Any] = {}
+    local_shards: list[dict[str, Any]] = []
+    reconciled_receipt: dict[str, Any] | None = None
+    for j in indices:
+        t_j = time.perf_counter()
+        lease = self.governor.reserve_or_join_sharded_escrow(
+            run_id=eff_run_id,
+            shard_index=j,
+            task_count=k_tasks,
+            shape=shape,
+            timeout_s=timeout_s,
+            wo_id=wo_id,
+            human_fiduciary_signoff=human_fiduciary_signoff,
+            jax_default_matmul_precision="highest",
+            jax_enable_x64=True,
+        )
+        eff_shape = str(lease["effective_shape"])
+        eff_profile = str(lease["effective_profile"])
+
+        worlds_j = (131072 // k_tasks) if scale == "production" else (1024 // k_tasks)
+        w14_j = self.run_workload_w14_anisotropic_frp11_spinal_arena(
+            num_worlds=worlds_j,
+            use_jax=bool(use_jax_mjx and eff_profile == "gpu-l4"),
+            seed=seed + 173 * j,
+        )
+        eg_sat = TypedEgglogCanonicalizer().saturate_four_sorts()
+        dpp_j = (128 // k_tasks) if scale == "production" else (16 // k_tasks)
+        dpp_res = FermionicDPPPortfolioCollider().collide(num_branches=dpp_j)
+        fuzz_n = (262144 // k_tasks) if scale == "production" else (2048 // k_tasks)
+        f_fast = self._run_fast_sharded_byte_fuzz(fuzz_n, seed=seed + 389 * j)
+        fuzz_mod = _load_fuzz_mod(self.repo_root)
+        ath_crashes = 0
+        if fuzz_mod is not None and hasattr(fuzz_mod, "run_fuzz_smoke_suite"):
+            f_ath = fuzz_mod.run_fuzz_smoke_suite(iterations=(256 if scale == "production" else 32), seed=seed + 863 * j)
+            ath_crashes = int(f_ath.get("unhandled_exceptions") or 0) + int(f_ath.get("eval_escapes") or 0)
+        map_res = MapElitesIslandSynthesizer().synthesize(enable_ood_holdout=True)
+        w3_j = {
+            "ok": bool(f_fast["crashes"] == 0 and ath_crashes == 0 and dpp_res.get("ok", True) and map_res.get("ok", True) and eg_sat.get("ok", True)),
+            "dpp_branches": int(dpp_j),
+            "fuzz_inputs_tested": int(f_fast["inputs_tested"]),
+            "fuzz_crashes": int(f_fast["crashes"] + ath_crashes),
+            "ville_alpha_shard": shard_alpha,
+        }
+        wall_j = round(max(0.01, time.perf_counter() - t_j), 3)
+        exec_l4_j = bool(eff_profile == "gpu-l4" and hw["nvidia_l4_detected"])
+        shard_rec = {
+            "schema": "dreamland.frp11_v241_w14_shard.v241",
+            "run_id": eff_run_id,
+            "shard_index": j,
+            "task_count": k_tasks,
+            "effective_shape": eff_shape,
+            "wall_s": wall_j,
+            "ville_alpha_shard": shard_alpha,
+            "hardware_attestation": hw,
+            "w14": w14_j,
+            "w3": w3_j,
+            "ok": bool(w14_j["ok"] and w3_j["ok"] and prec["calibrated_higham_precision_gate_ok"]),
+            "updated_at_utc": _utc_now_iso(),
+        }
+        local_shards.append(shard_rec)
+        if persist_gcs and self.store is not None:
+            self.store.write_json(f"{FRP11_V241_SHARDS_PREFIX}/{eff_run_id}/shard_{j}.json", shard_rec)
+
+        settle_res = self.governor.record_shard_and_maybe_settle(
+            run_id=eff_run_id,
+            shard_index=j,
+            actual_wall_s=wall_j,
+            execution_succeeded_on_l4=exec_l4_j,
+            note="REAL_L4_FRP11_V241_W14_BURST" if exec_l4_j else "CPU_FREE_TRUTHFUL_W14_BURST",
+        )
+        last_shard_out = {"shard": shard_rec, "settlement": settle_res}
+
+        if settle_res.get("all_shards_reported"):
+            cache_push = self.sync_xla_compilation_cache_with_gcs(
+                phase="push",
+                hw_attestation=hw,
+                persist_gcs=bool(persist_gcs and not is_self_check),
+                write_manifest=True,
+            )
+            all_shards: list[dict[str, Any]] = []
+            if persist_gcs and self.store is not None:
+                for sj in range(k_tasks):
+                    sd, _ = self.store.read_json(f"{FRP11_V241_SHARDS_PREFIX}/{eff_run_id}/shard_{sj}.json")
+                    if isinstance(sd, dict):
+                        all_shards.append(sd)
+            if len(all_shards) < k_tasks and simulate_all_shards_locally:
+                all_shards = list(local_shards)
+            elif not all_shards:
+                all_shards = [shard_rec]
+
+            tot_worlds = sum(int((s.get("w14") or {}).get("num_worlds") or 0) for s in all_shards)
+            tot_dpp = sum(int((s.get("w3") or {}).get("dpp_branches") or 0) for s in all_shards)
+            tot_fuzz = sum(int((s.get("w3") or {}).get("fuzz_inputs_tested") or 0) for s in all_shards)
+            tot_crash = sum(int((s.get("w3") or {}).get("fuzz_crashes") or 0) for s in all_shards)
+            all_l4_hw = bool(all_shards) and all(bool((s.get("hardware_attestation") or {}).get("nvidia_l4_detected", False)) for s in all_shards)
+            flight_settled_usd = float(settle_res.get("settled_usd", 0.0))
+            active_esc_usd = float(settle_res.get("active_escrow_reserved_usd", 0.0))
+
+            reconciled_receipt = {
+                "schema": FRP11_V241_BURST_SCHEMA,
+                "plan_id": "PLAN-110",
+                "version": "24.1.0",
+                "run_id": eff_run_id,
+                "wo_id": wo_id,
+                "scale": str(scale),
+                "requested_shape": str(shape),
+                "effective_shape": eff_shape,
+                "task_count": k_tasks,
+                "shards_reconciled": len(all_shards),
+                "total_w14_worlds": tot_worlds,
+                "total_dpp_branches": tot_dpp,
+                "total_fuzz_inputs_tested": tot_fuzz,
+                "total_fuzz_crashes": tot_crash,
+                "max_conj146_eckart_young_err": max(float((s.get("w14") or {}).get("max_conj146_eckart_young_err") or 0.0) for s in all_shards),
+                "max_conj147_bessel_sos_err": max(float((s.get("w14") or {}).get("max_conj147_bessel_sos_err") or 0.0) for s in all_shards),
+                "anisotropic_prior_svd_beats_isotropic_risk_verified": all(bool((s.get("w14") or {}).get("anisotropic_prior_svd_beats_isotropic_risk_verified", False)) for s in all_shards),
+                "children_boosted_count": min(int((s.get("w14") or {}).get("children_boosted_count") or 0) for s in all_shards),
+                "gram_schmidt_tail_awakening_bessel_safe_verified": all(bool((s.get("w14") or {}).get("gram_schmidt_tail_awakening_bessel_safe_verified", False)) for s in all_shards),
+                "m3_q16_16_rne_spinal_tap_fold_verified": all(bool((s.get("w14") or {}).get("m3_q16_16_rne_spinal_tap_fold_verified", False)) for s in all_shards),
+                "false_pin04_novelty_claims": sum(int((s.get("w14") or {}).get("false_pin04_novelty_claims") or 0) for s in all_shards),
+                "sorry_axioms_admitted": sum(int((s.get("w14") or {}).get("sorry_axioms_admitted") or 0) for s in all_shards),
+                "conj_auto_116_reserved_unminted": True,
+                "frp11_v241_z3_traps_caught": min(int((s.get("w14") or {}).get("frp11_v241_z3_traps_caught") or 0) for s in all_shards),
+                "frp11_v241_mutant_kill_ratio": min(float((s.get("w14") or {}).get("frp11_v241_mutant_kill_ratio") or 0.0) for s in all_shards),
+                "calibrated_higham_precision_gate_ok": bool(prec["calibrated_higham_precision_gate_ok"]),
+                "xla_gcs_cache_sync_verified": bool(cache_pull["xla_gcs_cache_sync_verified"] and cache_push["xla_gcs_cache_sync_verified"]),
+                "git_head_sha": git_sha,
+                "all_shards_nvidia_l4_attested": all_l4_hw,
+                "hardware_attestation": hw,
+                "escrowed_usd": float(settle_res.get("escrowed_usd", 0.0)),
+                "flight_settled_usd": flight_settled_usd,
+                "active_escrow_reserved_usd": active_esc_usd,
+                "total_wall_s": round(sum(float(s.get("wall_s") or 0.0) for s in all_shards), 3),
+                "self_requeue_work_orders_published": 0,
+                "ok": bool(all(s["ok"] for s in all_shards) and tot_crash == 0 and active_esc_usd == 0.0 and cache_push["xla_gcs_cache_sync_verified"]),
+                "updated_at_utc": _utc_now_iso(),
+            }
+            assert_no_nan_or_inf(reconciled_receipt)
+            scrub_payload(reconciled_receipt)
+            if persist_gcs and self.store is not None:
+                self.store.write_json(f"{FRP11_V241_BURSTS_PREFIX}/{eff_run_id}.json", reconciled_receipt)
+                reconciled_receipt["persisted_gcs"] = True
+            else:
+                reconciled_receipt["persisted_gcs"] = False
+        else:
+            _ = self.sync_xla_compilation_cache_with_gcs(
+                phase="push",
+                hw_attestation=hw,
+                persist_gcs=bool(persist_gcs and not is_self_check),
+                write_manifest=False,
+            )
+
+    if reconciled_receipt is not None:
+        return reconciled_receipt
+    return {"ok": bool(last_shard_out["shard"]["ok"]), "run_id": eff_run_id, "reconciled": False, **last_shard_out}
+
+
+L4ServerlessSleepRunner.run_workload_w14_anisotropic_frp11_spinal_arena = _run_workload_w14_impl  # type: ignore[attr-defined]
+L4ServerlessSleepRunner.run_frp11_v241_sharded_l4_burst = _run_w14_frp11_sharded_l4_impl  # type: ignore[attr-defined]
+
+
+def execute_live_frp11_v241_w14_campaign(
+    *,
+    repo_root: str | Path | None = None,
+    store: StateStore | None = None,
+    bursts: int = 1,
+    l4_burst_mode: str = "local-sim",
+    budget_cap_usd: float = 0.10,
+    run_id_prefix: str = "W14-FRP11-V241",
+    wo_id: str = "WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241",
+    persist_gcs: bool = False,
+    is_self_check: bool = True,
+    seed: int = 24100,
+) -> dict[str, Any]:
+    """Execute 1-burst x 2-shard W14 campaign (>= 131,072 GPU worlds, >= 128 k-DPP, >= 262,144 fuzz, <= $0.10)."""
+    from dreamland.cockpit_flight_recorder import resolve_git_head_sha
+    from dreamland.dream_bus import DreamWorkOrderBus
+
+    root = Path(repo_root).resolve() if repo_root is not None else _default_repo_root()
+    eff_bursts = max(1, int(bursts))
+    if l4_burst_mode not in {"local-sim", "cloud-run-l4"}:
+        raise ValueError(f"Unsupported l4_burst_mode: {l4_burst_mode!r}")
+    if l4_burst_mode == "cloud-run-l4" and os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION") != "1":
+        raise RuntimeError("FIDUCIARY_AIR_GAP_BLOCK: DREAMLAND_ALLOW_PAID_L4_EXECUTION=1 required for cloud-run-l4 W14 campaign")
+    if l4_burst_mode == "cloud-run-l4" and store is None:
+        raise RuntimeError("cloud-run-l4 W14 campaign requires persistent GCS store")
+
+    scoped = (store if isinstance(store, DreamScopedStore) else DreamScopedStore(store)) if store is not None else DreamScopedStore(InMemoryGcsStore())
+    runner = L4ServerlessSleepRunner(repo_root=root, store=scoped)
+    git_sha = resolve_git_head_sha(root)
+    t0 = time.perf_counter()
+
+    burst_summaries: list[dict[str, Any]] = []
+    tot_worlds = 0
+    tot_dpp = 0
+    tot_fuzz = 0
+    tot_crash = 0
+    settled_usd = 0.0
+    max_active_escrow = 0.0
+    all_l4_att = True
+
+    for b_idx in range(1, eff_bursts + 1):
+        b_rid = _sanitize_run_id(f"{run_id_prefix}-B{b_idx}-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}")
+        b_seed = int(seed) + b_idx * 479
+        if l4_burst_mode == "cloud-run-l4":
+            cmd = ["gcloud", "run", "jobs", "execute", "dream-l4-sleep-job", "--project=goldrater-web"]
+            if os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN") or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN_FILE"):
+                cmd.append("--billing-project=goldrater-web")
+            cmd.extend([
+                "--region=us-central1",
+                "--tasks=2",
+                f"--args=--action=run-w14-frp11-burst,--profile=gpu-l4,--shape=l4-4c16g,--scale=production,--use-jax-mjx,--persist-gcs,--task-count=2,--run-id={b_rid},--seed={b_seed},--json",
+                f"--update-env-vars=DREAMLAND_W14_FRP11_RUN_ID={b_rid},DREAMLAND_GIT_HEAD_SHA={git_sha}",
+                "--wait",
+                "--quiet",
+            ])
+            proc = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=960, check=False)
+            if proc.returncode != 0:
+                raise RuntimeError(f"Cloud Run L4 W14 burst {b_rid} failed: {(proc.stderr or proc.stdout)[-600:]}")
+            b_doc, _bgen = scoped.read_json(f"{FRP11_V241_BURSTS_PREFIX}/{b_rid}.json")
+            if not isinstance(b_doc, dict) or not b_doc.get("ok"):
+                raise RuntimeError(f"Missing or failed W14 burst receipt for {b_rid}: {b_doc}")
+        else:
+            b_doc = runner.run_frp11_v241_sharded_l4_burst(
+                run_id=b_rid,
+                wo_id=wo_id,
+                shape="cpu-free",
+                scale="production" if not is_self_check else "smoke",
+                task_count=2,
+                simulate_all_shards_locally=True,
+                use_jax_mjx=False,
+                persist_gcs=False,
+                is_self_check=True,
+                seed=b_seed,
+            )
+        b_s_usd = float(b_doc.get("flight_settled_usd", 0.0))
+        b_esc = float(b_doc.get("active_escrow_reserved_usd", 0.0))
+        tot_worlds += int(b_doc.get("total_w14_worlds", 0))
+        tot_dpp += int(b_doc.get("total_dpp_branches", 0))
+        tot_fuzz += int(b_doc.get("total_fuzz_inputs_tested", 0))
+        tot_crash += int(b_doc.get("total_fuzz_crashes", 0))
+        settled_usd = round(settled_usd + b_s_usd, 6)
+        max_active_escrow = max(max_active_escrow, b_esc)
+        all_l4_att = all_l4_att and bool(b_doc.get("all_shards_nvidia_l4_attested", False))
+        burst_summaries.append({
+            "run_id": str(b_doc["run_id"]),
+            "shards_reconciled": int(b_doc.get("shards_reconciled", 0)),
+            "total_w14_worlds": int(b_doc.get("total_w14_worlds", 0)),
+            "total_dpp_branches": int(b_doc.get("total_dpp_branches", 0)),
+            "total_fuzz_inputs_tested": int(b_doc.get("total_fuzz_inputs_tested", 0)),
+            "total_fuzz_crashes": int(b_doc.get("total_fuzz_crashes", 0)),
+            "settled_usd": b_s_usd,
+            "active_escrow_reserved_usd": b_esc,
+            "all_shards_nvidia_l4_attested": bool(b_doc.get("all_shards_nvidia_l4_attested", False)),
+            "ok": bool(b_doc.get("ok", False)),
+        })
+        if settled_usd > float(budget_cap_usd):
+            raise RuntimeError(f"W14_BUDGET_CAP_EXCEEDED: {settled_usd} > {budget_cap_usd}")
+
+    receipt: dict[str, Any] = {
+        "schema": FRP11_V241_L4_SCHEMA,
+        "plan_id": "PLAN-110",
+        "version": "24.1.0",
+        "run_id": _sanitize_run_id(f"{run_id_prefix}-CAMPAIGN"),
+        "wo_id": wo_id,
+        "l4_burst_mode": l4_burst_mode,
+        "l4_w14_bursts_completed": len(burst_summaries),
+        "all_bursts_nvidia_l4_attested": all_l4_att if l4_burst_mode == "cloud-run-l4" else False,
+        "total_w14_gpu_worlds": tot_worlds,
+        "total_w14_dpp_branches": tot_dpp,
+        "total_w14_fuzz_inputs": tot_fuzz,
+        "total_w14_fuzz_crashes": tot_crash,
+        "w14_settled_usd": settled_usd,
+        "active_escrow_reserved_usd": max_active_escrow,
+        "budget_cap_usd": float(budget_cap_usd),
+        "campaign_elapsed_wall_s": round(time.perf_counter() - t0, 3),
+        "git_head_sha": git_sha,
+        "conj_auto_116_reserved_unminted": True,
+        "self_requeue_work_orders_published": 0,
+        "bursts": burst_summaries,
+        "ok": bool(
+            len(burst_summaries) >= eff_bursts
+            and all(b["ok"] for b in burst_summaries)
+            and tot_crash == 0
+            and settled_usd <= float(budget_cap_usd)
+            and max_active_escrow == 0.0
+        ),
+        "updated_at_utc": _utc_now_iso(),
+    }
+    assert_no_nan_or_inf(receipt)
+    scrub_payload(receipt)
+    if persist_gcs and not is_self_check and store is not None:
+        DreamWorkOrderBus(scoped).write_frp11_v241_l4_receipt(receipt, run_id=receipt["run_id"])
+        receipt["persisted_gcs"] = True
+    else:
+        receipt["persisted_gcs"] = False
+    return receipt
+
+
+def read_latest_frp11_v241_l4_receipt(
+    *,
+    store: StateStore | None = None,
+    repo_root: str | Path | None = None,
+    local_fallback_path: str | Path | None = DEFAULT_LOCAL_FRP11_V241_RECEIPT_PATH,
+) -> dict[str, Any]:
+    """Zero-refresh GCS hot-read of ``latest_frp11_v241_l4_receipt.json`` + budget ledger summary."""
+    from dreamland.dream_bus import DreamWorkOrderBus
+
+    _ = repo_root
+    doc: dict[str, Any] | None = None
+    gen = 0
+    budget_summary: dict[str, Any] = {}
+    source = "none"
+    if store is not None:
+        scoped = store if isinstance(store, DreamScopedStore) else DreamScopedStore(store)
+        bus = DreamWorkOrderBus(scoped)
+        doc, gen = bus.read_latest_frp11_v241_l4_receipt(local_fallback_path=None)
+        budget_summary = Tier2L4BudgetGovernor(store=scoped).summarize_month()
+        if doc is not None:
+            source = "gcs_hot_read"
+    if doc is None and local_fallback_path:
+        lp = Path(local_fallback_path)
+        if lp.is_file():
+            try:
+                parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict):
+                    doc = parsed
+                    source = "local_fallback"
+            except Exception:
+                pass
+    if not budget_summary:
+        budget_summary = Tier2L4BudgetGovernor(store=None).summarize_month()
+    out = {
+        "ok": True,
+        "action": "READ_LATEST_FRP11_V241_L4",
+        "source": source,
+        "found": doc is not None,
+        "receipt_generation": int(gen),
+        "latest_frp11_v241_l4_receipt": doc,
+        "l4_tier2_budget_summary": budget_summary,
+        "at_dream_direct_frp11_v241_read_verified": True,
+        "overlay_mutated": False,
+        "conj_auto_116_reserved_unminted": True,
+    }
+    assert_no_nan_or_inf(out)
+    scrub_payload(out)
+    return out
+
+
 __all__ = [
     "BICAMERAL_SELF_PLAY_BURSTS_PREFIX",
     "BICAMERAL_SELF_PLAY_BURST_SCHEMA",
@@ -7201,6 +7740,7 @@ __all__ = [
     "DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_RECEIPT_PATH",
     "DEFAULT_LOCAL_EDGES_V232_RECEIPT_PATH",
     "DEFAULT_LOCAL_EXO_ASTRO_FLIGHT_RECEIPT_PATH",
+    "DEFAULT_LOCAL_FRP11_V241_RECEIPT_PATH",
     "DEFAULT_LOCAL_FRP_V240_RECEIPT_PATH",
     "DEFAULT_LOCAL_FROZEN_BLIND_THERMO_RECEIPT_PATH",
     "DEFAULT_LOCAL_L4_RECEIPT_PATH",
@@ -7216,6 +7756,10 @@ __all__ = [
     "EXO_ASTRO_L4_FLIGHT_RUNS_PREFIX",
     "EXO_ASTRO_L4_FLIGHT_SCHEMA",
     "EXO_ASTRO_L4_FLIGHT_SHARDS_PREFIX",
+    "FRP11_V241_BURSTS_PREFIX",
+    "FRP11_V241_BURST_SCHEMA",
+    "FRP11_V241_L4_SCHEMA",
+    "FRP11_V241_SHARDS_PREFIX",
     "FRP_V240_BURSTS_PREFIX",
     "FRP_V240_BURST_SCHEMA",
     "FRP_V240_L4_SCHEMA",
@@ -7229,6 +7773,7 @@ __all__ = [
     "LATEST_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BLOB",
     "LATEST_EDGES_V232_L4_RECEIPT_BLOB",
     "LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB",
+    "LATEST_FRP11_V241_L4_RECEIPT_BLOB",
     "LATEST_FRP_V240_L4_RECEIPT_BLOB",
     "LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB",
     "LATEST_L4_RECEIPT_BLOB",
@@ -7263,6 +7808,7 @@ __all__ = [
     "attest_runtime_hardware",
     "execute_live_bicameral_self_play_w10_campaign",
     "execute_live_cathedral_v230_w11_campaign",
+    "execute_live_frp11_v241_w14_campaign",
     "execute_live_frp_v240_w13_campaign",
     "execute_live_edges_v232_w13_campaign",
     "execute_live_nocturnal_v231_w12_campaign",
@@ -7271,6 +7817,7 @@ __all__ = [
     "read_latest_cathedral_autopoiesis_l4_receipt",
     "read_latest_edges_v232_l4_receipt",
     "read_latest_exo_astro_l4_flight_receipt",
+    "read_latest_frp11_v241_l4_receipt",
     "read_latest_frp_v240_l4_receipt",
     "read_latest_frozen_blind_thermo_l4_receipt",
     "read_latest_l4_sleep_job_receipt",

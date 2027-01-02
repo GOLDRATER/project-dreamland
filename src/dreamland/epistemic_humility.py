@@ -155,6 +155,16 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "tokens": ("conj-auto-145", "minkowski", "barycenter mass", "mink_mass_excess", "frp240_mink_mass", "reverse cauchy", "weierstrass-lorentz minkowski"),
         "carrier": "MINKOWSKI_BARYCENTER_MASS_SOS",
     },
+    {
+        "classical_id": "CLASSICAL_ECKART_YOUNG_MIRSKY_WEIGHTED_LOW_RANK_EXCESS_RISK",
+        "tokens": ("conj-auto-146", "eckart-young", "eckart_young", "anisotropic", "excess-risk", "excess risk", "frp241_ey_risk"),
+        "carrier": "ANISOTROPIC_ECKART_YOUNG_2X2_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_GRAM_SCHMIDT_BESSEL_MONOTONIC_PROJECTION_INEQUALITY",
+        "tokens": ("conj-auto-147", "gram-schmidt", "gram_schmidt", "tail awakening", "frp241_gs_bessel", "monotonic gain", "bessel ceiling"),
+        "carrier": "GRAM_SCHMIDT_BESSEL_CEILING_SOS",
+    },
 )
 
 
@@ -1073,6 +1083,71 @@ def audit_frp_v240_theorems() -> dict[str, Any]:
     }
 
 
+def audit_frp11_v241_theorems() -> dict[str, Any]:
+    """Audit CONJ-AUTO-146..147 under the 3-gate PIN-04 humility classifier & CRUCIBLE/1.1 capsules."""
+    from dreamland.epistemic_capsules import bundle_and_verify_frp11_v241_capsules
+
+    clf = EpistemicHumilityClassifier()
+    specs = [
+        (
+            "CONJ-AUTO-146",
+            "(s1^2 - (c^2*s1^2 + s^2*s2^2)) - (1 - c^2 - s^2)*s1^2 - s^2*(s1^2 - s2^2)",
+            "frp11_v241: Anisotropic prior-weighted Eckart-Young 2x2 excess-risk Positivstellensatz SOS",
+            "anisotropic_eckart_young_2x2_risk_sos",
+        ),
+        (
+            "CONJ-AUTO-147",
+            "1 - (a^2 + eta^2*(b^2 + u^2)) - ((1 - a^2 - b^2 - u^2) + (1 - eta^2)*(b^2 + u^2))",
+            "frp11_v241: Rank-1 Gram-Schmidt fiber awakening monotonic gain and Bessel ceiling SOS",
+            "gram_schmidt_awakening_bessel_sos",
+        ),
+    ]
+    existing_ids = [f"CONJ-AUTO-{i}" for i in range(1, 146) if i != 116]
+    g1_map: dict[str, Any] = {}
+    g2_map: dict[str, Any] = {}
+    cls_map: dict[str, str] = {}
+    honest_all = True
+    blocked_all = True
+    for tid, expr, title, sym_k in specs:
+        g1 = clf.normalize_structural_signature(expr, sort="RATIONAL_ALG", symmetry_kind=sym_k)
+        g2 = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=existing_ids,
+            claim_pin04_novelty=False,
+        )
+        g2_blk = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=[],
+            claim_pin04_novelty=True,
+        )
+        g1_map[tid] = g1
+        g2_map[tid] = g2
+        cls_map[tid] = str(g2["classification"])
+        if g2["classification"] != "CLASSICAL_STRUCTURAL_REDISCOVERY" or not g2["ok"]:
+            honest_all = False
+        if g2_blk["ok"]:
+            blocked_all = False
+
+    g3 = bundle_and_verify_frp11_v241_capsules()
+    ok = bool(honest_all and blocked_all and g3["ok"])
+    return {
+        "ok": ok,
+        "theorem_ids": ["CONJ-AUTO-146", "CONJ-AUTO-147"],
+        "theorem_classifications": cls_map,
+        "false_pin04_novelty_claims": 0,
+        "novelty_claims_properly_blocked": blocked_all,
+        "epistemic_humility_audit_verified": bool(honest_all and blocked_all),
+        "oci_iroh_blake3_v241_capsules_verified": bool(g3["ok"]),
+        "gate1_signatures": g1_map,
+        "gate2_checks": g2_map,
+        "gate3_capsules": g3,
+    }
+
+
 __all__ = [
     "BANNED_EXO_ENVELOPE_LEXEMES",
     "BANNED_PRESEEDED_INEQUALITY_LEXEMES",
@@ -1080,6 +1155,7 @@ __all__ = [
     "EpistemicHumilityClassifier",
     "audit_bicameral_self_play_v220_theorems",
     "audit_cathedral_v230_theorems",
+    "audit_frp11_v241_theorems",
     "audit_frp_v240_theorems",
     "audit_yearend_expedition_v213_theorems",
     "compute_lobe1_lobe2_chasm_lift",

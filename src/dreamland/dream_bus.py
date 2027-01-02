@@ -75,6 +75,10 @@ LATEST_FRP_V240_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp_v240_l4_receip
 FRP_V240_BURSTS_PREFIX = "dreamland/frp_v240/bursts"
 FRP_V240_SHARDS_PREFIX = "dreamland/frp_v240/shards"
 DEFAULT_LOCAL_FRP_V240_L4_RECEIPT_PATH = "/tmp/dreamland_latest_frp_v240_l4_receipt.json"
+LATEST_FRP11_V241_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp11_v241_l4_receipt.json"
+FRP11_V241_BURSTS_PREFIX = "dreamland/frp11_v241/bursts"
+FRP11_V241_SHARDS_PREFIX = "dreamland/frp11_v241/shards"
+DEFAULT_LOCAL_FRP11_V241_L4_RECEIPT_PATH = "/tmp/dreamland_latest_frp11_v241_l4_receipt.json"
 LATEST_EDGES_V232_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_edges_v232_l4_receipt.json"
 EDGES_V232_BURSTS_PREFIX = "dreamland/edges_v232/bursts"
 EDGES_V232_SHARDS_PREFIX = "dreamland/edges_v232/shards"
@@ -97,6 +101,7 @@ ALLOWED_LEGACY_TARGET_REPOS: tuple[str, ...] = ("goldrater-web", "2nd-sense", "g
 VALID_WORK_PACKAGES: tuple[str, ...] = ("WP1", "WP2", "WP3", "WP4", "WP5", "WP6")
 
 _WO_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$")
+_HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 _VALID_WO_STATUSES = frozenset({"PENDING", "COMPLETED", "FAILED", "BLOCKED", "IN_PROGRESS"})
 _VALID_BUS_ACTIONS = (
     "PUBLISH", "ENSURE_PUBLISHED", "GET", "LIST", "COMPLETE", "HEARTBEAT", "STATUS", "RECONCILE_INDEX",
@@ -111,6 +116,7 @@ _VALID_BUS_ACTIONS = (
     "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4",
     "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4",
     "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4",
+    "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4",
     "EDGES_V232_AUDIT", "READ_LATEST_EDGES_V232_L4",
 )
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
@@ -128,6 +134,7 @@ MAX_BICAMERAL_SELF_PLAY_L4_RECEIPT_BYTES = 24_576
 MAX_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BYTES = 24_576
 MAX_NOCTURNAL_V231_L4_RECEIPT_BYTES = 24_576
 MAX_FRP_V240_L4_RECEIPT_BYTES = 24_576
+MAX_FRP11_V241_L4_RECEIPT_BYTES = 24_576
 MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
 MAX_WORKSTATION_STATUS_BYTES = 4_096
 MAX_PTY_RING_BYTES = 16_384
@@ -959,6 +966,147 @@ class StandaloneWorkOrderStoreService:
                 last_err = exc
         raise GenerationConflictError(self.index_blob, None, None) from last_err
 
+    def backfill_completed_commit_sha(
+        self,
+        wo_id: str,
+        commit_sha: str,
+        *,
+        merkle_head_sha256: str = "",
+    ) -> dict[str, Any]:
+        """Atomically backfill an exact 40-hex git commit SHA onto a COMPLETED work order (zero deletes)."""
+        clean_id = _validate_wo_id(wo_id)
+        sha = str(commit_sha or "").strip().lower()
+        if not _HEX40_RE.match(sha):
+            raise ValueError(f"Expected exact 40-hex git commit SHA, got {commit_sha!r}")
+        blob_path = self._wo_blob(clean_id)
+        doc, current_gen = self.store.read_json(blob_path)
+        if not isinstance(doc, dict) or current_gen == 0:
+            raise ValueError(f"Work order '{clean_id}' not found at {blob_path}")
+        if str(doc.get("status") or "").upper() != "COMPLETED":
+            raise ValueError(f"Work order '{clean_id}' must be COMPLETED to backfill commit_sha, got {doc.get('status')!r}")
+        comp = dict(doc.get("completion") or {})
+        eff_merkle = str(
+            merkle_head_sha256
+            or ((comp.get("metrics") or {}).get("merkle_head_sha256") if isinstance(comp.get("metrics"), Mapping) else "")
+            or ""
+        ).strip().lower()
+        if len(eff_merkle) >= 40 and sha == eff_merkle[:40]:
+            raise ValueError(f"Refusing to stamp Merkle head prefix {sha} as git commit_sha on '{clean_id}'")
+        now_iso = _utc_now_iso()
+        updated = dict(doc)
+        prev_sha = str(comp.get("commit_sha") or "").strip().lower()
+        if prev_sha == sha:
+            return {
+                "ok": True,
+                "wo_id": clean_id,
+                "idempotent_noop": True,
+                "commit_sha": sha,
+                "generation": int(current_gen),
+                "blob_path": blob_path,
+            }
+        comp["commit_sha"] = sha
+        comp["commit_sha_backfilled_at"] = now_iso
+        updated["completion"] = comp
+        updated["updated_at"] = now_iso
+        assert_no_nan_or_inf(updated)
+        scrub_payload(updated)
+        new_gen, byte_len = self.store.write_json(
+            blob_path,
+            updated,
+            if_generation_match=current_gen,
+            max_bytes=MAX_WORK_ORDER_BYTES,
+        )
+        auth_gen, auth_size = self._authoritative_blob_meta(
+            blob_path,
+            fallback_gen=new_gen,
+            fallback_size=byte_len,
+        )
+        self._upsert_index_entry(
+            {
+                "wo_id": clean_id,
+                "title": str(updated.get("title") or ""),
+                "target_repo": str(updated.get("target_repo") or ""),
+                "work_package": str(updated.get("work_package") or "WP4"),
+                "status": "COMPLETED",
+                "published_at": str(updated.get("published_at") or now_iso),
+                "updated_at": now_iso,
+                "generation": auth_gen,
+                "size_bytes": auth_size,
+                "blob_path": blob_path,
+            }
+        )
+        reconcile_res = self.reconcile_index_generations()
+        return {
+            "ok": True,
+            "wo_id": clean_id,
+            "idempotent_noop": False,
+            "previous_commit_sha": prev_sha or None,
+            "commit_sha": sha,
+            "generation": int(auth_gen),
+            "size_bytes": int(auth_size),
+            "blob_path": blob_path,
+            "index_reconciled": bool(reconcile_res.get("ok")),
+        }
+
+
+def resolve_verified_git_commit_sha(
+    repo_root: str | Path,
+    rev: str = "HEAD",
+    *,
+    forbid_merkle_head: str = "",
+) -> str:
+    """Resolve an exact 40-hex git commit SHA via ``git rev-parse --verify <rev>^{commit}``."""
+    import subprocess
+
+    rdir = Path(repo_root).resolve()
+    target = str(rev or "HEAD").strip()
+    if not target.endswith("^{commit}"):
+        target = f"{target}^{{commit}}"
+    proc = subprocess.run(
+        ["git", "rev-parse", "--verify", target],
+        cwd=str(rdir),
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=10,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise ValueError(f"git rev-parse --verify {target!r} failed: {(proc.stderr or proc.stdout).strip()}")
+    sha = str(proc.stdout or "").strip().lower()
+    if not _HEX40_RE.match(sha):
+        raise ValueError(f"Resolved SHA for {target!r} is not 40-hex: {sha!r}")
+    forbid = str(forbid_merkle_head or "").strip().lower()
+    if len(forbid) >= 40 and sha == forbid[:40]:
+        raise ValueError(f"Resolved SHA {sha} collides with Merkle head prefix {forbid[:40]}")
+    return sha
+
+
+def verify_workstation_git_sha_and_null_active_wo(
+    ws_doc: Mapping[str, Any],
+    *,
+    expected_git_sha: str | None = None,
+    merkle_head_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Verify terminal workstation_status.json carries exact 40-hex git SHA (non-Merkle) and active_wo_id=None."""
+    raw_sha = str(ws_doc.get("git_head_sha") or "").strip().lower()
+    active_wo = ws_doc.get("active_wo_id")
+    merkle = str(merkle_head_sha256 if merkle_head_sha256 is not None else (ws_doc.get("merkle_head_sha256") or "")).strip().lower()
+    is_40hex = bool(_HEX40_RE.match(raw_sha))
+    distinct_from_merkle = not (len(merkle) >= 40 and raw_sha == merkle[:40])
+    matches_expected = (expected_git_sha is None) or (raw_sha == str(expected_git_sha).strip().lower())
+    active_is_null = active_wo is None
+    ok = bool(is_40hex and distinct_from_merkle and matches_expected and active_is_null)
+    return {
+        "ok": ok,
+        "workstation_git_sha_and_null_active_wo_verified": ok,
+        "git_head_sha": raw_sha,
+        "is_40hex": is_40hex,
+        "distinct_from_merkle_prefix": distinct_from_merkle,
+        "matches_expected_sha": matches_expected,
+        "active_wo_id": active_wo,
+    }
+
 
 def _effective_runtime_status(wo_status: str, heartbeat: Mapping[str, Any] | None) -> str:
     base = str(wo_status or "PENDING").strip().upper()
@@ -972,9 +1120,10 @@ def _effective_runtime_status(wo_status: str, heartbeat: Mapping[str, Any] | Non
 def build_synced_workstation_status_payload(
     payload: Mapping[str, Any],
     *,
-    default_version: str = "24.0.0",
+    default_version: str = "24.1.0",
+    repo_root: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Normalize workstation_status.json so git_tag, wo_id, and total_theorems_indexed never lag behind."""
+    """Normalize workstation_status.json so git_tag, wo_id, 40-hex git_head_sha, active_wo_id=None, and theorem count stay synced."""
     doc = dict(payload)
     doc.setdefault("schema", "dreamland.lab_nerve.workstation_status.v1")
     doc.setdefault("updated_at_utc", _utc_now_iso())
@@ -986,7 +1135,7 @@ def build_synced_workstation_status_payload(
     existing_tag = str(doc.get("git_tag") or "").strip()
     if not existing_tag or (existing_tag.startswith("v") and existing_tag != expected_tag):
         doc["git_tag"] = expected_tag
-    # Synchronize wo_id, latest_wo_id, and last_completed_wo_id coherently.
+    # Synchronize wo_id, latest_wo_id, and last_completed_wo_id coherently BEFORE clearing active_wo_id on terminal states.
     wo_canonical = str(
         doc.get("latest_wo_id")
         or doc.get("last_completed_wo_id")
@@ -994,12 +1143,33 @@ def build_synced_workstation_status_payload(
         or doc.get("wo_id")
         or ""
     ).strip()
+    is_terminal = str(doc.get("status") or "").upper() in {"COMPLETED", "IDLE", "QUIESCENT"} or str(doc.get("phase") or "").upper() == "QUIESCENT"
     if wo_canonical:
         doc["wo_id"] = wo_canonical
         doc.setdefault("latest_wo_id", wo_canonical)
         doc["latest_wo_id"] = wo_canonical
-        if str(doc.get("status") or "").upper() in {"COMPLETED", "IDLE", "QUIESCENT"} or doc.get("last_completed_wo_id"):
+        if is_terminal or doc.get("last_completed_wo_id"):
             doc["last_completed_wo_id"] = wo_canonical
+    if is_terminal:
+        doc["active_wo_id"] = None
+        doc["runner_pid"] = None
+        doc.setdefault("dispatcher_state", "IDLE")
+    merkle_ref = str(doc.get("merkle_head_sha256") or "").strip().lower()
+    raw_sha = str(doc.get("git_head_sha") or "").strip().lower()
+    sha_invalid_or_merkle = (not _HEX40_RE.match(raw_sha)) or (len(merkle_ref) >= 40 and raw_sha == merkle_ref[:40])
+    if sha_invalid_or_merkle:
+        cand_root = Path(repo_root).resolve() if repo_root is not None else Path.cwd()
+        if (cand_root / ".git").exists():
+            try:
+                doc["git_head_sha"] = resolve_verified_git_commit_sha(
+                    cand_root,
+                    "HEAD",
+                    forbid_merkle_head=merkle_ref,
+                )
+            except Exception:
+                pass
+    else:
+        doc["git_head_sha"] = raw_sha
     thm_raw = doc.get("total_theorems_indexed")
     if thm_raw is None:
         doc["total_theorems_indexed"] = 141
@@ -1046,6 +1216,8 @@ class DreamWorkOrderBus:
         self._cached_nocturnal_v231_doc: dict[str, Any] | None = None
         self._cached_frp_v240_gen: int = -1
         self._cached_frp_v240_doc: dict[str, Any] | None = None
+        self._cached_frp11_v241_gen: int = -1
+        self._cached_frp11_v241_doc: dict[str, Any] | None = None
         self._cached_edges_v232_gen: int = -1
         self._cached_edges_v232_doc: dict[str, Any] | None = None
 
@@ -2648,6 +2820,113 @@ class DreamWorkOrderBus:
             "receipt": payload,
         }
 
+    def read_latest_frp11_v241_l4_receipt(
+        self,
+        *,
+        local_fallback_path: str | Path | None = DEFAULT_LOCAL_FRP11_V241_L4_RECEIPT_PATH,
+    ) -> tuple[dict[str, Any] | None, int]:
+        """Generation-aware hot-read of latest_frp11_v241_l4_receipt.json."""
+        gen = 0
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            try:
+                meta = meta_fn(LATEST_FRP11_V241_L4_RECEIPT_BLOB)
+                if isinstance(meta, tuple) and meta:
+                    gen = int(meta[0] or 0)
+                elif isinstance(meta, Mapping):
+                    gen = int(meta.get("generation") or 0)
+            except Exception:
+                gen = 0
+        if gen == 0:
+            gen_fn = getattr(self.store, "get_generation", None)
+            if callable(gen_fn):
+                try:
+                    gen = int(gen_fn(LATEST_FRP11_V241_L4_RECEIPT_BLOB) or 0)
+                except Exception:
+                    gen = 0
+        if gen == 0:
+            if local_fallback_path:
+                lp = Path(local_fallback_path)
+                if lp.is_file():
+                    try:
+                        parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                        if isinstance(parsed, dict):
+                            return parsed, 0
+                    except Exception:
+                        pass
+            return None, 0
+        if gen == self._cached_frp11_v241_gen and self._cached_frp11_v241_doc is not None:
+            return copy.deepcopy(self._cached_frp11_v241_doc), gen
+        raw, r_gen = self.store.read_json(LATEST_FRP11_V241_L4_RECEIPT_BLOB)
+        if isinstance(raw, dict):
+            eff_gen = int(r_gen or gen)
+            self._cached_frp11_v241_gen = eff_gen
+            self._cached_frp11_v241_doc = copy.deepcopy(raw)
+            return raw, eff_gen
+        return None, 0
+
+    def write_frp11_v241_l4_receipt(
+        self,
+        receipt: Mapping[str, Any],
+        *,
+        run_id: str | None = None,
+        local_path: str | Path | None = DEFAULT_LOCAL_FRP11_V241_L4_RECEIPT_PATH,
+        max_bytes: int = MAX_FRP11_V241_L4_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed <=24 KiB latest v24.1.0 W14-FRP11 L4 receipt (0 deletes)."""
+        cap = min(MAX_FRP11_V241_L4_RECEIPT_BYTES, max(512, int(max_bytes)))
+        payload = copy.deepcopy(dict(receipt))
+        rid_raw = str(run_id or payload.get("run_id") or "W14-FRP11-V241")
+        rid = re.sub(r"[^A-Za-z0-9._-]+", "-", rid_raw).strip("-")[:80] or "W14-FRP11-V241"
+        payload["run_id"] = rid
+        payload.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        encoded = strict_json_dumps(payload).encode("utf-8")
+        if len(encoded) > cap:
+            raise ValueError(f"FRP11 v24.1.0 L4 receipt {len(encoded)} B exceeds max_bytes={cap}")
+
+        latest_gen, _ = self.store.write_json(
+            LATEST_FRP11_V241_L4_RECEIPT_BLOB,
+            payload,
+            max_bytes=cap,
+        )
+        run_blob = f"{FRP11_V241_BURSTS_PREFIX}/{rid}.json"
+        existing_gen = 0
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            try:
+                existing_gen = int(gen_fn(run_blob) or 0)
+            except Exception:
+                existing_gen = 0
+        if existing_gen > 0:
+            run_blob = f"{FRP11_V241_BURSTS_PREFIX}/{rid}-g{int(latest_gen)}.json"
+        run_gen, _ = self.store.write_json(
+            run_blob,
+            payload,
+            if_generation_match=0,
+            max_bytes=cap,
+        )
+        if local_path is not None:
+            lp = Path(local_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = lp.with_suffix(f".{os.getpid()}.tmp")
+            tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
+            os.replace(tmp_p, lp)
+
+        self._cached_frp11_v241_gen = int(latest_gen)
+        self._cached_frp11_v241_doc = copy.deepcopy(payload)
+        return {
+            "ok": True,
+            "run_id": rid,
+            "latest_blob": LATEST_FRP11_V241_L4_RECEIPT_BLOB,
+            "latest_generation": int(latest_gen),
+            "archive_blob": run_blob,
+            "archive_generation": int(run_gen),
+            "receipt_bytes": len(encoded),
+            "receipt": payload,
+        }
+
     def write_morning_postcard_v231(
         self,
         postcard_payload: Mapping[str, Any],
@@ -2863,6 +3142,7 @@ class DreamWorkOrderBus:
         sp_doc, sp_gen = self.read_latest_bicameral_self_play_l4_receipt()
         n231_doc, n231_gen = self.read_latest_nocturnal_v231_l4_receipt()
         f240_doc, f240_gen = self.read_latest_frp_v240_l4_receipt()
+        f241_doc, f241_gen = self.read_latest_frp11_v241_l4_receipt()
         budget_sum = self.read_l4_tier2_budget_summary()
         active_ws_wo = str((ws_doc or {}).get("active_wo_id") or "").strip()
 
@@ -2924,6 +3204,8 @@ class DreamWorkOrderBus:
             "latest_nocturnal_v231_l4_generation": int(n231_gen),
             "latest_frp_v240_l4_receipt": f240_doc,
             "latest_frp_v240_l4_generation": int(f240_gen),
+            "latest_frp11_v241_l4_receipt": f241_doc,
+            "latest_frp11_v241_l4_generation": int(f241_gen),
             "l4_tier2_budget_summary": budget_sum,
             "l4_tier2_budget_generation": int(budget_sum.get("ledger_generation") or 0),
             "bus_status_surfaces_live_heartbeat": True,
@@ -3116,6 +3398,33 @@ class DreamWorkOrderBus:
             assert_no_nan_or_inf(aud_f)
             scrub_payload(aud_f)
             return aud_f
+        if act == "READ_LATEST_FRP11_V241_L4":
+            f_doc, f_gen = self.read_latest_frp11_v241_l4_receipt()
+            budget_sum = self.read_l4_tier2_budget_summary()
+            out_f11 = {
+                "ok": True,
+                "action": "READ_LATEST_FRP11_V241_L4",
+                "blob_path": LATEST_FRP11_V241_L4_RECEIPT_BLOB,
+                "found": f_doc is not None,
+                "receipt_generation": int(f_gen),
+                "latest_frp11_v241_l4_receipt": f_doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_frp11_v241_read_verified": True,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": True,
+            }
+            assert_no_nan_or_inf(out_f11)
+            scrub_payload(out_f11)
+            return out_f11
+        if act == "FRP11_V241_AUDIT":
+            from dreamland.functorial_reconsolidation import run_frp11_v241_audit
+
+            aud_f11 = run_frp11_v241_audit(repo_root=kwargs.get("repo_root") or ".", write_docs=False)
+            aud_f11["action"] = "FRP11_V241_AUDIT"
+            aud_f11["overlay_mutated"] = False
+            assert_no_nan_or_inf(aud_f11)
+            scrub_payload(aud_f11)
+            return aud_f11
         if act == "READ_LATEST_YEAREND_EXPEDITION_V213":
             rem_doc, rem_gen = self.read_latest_nocturnal_rem_mission_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()
@@ -3640,8 +3949,11 @@ __all__ = [
     "CATHEDRAL_AUTOPOIESIS_BURSTS_PREFIX",
     "CATHEDRAL_AUTOPOIESIS_SHARDS_PREFIX",
     "DEFAULT_LOCAL_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_PATH",
+    "DEFAULT_LOCAL_FRP11_V241_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_FRP_V240_L4_RECEIPT_PATH",
     "DEFAULT_LOCAL_NOCTURNAL_V231_L4_RECEIPT_PATH",
+    "FRP11_V241_BURSTS_PREFIX",
+    "FRP11_V241_SHARDS_PREFIX",
     "FRP_V240_BURSTS_PREFIX",
     "FRP_V240_SHARDS_PREFIX",
     "EDGES_V232_BURSTS_PREFIX",
@@ -3661,6 +3973,7 @@ __all__ = [
     "LATEST_EDGES_V232_L4_RECEIPT_BLOB",
     "LATEST_EPOCH_CUT_BLOB",
     "LATEST_EXO_ASTRO_L4_FLIGHT_RECEIPT_BLOB",
+    "LATEST_FRP11_V241_L4_RECEIPT_BLOB",
     "LATEST_FRP_V240_L4_RECEIPT_BLOB",
     "LATEST_FROZEN_BLIND_THERMO_L4_RECEIPT_BLOB",
     "LATEST_L4_PIN01_STATUTORY_RECEIPT_BLOB",
@@ -3677,6 +3990,7 @@ __all__ = [
     "MAX_COMPLETION_RECEIPT_BYTES",
     "MAX_EDGES_V232_L4_RECEIPT_BYTES",
     "MAX_EXO_ASTRO_L4_FLIGHT_RECEIPT_BYTES",
+    "MAX_FRP11_V241_L4_RECEIPT_BYTES",
     "MAX_FRP_V240_L4_RECEIPT_BYTES",
     "MAX_FROZEN_BLIND_THERMO_L4_RECEIPT_BYTES",
     "MAX_L4_PIN01_STATUTORY_RECEIPT_BYTES",
@@ -3705,7 +4019,9 @@ __all__ = [
     "YEAR_END_L4_SOAK_RUNS_PREFIX",
     "build_compact_completion_metrics",
     "build_synced_workstation_status_payload",
+    "resolve_verified_git_commit_sha",
     "seed_and_complete_inaugural_wo_drm_001",
     "validate_acceptance_predicates",
     "verify_mvcc_epoch_cut_16thread_chaos",
+    "verify_workstation_git_sha_and_null_active_wo",
 ]

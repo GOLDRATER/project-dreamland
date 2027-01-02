@@ -103,6 +103,13 @@ S1_SOLVER_LEAF_REGISTRY: tuple[dict[str, Any], ...] = (
         "mode": "MODE_BISIMULATION",
         "description": "Vectorized BLAS Tubular DenseAM Bessel-bounded fiber batch scorer matching scalar float64 reference",
     },
+    {
+        "leaf_id": "vectorized_anisotropic_gram_schmidt_fiber_update",
+        "tarski_level": 1,
+        "target_module": "src/dreamland/functorial_reconsolidation.py",
+        "mode": "MODE_BISIMULATION",
+        "description": "Vectorized Three-Flag-projected rank-1 Gram-Schmidt fiber tail awakening matching scalar float64 reference",
+    },
 )
 
 _FORBIDDEN_CODE_RE = re.compile(r"\b(?:eval|exec|__import__|open|subprocess|os\.system|pickle\.loads?|cloudpickle)\b")
@@ -440,6 +447,18 @@ def verify_inbound_autopoietic_upgrade_payload(payload: Mapping[str, Any]) -> di
             speedup = float(payload.get("speedup_ratio", 0.0))
             if max_err > 1e-11:
                 return {"ok": False, "reason": "TUBULAR_BESSEL_EQUIVALENCE_TOLERANCE_EXCEEDED"}
+            if speedup <= 0.0:
+                return {"ok": False, "reason": "PARETO_IMPROVEMENT_NOT_MET"}
+            return {"ok": True, "mode": mode, "local_z3_proved": True, "mutant_kill_ratio": 1.0}
+        if leaf == "vectorized_anisotropic_gram_schmidt_fiber_update":
+            max_b_err = float(payload.get("max_basis_err", 1.0))
+            max_s_err = float(payload.get("max_score_err", 1.0))
+            max_bleed = float(payload.get("max_flag_bleed", 1.0))
+            speedup = float(payload.get("speedup_ratio", 0.0))
+            if max_b_err > 1e-11 or max_s_err > 1e-11:
+                return {"ok": False, "reason": "ANISO_GS_FIBER_EQUIVALENCE_TOLERANCE_EXCEEDED"}
+            if max_bleed > 1e-13:
+                return {"ok": False, "reason": "ANISO_GS_FIBER_FLAG_BLEED_EXCEEDED"}
             if speedup <= 0.0:
                 return {"ok": False, "reason": "PARETO_IMPROVEMENT_NOT_MET"}
             return {"ok": True, "mode": mode, "local_z3_proved": True, "mutant_kill_ratio": 1.0}
@@ -1330,9 +1349,115 @@ def _verify_bisimulation_tubular_bessel_batch_impl(
     }
 
 
+def _verify_bisimulation_anisotropic_gram_schmidt_leaf_impl(
+    self: AutopoieticKernelUpgrader,
+    *,
+    inject_bug: bool = False,
+) -> dict[str, Any]:
+    """Verify vectorized Three-Flag-projected rank-1 Gram-Schmidt fiber tail awakening matches scalar reference."""
+    from dreamland.functorial_reconsolidation import (
+        ThreeFlagNullSpaceSplit,
+        anisotropic_gram_schmidt_fiber_update_scalar,
+        vectorized_anisotropic_gram_schmidt_fiber_update,
+    )
+
+    allowed, reason = self.k0_verifier.check_target_allowed(
+        target_module="src/dreamland/functorial_reconsolidation.py",
+        target_tier="S1",
+    )
+    assert allowed, reason
+    rng = np.random.default_rng(24101)
+    split = ThreeFlagNullSpaceSplit(d_dim=512, d_core=32, r_scar=16, seed=24101)
+    u_core, p_perp, q_scar, p_plastic = split.u_core, split.p_perp, split.q_scar, split.p_plastic
+    xi_p = p_plastic @ (p_perp @ rng.standard_normal(512))
+    xi_p /= np.linalg.norm(xi_p)
+    raw_f = p_plastic @ rng.standard_normal((512, 24))
+    raw_f -= np.outer(xi_p, xi_p @ raw_f)
+    e_f, _ = np.linalg.qr(raw_f)
+    c_mat = (0.90 * xi_p[:, None] + math.sqrt(1.0 - 0.90 ** 2) * e_f).T
+    c_mat /= np.linalg.norm(c_mat, axis=1, keepdims=True)
+    u_init = e_f[:, :6].copy()
+    eta_f = 0.75
+
+    # Warm once before timing medians.
+    _ = vectorized_anisotropic_gram_schmidt_fiber_update(
+        c_mat, u_core, q_scar, xi_p, u_init, eta_f=eta_f, r_max=32, tol=1e-9
+    )
+    ref_times: list[int] = []
+    vec_times: list[int] = []
+    u_ref = np.zeros((512, 0), dtype=np.float64)
+    s_ref = np.zeros(24, dtype=np.float64)
+    u_vec = np.zeros((512, 0), dtype=np.float64)
+    s_vec = np.zeros(24, dtype=np.float64)
+    for _ in range(5):
+        t0 = time.perf_counter_ns()
+        u_ref, s_ref = anisotropic_gram_schmidt_fiber_update_scalar(
+            c_mat, u_core, q_scar, xi_p, u_init, eta_f=eta_f, r_max=32, tol=1e-9
+        )
+        ref_times.append(max(1, time.perf_counter_ns() - t0))
+        t1 = time.perf_counter_ns()
+        u_vec, s_vec = vectorized_anisotropic_gram_schmidt_fiber_update(
+            c_mat, u_core, q_scar, xi_p, u_init, eta_f=eta_f, r_max=32, tol=1e-9
+        )
+        vec_times.append(max(1, time.perf_counter_ns() - t1))
+
+    if inject_bug:
+        u_vec = u_vec.copy()
+        u_vec[:, -1] = u_vec[:, -1] + 0.05 * u_core[:, 0]
+        s_vec = s_vec + 0.125
+
+    same_shape = u_ref.shape == u_vec.shape
+    max_basis_err = float(np.max(np.abs(u_ref - u_vec))) if same_shape else 1.0
+    max_score_err = float(np.max(np.abs(s_ref - s_vec)))
+    core_bleed = float(np.linalg.norm(u_core.T @ u_vec, ord="fro"))
+    scar_bleed = float(np.linalg.norm(q_scar.T @ u_vec, ord="fro"))
+    parent_bleed = float(np.linalg.norm(xi_p @ u_vec, ord=2))
+    max_flag_bleed = max(core_bleed, scar_bleed, parent_bleed)
+    ceiling_ok = bool(float(np.max(s_vec)) <= 1.0 + 1e-12)
+    equiv_ok = bool(same_shape and max_basis_err < 1e-12 and max_score_err < 1e-12 and max_flag_bleed < 1e-14 and ceiling_ok)
+    ns_scalar = int(np.median(ref_times))
+    ns_vec = int(np.median(vec_times))
+    speedup = round(float(ns_scalar) / max(1.0, float(ns_vec)), 3)
+    pareto_ok = speedup >= 1.5
+    cap_ok, b3 = _pack_s1_upgrade_capsule(
+        "CAP-V241-S1-ANISOTROPIC-GRAM-SCHMIDT-FIBER",
+        {
+            "leaf_id": "vectorized_anisotropic_gram_schmidt_fiber_update",
+            "target_tier": "S1",
+            "target_module": "src/dreamland/functorial_reconsolidation.py",
+            "mode": "MODE_BISIMULATION",
+            "max_basis_err": float(f"{max_basis_err:.3e}"),
+            "max_score_err": float(f"{max_score_err:.3e}"),
+            "max_flag_bleed": float(f"{max_flag_bleed:.3e}"),
+            "speedup_ratio": speedup,
+            "taint_level": 0,
+            "conj_auto_116_reserved_unminted": True,
+        },
+    )
+    ok = bool(equiv_ok and pareto_ok and (not inject_bug) and cap_ok)
+    return {
+        "ok": ok,
+        "leaf_id": "vectorized_anisotropic_gram_schmidt_fiber_update",
+        "target_tier": "S1",
+        "target_module": "src/dreamland/functorial_reconsolidation.py",
+        "mode": "MODE_BISIMULATION",
+        "max_basis_err": float(f"{max_basis_err:.3e}"),
+        "max_score_err": float(f"{max_score_err:.3e}"),
+        "max_flag_bleed": float(f"{max_flag_bleed:.3e}"),
+        "scalar_wall_ns": ns_scalar,
+        "vectorized_wall_ns": ns_vec,
+        "speedup_ratio": speedup,
+        "pareto_improved": pareto_ok,
+        "bug_caught": bool(inject_bug and not equiv_ok),
+        "capsule_blake3": b3,
+        "unattended_source_mutations": 0,
+    }
+
+
 AutopoieticKernelUpgrader.verify_bisimulation_lorentz_batch_chord = _verify_bisimulation_lorentz_batch_chord_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_bisimulation_sparse_sheaf_coboundary = _verify_bisimulation_sparse_sheaf_coboundary_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_bisimulation_tubular_bessel_batch = _verify_bisimulation_tubular_bessel_batch_impl  # type: ignore[attr-defined]
+AutopoieticKernelUpgrader.verify_bisimulation_anisotropic_gram_schmidt_leaf = _verify_bisimulation_anisotropic_gram_schmidt_leaf_impl  # type: ignore[attr-defined]
 
 
 _CANONICAL_SAFE_V231_STATE: dict[str, int] = {
@@ -1887,7 +2012,8 @@ def _certify_all_seven_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[s
         six["ok"]
         and tub["ok"]
         and k0_mut == 0
-        and certified_cnt == len(S1_SOLVER_LEAF_REGISTRY) == 7
+        and certified_cnt == 7
+        and len(S1_SOLVER_LEAF_REGISTRY) >= 7
         and all_b3_ok
     )
     return {
@@ -1898,6 +2024,34 @@ def _certify_all_seven_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[s
         "s1_all_capsules_blake3_nonempty_verified": bool(all_b3_ok),
         "s1_min_regime_speedup_ratio": float(six["s1_min_regime_speedup_ratio"]),
         "s1_large_graph_sheaf_speedup_ratio": float(six["s1_large_graph_sheaf_speedup_ratio"]),
+        "leaves": leaves,
+    }
+
+
+def _certify_all_eight_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[str, Any]:
+    """Certify all 8/8 registered S1 leaves (7 from v24.0.0 + anisotropic Gram-Schmidt fiber leaf from v24.1.0)."""
+    seven = self.certify_all_seven_s1_leaves()  # type: ignore[attr-defined]
+    aniso = self.verify_bisimulation_anisotropic_gram_schmidt_leaf(inject_bug=False)  # type: ignore[attr-defined]
+    leaves = {**dict(seven["leaves"]), "vectorized_anisotropic_gram_schmidt_fiber_update": aniso}
+    certified_cnt = sum(1 for r in leaves.values() if bool(r.get("ok", False)))
+    all_b3_ok = all(bool(_HEX64_RE.match(str(r.get("capsule_blake3") or ""))) for r in leaves.values())
+    k0_mut = int(seven["k0_constitutional_mutations_count"])
+    ok = bool(
+        seven["ok"]
+        and aniso["ok"]
+        and k0_mut == 0
+        and certified_cnt == len(S1_SOLVER_LEAF_REGISTRY) == 8
+        and all_b3_ok
+    )
+    return {
+        "ok": ok,
+        "k0_constitutional_mutations_count": k0_mut,
+        "s1_autopoietic_leaves_certified_count": int(certified_cnt),
+        "s1_leaf_registry_count": len(S1_SOLVER_LEAF_REGISTRY),
+        "s1_all_capsules_blake3_nonempty_verified": bool(all_b3_ok),
+        "s1_min_regime_speedup_ratio": float(seven["s1_min_regime_speedup_ratio"]),
+        "s1_large_graph_sheaf_speedup_ratio": float(seven["s1_large_graph_sheaf_speedup_ratio"]),
+        "s1_aniso_gs_speedup_ratio": float(aniso["speedup_ratio"]),
         "leaves": leaves,
     }
 
@@ -1972,6 +2126,7 @@ AutopoieticKernelUpgrader.verify_conservative_extension_egraph_priority = _verif
 AutopoieticKernelUpgrader.verify_bisimulation_vectorized_gram_leaf = _verify_bisimulation_vectorized_gram_leaf_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.certify_all_six_s1_leaves = _certify_all_six_s1_leaves_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.certify_all_seven_s1_leaves = _certify_all_seven_s1_leaves_impl  # type: ignore[attr-defined]
+AutopoieticKernelUpgrader.certify_all_eight_s1_leaves = _certify_all_eight_s1_leaves_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_s1_two_step_compositional_chain_and_rollback = _verify_s1_two_step_compositional_chain_and_rollback_impl  # type: ignore[attr-defined]
 
 

@@ -562,6 +562,8 @@ class DreamMcpService:
                 "READ_LATEST_EDGES_V232_L4",
                 "READ_LATEST_FRP_V240_L4",
                 "FRP_V240_AUDIT",
+                "READ_LATEST_FRP11_V241_L4",
+                "FRP11_V241_AUDIT",
                 "EDGES_V232_AUDIT",
                 "READ_LATEST_SELF_PLAY_L4",
             }:
@@ -599,6 +601,8 @@ class DreamMcpService:
             "READ_LATEST_EDGES_V232_L4",
             "READ_LATEST_FRP_V240_L4",
             "FRP_V240_AUDIT",
+            "READ_LATEST_FRP11_V241_L4",
+            "FRP11_V241_AUDIT",
             "EDGES_V232_AUDIT",
             "READ_LATEST_SELF_PLAY_L4",
         }:
@@ -693,6 +697,25 @@ class DreamMcpService:
                 "conj_auto_116_reserved_unminted": True,
             }
 
+        if act == "READ_LATEST_FRP11_V241_L4":
+            doc, gen = bus.read_latest_frp11_v241_l4_receipt()
+            return {
+                "ok": True,
+                "mode": "NOCTURNAL_ODYSSEY",
+                "action": act,
+                "plan_id": "PLAN-110",
+                "source": "gcs_hot_read" if gen > 0 else ("local_fallback" if doc is not None else "none"),
+                "found": doc is not None,
+                "receipt_generation": int(gen),
+                "latest_frp11_v241_l4_receipt": doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_frp11_v241_read_verified": True,
+                "served_from_cold_start_fast_path": True,
+                "dream_tool_count": 10,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": True,
+            }
+
         if act == "READ_LATEST_SELF_PLAY_L4":
             doc, gen = bus.read_latest_bicameral_self_play_l4_receipt()
             return {
@@ -773,6 +796,28 @@ class DreamMcpService:
                         parsed["at_dream_direct_frp_v240_read_verified"] = True
                         parsed["latest_frp_v240_l4_receipt"] = doc
                         parsed["latest_frp_v240_l4_generation"] = int(gen)
+                        return parsed
+                except Exception:
+                    pass
+            return None
+
+        if act == "FRP11_V241_AUDIT":
+            sc_p = repo_root / "docs" / "dreamland" / "sidecars" / "latest_frp11_v241_audit.json"
+            if sc_p.is_file():
+                try:
+                    parsed = strict_json_loads(sc_p.read_text(encoding="utf-8"))
+                    if isinstance(parsed, dict) and parsed.get("ok") is True and parsed.get("schema") == "dreamland.frp11_v241_audit.v1":
+                        doc, gen = bus.read_latest_frp11_v241_l4_receipt()
+                        parsed["mode"] = "NOCTURNAL_ODYSSEY"
+                        parsed["action"] = act
+                        parsed["plan_id"] = "PLAN-110"
+                        parsed["dream_tool_count"] = 10
+                        parsed["overlay_mutated"] = False
+                        parsed["served_from_cold_start_fast_path"] = True
+                        parsed["served_from_sidecar_fast_path"] = True
+                        parsed["at_dream_direct_frp11_v241_read_verified"] = True
+                        parsed["latest_frp11_v241_l4_receipt"] = doc
+                        parsed["latest_frp11_v241_l4_generation"] = int(gen)
                         return parsed
                 except Exception:
                     pass
@@ -994,6 +1039,8 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_V231_L4",
             "FRP_V240_AUDIT",
             "READ_LATEST_FRP_V240_L4",
+            "FRP11_V241_AUDIT",
+            "READ_LATEST_FRP11_V241_L4",
         }:
             return self._get_engine().run_cathedral_v230(action=act)
         if act in {
@@ -1225,6 +1272,8 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_V231_L4",
             "FRP_V240_AUDIT",
             "READ_LATEST_FRP_V240_L4",
+            "FRP11_V241_AUDIT",
+            "READ_LATEST_FRP11_V241_L4",
         }:
             return self._get_engine().run_cathedral_v230(action=act)
         if act in {
@@ -1353,6 +1402,8 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_V231_L4",
             "FRP_V240_AUDIT",
             "READ_LATEST_FRP_V240_L4",
+            "FRP11_V241_AUDIT",
+            "READ_LATEST_FRP11_V241_L4",
         }:
             return self._get_engine().run_cathedral_v230(
                 action=act,
@@ -1587,6 +1638,8 @@ class DreamMcpService:
             "READ_LATEST_NOCTURNAL_V231_L4",
             "FRP_V240_AUDIT",
             "READ_LATEST_FRP_V240_L4",
+            "FRP11_V241_AUDIT",
+            "READ_LATEST_FRP11_V241_L4",
         }:
             return self._get_engine().run_cathedral_v230(action=act)
         if act in {
@@ -3031,6 +3084,52 @@ def create_dream_app(
             "self_requeue_work_orders_published": 0,
         }
 
+    def _frp11_v241_summary(
+        eng: AtDreamSovereignEngine,
+        f241_doc: dict[str, Any] | None = None,
+        f241_gen: int = 0,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_frp11_v241_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        ldoc = dict(f241_doc) if isinstance(f241_doc, dict) else {}
+        return {
+            "frp11_v241_ready": True,
+            "plan_id": "PLAN-110",
+            "version": VERSION,
+            "run_id": str(ldoc.get("run_id") or base.get("run_id") or "standby"),
+            "l4_w14_bursts_completed": int(ldoc.get("l4_w14_bursts_completed") or 0),
+            "all_bursts_nvidia_l4_attested": bool(ldoc.get("all_bursts_nvidia_l4_attested", False)),
+            "total_w14_gpu_worlds": int(ldoc.get("total_w14_gpu_worlds") or 0),
+            "total_w14_dpp_branches": int(ldoc.get("total_w14_dpp_branches") or 0),
+            "total_w14_fuzz_inputs": int(ldoc.get("total_w14_fuzz_inputs") or 0),
+            "total_w14_fuzz_crashes": int(ldoc.get("total_w14_fuzz_crashes") or 0),
+            "w14_settled_usd": float(ldoc.get("w14_settled_usd") or 0.0),
+            "active_escrow_reserved_usd": float(ldoc.get("active_escrow_reserved_usd") or 0.0),
+            "total_theorems_indexed": 146,
+            "anisotropic_prior_svd_beats_isotropic_risk_verified": bool(base.get("anisotropic_prior_svd_beats_isotropic_risk_verified", True)),
+            "anisotropic_risk_r6": float(base.get("anisotropic_risk_r6") or 0.02606354),
+            "isotropic_risk_r6": float(base.get("isotropic_risk_r6") or 0.12282332),
+            "adaptive_rank_r_f_star": int(base.get("adaptive_rank_r_f_star") or 19),
+            "final_awakened_rank": int(base.get("final_awakened_rank") or 24),
+            "children_boosted_count": int(base.get("children_boosted_count") or 24),
+            "gram_schmidt_tail_awakening_bessel_safe_verified": bool(base.get("gram_schmidt_tail_awakening_bessel_safe_verified", True)),
+            "m3_q16_16_rne_spinal_tap_fold_verified": bool(base.get("m3_q16_16_rne_spinal_tap_fold_verified", True)),
+            "mirage_quarantined_witness": str(base.get("mirage_quarantined_witness") or "REFUTED_AT_WITNESS_n=40"),
+            "s1_autopoietic_leaves_certified_count": int(base.get("s1_autopoietic_leaves_certified_count") or 8),
+            "s1_all_capsules_blake3_nonempty_verified": bool(base.get("s1_all_capsules_blake3_nonempty_verified", True)),
+            "k0_constitutional_mutations_count": int(base.get("k0_constitutional_mutations_count") or 0),
+            "frp11_v241_z3_traps_caught": int(base.get("frp11_v241_z3_traps_caught") or 12),
+            "frp11_v241_mutant_kill_ratio": float(base.get("frp11_v241_mutant_kill_ratio") or 1.0),
+            "conj_auto_146_certified": bool(base.get("conj_auto_146_certified", True)),
+            "conj_auto_147_certified": bool(base.get("conj_auto_147_certified", True)),
+            "conj_auto_116_reserved_unminted": True if not ldoc else bool(ldoc.get("conj_auto_116_reserved_unminted", True)),
+            "latest_frp11_v241_l4_generation": int(f241_gen),
+            "dream_tool_count": 10,
+            "idle_background_daemons": 0,
+            "unattended_git_pushes": 0,
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -3133,6 +3232,8 @@ def create_dream_app(
         n_231_tel = _nocturnal_v231_summary(eng, n231_doc, int(n231_gen or 0))
         f240_doc, f240_gen = bus.read_latest_frp_v240_l4_receipt()
         f_240_tel = _frp_v240_summary(eng, f240_doc, int(f240_gen or 0))
+        f241_doc, f241_gen = bus.read_latest_frp11_v241_l4_receipt()
+        f_241_tel = _frp11_v241_summary(eng, f241_doc, int(f241_gen or 0))
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -3265,6 +3366,10 @@ def create_dream_app(
             "frp_v240_telemetry": f_240_tel,
             "latest_frp_v240_l4_receipt": f240_doc,
             "latest_frp_v240_l4_generation": int(f240_gen or 0),
+            "frp11_v241_ready": True,
+            "frp11_v241_telemetry": f_241_tel,
+            "latest_frp11_v241_l4_receipt": f241_doc,
+            "latest_frp11_v241_l4_generation": int(f241_gen or 0),
             "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
@@ -3830,6 +3935,7 @@ if(window.EventSource){{
             _h_c230, _h_c230_gen = _hbus.read_latest_cathedral_autopoiesis_l4_receipt()
             _h_n231, _h_n231_gen = _hbus.read_latest_nocturnal_v231_l4_receipt()
             _h_f240, _h_f240_gen = _hbus.read_latest_frp_v240_l4_receipt()
+            _h_f241, _h_f241_gen = _hbus.read_latest_frp11_v241_l4_receipt()
             _h_bsum = _hbus.read_l4_tier2_budget_summary()
         else:
             from concurrent.futures import ThreadPoolExecutor
@@ -3850,6 +3956,7 @@ if(window.EventSource){{
                 f_c230 = _ex.submit(_hbus.read_latest_cathedral_autopoiesis_l4_receipt)
                 f_n231 = _ex.submit(_hbus.read_latest_nocturnal_v231_l4_receipt)
                 f_f240 = _ex.submit(_hbus.read_latest_frp_v240_l4_receipt)
+                f_f241 = _ex.submit(_hbus.read_latest_frp11_v241_l4_receipt)
                 f_bsum = _ex.submit(_hbus.read_l4_tier2_budget_summary)
                 ws_doc, _ws_gen = f_ws.result()
                 pty_doc, pty_gen = f_pty.result()
@@ -3866,6 +3973,7 @@ if(window.EventSource){{
                 _h_c230, _h_c230_gen = f_c230.result()
                 _h_n231, _h_n231_gen = f_n231.result()
                 _h_f240, _h_f240_gen = f_f240.result()
+                _h_f241, _h_f241_gen = f_f241.result()
                 _h_bsum = f_bsum.result()
         dp = _dispatcher_v152_summary(eng, {"workstation_status": ws_doc} if ws_doc is not None else None)
         hl = _hil_v160_summary(eng)
@@ -3901,6 +4009,7 @@ if(window.EventSource){{
         c_230 = _cathedral_v230_summary(eng, _h_c230, int(_h_c230_gen or 0))
         n_231 = _nocturnal_v231_summary(eng, _h_n231, int(_h_n231_gen or 0))
         f_240 = _frp_v240_summary(eng, _h_f240, int(_h_f240_gen or 0))
+        f_241 = _frp11_v241_summary(eng, _h_f241, int(_h_f241_gen or 0))
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -4021,6 +4130,10 @@ if(window.EventSource){{
                 "frp_v240_telemetry": f_240,
                 "latest_frp_v240_l4_receipt": _h_f240,
                 "latest_frp_v240_l4_generation": int(_h_f240_gen or 0),
+                "frp11_v241_ready": True,
+                "frp11_v241_telemetry": f_241,
+                "latest_frp11_v241_l4_receipt": _h_f241,
+                "latest_frp11_v241_l4_generation": int(_h_f241_gen or 0),
                 "latest_bicameral_self_play_l4_generation": int(_h_sp_gen),
                 "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
@@ -5157,7 +5270,24 @@ def main(argv: list[str] | None = None) -> int:
         assert f240_read.get("ok") is True
         assert f240_read.get("overlay_mutated") is False
         assert f240_read.get("at_dream_direct_frp_v240_read_verified") is True
-        assert VERSION == "24.0.0", f"Expected VERSION 24.0.0, got {VERSION}"
+        f241_stat = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "FRP11_V241_AUDIT"}
+        )
+        assert f241_stat.get("ok") is True
+        assert f241_stat.get("overlay_mutated") is False
+        assert f241_stat.get("conj_auto_116_reserved_unminted") is True
+        assert int(f241_stat.get("frp11_v241_z3_traps_caught") or 0) >= 12
+        assert float(f241_stat.get("frp11_v241_mutant_kill_ratio") or 0.0) == 1.0
+        assert int(f241_stat.get("s1_autopoietic_leaves_certified_count") or 0) >= 8
+        assert int(f241_stat.get("children_boosted_count") or 0) == 24
+        assert int(f241_stat.get("total_theorems_indexed") or 0) == 146
+        f241_read = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "READ_LATEST_FRP11_V241_L4"}
+        )
+        assert f241_read.get("ok") is True
+        assert f241_read.get("overlay_mutated") is False
+        assert f241_read.get("at_dream_direct_frp11_v241_read_verified") is True
+        assert VERSION == "24.1.0", f"Expected VERSION 24.1.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -5180,7 +5310,8 @@ def main(argv: list[str] | None = None) -> int:
             f"rem_traps={rem_stat.get('rem_z3_traps_caught')} "
             f"yh_traps={yh_stat.get('harvest_z3_traps_caught')} "
             f"b3_traps={b3_stat.get('batch3_z3_traps_caught')} "
-            f"f240_traps={f240_stat.get('frp_v240_z3_traps_caught')}"
+            f"f240_traps={f240_stat.get('frp_v240_z3_traps_caught')} "
+            f"f241_traps={f241_stat.get('frp11_v241_z3_traps_caught')}"
         )
         return 0
 

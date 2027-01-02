@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `61` · **Merkle Head:** `5443517333c6aea4`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `62` · **Merkle Head:** `33a8f4f517c63eaa`
 
 ---
 
@@ -685,5 +685,16 @@ Upgraded `AutopoieticKernelUpgrader` to certify all `6/6` registered `S1` leaves
 - **Metadata:** `{"plan_id":"PLAN-109","run_id":"W13-FRP-V240-CAMPAIGN","wo_id":"WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"}`
 
 Implemented CRUCIBLE/1.0 FRP/1.0 (`3bdbc122867ec211`): Three-Flag orthogonal split `R^512 = V_core (+) V_scar (+) H_plastic` (`< 1e-14` BLAS tolerance), immutable `K0` specialization morphism oracle folding 24 verified children of `CONJ-AUTO-120` into a rank-6 scar-orthogonal plastic fiber tube `U_{F,P}` (`25 -> 1` Tier-L0 compression, `tyranny_ratio=2.903898x`, `r_f=6` covers `23/24` isotropic fibers), and exact rational Weierstrass-Lorentz Minkowski barycenter mass retraction (`M^2=6785/2214`).
+
+---
+
+### `JRN-0715` — PLAN-110: Anisotropic FRP/1.1 Usage-Prior SVD, Adaptive Rank & 24/24 Gram-Schmidt Tail Awakening
+
+- **Cycle:** `CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `715`
+- **Valid Time:** `2027-01-02T00:29:32Z` | **Tx Time:** `2027-01-02T00:29:32Z`
+- **Merkle Link:** `5443517333c6` → `f7a0f957e03a`
+- **Metadata:** `{"plan_id":"PLAN-110","run_id":"W14-FRP11-V241-CAMPAIGN","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
+
+Evolved `JRN-0713` into CRUCIBLE/1.1 `FRP/1.1` (`27c0f9b61cfbde90`): weighted Tier-L1 plastic residuals with Laplace-smoothed usage priors `pi_i = (n_i + tau_0) / sum_j(n_j + tau_0) > 0` (`F_Pi = F_pl * diag(sqrt(pi))`), beating isotropic unweighted SVD risk (`risk_aniso_r6=0.02606354 < risk_iso_r6=0.12282332`). Adaptive spectral-energy rank `r_f*=19` paired with `O(d*r_f)` Three-Flag-projected rank-1 Gram-Schmidt tail awakening lifted routing coverage from `23/24` to `24/24` (`final_rank=24`, `< 1e-14` bleed to `U_core`, `Q_scar`, `xi_P`, Bessel `S_P^+ <= 1`, `n=40` mirage quarantined).
 
 ---

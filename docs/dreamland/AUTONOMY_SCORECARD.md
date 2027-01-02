@@ -1,10 +1,10 @@
-# Project Dreamland v24.0.0 Autonomy Scorecard (`CYCLE-V24.0-FRP-NULL-SPACE-RECONSOLIDATION`)
+# Project Dreamland v24.1.0 Autonomy Scorecard (`CYCLE-V24.1-FRP11-ANISOTROPIC-GRAM-SCHMIDT-SPINAL`)
 
-- **Merkle Head:** `5443517333c6aea4a2d3ceaeb6eb12a4ceb945b67ca2b389ab24c39f2ef4ba18` (`714` entries)
-- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=103`, `A_dreamland=0.9994`, `effective_svd_rank=87`, `min_5x5_bridge=0.3959`, `MOPs=25/25`
-- **FRP/1.0 (`PLAN-109`):** `L0: 25 -> 1`, `mirage=n=40`, `sigma_-=0.09599`, `M^2=6785/2214`, `S1Leaves=7/7`, `K0Mut=0`, `theorems=144`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `z3_traps=12/12`, `mutants=1.0`, `w13_bursts=1/1`, `worlds=131072`, `settled=$0.03488`, `escrow=$0.000000`, `cloud_run_v240=True`, `rev=dream-mcp-cortex-00055-5h7`
+- **Merkle Head:** `33a8f4f517c63eaad669b016eb260a688d9176fc4c0fff4a213504fd70feb3ca` (`719` entries)
+- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=104`, `A_dreamland=0.9994`, `effective_svd_rank=88`, `min_5x5_bridge=0.3966`, `MOPs=25/25`
+- **FRP/1.1 (`PLAN-110`):** `risk_aniso_r6=0.02606354` < `risk_iso_r6=0.12282332`, `r_f*=19->24`, `boosted=24/24`, `M3_RNE_zero_DC=True`, `S1Leaves=8/8`, `K0Mut=0`, `theorems=146`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `z3_traps=12/12`, `mutants=1.0`, `w14_bursts=1/1`, `worlds=131072`, `settled=$0.03488`, `escrow=$0.000000`, `cloud_run_v241=True`, `rev=pending-deploy-v241`
 
-<!-- DREAMLAND_V240_HEADER_END -->
+<!-- DREAMLAND_V241_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -323,6 +323,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 
