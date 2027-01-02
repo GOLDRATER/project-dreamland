@@ -19,6 +19,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -328,13 +329,33 @@ _CANONICAL_12_CODEBASES: tuple[CodebaseStandardSpec, ...] = (
         forbidden_constructs=("inferred_latch", "comb_loop", "unsized_shift_ub"),
         repo_integration_hint="TypedDreamIRTranspiler(verilog_rtl) in src/dreamland/code_wizard.py",
     ),
+    CodebaseStandardSpec(
+        codebase_id="GOOGLE_AGENTIC_2027_INTEROP",
+        language_runtime="Google Unified GenAI SDK (google-genai) + MCP 2026-07-28/Apps + LF A2A v1.0.1 + AGY 2.0",
+        numeric_discipline="Strict allow_nan=False JSON + RFC 8785 JCS + ES256 P-256 JWS",
+        memory_model="Stateless MCP 2026-07-28 + Biba Taint-3 ingress quarantine + S_4 disjoint MVCC",
+        max_latency_budget="Single-RTT server/discover <= 50 ms; O(1) sidecar cold-start <= 800 ms",
+        biba_taint_ceiling=3,
+        verification_oracle="Google2027SunsetFirewall + A2ABreak 8/8 + SEP-2243/2549/414 + Z3",
+        forbidden_constructs=(
+            "google-generativeai",
+            "google.generativeai",
+            "vertexai.generative_models",
+            "vertexai.preview",
+            "jules",
+            "gemini-cli",
+            "firebase-studio-idx",
+        ),
+        repo_integration_hint="src/dreamland/a2a_v101_protocol.py + src/dreamland/mcp_apps_bridge.py + src/dreamland/subagent_orchestrator.py",
+    ),
 )
+_CANONICAL_13_CODEBASES = _CANONICAL_12_CODEBASES
 
 
 class CodebaseStandardsRegistry:
-    """Catalog of machine-verifiable standards across all 12 Dreamland codebases/targets."""
+    """Catalog of machine-verifiable standards across all 13 Dreamland codebases/targets."""
 
-    def __init__(self, specs: Sequence[CodebaseStandardSpec] = _CANONICAL_12_CODEBASES) -> None:
+    def __init__(self, specs: Sequence[CodebaseStandardSpec] = _CANONICAL_13_CODEBASES) -> None:
         self._specs: tuple[CodebaseStandardSpec, ...] = tuple(specs)
         self._by_id: dict[str, CodebaseStandardSpec] = {s.codebase_id: s for s in self._specs}
 
@@ -362,7 +383,7 @@ class CodebaseStandardsRegistry:
             for s in self._specs
         )
         out = {
-            "ok": bool(len(self._specs) == 12 and unique_ok and all_fields_ok),
+            "ok": bool(len(self._specs) == 13 and unique_ok and all_fields_ok),
             "codebases_cataloged_count": len(self._specs),
             "unique_ids": unique_ok,
             "all_fields_complete": all_fields_ok,
@@ -1904,63 +1925,51 @@ def run_code_wizard_mutant_kill_audit() -> dict[str, Any]:
     }
 
 
-def build_a2a_agent_card(base_url: str, *, version: str = "17.4.0") -> dict[str, Any]:
-    """Build public-metadata-only A2A discovery card for /.well-known/agent-card.json."""
-    clean_base = str(base_url or "https://dream-mcp-cortex.local").rstrip("/")
-    card = {
-        "protocolVersion": "0.2.5",
-        "name": "Dream",
-        "description": "Project Dreamland sovereign cognitive cortex & Code Wizard polyglot foundry (OAuth 2.1 Bearer-protected /mcp).",
-        "url": f"{clean_base}/mcp",
-        "version": str(version),
-        "capabilities": {
-            "streaming": True,
-            "pushNotifications": False,
-            "stateTransitionHistory": True,
-        },
-        "authentication": {
-            "schemes": ["OAuth2.1-PKCE-S256"],
-            "protectedResourceMetadata": f"{clean_base}/.well-known/oauth-protected-resource/mcp",
-            "mcpRequiresBearer": True,
-        },
-        "codeWizard": {
-            "irSchema": WIZ_IR_SCHEMA,
-            "codebasesCataloged": 12,
-            "polyglotTargets": list(POLYGLOT_TARGETS),
-            "exoticEngines": [
-                "MicroEGraphSuperoptimizer",
-                "ReversibleBijectiveCompiler",
-                "BranchlessSWARKernel",
-                "MapElitesIslandSynthesizer",
-            ],
-        },
-        "skills": [
-            {"id": "code-wizard-transpile", "name": "Polyglot WIZ-IR/1.0 Transpiler"},
-            {"id": "code-wizard-exotic", "name": "Exotic Paradigm Superoptimizer & Verifier"},
-            {"id": "dream-wake-recall", "name": "512-dim SVD Null-Space Wake Recall"},
-        ],
-        "defaultInputModes": ["application/json"],
-        "defaultOutputModes": ["application/json"],
-        "idleCloudSpendUsd": 0.0,
-    }
-    assert_no_nan_or_inf(card)
-    scrub_payload(card)
-    return card
+def build_a2a_agent_card(
+    base_url: str,
+    *,
+    version: str = "24.2.0",
+    compat: str | None = None,
+    master_key: str | None = None,
+    extended: bool = False,
+) -> dict[str, Any]:
+    """Build signed Linux Foundation A2A v1.0.1 AgentCard (or `?compat=0.3` shim) for /.well-known/agent-card.json."""
+    from dreamland.a2a_v101_protocol import build_signed_a2a_v101_agent_card
+
+    return build_signed_a2a_v101_agent_card(
+        base_url,
+        version=version,
+        master_key=master_key,
+        compat=compat,
+        extended=extended,
+    )
 
 
-def verify_a2a_agent_card(card: Mapping[str, Any]) -> dict[str, Any]:
+def verify_a2a_agent_card(card: Mapping[str, Any], *, jwks: Mapping[str, Any] | None = None) -> dict[str, Any]:
     req_top = ("name", "url", "version", "capabilities", "authentication", "codeWizard", "skills")
     missing = [k for k in req_top if k not in card]
     cw = card.get("codeWizard") if isinstance(card.get("codeWizard"), Mapping) else {}
     targets = list(cw.get("polyglotTargets") or [])
     auth = card.get("authentication") if isinstance(card.get("authentication"), Mapping) else {}
+    is_v03_shim = str(card.get("protocolVersion") or "") == "0.3.0"
+    sig_ok = True
+    iface_ok = True
+    if not is_v03_shim:
+        from dreamland.a2a_v101_protocol import build_a2a_jwks, verify_a2a_agent_card_jws
+
+        ifaces = card.get("supportedInterfaces")
+        iface_ok = isinstance(ifaces, list) and len(ifaces) >= 1
+        jws_res = verify_a2a_agent_card_jws(card, jwks if jwks is not None else build_a2a_jwks())
+        sig_ok = bool(jws_res.get("ok"))
     ok = bool(
         not missing
         and card.get("name") == "Dream"
         and auth.get("mcpRequiresBearer") is True
-        and int(cw.get("codebasesCataloged") or 0) == 12
+        and int(cw.get("codebasesCataloged") or 0) >= 12
         and len(targets) >= 5
         and all(t in targets for t in POLYGLOT_TARGETS)
+        and iface_ok
+        and sig_ok
     )
     return {
         "ok": ok,
@@ -1968,7 +1977,89 @@ def verify_a2a_agent_card(card: Mapping[str, Any]) -> dict[str, Any]:
         "missing_fields": missing,
         "polyglot_targets_count": len(targets),
         "mcp_requires_bearer": bool(auth.get("mcpRequiresBearer")),
+        "a2a_v101_jcs_jws_signature_verified": sig_ok,
+        "supported_interfaces_verified": iface_ok,
     }
+
+
+_SUNSET_2027_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("google-generativeai", re.compile(r"\bgoogle[-_]generativeai\b", re.IGNORECASE)),
+    ("vertexai.generative_models", re.compile(r"\bvertexai\.(?:generative_models|preview)\b", re.IGNORECASE)),
+    ("jules", re.compile(r"\b(?:google[-_])?jules(?:[-_]sdk|[-_]cli)?\b", re.IGNORECASE)),
+    ("gemini-cli", re.compile(r"\bgemini[-_]cli\b", re.IGNORECASE)),
+    ("firebase-studio-idx", re.compile(r"\bfirebase[-_]studio[-_]idx\b|\bproject[-_]idx\b", re.IGNORECASE)),
+)
+
+
+class Google2027SunsetFirewall:
+    """Blocks 2027 deprecated/sunset Google AI SDKs and CLIs across repo manifests, workflows, and sources."""
+
+    FORBIDDEN_TOKENS: tuple[str, ...] = tuple(tok for tok, _ in _SUNSET_2027_PATTERNS)
+
+    def scan_text_for_2027_sunset_violations(self, text: str) -> list[str]:
+        txt = str(text or "")
+        hits: list[str] = []
+        for label, pat in _SUNSET_2027_PATTERNS:
+            if pat.search(txt):
+                hits.append(label)
+        return hits
+
+    def audit_repo_2027_sunset_firewall(self, repo_root: str | Path | None = None) -> dict[str, Any]:
+        root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+        # Scan active dependency manifests & CI workflow for forbidden runtime packages/actions.
+        scan_files = [
+            root / "requirements.txt",
+            root / "pyproject.toml",
+            root / ".github" / "workflows" / "dreamland_ci.yml",
+        ]
+        # Also scan top-level imports in src/dreamland and src/dream_mcp (excluding firewall definition files).
+        exempt = {"code_wizard.py", "subagent_orchestrator.py", "dreamland_hook_gate.py"}
+        for sub in ("src/dreamland", "src/dream_mcp"):
+            sdir = root / sub
+            if sdir.is_dir():
+                for pyf in sorted(sdir.glob("*.py")):
+                    if pyf.name not in exempt:
+                        scan_files.append(pyf)
+
+        repo_violations: list[dict[str, Any]] = []
+        import_pat = re.compile(
+            r"^\s*(?:import|from)\s+(?:google\.generativeai|vertexai\.(?:generative_models|preview))\b",
+            re.MULTILINE,
+        )
+        for fp in scan_files:
+            if not fp.is_file():
+                continue
+            txt = fp.read_text(encoding="utf-8", errors="ignore")
+            if fp.suffix == ".py":
+                if import_pat.search(txt):
+                    repo_violations.append({"file": str(fp.relative_to(root)), "hits": ["legacy_python_import"]})
+            else:
+                hits = self.scan_text_for_2027_sunset_violations(txt)
+                if hits:
+                    repo_violations.append({"file": str(fp.relative_to(root)), "hits": hits})
+
+        # Verify all 5/5 synthetic probes are caught by the firewall.
+        probes = [
+            "pip install google-generativeai",
+            "from vertexai.generative_models import GenerativeModel",
+            "npx jules-cli run",
+            "gemini-cli --prompt hello",
+            "firebase-studio-idx deploy",
+        ]
+        caught_probes = sum(1 for pr in probes if len(self.scan_text_for_2027_sunset_violations(pr)) >= 1)
+        ok = (len(repo_violations) == 0) and (caught_probes == len(probes))
+        out = {
+            "ok": ok,
+            "google_2027_sunset_firewall_verified": ok,
+            "files_scanned": sum(1 for fp in scan_files if fp.is_file()),
+            "repo_violations_count": len(repo_violations),
+            "repo_violations": repo_violations,
+            "synthetic_probes_caught": caught_probes,
+            "synthetic_probes_total": len(probes),
+        }
+        assert_no_nan_or_inf(out)
+        scrub_payload(out)
+        return out
 
 
 def render_codebase_standards_matrix_md(audit_doc: Mapping[str, Any]) -> str:
@@ -2644,6 +2735,7 @@ __all__ = [
     "CodebaseStandardSpec",
     "CodebaseStandardsRegistry",
     "ExoticParadigmTestbed",
+    "Google2027SunsetFirewall",
     "MapElitesIslandSynthesizer",
     "MicroEGraphSuperoptimizer",
     "POLYGLOT_TARGETS",

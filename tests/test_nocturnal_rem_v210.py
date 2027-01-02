@@ -31,11 +31,11 @@ def _load_sync_mod():
 def test_v210_version_metadata_and_docs() -> None:
     from dream_mcp import VERSION
 
-    assert VERSION == "24.1.0"
+    assert VERSION == "24.2.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.1.0"' in pp
+    assert 'version = "24.2.0"' in pp
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
-    assert "v24.1.0" in gemini_lines[0]
+    assert "v24.2.0" in gemini_lines[0]
     assert len(gemini_lines) <= 300
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v21.0.0" in readme and "PLAN-101" in readme and "v20.0.0" in readme
@@ -267,7 +267,7 @@ def test_v210_http_health_console_and_agent_card() -> None:
     hr = client.get("/health")
     assert hr.status_code == 200
     hd = hr.json()
-    assert hd["version"] == "24.1.0"
+    assert hd["version"] == "24.2.0"
     assert hd["nocturnal_rem_v210_ready"] is True
     assert hd["tool_count"] == 10
     cr = client.get("/console")
@@ -275,7 +275,7 @@ def test_v210_http_health_console_and_agent_card() -> None:
     assert "nocturnal-rem-v210-badge" in cr.text
     assert "nocturnal-rem-v210-card" in cr.text
     ac = client.get("/.well-known/agent-card.json")
-    assert ac.status_code == 200 and ac.json()["version"] == "24.1.0"
+    assert ac.status_code == 200 and ac.json()["version"] == "24.2.0"
 
 
 def test_v210_webgpu_panel13_strict_text_content() -> None:
@@ -295,9 +295,9 @@ def test_v210_deploy_script_rem_burst_dry_run_and_fiduciary_block() -> None:
         cwd=str(REPO_ROOT), env=env_clean, capture_output=True, text=True, check=False,
     )
     assert p_dry.returncode == 0, p_dry.stderr
-    assert "dream-l4-sleep-job:v24.1.0" in p_dry.stdout
+    assert "dream-l4-sleep-job:v24.2.0" in p_dry.stdout
     assert "run-rem-burst" in p_dry.stdout
-    assert "version=v24-1-0" in p_dry.stdout
+    assert "version=v24-2-0" in p_dry.stdout
     p_blk = subprocess.run(
         ["bash", "scripts/deploy_dream_sleep_job.sh", "--profile", "gpu-l4", "--rem-burst", "--apply"],
         cwd=str(REPO_ROOT), env=env_clean, capture_output=True, text=True, check=False,
@@ -309,8 +309,8 @@ def test_v210_deploy_script_rem_burst_dry_run_and_fiduciary_block() -> None:
 def test_v210_drive_feed_section_ordering_and_targets() -> None:
     mod = _load_sync_mod()
     titles = [t for t, _ in mod.NOTEBOOK_SYNC_TARGETS]
-    assert "NOTEBOOK_DELTA_V180_TO_V241_ANISOTROPIC_FRP11_SPINAL.md" in titles
-    assert "NOTEBOOK_V9_TO_V241_OMNIBUS.md" in titles
+    assert "NOTEBOOK_DELTA_V180_TO_V242_MCP_APPS_SUBAGENTS_A2A101.md" in titles
+    assert "NOTEBOOK_V9_TO_V242_OMNIBUS.md" in titles
     md = mod.build_cockpit_feed_markdown(
         REPO_ROOT,
         nocturnal_rem_mission_receipt={"mission_id": "REM-TEST", "rem_ultradian_cycles_completed": 8, "l4_rem_bursts_completed": 4, "total_rem_gpu_worlds": 524288, "total_rem_fuzz_inputs": 1048576, "mission_elapsed_wall_s": 960.0, "mission_settled_usd": 0.14},

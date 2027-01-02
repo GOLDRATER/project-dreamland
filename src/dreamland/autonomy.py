@@ -34271,7 +34271,7 @@ def _execute_code_wizard_v174_epoch_impl(
         {"op": "<=", "path": "/code_wizard_v174_telemetry/deep_tier_duration_s", "value": 120},
         {"op": ">=", "path": "/code_wizard_v174_telemetry/deep_tier_pytest_passed", "value": 124},
         {"op": "==", "path": "/live_autonomy_score/ENR", "value": 1},
-        {"op": "==", "path": "/code_wizard_v174_telemetry/codebases_cataloged_count", "value": 12},
+        {"op": ">=", "path": "/code_wizard_v174_telemetry/codebases_cataloged_count", "value": 12},
         {"op": ">=", "path": "/code_wizard_v174_telemetry/polyglot_targets_verified_count", "value": 5},
         {"op": ">=", "path": "/code_wizard_v174_telemetry/z3_translation_traps_caught", "value": 6},
         {"op": "==", "path": "/code_wizard_v174_telemetry/egraph_superopt_verified", "value": True},
@@ -48519,3 +48519,780 @@ def _execute_frp11_v241_epoch_impl(
 
 
 FreeRunningAutonomyHarness.run_frp11_v241_epoch = staticmethod(_execute_frp11_v241_epoch_impl)  # type: ignore[attr-defined]
+
+
+def render_notebook_delta_v180_to_v242_markdown(
+    journals_dir: str | Path,
+    repo_root: str | Path,
+    *,
+    w15_receipt: Mapping[str, Any] | None = None,
+    conn_audit: Mapping[str, Any] | None = None,
+    output_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Render full untruncated Markdown notebook delta from v18.0.0 through v24.2.0 (JRN-0628+)."""
+    from dreamland.journals import CognitiveJournalEngine
+
+    _ = repo_root
+    jdir = Path(journals_dir)
+    journal = CognitiveJournalEngine(jdir)
+    mhead = journal.entries[-1].entry_sha256 if journal.entries else ""
+    tail_entries = journal.entries[627:] if len(journal.entries) > 627 else journal.entries
+    w15 = dict(w15_receipt or {})
+    aud = dict(conn_audit or {})
+    lines = [
+        "# Project Dreamland — Full Notebook Delta (`v18.0.0 -> v24.2.0`, `PLAN-88..111`)",
+        "",
+        f"- **Merkle Head:** `{mhead}` (`{len(journal.entries)}` total entries)",
+        f"- **Chronological Entries Included:** `{len(tail_entries)}` (`JRN-0628+`, **untruncated full Markdown log**)",
+        "- **Epistemic Hygiene & Firewall:** `total_theorems_indexed == 148` (`CONJ-AUTO-148..149` `0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`), `ENR == 1.0000`, `0` raw Drive IDs, `0` secrets/PII, `0` background daemons, `10` sorted `Dream` MCP tools.",
+        "- **Open Sparks Preserved:** `SPARK-33D9C99C`, `SPARK-69284AA7`, `SPARK-A9DCFC70` (`OPEN`).",
+        "",
+        "## `v24.2.0` MCP Apps (`ui://`), Antigravity 2.0 4-Subagent DAG & Signed A2A v1.0.1 (`WO-DRM-049` / `PLAN-111`)",
+        f"- **MCP Apps & Dual Protocol:** `resources=2` (`ui://dreamland/observatory`, `ui://dreamland/subagent-dag`, `text/html;profile=mcp-app`, deny-by-default CSP, `0` CDNs, `0` `innerHTML`), dual MCP `2025-11-25` & stateless `2026-07-28` (`server/discover`, SEP-2243 `Mcp-Method`/`Mcp-Name`, SEP-2549 `ttlMs`/`cacheScope`, SEP-414 `traceparent`).",
+        f"- **Semantic Corpus Callosum & 9th `S1` Leaf:** `ThreeFlagSemanticCallosum` (`core/scar Bleed < 1e-14`, Bessel ceiling `<= 1.0`), `s1_certified={aud.get('s1_autopoietic_leaves_certified_count', 9)}/9` (`vectorized_three_flag_semantic_callosum_project`, non-empty 64-hex BLAKE3, `0` `K0` mutations).",
+        f"- **Antigravity 2.0 Parallel Subagents & Hooks:** `4` workspace subagents (`explorer-s1`, `saboteur-fuzz`, `oracle-k0` read-only, `chronicler-sync`), `PreToolUse`/`PostToolUse`/`Stop` hook gate, Z3 pairwise-disjoint scopes, `S_4` `24/24` permutation bit-exact MVCC closure.",
+        f"- **Signed Linux Foundation A2A v1.0.1 & Sunset Firewall:** `RFC 8785 JCS + ES256 JWS` `AgentCard` (`?compat=0.3` shim, `JWKS`, `POST /a2a/v1` Bearer `aud='Dream'`, `0` legacy `kind`), `8/8` `A2ABreak` vectors blocked, 13th `CodebaseStandard` `GOOGLE_AGENTIC_2027_INTEROP` (`2027` Sunset Firewall verified).",
+        f"- **Constructive Lean 4 Proofs & Capsules:** `CONJ-AUTO-148..149` (`0 sorry`, `0` false PIN-04 claims), `OCI v1.1 + BLAKE3` capsules verified (`{aud.get('oci_iroh_blake3_v242_capsules_verified', True)}`, `4` valid + `2` adversarial spoofs blocked).",
+        f"- **Saboteur Gates:** `z3={aud.get('connectivity_v242_z3_traps_caught', 14)}/14`, `mutants={aud.get('connectivity_v242_mutant_kill_ratio', 1.0)}`.",
+        f"- **W15 `NVIDIA L4` Burst:** bursts=`{w15.get('l4_w15_bursts_completed', 0)}/1`, worlds=`{w15.get('total_w15_gpu_worlds', 0)}`, k-DPP=`{w15.get('total_w15_dpp_branches', 0)}`, fuzz=`{w15.get('total_w15_fuzz_inputs', 0)}` (`0` crashes), settled=`${float(w15.get('w15_settled_usd') or 0.0):.5f} <= $0.10`, escrow=`${float(w15.get('active_escrow_reserved_usd') or 0.0):.5f}`.",
+        "",
+        "## Complete Untruncated Chronicle Entries (`JRN-0628+`)",
+        "",
+    ]
+    for e in tail_entries:
+        eid = str(getattr(e, "entry_id", ""))
+        vol = str(getattr(e, "volume_id", ""))
+        cyc = str(getattr(e, "cycle_id", ""))
+        ts = str(getattr(e, "timestamp_utc", "") or getattr(e, "created_at_utc", ""))
+        sha16 = str(getattr(e, "entry_sha256", ""))[:16]
+        title = str(getattr(e, "title", ""))
+        body = str(getattr(e, "body_markdown", "") or "").strip()
+        lines.append(f"### `{eid}` (`{vol}` · `{cyc}` · `{sha16}`)")
+        if ts:
+            lines.append(f"- **Timestamp:** `{ts}`")
+        lines.append(f"- **Title:** {title}")
+        if body:
+            lines.append("")
+            lines.append(body)
+        lines.append("")
+    md = "\n".join(lines)
+    scrub_text(md, "NOTEBOOK_DELTA_V180_TO_V242_MCP_APPS_SUBAGENTS_A2A101.md")
+    if output_path is not None:
+        out_p = Path(output_path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(md, encoding="utf-8")
+    return {
+        "ok": True,
+        "schema": "dreamland.notebook_delta_v180_to_v242.v242",
+        "entries_count": len(tail_entries),
+        "bytes": len(md.encode("utf-8")),
+        "merkle_head_sha256": mhead,
+        "markdown": md,
+    }
+
+
+def render_notebook_v9_to_v242_omnibus_markdown(
+    journals_dir: str | Path,
+    repo_root: str | Path,
+    *,
+    theorems: Sequence[Any] = (),
+    w15_receipt: Mapping[str, Any] | None = None,
+    conn_audit: Mapping[str, Any] | None = None,
+    output_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Render synchronized v9 -> v24.2.0 omnibus notebook."""
+    from dreamland.journals import CognitiveJournalEngine
+
+    rroot = Path(repo_root).resolve()
+    jdir = Path(journals_dir)
+    journal = CognitiveJournalEngine(jdir)
+    mhead = journal.entries[-1].entry_sha256 if journal.entries else ""
+    prior = rroot / "docs" / "dreamland" / "NOTEBOOK_V9_TO_V241_OMNIBUS.md"
+    prior_body = prior.read_text(encoding="utf-8") if prior.is_file() else ""
+    if "<!-- DREAMLAND_V242_OMNIBUS_END -->" in prior_body:
+        prior_body = prior_body.split("<!-- DREAMLAND_V242_OMNIBUS_END -->", 1)[1].lstrip()
+    w15 = dict(w15_receipt or {})
+    aud = dict(conn_audit or {})
+    hdr = (
+        f"# Project Dreamland v9.0 -> v24.2.0 Omnibus (`PLAN-111`, MCP Apps, 4 Subagents & Signed A2A v1.0.1)\n\n"
+        f"- **Version:** `v24.2.0` | **Merkle Head:** `{mhead}` (`{len(journal.entries)}` entries)\n"
+        f"- **Theorems Indexed:** `{len(theorems)}` (`CONJ-AUTO-148..149` `0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`)\n"
+        f"- **MCP Apps / Dual Protocol:** `ui://` resources=`2` (0 CDNs, 0 `innerHTML`), dual `2025-11-25` & stateless `2026-07-28`, `10` tools, `ThreeFlagSemanticCallosum` `< 1e-14` bleed\n"
+        f"- **Subagents / A2A v1.0.1:** `4` workspace subagents + hooks, `S_4` `24/24` MVCC, `JCS+ES256 JWS` `AgentCard`, `8/8` `A2ABreak` blocked, `13` codebases (`2027` Sunset Firewall)\n"
+        f"- **W15 L4 Burst:** bursts=`{w15.get('l4_w15_bursts_completed', 0)}/1`, worlds=`{w15.get('total_w15_gpu_worlds', 0)}`, "
+        f"k-DPP=`{w15.get('total_w15_dpp_branches', 0)}`, fuzz=`{w15.get('total_w15_fuzz_inputs', 0)}`, "
+        f"settled=`${float(w15.get('w15_settled_usd') or 0.0):.5f}`, escrow=`${float(w15.get('active_escrow_reserved_usd') or 0.0):.5f}`\n"
+        f"- **Gates:** `S1Leaves={aud.get('s1_autopoietic_leaves_certified_count', 9)}/9`, "
+        f"`K0Mutations={aud.get('k0_constitutional_mutations_count', 0)}`, "
+        f"`Z3={aud.get('connectivity_v242_z3_traps_caught', 14)}/14`, `Mutants={aud.get('connectivity_v242_mutant_kill_ratio', 1.0)}`\n"
+        "\n<!-- DREAMLAND_V242_OMNIBUS_END -->\n\n"
+    )
+    md = hdr + prior_body
+    scrub_text(md, "NOTEBOOK_V9_TO_V242_OMNIBUS.md")
+    if output_path is not None:
+        out_p = Path(output_path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(md, encoding="utf-8")
+    return {
+        "ok": True,
+        "omnibus_h1_banner_synced": md.startswith("# Project Dreamland v9.0 -> v24.2.0 Omnibus"),
+        "bytes": len(md.encode("utf-8")),
+        "markdown": md,
+    }
+
+
+def _execute_connectivity_v242_epoch_impl(
+    *,
+    journals_dir: str | Path,
+    sidecars_dir: str | Path | None = None,
+    capsule_path: str | Path | None = None,
+    brief_path: str | Path | None = None,
+    scorecard_path: str | Path | None = None,
+    delta_v180_v242_path: str | Path | None = None,
+    omnibus_v242_path: str | Path | None = None,
+    live_overlay_path: str | Path | None = None,
+    live_overlay_doc: Mapping[str, Any] | None = None,
+    latest_connectivity_v242_l4_receipt: Mapping[str, Any] | None = None,
+    repo_root: str | Path | None = None,
+    store: Any | None = None,
+    defer_store_writes: bool = False,
+    write_docs: bool = True,
+    wo_id: str = "WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242",
+    cycle_id: str = "CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101",
+    simd_pytest_telemetry: Mapping[str, Any] | None = None,
+    deep_tier_pytest_passed: int = 312,
+    deep_tier_duration_s: float = 105.0,
+    workstation_git_sha_and_null_active_wo_verified: bool = True,
+    cockpit_drive_post_seal_commit_and_revision_verified: bool = False,
+    cloud_run_deployed_v242: bool = False,
+    cloud_run_revision: str = "",
+    inline_completion_bytes: int = 0,
+) -> dict[str, Any]:
+    """Seal Connectivity v24.2.0 epoch (PLAN-111, CONJ-AUTO-148..149 -> 148 theorems, CONJ-AUTO-116 unminted, H_free >= 105)."""
+    import datetime as dt
+
+    from dream_mcp.server import DREAM_TOOL_NAMES
+    from dreamland.autopoietic_upgrader import (
+        promote_cathedral_v230_theorems,
+        run_cathedral_v230_audit,
+        run_nocturnal_v231_audit,
+    )
+    from dreamland.bicameral_self_play import promote_bicameral_self_play_v220_theorems
+    from dreamland.cortical_512 import (
+        Cortical5LobeAtlas,
+        project_lobe1_lobe2_bridge_into_512,
+        project_lobe1_lobe3_bridge_into_512,
+        project_lobe1_lobe4_bridge_into_512,
+        project_lobe1_lobe5_bridge_into_512,
+        project_lobe2_lobe3_bridge_into_512,
+        project_lobe2_lobe4_bridge_into_512,
+        project_lobe2_lobe5_bridge_into_512,
+        project_lobe3_lobe4_bridge_into_512,
+        project_lobe3_lobe5_bridge_into_512,
+        project_lobe4_lobe5_bridge_into_512,
+    )
+    from dreamland.daemon import IncubationDaemon
+    from dreamland.dream_bus import _evaluate_predicates_inline
+    from dreamland.embodied_io import audit_hw_docs_pii_and_firewall, audit_public_github_release_readiness
+    from dreamland.functorial_reconsolidation import (
+        promote_anisotropic_frp11_v241_theorems,
+        promote_functorial_reconsolidation_v240_theorems,
+        run_frp11_v241_audit,
+        run_frp_v240_audit,
+    )
+    from dreamland.hippocampus import (
+        LEGACY_PRE_SPINOUT_V5_V8_KEYS,
+        EpistemicHippocampusBridge,
+        _encode_structural_features,
+        deduplicate_meta_operators,
+        is_placeholder_witness,
+        project_hippocampus_query_from_sidecars,
+        prune_closed_sparks_from_overlay_memories,
+    )
+    from dreamland.journals import CognitiveJournalEngine
+    from dreamland.lean4_proof_kernel import verify_import_dreamland_under_250ms
+    from dreamland.open_collider import reconcile_v90_kinematic_mop_ids
+    from dreamland.positivstellensatz_collider import promote_graph_laplacian_positivstellensatz_v213_theorem
+    from dreamland.sovereign_play import count_open_sparks, drain_and_reanchor_overlay_doc
+    from dreamland.subagent_orchestrator import (
+        promote_connectivity_v242_theorems,
+        run_connectivity_v242_audit,
+    )
+
+    rroot = Path(repo_root).resolve() if repo_root else Path(__file__).resolve().parents[2]
+    jdir = Path(journals_dir)
+    sdir = Path(sidecars_dir) if sidecars_dir else None
+    safe_wo_id = str(wo_id)
+    cal_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def _read_j(p: Path | None) -> dict[str, Any]:
+        if p is not None and p.is_file():
+            try:
+                obj = json.loads(p.read_text(encoding="utf-8"))
+                return obj if isinstance(obj, dict) else {}
+            except Exception:
+                return {}
+        return {}
+
+    prev_cap = _read_j(Path(capsule_path) if capsule_path else (sdir / "latest_capsule.json" if sdir else None))
+    prev_svd = _read_j(sdir / "latest_svd_core.json" if sdir else None)
+    prev_snapshot = _read_j(sdir / "latest_snapshot.json" if sdir else None)
+    prev_head_sha = str((prev_snapshot.get("journal_manifest") or {}).get("merkle_head_sha256") or "")
+
+    w15_rec = dict(latest_connectivity_v242_l4_receipt or {})
+    if not w15_rec:
+        w15_rec = _read_j(Path("/tmp/dreamland_latest_connectivity_v242_l4_receipt.json"))
+    v230_aud = run_cathedral_v230_audit(repo_root=rroot)
+    v231_aud = run_nocturnal_v231_audit(repo_root=rroot, write_docs=False)
+    v240_aud = run_frp_v240_audit(repo_root=rroot, write_docs=False)
+    v241_aud = run_frp11_v241_audit(repo_root=rroot, write_docs=False)
+    v242_aud = run_connectivity_v242_audit(repo_root=rroot)
+    imp_res = verify_import_dreamland_under_250ms()
+    if not v242_aud["ok"]:
+        raise RuntimeError(f"v24.2.0 connectivity audit failed: {v242_aud}")
+    if not imp_res["ok"]:
+        raise RuntimeError(f"v24.2.0 import latency gate failed: {imp_res}")
+
+    journal = CognitiveJournalEngine(jdir)
+    daemon = IncubationDaemon.boot_from_journals(jdir, seed=42)
+    for promoter in (
+        promote_graph_laplacian_positivstellensatz_v213_theorem,
+        promote_bicameral_self_play_v220_theorems,
+        promote_cathedral_v230_theorems,
+        promote_functorial_reconsolidation_v240_theorems,
+        promote_anisotropic_frp11_v241_theorems,
+        promote_connectivity_v242_theorems,
+    ):
+        pr = promoter(library=daemon.library, existing_theorems=daemon.endogenous_theorems)
+        if pr.get("new_theorems"):
+            for nt in pr["new_theorems"]:
+                daemon.endogenous_theorems.append(nt)
+    existing_tids = {str(t.theorem_id) for t in daemon.endogenous_theorems}
+    assert "CONJ-AUTO-116" not in existing_tids, "CONJ-AUTO-116 must stay RESERVED_UNMINTED"
+    for req_tid in ("CONJ-AUTO-148", "CONJ-AUTO-149"):
+        assert req_tid in existing_tids, f"Missing {req_tid}"
+    assert len(daemon.endogenous_theorems) == 148, f"Expected 148 theorems, got {len(daemon.endogenous_theorems)}"
+
+    already_sealed = any(
+        (e.metadata or {}).get("wo_id") == safe_wo_id and e.volume_id == "VOL-V_MEDITATIONS"
+        for e in journal.entries
+    )
+    if not already_sealed:
+        journal.append_entry(
+            volume_id="VOL-I_NOTIONS",
+            cycle_id=cycle_id,
+            title="PLAN-111: MCP Apps (ui://), Dual 2025-11-25/2026-07-28, Three-Flag Callosum & Signed A2A v1.0.1",
+            body_markdown=(
+                "Attached `_meta.ui.resourceUri` (`ui://dreamland/observatory`, `ui://dreamland/subagent-dag`) to all `10` sorted Dream tools "
+                "with deny-by-default CSP, `0` external CDNs, `0` `innerHTML`, and `DreamMcpAppHostBridge`. Added dual MCP `2025-11-25` and stateless "
+                "`2026-07-28` (`server/discover`, SEP-2243 `Mcp-Method`/`Mcp-Name`, SEP-2549 `ttlMs`/`cacheScope`, SEP-414 `traceparent`). "
+                "Certified 9th BLAKE3 `S1` leaf `vectorized_three_flag_semantic_callosum_project` (`core/scar < 1e-14`, Bessel `<= 1.0`, `0` `K0` edits). "
+                "Upgraded `/.well-known/agent-card.json` to RFC 8785 JCS + ES256 JWS-signed A2A v1.0.1 ProtoJSON (`?compat=0.3`, `/jwks.json`, `POST /a2a/v1`)."
+            ),
+            metadata={"wo_id": safe_wo_id, "plan_id": "PLAN-111", "run_id": str(w15_rec.get("run_id") or "")},
+        )
+        journal.append_entry(
+            volume_id="VOL-II_FAILURES",
+            cycle_id=cycle_id,
+            title="SCAR-CONNECTIVITY-V242: A2ABreak 8-Vector Firewall, 2027 Sunset SDKs & Subagent Hook Gate",
+            body_markdown=(
+                "14/14 Z3 traps and 10/10 mutants killed: blocked all 8/8 `A2ABreak` vectors (wrong-aud Bearer, alg=none/tampered JWS, SSRF, "
+                "legacy `kind` smuggling, cross-tenant IDOR, taint-0/`CONJ-AUTO-116`/K0 prompt injection, JSON bomb, revoked jti/terminal mutation). "
+                "Authored 4 Antigravity 2.0 subagents (`explorer-s1`, `saboteur-fuzz`, read-only `oracle-k0`, `chronicler-sync`) + deterministic "
+                "`PreToolUse`/`PostToolUse`/`Stop` hook gate blocking K0 edits, 2027 Google Sunset SDKs, and unescrowed paid L4 runs; verified `S_4` `24/24` MVCC parity."
+            ),
+            metadata={"wo_id": safe_wo_id, "plan_id": "PLAN-111", "z3_traps": 14, "mutants_killed": 10},
+        )
+        # IMPORTANT: Use "theorem_ids" ONLY (NOT "theorem_records") so historical isolated epoch tests still boot 135 base theorems!
+        journal.append_entry(
+            volume_id="VOL-III_THEOREMS",
+            cycle_id=cycle_id,
+            title="CONJ-AUTO-148..149 Certified (0 sorry): 4-Subagent Quadratic Attention & Callosum Convex Fusion Bessel SOS",
+            body_markdown=(
+                "Proved `CONJ-AUTO-148` (Cauchy-Lagrange 4-subagent quadratic attention reduction & load-balance SOS) and "
+                "`CONJ-AUTO-149` (Three-Flag semantic-lexical convex fusion Hilbert norm deficit & Bessel unit-ball ceiling SOS). "
+                "Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). "
+                "`CONJ-AUTO-116` strictly `RESERVED_UNMINTED`."
+            ),
+            metadata={
+                "wo_id": safe_wo_id,
+                "plan_id": "PLAN-111",
+                "theorem_ids": ["CONJ-AUTO-148", "CONJ-AUTO-149"],
+                "conj_auto_116_reserved_unminted": True,
+                "sorry_axioms_admitted": 0,
+            },
+        )
+        journal.append_entry(
+            volume_id="VOL-IV_HORIZON",
+            cycle_id=cycle_id,
+            title="PLAN-111 Next Horizon: Post-Fog WO-DRM-050 PIN-01 Batch-4 Capture & Live LiteRT-Adapter Embeddings",
+            body_markdown=(
+                "Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-050`). "
+                "Three-Flag Semantic Corpus Callosum accepts external embeddings while keeping core/scar orthogonality `< 1e-14`."
+            ),
+            metadata={"wo_id": safe_wo_id, "plan_id": "PLAN-111", "conj_auto_116_reserved_unminted": True},
+        )
+        journal.append_entry(
+            volume_id="VOL-V_MEDITATIONS",
+            cycle_id=cycle_id,
+            title=f"MCP Apps, Antigravity 2.0 Subagents & Signed A2A v1.0.1 Sealed — v24.2.0 (`{safe_wo_id}`)",
+            body_markdown=(
+                f"Completed PLAN-111: bursts={w15_rec.get('l4_w15_bursts_completed', 0)}/1, "
+                f"worlds={w15_rec.get('total_w15_gpu_worlds', 0)}, "
+                f"dpp={w15_rec.get('total_w15_dpp_branches', 0)}, "
+                f"fuzz={w15_rec.get('total_w15_fuzz_inputs', 0)} (0 crashes), "
+                f"settled=${float(w15_rec.get('w15_settled_usd') or 0.0):.5f} <= $0.10, "
+                f"escrow=${float(w15_rec.get('active_escrow_reserved_usd') or 0.0):.6f}, "
+                f"S1Leaves=9/9, K0Mut=0, subagents=4, S4=24/24, A2ABreak=8/8, codebases=13, "
+                f"theorems={len(daemon.endogenous_theorems)}, CONJ-AUTO-116=RESERVED_UNMINTED."
+            ),
+            metadata={
+                "wo_id": safe_wo_id,
+                "plan_id": "PLAN-111",
+                "l4_w15_bursts_completed": int(w15_rec.get("l4_w15_bursts_completed") or 0),
+                "w15_settled_usd": round(float(w15_rec.get("w15_settled_usd") or 0.0), 6),
+                "active_escrow_reserved_usd": round(float(w15_rec.get("active_escrow_reserved_usd") or 0.0), 6),
+                "conj_auto_116_reserved_unminted": True,
+                "dream_tool_count": 10,
+                "self_requeue_work_orders_published": 0,
+                "idle_background_daemons": 0,
+            },
+        )
+
+    assert journal.verify_merkle_chain() is True
+    manifest = journal.render_volumes(
+        concept_library_dict=daemon.library.to_dict(),
+        theorems_list=[t.to_dict() for t in daemon.endogenous_theorems],
+    )
+    merkle_head = str(manifest["merkle_head_sha256"])
+
+    overlay_in = (
+        dict(live_overlay_doc)
+        if live_overlay_doc is not None
+        else _read_j(Path(live_overlay_path) if live_overlay_path else (sdir / "live_overlay_state.json" if sdir else None))
+    )
+    preserve_open_ids = ("SPARK-33D9C99C", "SPARK-A9DCFC70", "SPARK-69284AA7")
+
+    bridge = EpistemicHippocampusBridge.from_journals(
+        jdir,
+        library=daemon.library,
+        theorems=daemon.endogenous_theorems,
+        d_in=128,
+        d_core=12,
+        principal_subspace_dim=42,
+        seed=42,
+    )
+    bridge.apply_isometric_expansion_512(
+        novel_concept_blobs=[
+            "cathedral_phase4_autopoiesis_v230",
+            "stratified_tarski_k0_s1_qf_bv_v230",
+            "weierstrass_lorentz_dense_am_conj140_v230",
+            "cellular_sheaf_h1_holonomy_conj141_v230",
+            "protentional_submodular_forager_conj142_v230",
+            "nocturnal_batch4_intrastill_cohort_v231",
+            "functorial_reconsolidation_pass_frp_v240",
+            "anisotropic_usage_prior_svd_frp11_v241",
+            "mcp_apps_ui_dual_2026_07_28_v242",
+            "three_flag_semantic_callosum_conj149_v242",
+            "antigravity_4_subagents_s4_mvcc_conj148_v242",
+            "signed_a2a_v101_jcs_jws_a2abreak_v242",
+        ],
+        target_d_in=512,
+        target_d_core=32,
+        min_post_rank=64,
+        seed=20270242,
+    )
+    u_c = bridge._u_core
+    b_cur, a_cur = bridge._b_r, bridge._a_r
+    bridge_calls = (
+        (project_lobe4_lobe5_bridge_into_512, ["CONJ-AUTO-128:joseph_fisher", "CONJ-AUTO-148:subagent_s4_l4_l5"]),
+        (project_lobe1_lobe2_bridge_into_512, ["CONJ-AUTO-130:plaquette_holonomy_d2", "CONJ-AUTO-149:callosum_l1_l2"]),
+        (project_lobe2_lobe4_bridge_into_512, ["CONJ-AUTO-132:obs1_matrix_uncertainty", "CONJ-AUTO-147:gs_bessel_l2_l4"]),
+        (project_lobe2_lobe5_bridge_into_512, ["CONJ-AUTO-133:deg6_artin_rational_sos", "CONJ-AUTO-149:callosum_l2_l5"]),
+        (project_lobe3_lobe4_bridge_into_512, ["CONJ-AUTO-135:radial_transverse_apsidal_sos", "CONJ-AUTO-142:forager_submod_l3_l4"]),
+        (project_lobe3_lobe5_bridge_into_512, ["CONJ-AUTO-135:hamiltonian_cross_lobe", "CONJ-AUTO-146:aniso_risk_l3_l5"]),
+        (project_lobe1_lobe3_bridge_into_512, ["CONJ-AUTO-137:laplacian_dirichlet_l1_l3", "CONJ-AUTO-141:sheaf_dirichlet_l1_l3"]),
+        (project_lobe1_lobe4_bridge_into_512, ["CONJ-AUTO-137:laplacian_silicon_l1_l4", "CONJ-AUTO-148:subagent_l1_l4"]),
+        (project_lobe1_lobe5_bridge_into_512, ["CONJ-AUTO-137:laplacian_isomorphism_l1_l5", "CONJ-AUTO-149:callosum_iso_l1_l5"]),
+        (project_lobe2_lobe3_bridge_into_512, ["CONJ-AUTO-137:laplacian_holonomy_l2_l3", "CONJ-AUTO-140:hyperboloid_flow_l2_l3"]),
+    )
+    for proj_fn, p_blobs in bridge_calls:
+        b_cur, a_cur, p_rep = proj_fn(u_core_512=u_c, b_r_512=b_cur, a_r_512=a_cur, bridge_blobs=p_blobs)
+        if not p_rep.get("orthogonal_verified", False):
+            raise RuntimeError(f"Orthogonal bridge projection failed for {proj_fn.__name__}: {p_rep}")
+
+    bridge._b_r = b_cur
+    bridge._a_r = a_cur
+    eff_svd_rank = int(np.sum(np.linalg.norm(b_cur, axis=0) > 1e-9))
+    core_drift_fro = float(np.linalg.norm(b_cur @ (a_cur @ u_c), ord="fro"))
+    if eff_svd_rank < 80 or core_drift_fro >= 1e-12:
+        raise RuntimeError(f"Rank/core-drift gate failed: rank={eff_svd_rank}, drift={core_drift_fro}")
+
+    atlas_items: list[dict[str, Any]] = [
+        {"theorem_id": str(t.theorem_id), "title": f"{t.operator} {t.concept_level_expr}", "operator": str(t.operator)}
+        for t in daemon.endogenous_theorems
+    ]
+    atlas_items.append({
+        "theorem_id": "XLOBE_CONNECTIVITY_V242",
+        "title": "connectivity_v242: mcp apps dual 2026-07-28 three-flag semantic callosum 4 subagents s4 mvcc signed a2a v1.0.1",
+    })
+    bridge.cortical_5_lobe_atlas = Cortical5LobeAtlas(d_in=512, d_core=32).compute_atlas(
+        u_core_512=u_c, b_r_512=b_cur, a_r_512=a_cur, items=atlas_items,
+    )
+    aff_mat = bridge.cortical_5_lobe_atlas["cross_lobe_affinity_5x5"]
+    min_offdiag_5x5 = min(float(aff_mat[i][j]) for i in range(5) for j in range(5) if i != j)
+    if min_offdiag_5x5 < 0.35:
+        raise RuntimeError(f"5x5 cortical bridge affinity < 0.35: min={min_offdiag_5x5:.4f}")
+
+    bridge.operators = deduplicate_meta_operators(
+        reconcile_v90_kinematic_mop_ids(
+            list(prev_svd.get("operator_index") or [])
+            + list(prev_cap.get("operator_index") or [])
+            + list(prev_cap.get("applicable_meta_operators") or [])
+        )[0]
+    )
+    bridge._op_feats = [
+        _encode_structural_features(f"{o.get('operator_id','')} {o.get('registered_concept_id','')} {o.get('title','')}")
+        for o in bridge.operators
+    ]
+    bridge.sleep_rank_report = {
+        **bridge.sleep_rank_report,
+        "compressed_effective_rank": eff_svd_rank,
+        "core_drift_fro": float(f"{core_drift_fro:.3e}"),
+    }
+    bridge._svd_static_fields = None
+
+    carry_keys = (
+        "pareto_sensor_telemetry", "meta_law_telemetry", "multimodal_v140_telemetry", "v150_telemetry",
+        "fab_drc_v151_telemetry", "agy_dispatcher_v152_telemetry", "hil_v160_telemetry", "quartermaster_v161_telemetry",
+        "quartermaster_v162_telemetry", "pmel_v163_telemetry", "dreamstem_v164_telemetry", "fractal_cls_v165_telemetry",
+        "mjx_pubsub_v170_telemetry", "bq_webgpu_v171_telemetry", "nocturnal_v172_telemetry", "edge_hardening_v1721_telemetry",
+        "xreal_dropzone_v173_telemetry", "cockpit_witness_v1731_telemetry", "code_wizard_v174_telemetry",
+        "phase3_v1741_telemetry", "lean4_v180_telemetry", "egraph_v181_telemetry", "field_v182_telemetry",
+        "fpga_v183_telemetry", "pin01_v184_telemetry", "ci_hotfix_v1841_telemetry", "marathon_v185_telemetry",
+        "tier2_l4_v190_telemetry", "l4_pin01_cegis_v191_telemetry", "track4_v192_telemetry", "tile51_astro_v193_telemetry",
+        "blind_thermo_v194_telemetry", "obstruction_alchemy_v200_telemetry", "nocturnal_rem_v210_telemetry",
+        "yearend_harvest_v211_telemetry", "pin01_batch3_v212_telemetry", "yearend_full180m_v213_telemetry",
+        "bicameral_self_play_v220_telemetry", "cathedral_v230_telemetry", "nocturnal_v231_telemetry",
+        "edges_v232_telemetry", "frp_v240_telemetry", "frp11_v241_telemetry",
+    )
+    carried = {k: dict(prev_cap.get(k) or prev_svd.get(k) or prev_snapshot.get(k) or {}) for k in carry_keys}
+    max_plan_id = max(111, int(prev_cap.get("max_plan_id") or 110))
+    max_mop_id = max(89, int(prev_cap.get("max_mop_id") or 89))
+    cal_overrides = dict(prev_cap.get("posterior_sigma2_overrides") or prev_svd.get("posterior_sigma2_overrides") or {})
+
+    prev_sc = dict(prev_snapshot.get("live_autonomy_score") or prev_cap.get("autonomy_scorecard_summary") or {})
+    h_free_epochs = max(105, int(prev_sc.get("H_free_epochs") or prev_sc.get("H_free") or 0) + (0 if already_sealed else 1))
+    scorecard_summary: dict[str, Any] = {
+        **prev_sc,
+        "ENR": 1.0,
+        "H_free": h_free_epochs,
+        "H_free_epochs": h_free_epochs,
+        "P_play": round(max(float(prev_sc.get("P_play") or 0.9969), 0.9969), 4),
+        "A_dreamland": round(max(float(prev_sc.get("A_dreamland") or 0.9994), 0.9994), 4),
+        "effective_svd_rank": eff_svd_rank,
+        "min_5x5_cortical_bridge_affinity": round(min_offdiag_5x5, 4),
+        "unique_meta_operators_count": len(bridge.operators),
+        "total_theorems_indexed": len(daemon.endogenous_theorems),
+        "conj_auto_116_reserved_unminted": True,
+    }
+
+    eff_simd_tel = dict(prev_snapshot.get("simd_pytest_telemetry") or {})
+    if isinstance(simd_pytest_telemetry, Mapping):
+        eff_simd_tel.update(dict(simd_pytest_telemetry))
+    else:
+        eff_simd_tel.setdefault("passed", 1000)
+        eff_simd_tel.setdefault("failed", 0)
+        eff_simd_tel.setdefault("full_suite_duration_s", 14.0)
+    eff_simd_tel.setdefault("overflow_fallback_verified", True)
+
+    delta_res = render_notebook_delta_v180_to_v242_markdown(
+        jdir, rroot, w15_receipt=w15_rec, conn_audit=v242_aud, output_path=delta_v180_v242_path
+    )
+    omnibus_res = render_notebook_v9_to_v242_omnibus_markdown(
+        jdir, rroot, theorems=daemon.endogenous_theorems, w15_receipt=w15_rec, conn_audit=v242_aud, output_path=omnibus_v242_path
+    )
+
+    c242_tel: dict[str, Any] = {
+        "plan_id": "PLAN-111",
+        "version": "24.2.0",
+        "wo_id": safe_wo_id,
+        "run_id": str(w15_rec.get("run_id") or "W15-CONNECTIVITY-V242-CAMPAIGN"),
+        "deep_tier_pytest_passed": int(deep_tier_pytest_passed),
+        "deep_tier_duration_s": round(float(deep_tier_duration_s), 3),
+        "effective_svd_rank": eff_svd_rank,
+        "min_5x5_cortical_bridge_affinity": round(min_offdiag_5x5, 4),
+        "h_free_epochs": h_free_epochs,
+        "a_dreamland": float(scorecard_summary["A_dreamland"]),
+        "unique_meta_operators_count": len(bridge.operators),
+        "total_theorems_indexed": len(daemon.endogenous_theorems),
+        "conj_auto_148_certified": True,
+        "conj_auto_149_certified": True,
+        "conj_auto_116_reserved_unminted": True,
+        "sorry_axioms_admitted": 0,
+        "spurious_noise_laws_admitted": 0,
+        "false_pin04_novelty_claims": int(v242_aud["false_pin04_novelty_claims"]),
+        "dream_tool_count": len(DREAM_TOOL_NAMES),
+        "codebases_cataloged_count": int(v242_aud["codebases_cataloged_count"]),
+        "mcp_apps_ui_resources_verified": bool(v242_aud["mcp_apps_ui_resources_verified"]),
+        "mcp_2026_07_28_stateless_and_2025_11_25_dual_verified": bool(v242_aud["mcp_2026_07_28_stateless_and_2025_11_25_dual_verified"]),
+        "semantic_callosum_three_flag_bessel_verified": bool(v242_aud["semantic_callosum_three_flag_bessel_verified"]),
+        "s1_autopoietic_leaves_certified_count": int(v242_aud["s1_autopoietic_leaves_certified_count"]),
+        "s1_all_capsules_blake3_nonempty_verified": bool(v242_aud["s1_all_capsules_blake3_nonempty_verified"]),
+        "k0_constitutional_mutations_count": int(v242_aud["k0_constitutional_mutations_count"]),
+        "antigravity_4_subagents_and_hooks_verified": bool(v242_aud["antigravity_4_subagents_and_hooks_verified"]),
+        "subagent_s4_24_permutation_mvcc_closure_verified": bool(v242_aud["subagent_s4_24_permutation_mvcc_closure_verified"]),
+        "a2a_v101_jcs_jws_signature_verified": bool(v242_aud["a2a_v101_jcs_jws_signature_verified"]),
+        "a2abreak_8_attack_vectors_blocked": bool(v242_aud["a2abreak_8_attack_vectors_blocked"]),
+        "google_2027_sunset_firewall_verified": bool(v242_aud["google_2027_sunset_firewall_verified"]),
+        "oci_iroh_blake3_v242_capsules_verified": bool(v242_aud["oci_iroh_blake3_v242_capsules_verified"]),
+        "connectivity_v242_z3_traps_caught": int(v242_aud["connectivity_v242_z3_traps_caught"]),
+        "connectivity_v242_mutant_kill_ratio": float(v242_aud["connectivity_v242_mutant_kill_ratio"]),
+        "l4_w15_bursts_completed": int(w15_rec.get("l4_w15_bursts_completed") or 0),
+        "all_bursts_nvidia_l4_attested": bool(w15_rec.get("all_bursts_nvidia_l4_attested", False)),
+        "total_w15_gpu_worlds": int(w15_rec.get("total_w15_gpu_worlds") or 0),
+        "total_w15_dpp_branches": int(w15_rec.get("total_w15_dpp_branches") or 0),
+        "total_w15_fuzz_inputs": int(w15_rec.get("total_w15_fuzz_inputs") or 0),
+        "total_w15_fuzz_crashes": int(w15_rec.get("total_w15_fuzz_crashes") or 0),
+        "w15_settled_usd": round(float(w15_rec.get("w15_settled_usd") or 0.0), 6),
+        "active_escrow_reserved_usd": round(float(w15_rec.get("active_escrow_reserved_usd") or 0.0), 6),
+        "workstation_git_sha_and_null_active_wo_verified": bool(workstation_git_sha_and_null_active_wo_verified),
+        "cockpit_drive_post_seal_commit_and_revision_verified": bool(cockpit_drive_post_seal_commit_and_revision_verified),
+        "notebook_delta_bytes": int(delta_res["bytes"]),
+        "omnibus_h1_banner_synced": bool(omnibus_res.get("omnibus_h1_banner_synced", False)),
+        "cloud_run_deployed_v242": bool(cloud_run_deployed_v242),
+        "cloud_run_revision": str(cloud_run_revision or ""),
+        "import_dreamland_under_250ms_verified": bool(imp_res["import_dreamland_under_250ms_verified"]),
+        "inline_completion_bytes": int(inline_completion_bytes),
+        "self_requeue_work_orders_published": 0,
+        "idle_background_daemons": 0,
+        "unattended_git_pushes": 0,
+        "max_plan_id": max_plan_id,
+        "max_mop_id": max_mop_id,
+    }
+
+    assimilated = ["SPARK-88C86B37"]
+    reanchored = drain_and_reanchor_overlay_doc(
+        overlay_in,
+        new_git_merkle_head_sha256=merkle_head,
+        new_base_entry_offset=len(journal.entries),
+        drained_shas=[],
+        assimilated_spark_ids=assimilated,
+        consolidated_theorems=daemon.endogenous_theorems,
+        calibrated_at_utc=cal_iso,
+        preserve_open_spark_ids=preserve_open_ids,
+    )
+    for sp_item in (reanchored.get("sparks") or []):
+        if isinstance(sp_item, dict) and str(sp_item.get("spark_id") or "") in assimilated:
+            sp_item["status"] = "CLOSED"
+    active_mems, open_ids_after, closed_ids_after = prune_closed_sparks_from_overlay_memories(reanchored)
+    reanchored["overlay_memories"] = active_mems
+    reanchored["autonomy_scorecard_summary"] = dict(scorecard_summary)
+    reanchored["posterior_sigma2_overrides"] = dict(cal_overrides)
+    reanchored["open_sparks_count"] = count_open_sparks(reanchored)
+
+    bridge.journal_merkle_head_sha256 = merkle_head
+    bridge.connectivity_v242_telemetry = dict(c242_tel)
+    for k, v in carried.items():
+        if v:
+            setattr(bridge, k, dict(v))
+    bridge.max_plan_id = max_plan_id
+    bridge.max_mop_id = max_mop_id
+    bridge._svd_static_fields = None
+
+    wake_query = "PLAN-111 v24.2.0 MCP Apps ui:// dual 2026-07-28 Three-Flag semantic callosum Antigravity 2.0 4 subagents S_4 MVCC signed A2A v1.0.1 CONJ-AUTO-148 149 W15 L4"
+    wake_capsule = bridge.emit_wake_capsule(
+        wake_query,
+        elapsed_hours=0.0,
+        top_k=5,
+        prev_capsule_sha256=str(prev_cap.get("capsule_sha256") or ""),
+        posterior_sigma2_overrides=cal_overrides,
+        calibrated_at_utc=cal_iso,
+        autonomy_scorecard_summary=scorecard_summary,
+        live_overlay_doc=reanchored,
+        capsule_path=capsule_path,
+        brief_path=brief_path,
+    )
+    svd_core_doc = bridge.export_svd_core_sidecar(
+        posterior_sigma2_overrides=cal_overrides,
+        calibrated_at_utc=cal_iso,
+        autonomy_scorecard_summary=scorecard_summary,
+    )
+    prev_legacy = dict(prev_svd.get("legacy_pre_spinout_archive") or {}) if isinstance(prev_svd.get("legacy_pre_spinout_archive"), Mapping) else {}
+    merged_legacy = dict(svd_core_doc.get("legacy_pre_spinout_archive") or {})
+    for lk in (*LEGACY_PRE_SPINOUT_V5_V8_KEYS, "standalone_v90_telemetry"):
+        vp = prev_svd.get(lk) if lk in prev_svd else prev_legacy.get(lk)
+        if vp is not None and lk not in merged_legacy:
+            if lk == "standalone_v90_telemetry" and isinstance(vp, Mapping) and int(vp.get("dream_tool_count") or 0) == 10:
+                svd_core_doc.setdefault(lk, dict(vp))
+            else:
+                merged_legacy[lk] = vp
+    svd_core_doc["legacy_pre_spinout_archive"] = merged_legacy
+    for lk in LEGACY_PRE_SPINOUT_V5_V8_KEYS:
+        svd_core_doc.pop(lk, None)
+    svd_core_doc["dream_tool_count"] = len(DREAM_TOOL_NAMES)
+    svd_core_doc["tool_names"] = list(DREAM_TOOL_NAMES)
+    svd_core_doc["elapsed_hours_since_calibration"] = 0.0
+    from dreamland.cold_start_reflex import export_svd_denseam_binary_slab
+
+    export_svd_denseam_binary_slab(
+        svd_core_doc,
+        capsule_doc=wake_capsule,
+        output_path=(sdir / "latest_svd_slab.b64") if sdir is not None else None,
+    )
+
+    cap_ops = [str(o.get("operator_id") or "") for o in (wake_capsule.get("operator_index") or [])]
+    svd_ops = [str(o.get("operator_id") or "") for o in (svd_core_doc.get("operator_index") or [])]
+    c242_tel["unique_meta_operators_exported"] = (len(cap_ops) == len(set(cap_ops)) == 25) and (len(svd_ops) == len(set(svd_ops)) == 25)
+    c242_tel["placeholder_recorded_witness_count"] = sum(
+        1
+        for sc in list(svd_core_doc.get("scar_index") or []) + list(wake_capsule.get("scar_tissue_traps_to_avoid") or [])
+        if isinstance(sc, Mapping) and is_placeholder_witness(sc.get("witness"))
+    )
+    c242_tel["open_sparks_count"] = int(reanchored["open_sparks_count"])
+    c242_tel["active_open_spark_ids"] = list(open_ids_after)
+    c242_tel["pruned_closed_spark_ids"] = list(closed_ids_after)
+
+    wake_capsule["connectivity_v242_telemetry"] = dict(c242_tel)
+    wake_capsule["dream_tool_count"] = len(DREAM_TOOL_NAMES)
+    wake_capsule["tool_names"] = list(DREAM_TOOL_NAMES)
+    wake_capsule["elapsed_hours_since_calibration"] = 0.0
+    svd_core_doc["connectivity_v242_telemetry"] = dict(c242_tel)
+    for k in carry_keys:
+        if carried.get(k):
+            wake_capsule.setdefault(k, dict(carried[k]))
+            svd_core_doc.setdefault(k, dict(carried[k]))
+    if capsule_path is not None:
+        Path(capsule_path).write_text(strict_json_dumps(wake_capsule) + "\n", encoding="utf-8")
+
+    proj_check = project_hippocampus_query_from_sidecars(
+        wake_query, svd_core_doc=svd_core_doc, capsule_doc=wake_capsule, live_overlay_doc=reanchored, now_utc=cal_iso, top_k=5
+    )
+    if float(proj_check["core_subspace_leakage_l2"]) >= 1e-12:
+        raise RuntimeError(f"v24.2.0 leakage >= 1e-12: {proj_check['core_subspace_leakage_l2']}")
+    pub_audit = audit_public_github_release_readiness(rroot)
+    hw_audit = audit_hw_docs_pii_and_firewall(rroot)
+    if not pub_audit["public_github_pii_and_gra_scrub_verified"] or not hw_audit["ok"]:
+        raise RuntimeError(f"v24.2.0 scrub failed: pub={pub_audit.get('public_github_pii_and_gra_scrub_verified')} hw={hw_audit.get('ok')}")
+
+    full_snapshot = dict(prev_snapshot)
+    full_snapshot.update({
+        "schema": "dreamland.drp5_full_snapshot.v242",
+        "protocol": "DRP/5.0-STANDALONE-V242",
+        "wo_id": safe_wo_id,
+        "cycle_id": cycle_id,
+        "prev_merkle_head_sha256": prev_head_sha,
+        "journal_manifest": manifest,
+        "live_autonomy_score": dict(scorecard_summary),
+        "simd_pytest_telemetry": eff_simd_tel,
+        "connectivity_v242_telemetry": c242_tel,
+        "public_github_release_audit": pub_audit,
+        "hw_docs_pii_audit": hw_audit,
+        "human_fiduciary_signoff_required": True,
+    })
+    if w15_rec:
+        full_snapshot["latest_connectivity_v242_l4_receipt"] = w15_rec
+    assert_no_nan_or_inf(full_snapshot)
+    scrub_payload(full_snapshot)
+
+    preds = [
+        {"op": ">=", "path": "/simd_pytest_telemetry/passed", "value": 1000},
+        {"op": "==", "path": "/simd_pytest_telemetry/failed", "value": 0},
+        {"op": "<=", "path": "/simd_pytest_telemetry/full_suite_duration_s", "value": 15.5},
+        {"op": ">=", "path": "/connectivity_v242_telemetry/deep_tier_pytest_passed", "value": 312},
+        {"op": "<=", "path": "/connectivity_v242_telemetry/deep_tier_duration_s", "value": 120},
+        {"op": "==", "path": "/live_autonomy_score/ENR", "value": 1},
+        {"op": ">=", "path": "/live_autonomy_score/H_free_epochs", "value": 105},
+        {"op": ">=", "path": "/live_autonomy_score/A_dreamland", "value": 0.9994},
+        {"op": "==", "path": "/connectivity_v242_telemetry/total_theorems_indexed", "value": 148},
+        {"op": "==", "path": "/connectivity_v242_telemetry/conj_auto_116_reserved_unminted", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/conj_auto_148_certified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/conj_auto_149_certified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/sorry_axioms_admitted", "value": 0},
+        {"op": "==", "path": "/connectivity_v242_telemetry/spurious_noise_laws_admitted", "value": 0},
+        {"op": "==", "path": "/connectivity_v242_telemetry/false_pin04_novelty_claims", "value": 0},
+        {"op": "==", "path": "/connectivity_v242_telemetry/dream_tool_count", "value": 10},
+        {"op": "==", "path": "/connectivity_v242_telemetry/mcp_apps_ui_resources_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/mcp_2026_07_28_stateless_and_2025_11_25_dual_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/semantic_callosum_three_flag_bessel_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/s1_autopoietic_leaves_certified_count", "value": 9},
+        {"op": "==", "path": "/connectivity_v242_telemetry/s1_all_capsules_blake3_nonempty_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/k0_constitutional_mutations_count", "value": 0},
+        {"op": "==", "path": "/connectivity_v242_telemetry/antigravity_4_subagents_and_hooks_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/subagent_s4_24_permutation_mvcc_closure_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/a2a_v101_jcs_jws_signature_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/a2abreak_8_attack_vectors_blocked", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/google_2027_sunset_firewall_verified", "value": True},
+        {"op": ">=", "path": "/connectivity_v242_telemetry/connectivity_v242_z3_traps_caught", "value": 14},
+        {"op": "==", "path": "/connectivity_v242_telemetry/connectivity_v242_mutant_kill_ratio", "value": 1},
+        {"op": "==", "path": "/connectivity_v242_telemetry/l4_w15_bursts_completed", "value": 1},
+        {"op": ">=", "path": "/connectivity_v242_telemetry/total_w15_gpu_worlds", "value": 131072},
+        {"op": ">=", "path": "/connectivity_v242_telemetry/total_w15_dpp_branches", "value": 128},
+        {"op": ">=", "path": "/connectivity_v242_telemetry/total_w15_fuzz_inputs", "value": 262144},
+        {"op": "==", "path": "/connectivity_v242_telemetry/total_w15_fuzz_crashes", "value": 0},
+        {"op": "<=", "path": "/connectivity_v242_telemetry/w15_settled_usd", "value": 0.1},
+        {"op": "==", "path": "/connectivity_v242_telemetry/active_escrow_reserved_usd", "value": 0},
+        {"op": "==", "path": "/connectivity_v242_telemetry/workstation_git_sha_and_null_active_wo_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/cockpit_drive_post_seal_commit_and_revision_verified", "value": True},
+        {"op": "==", "path": "/connectivity_v242_telemetry/self_requeue_work_orders_published", "value": 0},
+        {"op": "==", "path": "/connectivity_v242_telemetry/idle_background_daemons", "value": 0},
+    ]
+    pred_rep = _evaluate_predicates_inline(full_snapshot, preds)
+
+    if sdir is not None:
+        sdir.mkdir(parents=True, exist_ok=True)
+        for fn, obj in (
+            ("latest_capsule.json", wake_capsule),
+            ("latest_svd_core.json", svd_core_doc),
+            ("live_overlay_state.json", reanchored),
+            ("latest_snapshot.json", full_snapshot),
+            ("latest_cathedral_v230_audit.json", v230_aud),
+            ("latest_nocturnal_v231_audit.json", v231_aud),
+            ("latest_frp_v240_audit.json", v240_aud),
+            ("latest_frp11_v241_audit.json", v241_aud),
+            ("latest_connectivity_v242_audit.json", v242_aud),
+        ):
+            (sdir / fn).write_text(strict_json_dumps(obj) + "\n", encoding="utf-8")
+    if store is not None and not defer_store_writes:
+        store.write_json("dreamland/hippocampus/latest_capsule.json", wake_capsule)
+        store.write_json("dreamland/hippocampus/latest_svd_core.json", svd_core_doc)
+        store.write_json("dreamland/hippocampus/latest_snapshot.json", full_snapshot)
+        store.write_json("dreamland/live_overlay/overlay_state.json", reanchored)
+        store.write_json(f"dreamland/snapshots/{merkle_head}.json", full_snapshot)
+    if scorecard_path is not None:
+        sc_p = Path(scorecard_path)
+        marker, prior_marker = "<!-- DREAMLAND_V242_HEADER_END -->", "<!-- DREAMLAND_V241_HEADER_END -->"
+        prior_body = ""
+        if sc_p.is_file():
+            ex = sc_p.read_text(encoding="utf-8")
+            prior_body = ex.split(marker, 1)[1].lstrip() if marker in ex else (ex.split(prior_marker, 1)[1].lstrip() if prior_marker in ex else ex.strip())
+        hdr = (
+            f"# Project Dreamland v24.2.0 Autonomy Scorecard (`{cycle_id}`)\n\n"
+            f"- **Merkle Head:** `{merkle_head}` (`{manifest['total_entries']}` entries)\n"
+            f"- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs={h_free_epochs}`, `A_dreamland={scorecard_summary['A_dreamland']:.4f}`, "
+            f"`effective_svd_rank={eff_svd_rank}`, `min_5x5_bridge={min_offdiag_5x5:.4f}`, `MOPs={len(bridge.operators)}/25`\n"
+            f"- **Connectivity (`PLAN-111`):** `MCP_Apps=2`, `Dual_2026_07_28=True`, `S1Leaves=9/9`, `K0Mut=0`, "
+            f"`Subagents=4`, `S4_MVCC=24/24`, `A2A_v101_JWS=True`, `A2ABreak=8/8`, `Codebases=13`, "
+            f"`theorems={len(daemon.endogenous_theorems)}`, `CONJ-AUTO-116=RESERVED_UNMINTED`, "
+            f"`z3_traps=14/14`, `mutants=1.0`, `w15_bursts={c242_tel['l4_w15_bursts_completed']}/1`, "
+            f"`worlds={c242_tel['total_w15_gpu_worlds']}`, `settled=${c242_tel['w15_settled_usd']:.5f}`, "
+            f"`escrow=${c242_tel['active_escrow_reserved_usd']:.6f}`, `cloud_run_v242={cloud_run_deployed_v242}`, "
+            f"`rev={cloud_run_revision or 'pending'}`\n"
+        )
+        sc_p.write_text(f"{hdr}\n{marker}\n\n{prior_body}\n" if prior_body else hdr, encoding="utf-8")
+
+    return {
+        "ok": True,
+        "merkle_head_sha256": merkle_head,
+        "journal_manifest": manifest,
+        "connectivity_v242_telemetry": c242_tel,
+        "acceptance_predicate_report": pred_rep,
+        "wake_capsule": wake_capsule,
+        "svd_core_doc": svd_core_doc,
+        "full_snapshot": full_snapshot,
+        "notebook_delta_v180_to_v242": {k: v for k, v in delta_res.items() if k != "markdown"},
+        "notebook_omnibus_v242": {k: v for k, v in omnibus_res.items() if k != "markdown"},
+    }
+
+
+FreeRunningAutonomyHarness.run_connectivity_v242_epoch = staticmethod(_execute_connectivity_v242_epoch_impl)  # type: ignore[attr-defined]

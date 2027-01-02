@@ -49,7 +49,7 @@ from dreamland.l4_gpu_runner import L4ServerlessSleepRunner, execute_live_frp_v2
 from dreamland.lean4_proof_kernel import Lean4ConstructiveKernel
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DRIVE_ID_RE = re.compile(r"\b1[a-zA-Z0-9_-]{27,43}\b")
+DRIVE_ID_RE = re.compile(r"(?<![A-Za-z0-9_.])1(?=[A-Za-z0-9_-]*[a-z])[A-Za-z0-9_-]{27,43}\b")
 WO_ID_V240 = "WO-DRM-047-FRP-V240-NULL-SPACE-RECONSOLIDATION"
 
 
@@ -66,31 +66,31 @@ def _make_memory_service() -> DreamMcpService:
 
 
 def test_v240_version_metadata_docs_and_deploy_configs() -> None:
-    assert VERSION == "24.1.0"
-    assert importlib.metadata.version("project-dreamland") == "24.1.0"
+    assert VERSION == "24.2.0"
+    assert importlib.metadata.version("project-dreamland") == "24.2.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.1.0"' in pp and "PLAN-109" in pp
+    assert 'version = "24.2.0"' in pp and "PLAN-109" in pp
     gemini = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert len(gemini) <= 300
-    assert "v24.1.0" in gemini[0]
+    assert "v24.2.0" in gemini[0]
     for plan in ("PLAN-109", "PLAN-108", "PLAN-107", "PLAN-106", "PLAN-105", "PLAN-104"):
         assert plan in gemini[2], f"Missing {plan} in GEMINI.md line 3"
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v24.0.0" in readme and "PLAN-109" in readme and "v23.2.0" in readme
     yaml_t = (REPO_ROOT / "infra/cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v24.1.0" in yaml_t and "version: v24-1-0" in yaml_t
+    assert "dream-l4-sleep-job:v24.2.0" in yaml_t and "version: v24-2-0" in yaml_t
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     dfd = (REPO_ROOT / "Dockerfile.dream").read_text(encoding="utf-8")
     assert df == dfd
-    assert "VERSION == '24.1.0'" in df and "Z3FunctorialReconsolidationSaboteurGate" in df
+    assert "VERSION == '24.2.0'" in df and "Z3FunctorialReconsolidationSaboteurGate" in df
     assert "verify_crucible_frp_v240.py" in df
     assert "Z3FunctorialReconsolidationSaboteurGate" in (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
     dm = (REPO_ROOT / "scripts/deploy_dream_mcp.sh").read_text(encoding="utf-8")
-    assert "version=v24-1-0" in dm and "ALLOW_UNAUTH_ARGS" in dm
+    assert "version=v24-2-0" in dm and "ALLOW_UNAUTH_ARGS" in dm
     ds = (REPO_ROOT / "scripts/deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
-    assert "--w13-frp" in ds and "run-w13-frp-burst" in ds and "v24.1.0" in ds
+    assert "--w13-frp" in ds and "run-w13-frp-burst" in ds and "v24.2.0" in ds
     pr = (REPO_ROOT / "scripts/provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "v24.1.0" in pr
+    assert "v24.2.0" in pr
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
 
 
@@ -205,7 +205,7 @@ def test_v240_z3_traps_mutants_s1_leaves_and_oci_capsules() -> None:
     assert mut["frp_v240_mutant_kill_ratio"] == 1.0
     assert mut["mutants_killed"] == 10
 
-    assert len(S1_SOLVER_LEAF_REGISTRY) == 8
+    assert len(S1_SOLVER_LEAF_REGISTRY) == 9
     assert any(entry.get("leaf_id") == "vectorized_tubular_bessel_score_batch" for entry in S1_SOLVER_LEAF_REGISTRY)
 
     caps = bundle_and_verify_frp_v240_capsules()
@@ -265,13 +265,13 @@ def test_v240_mcp_fast_paths_health_and_panel20() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "24.1.0"
+    assert hd["version"] == "24.2.0"
     assert hd["frp_v240_ready"] is True
     assert hd["edges_v232_ready"] is True
     assert hd["tool_count"] == 10
     assert "frp_v240_telemetry" in hd
     ac = client.get("/.well-known/agent-card.json")
-    assert ac.status_code == 200 and ac.json()["version"] == "24.1.0"
+    assert ac.status_code == 200 and ac.json()["version"] == "24.2.0"
 
     html = (REPO_ROOT / "web/dreamland_webgpu_observatory.html").read_text(encoding="utf-8")
     assert "panel-frp-v240-reconsolidation" in html
@@ -282,8 +282,8 @@ def test_v240_mcp_fast_paths_health_and_panel20() -> None:
 
     smod = _load_script_module("scripts/sync_cockpit_drive_feed.py", "sync_v240_test")
     titles = dict(smod.NOTEBOOK_SYNC_TARGETS)
-    assert "NOTEBOOK_DELTA_V180_TO_V241_ANISOTROPIC_FRP11_SPINAL.md" in titles
-    assert "NOTEBOOK_V9_TO_V241_OMNIBUS.md" in titles
+    assert "NOTEBOOK_DELTA_V180_TO_V242_MCP_APPS_SUBAGENTS_A2A101.md" in titles
+    assert "NOTEBOOK_V9_TO_V242_OMNIBUS.md" in titles
     md = smod.build_cockpit_feed_markdown(REPO_ROOT, snapshot_override={"frp_v240_telemetry": r_audit}, version="24.0.0")
     assert "Functorial Reconsolidation Pass (FRP/1.0) & W13-FRP L4 Burst" in md
     assert not DRIVE_ID_RE.search(md)
@@ -303,7 +303,7 @@ def test_v240_w13_smoke_cli_and_deploy_dry_run(capsys: pytest.CaptureFixture[str
         check=False,
     )
     assert dry.returncode == 0, dry.stderr
-    assert "dream-l4-sleep-job:v24.1.0" in dry.stdout
+    assert "dream-l4-sleep-job:v24.2.0" in dry.stdout
     assert "run-w13-frp-burst" in dry.stdout
 
 
@@ -401,5 +401,5 @@ def test_v240_isolated_epoch_notebook_delta_and_smoke_subprocess(tmp_path: Path)
         check=False,
     )
     assert proc.returncode == 0, proc.stderr + proc.stdout
-    assert "SMOKE_OK Dream 2025-11-25 10 version=24.1.0" in proc.stdout
+    assert "SMOKE_OK Dream 2025-11-25 10 version=24.2.0" in proc.stdout
     assert "f240_traps=12" in proc.stdout

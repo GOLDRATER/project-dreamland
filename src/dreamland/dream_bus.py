@@ -79,6 +79,10 @@ LATEST_FRP11_V241_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp11_v241_l4_re
 FRP11_V241_BURSTS_PREFIX = "dreamland/frp11_v241/bursts"
 FRP11_V241_SHARDS_PREFIX = "dreamland/frp11_v241/shards"
 DEFAULT_LOCAL_FRP11_V241_L4_RECEIPT_PATH = "/tmp/dreamland_latest_frp11_v241_l4_receipt.json"
+LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_connectivity_v242_l4_receipt.json"
+CONNECTIVITY_V242_BURSTS_PREFIX = "dreamland/connectivity_v242/bursts"
+CONNECTIVITY_V242_SHARDS_PREFIX = "dreamland/connectivity_v242/shards"
+DEFAULT_LOCAL_CONNECTIVITY_V242_L4_RECEIPT_PATH = "/tmp/dreamland_latest_connectivity_v242_l4_receipt.json"
 LATEST_EDGES_V232_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_edges_v232_l4_receipt.json"
 EDGES_V232_BURSTS_PREFIX = "dreamland/edges_v232/bursts"
 EDGES_V232_SHARDS_PREFIX = "dreamland/edges_v232/shards"
@@ -117,6 +121,7 @@ _VALID_BUS_ACTIONS = (
     "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4",
     "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4",
     "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4",
+    "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4",
     "EDGES_V232_AUDIT", "READ_LATEST_EDGES_V232_L4",
 )
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
@@ -135,6 +140,7 @@ MAX_CATHEDRAL_AUTOPOIESIS_L4_RECEIPT_BYTES = 24_576
 MAX_NOCTURNAL_V231_L4_RECEIPT_BYTES = 24_576
 MAX_FRP_V240_L4_RECEIPT_BYTES = 24_576
 MAX_FRP11_V241_L4_RECEIPT_BYTES = 24_576
+MAX_CONNECTIVITY_V242_L4_RECEIPT_BYTES = 24_576
 MAX_MIDRUN_HEARTBEAT_BYTES = 2_048
 MAX_WORKSTATION_STATUS_BYTES = 4_096
 MAX_PTY_RING_BYTES = 16_384
@@ -1120,7 +1126,7 @@ def _effective_runtime_status(wo_status: str, heartbeat: Mapping[str, Any] | Non
 def build_synced_workstation_status_payload(
     payload: Mapping[str, Any],
     *,
-    default_version: str = "24.1.0",
+    default_version: str = "24.2.0",
     repo_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Normalize workstation_status.json so git_tag, wo_id, 40-hex git_head_sha, active_wo_id=None, and theorem count stay synced."""
@@ -1218,6 +1224,8 @@ class DreamWorkOrderBus:
         self._cached_frp_v240_doc: dict[str, Any] | None = None
         self._cached_frp11_v241_gen: int = -1
         self._cached_frp11_v241_doc: dict[str, Any] | None = None
+        self._cached_connectivity_v242_gen: int = -1
+        self._cached_connectivity_v242_doc: dict[str, Any] | None = None
         self._cached_edges_v232_gen: int = -1
         self._cached_edges_v232_doc: dict[str, Any] | None = None
 
@@ -2927,6 +2935,113 @@ class DreamWorkOrderBus:
             "receipt": payload,
         }
 
+    def read_latest_connectivity_v242_l4_receipt(
+        self,
+        *,
+        local_fallback_path: str | Path | None = DEFAULT_LOCAL_CONNECTIVITY_V242_L4_RECEIPT_PATH,
+    ) -> tuple[dict[str, Any] | None, int]:
+        """Generation-aware hot-read of latest_connectivity_v242_l4_receipt.json."""
+        gen = 0
+        meta_fn = getattr(self.store, "get_blob_metadata", None)
+        if callable(meta_fn):
+            try:
+                meta = meta_fn(LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB)
+                if isinstance(meta, tuple) and meta:
+                    gen = int(meta[0] or 0)
+                elif isinstance(meta, Mapping):
+                    gen = int(meta.get("generation") or 0)
+            except Exception:
+                gen = 0
+        if gen == 0:
+            gen_fn = getattr(self.store, "get_generation", None)
+            if callable(gen_fn):
+                try:
+                    gen = int(gen_fn(LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB) or 0)
+                except Exception:
+                    gen = 0
+        if gen == 0:
+            if local_fallback_path:
+                lp = Path(local_fallback_path)
+                if lp.is_file():
+                    try:
+                        parsed = strict_json_loads(lp.read_text(encoding="utf-8"))
+                        if isinstance(parsed, dict):
+                            return parsed, 0
+                    except Exception:
+                        pass
+            return None, 0
+        if gen == self._cached_connectivity_v242_gen and self._cached_connectivity_v242_doc is not None:
+            return copy.deepcopy(self._cached_connectivity_v242_doc), gen
+        raw, r_gen = self.store.read_json(LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB)
+        if isinstance(raw, dict):
+            eff_gen = int(r_gen or gen)
+            self._cached_connectivity_v242_gen = eff_gen
+            self._cached_connectivity_v242_doc = copy.deepcopy(raw)
+            return raw, eff_gen
+        return None, 0
+
+    def write_connectivity_v242_l4_receipt(
+        self,
+        receipt: Mapping[str, Any],
+        *,
+        run_id: str | None = None,
+        local_path: str | Path | None = DEFAULT_LOCAL_CONNECTIVITY_V242_L4_RECEIPT_PATH,
+        max_bytes: int = MAX_CONNECTIVITY_V242_L4_RECEIPT_BYTES,
+    ) -> dict[str, Any]:
+        """Atomically persist scrubbed <=24 KiB latest v24.2.0 W15 connectivity L4 receipt (0 deletes)."""
+        cap = min(MAX_CONNECTIVITY_V242_L4_RECEIPT_BYTES, max(512, int(max_bytes)))
+        payload = copy.deepcopy(dict(receipt))
+        rid_raw = str(run_id or payload.get("run_id") or "W15-CONNECTIVITY-V242")
+        rid = re.sub(r"[^A-Za-z0-9._-]+", "-", rid_raw).strip("-")[:80] or "W15-CONNECTIVITY-V242"
+        payload["run_id"] = rid
+        payload.setdefault("updated_at_utc", _utc_now_iso())
+        assert_no_nan_or_inf(payload)
+        scrub_payload(payload)
+        encoded = strict_json_dumps(payload).encode("utf-8")
+        if len(encoded) > cap:
+            raise ValueError(f"Connectivity v24.2.0 L4 receipt {len(encoded)} B exceeds max_bytes={cap}")
+
+        latest_gen, _ = self.store.write_json(
+            LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB,
+            payload,
+            max_bytes=cap,
+        )
+        run_blob = f"{CONNECTIVITY_V242_BURSTS_PREFIX}/{rid}.json"
+        existing_gen = 0
+        gen_fn = getattr(self.store, "get_generation", None)
+        if callable(gen_fn):
+            try:
+                existing_gen = int(gen_fn(run_blob) or 0)
+            except Exception:
+                existing_gen = 0
+        if existing_gen > 0:
+            run_blob = f"{CONNECTIVITY_V242_BURSTS_PREFIX}/{rid}-g{int(latest_gen)}.json"
+        run_gen, _ = self.store.write_json(
+            run_blob,
+            payload,
+            if_generation_match=0,
+            max_bytes=cap,
+        )
+        if local_path is not None:
+            lp = Path(local_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = lp.with_suffix(f".{os.getpid()}.tmp")
+            tmp_p.write_text(strict_json_dumps(payload) + "\n", encoding="utf-8")
+            os.replace(tmp_p, lp)
+
+        self._cached_connectivity_v242_gen = int(latest_gen)
+        self._cached_connectivity_v242_doc = copy.deepcopy(payload)
+        return {
+            "ok": True,
+            "run_id": rid,
+            "latest_blob": LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB,
+            "latest_generation": int(latest_gen),
+            "archive_blob": run_blob,
+            "archive_generation": int(run_gen),
+            "receipt_bytes": len(encoded),
+            "receipt": payload,
+        }
+
     def write_morning_postcard_v231(
         self,
         postcard_payload: Mapping[str, Any],
@@ -3425,6 +3540,33 @@ class DreamWorkOrderBus:
             assert_no_nan_or_inf(aud_f11)
             scrub_payload(aud_f11)
             return aud_f11
+        if act == "READ_LATEST_CONNECTIVITY_V242_L4":
+            c_doc, c_gen = self.read_latest_connectivity_v242_l4_receipt()
+            budget_sum = self.read_l4_tier2_budget_summary()
+            out_c242 = {
+                "ok": True,
+                "action": "READ_LATEST_CONNECTIVITY_V242_L4",
+                "blob_path": LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB,
+                "found": c_doc is not None,
+                "receipt_generation": int(c_gen),
+                "latest_connectivity_v242_l4_receipt": c_doc,
+                "l4_tier2_budget_summary": budget_sum,
+                "at_dream_direct_connectivity_v242_read_verified": True,
+                "overlay_mutated": False,
+                "conj_auto_116_reserved_unminted": True,
+            }
+            assert_no_nan_or_inf(out_c242)
+            scrub_payload(out_c242)
+            return out_c242
+        if act == "CONNECTIVITY_V242_AUDIT":
+            from dreamland.subagent_orchestrator import run_connectivity_v242_audit
+
+            aud_c242 = run_connectivity_v242_audit(repo_root=kwargs.get("repo_root") or ".")
+            aud_c242["action"] = "CONNECTIVITY_V242_AUDIT"
+            aud_c242["overlay_mutated"] = False
+            assert_no_nan_or_inf(aud_c242)
+            scrub_payload(aud_c242)
+            return aud_c242
         if act == "READ_LATEST_YEAREND_EXPEDITION_V213":
             rem_doc, rem_gen = self.read_latest_nocturnal_rem_mission_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()

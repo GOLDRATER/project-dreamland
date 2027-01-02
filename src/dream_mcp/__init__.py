@@ -8,12 +8,13 @@ DEFAULT_STATE_BUCKET = "goldrater-aurora-artifacts"
 MAX_WORK_ORDER_BYTES = 262_144
 PROTOCOL_VERSION = "2025-11-25"
 SUPPORTED_PROTOCOL_VERSIONS = (
+    "2026-07-28",
     "2025-11-25",
     "2025-06-18",
     "2025-03-26",
     "2024-11-05",
 )
-VERSION = "24.1.0"
+VERSION = "24.2.0"
 
 __all__ = [
     "DEFAULT_STATE_BUCKET",

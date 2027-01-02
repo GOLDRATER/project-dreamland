@@ -1,6 +1,6 @@
 # Project Dreamland v17.4.0 — 12-Codebase Standards & Polyglot Translation Matrix (`PLAN-86`)
 
-- **Codebases Cataloged:** `12` (unique=`True`)
+- **Codebases Cataloged:** `13` (unique=`True`)
 - **Polyglot Targets Verified:** `5` (`python_vec, c99_q16_16_rne, wgsl_f32, kotlin_xr, verilog_rtl`)
 - **Z3 `QF_BV` Traps Caught:** `7/7` (`z3_python_parity_100pct=True`)
 - **Mutant Kill Ratio:** `1.0` (`8/8`)
@@ -22,6 +22,7 @@
 | `EGGLOG_EGRAPH` | Congruence-closed E-Graph equality saturation | Exact algebraic rewrite preserving AST semantics | Bounded node budget & iteration cap | <= 50 ms bounded saturation pass | `T0` | Union-Find rebuild + Z3 QF_NIA equivalence proof |
 | `DREAL_PYSINDY_WEAK` | Weak-form SINDy / delta-complete nonlinear ODEs | ISO GUM Type-B variance floor + Pareto MDL | Streaming covariance sketches (bounded RAM) | <= 2.0s blind discovery pass | `T1` | K-fold blind OOF holdout + ENR == 1.0 |
 | `VERILOG_YOSYS_SYMBIYOSYS` | Synthesizable Verilog-2005 synchronous RTL | Explicit signed [63:0] intermediate RNE pipeline | Synchronous posedge clk + active-low rst_n; 0 latches | Single-cycle registered throughput | `T0` | Latch-free static lint + bit-exact Python RTL sim |
+| `GOOGLE_AGENTIC_2027_INTEROP` | Google Unified GenAI SDK (google-genai) + MCP 2026-07-28/Apps + LF A2A v1.0.1 + AGY 2.0 | Strict allow_nan=False JSON + RFC 8785 JCS + ES256 P-256 JWS | Stateless MCP 2026-07-28 + Biba Taint-3 ingress quarantine + S_4 disjoint MVCC | Single-RTT server/discover <= 50 ms; O(1) sidecar cold-start <= 800 ms | `T3` | Google2027SunsetFirewall + A2ABreak 8/8 + SEP-2243/2549/414 + Z3 |
 
 ## Z3 `QF_BV` Polyglot Translation Traps (7/7 Blocked)
 

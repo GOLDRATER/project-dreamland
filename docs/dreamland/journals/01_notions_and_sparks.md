@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `62` · **Merkle Head:** `33a8f4f517c63eaa`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `63` · **Merkle Head:** `2af2c518f4f26d6c`
 
 ---
 
@@ -696,5 +696,16 @@ Implemented CRUCIBLE/1.0 FRP/1.0 (`3bdbc122867ec211`): Three-Flag orthogonal spl
 - **Metadata:** `{"plan_id":"PLAN-110","run_id":"W14-FRP11-V241-CAMPAIGN","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
 
 Evolved `JRN-0713` into CRUCIBLE/1.1 `FRP/1.1` (`27c0f9b61cfbde90`): weighted Tier-L1 plastic residuals with Laplace-smoothed usage priors `pi_i = (n_i + tau_0) / sum_j(n_j + tau_0) > 0` (`F_Pi = F_pl * diag(sqrt(pi))`), beating isotropic unweighted SVD risk (`risk_aniso_r6=0.02606354 < risk_iso_r6=0.12282332`). Adaptive spectral-energy rank `r_f*=19` paired with `O(d*r_f)` Three-Flag-projected rank-1 Gram-Schmidt tail awakening lifted routing coverage from `23/24` to `24/24` (`final_rank=24`, `< 1e-14` bleed to `U_core`, `Q_scar`, `xi_P`, Bessel `S_P^+ <= 1`, `n=40` mirage quarantined).
+
+---
+
+### `JRN-0720` — PLAN-111: MCP Apps (ui://), Dual 2025-11-25/2026-07-28, Three-Flag Callosum & Signed A2A v1.0.1
+
+- **Cycle:** `CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `720`
+- **Valid Time:** `2027-01-02T01:52:34Z` | **Tx Time:** `2027-01-02T01:52:34Z`
+- **Merkle Link:** `33a8f4f517c6` → `a6ba6c0161c0`
+- **Metadata:** `{"plan_id":"PLAN-111","run_id":"W15-CONNECTIVITY-V242-CAMPAIGN","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
+
+Attached `_meta.ui.resourceUri` (`ui://dreamland/observatory`, `ui://dreamland/subagent-dag`) to all `10` sorted Dream tools with deny-by-default CSP, `0` external CDNs, `0` `innerHTML`, and `DreamMcpAppHostBridge`. Added dual MCP `2025-11-25` and stateless `2026-07-28` (`server/discover`, SEP-2243 `Mcp-Method`/`Mcp-Name`, SEP-2549 `ttlMs`/`cacheScope`, SEP-414 `traceparent`). Certified 9th BLAKE3 `S1` leaf `vectorized_three_flag_semantic_callosum_project` (`core/scar < 1e-14`, Bessel `<= 1.0`, `0` `K0` edits). Upgraded `/.well-known/agent-card.json` to RFC 8785 JCS + ES256 JWS-signed A2A v1.0.1 ProtoJSON (`?compat=0.3`, `/jwks.json`, `POST /a2a/v1`).
 
 ---

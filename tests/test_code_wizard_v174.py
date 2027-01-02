@@ -61,7 +61,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def test_version_and_exact_10_sorted_tools_v174() -> None:
-    assert VERSION == "24.1.0"
+    assert VERSION == "24.2.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
@@ -69,7 +69,7 @@ def test_version_and_exact_10_sorted_tools_v174() -> None:
 def test_codebase_standards_registry_catalogs_12_codebases(readonly_code_wizard_v174_audit: dict[str, object]) -> None:
     reg = CodebaseStandardsRegistry().audit_registry()
     assert reg["ok"] is True
-    assert reg["codebases_cataloged_count"] == 12
+    assert reg["codebases_cataloged_count"] == 13
     assert reg["unique_ids"] is True
     assert reg["all_fields_complete"] is True
     expected_ids = {
@@ -85,9 +85,10 @@ def test_codebase_standards_registry_catalogs_12_codebases(readonly_code_wizard_
         "EGGLOG_EGRAPH",
         "DREAL_PYSINDY_WEAK",
         "VERILOG_YOSYS_SYMBIYOSYS",
+        "GOOGLE_AGENTIC_2027_INTEROP",
     }
     assert set(reg["codebase_ids"]) == expected_ids
-    assert readonly_code_wizard_v174_audit["codebases_cataloged_count"] == 12
+    assert readonly_code_wizard_v174_audit["codebases_cataloged_count"] == 13
 
 
 def test_typed_dream_ir_transpiler_emits_5_targets_with_equivalence(
@@ -259,9 +260,9 @@ def test_a2a_agent_card_public_discovery_and_mcp_oauth_locked(_v174_client_bundl
     card_r = client.get("/.well-known/agent-card.json")
     assert card_r.status_code == 200
     card = card_r.json()
-    assert card["version"] == "24.1.0"
+    assert card["version"] == "24.2.0"
     assert card["idleCloudSpendUsd"] == 0.0
-    assert card["codeWizard"]["codebasesCataloged"] == 12
+    assert card["codeWizard"]["codebasesCataloged"] == 13
     assert len(card["codeWizard"]["polyglotTargets"]) == 5
 
     # Unauthenticated POST /mcp MUST stay strictly locked (401)
@@ -274,7 +275,7 @@ def test_zero_refresh_routing_health_console_and_sse_v174(_v174_client_bundle) -
     eng = AtDreamSovereignEngine(store=mem_store, repo_root=str(REPO_ROOT))
     r1 = eng.dream("CODE_WIZARD", action="CODE_WIZARD_AUDIT")
     assert r1["ok"] is True
-    assert r1["codebases_cataloged_count"] == 12
+    assert r1["codebases_cataloged_count"] == 13
     assert r1["wizard_mutant_kill_ratio"] == 1.0
     assert r1["overlay_mutated"] is False
     r2 = eng.dream("HORIZON", action="CODE_WIZARD_EXOTIC_BENCH")
@@ -284,10 +285,10 @@ def test_zero_refresh_routing_health_console_and_sse_v174(_v174_client_bundle) -
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "24.1.0"
+    assert hd["version"] == "24.2.0"
     assert hd["tool_count"] == 10
     assert hd["code_wizard_v174_ready"] is True
-    assert hd["codebases_cataloged_count"] == 12
+    assert hd["codebases_cataloged_count"] == 13
     assert hd["polyglot_targets_verified_count"] >= 5
     assert hd["z3_translation_traps_caught"] >= 6
     assert hd["wizard_mutant_kill_ratio"] == 1.0
@@ -402,7 +403,7 @@ def test_deep_isolated_code_wizard_v174_epoch_all_20_predicates() -> None:
         assert res["ok"] is True
         assert res["acceptance_predicate_report"]["passed"] is True
         tel = res["code_wizard_v174_telemetry"]
-        assert tel["codebases_cataloged_count"] == 12
+        assert tel["codebases_cataloged_count"] == 13
         assert tel["polyglot_targets_verified_count"] >= 5
         assert tel["z3_translation_traps_caught"] >= 6
         assert tel["wizard_mutant_kill_ratio"] == 1.0

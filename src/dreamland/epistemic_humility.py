@@ -165,6 +165,18 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "tokens": ("conj-auto-147", "gram-schmidt", "gram_schmidt", "tail awakening", "frp241_gs_bessel", "monotonic gain", "bessel ceiling"),
         "carrier": "GRAM_SCHMIDT_BESSEL_CEILING_SOS",
     },
+    {
+        "classical_id": "CLASSICAL_CAUCHY_LAGRANGE_FOUR_SQUARE_PARTITION_SOS",
+        "literature_name": "Cauchy-Lagrange Four-Term Quadratic Partition Variance & Attention-Reduction Identity",
+        "tokens": ("conj-auto-148", "four-subagent", "4-subagent", "quadratic attention", "load-balance", "conn242_subagent_sos"),
+        "carrier": "FOUR_SUBAGENT_LAGRANGE_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_CONVEX_HILBERT_NORM_PARALLELOGRAM_BESSEL_INEQUALITY",
+        "literature_name": "Convex Hilbert Norm Parallelogram Deficit & Bessel Unit-Ball Ceiling Inequality",
+        "tokens": ("conj-auto-149", "convex fusion", "semantic-lexical", "callosum", "bessel unit-ball", "conn242_callosum_sos"),
+        "carrier": "SEMANTIC_CALLOSUM_BESSEL_SOS",
+    },
 )
 
 

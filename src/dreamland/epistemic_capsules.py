@@ -2653,6 +2653,124 @@ def bundle_and_verify_frp11_v241_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_connectivity_v242_capsules() -> dict[str, Any]:
+    """Pack and zero-trust verify 4 TaintLevel=0 OCI v1.1 + Iroh BLAKE3 v24.2.0 capsules plus 2 adversarial blocks."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_conn_v242_caps_") as td:
+        tmp = Path(td)
+        valid_s1_payload = {
+            "target_tier": "S1",
+            "target_module": "src/dreamland/mcp_apps_bridge.py",
+            "mode": "MODE_BISIMULATION",
+            "leaf_id": "vectorized_three_flag_semantic_callosum_project",
+            "max_proj_err": 1.0e-15,
+            "max_flag_bleed": 1.0e-15,
+            "max_fused_norm": 1.0,
+            "speedup_ratio": 8.5,
+        }
+        valid_specs = [
+            ("AUTOPOIETIC_KERNEL_UPGRADE", "cap-conn-v242-s1-callosum", valid_s1_payload),
+            (
+                "CONJECTURE_PROOF",
+                "cap-conn-v242-conj148-subagent-sos",
+                {
+                    "lhs_expr": "4*(n1**2 + n2**2 + n3**2 + n4**2) - (n1 + n2 + n3 + n4)**2",
+                    "rhs_expr": "(n1 - n2)**2 + (n1 - n3)**2 + (n1 - n4)**2 + (n2 - n3)**2 + (n2 - n4)**2 + (n3 - n4)**2",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-conn-v242-conj149-callosum-bessel",
+                {
+                    "lhs_expr": "1 - (a**2 + eta**2*((1 - t)*u + t*v)**2)",
+                    "rhs_expr": "(1 - a**2 - ((1 - t)*u + t*v)**2) + (1 - eta**2)*((1 - t)*u + t*v)**2",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-conn-v242-conj148-quad-saving",
+                {
+                    "lhs_expr": "(n1 + n2 + n3 + n4)**2 - (n1**2 + n2**2 + n3**2 + n4**2)",
+                    "rhs_expr": "2*(n1*n2 + n1*n3 + n1*n4 + n2*n3 + n2*n4 + n3*n4)",
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v242-connectivity",
+                claimed_taint_level=0,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= int(TaintLevel.TRUSTED_USER)
+            )
+            all_ok = all_ok and ok_item
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+
+        # Adversarial spoof 1: core/scar flag bleed > 1e-14 MUST stay quarantined.
+        bad_bleed_dir = tmp / "cap-conn-v242-bad-bleed"
+        bundler.pack_capsule_dir(
+            kind="AUTOPOIETIC_KERNEL_UPGRADE",
+            capsule_id="cap-conn-v242-bad-bleed",
+            payload={**valid_s1_payload, "max_flag_bleed": 1.0e-6},
+            out_dir=bad_bleed_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        bb_ing = falsifier.verify_and_ingest_capsule(bad_bleed_dir)
+        bleed_spoof_blocked = (not bb_ing["admitted"]) and bb_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+
+        # Adversarial spoof 2: Bessel unit-ball violation norm = 1.25 MUST stay quarantined.
+        bad_norm_dir = tmp / "cap-conn-v242-bad-norm"
+        bundler.pack_capsule_dir(
+            kind="AUTOPOIETIC_KERNEL_UPGRADE",
+            capsule_id="cap-conn-v242-bad-norm",
+            payload={**valid_s1_payload, "max_fused_norm": 1.25},
+            out_dir=bad_norm_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        bn_ing = falsifier.verify_and_ingest_capsule(bad_norm_dir)
+        norm_spoof_blocked = (not bn_ing["admitted"]) and bn_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        all_ok = all_ok and bleed_spoof_blocked and norm_spoof_blocked
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_v242_capsules_verified": all_ok,
+        "flag_bleed_spoof_blocked": bleed_spoof_blocked,
+        "bessel_norm_spoof_blocked": norm_spoof_blocked,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "adversarial_blocked_count": int(bleed_spoof_blocked) + int(norm_spoof_blocked),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
@@ -2660,6 +2778,7 @@ __all__ = [
     "ZeroTrustPeerFalsifier",
     "bundle_and_verify_bicameral_self_play_v220_capsules",
     "bundle_and_verify_cathedral_v230_capsules",
+    "bundle_and_verify_connectivity_v242_capsules",
     "bundle_and_verify_exogenous_positivstellensatz_capsules",
     "bundle_and_verify_frp11_v241_capsules",
     "bundle_and_verify_frp_v240_capsules",

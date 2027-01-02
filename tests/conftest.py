@@ -106,6 +106,9 @@ def _install_server_smoke_subprocess_memoizer(cache_dir: pathlib.Path) -> None:
         "src/dream_mcp/__init__.py",
         "src/dreamland/__init__.py",
         "src/dreamland/autopoietic_upgrader.py",
+        "src/dreamland/subagent_orchestrator.py",
+        "src/dreamland/mcp_apps_bridge.py",
+        "src/dreamland/a2a_v101_protocol.py",
         "docs/dreamland/sidecars/latest_capsule.json",
     )
 
@@ -333,6 +336,7 @@ def _patch_readonly_memoizers_for_mod(mod_name: str, mod: object, cache_dir: pat
             "bundle_and_verify_cathedral_v230_capsules",
             "bundle_and_verify_frp_v240_capsules",
             "bundle_and_verify_frp11_v241_capsules",
+            "bundle_and_verify_connectivity_v242_capsules",
         ):
             _orig = getattr(mod, _attr, None)
             if _orig is None or getattr(_orig, "_conftest_memoized", False):
@@ -634,6 +638,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
         "cathedral_v230": ("dreamland.autopoietic_upgrader", "_V230_AUDIT_CACHE"),
         "nocturnal_v231": ("dreamland.autopoietic_upgrader", "_V231_AUDIT_CACHE"),
         "edges_v232": ("dreamland.autopoietic_upgrader", "_V232_AUDIT_CACHE"),
+        "connectivity_v242": ("dreamland.subagent_orchestrator", "_V242_AUDIT_CACHE"),
     }
 
     specs = (
@@ -1010,6 +1015,23 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: __import__("dreamland.functorial_reconsolidation", fromlist=["_FRP11_V241_AUDIT_CACHE"])._FRP11_V241_AUDIT_CACHE,
             lambda: __import__("dreamland.functorial_reconsolidation", fromlist=["run_frp11_v241_audit"]).run_frp11_v241_audit(repo_root=REPO_ROOT, write_docs=False, force_uncached=False),
+        ),
+        (
+            "connectivity_v242",
+            (
+                "src/dreamland/subagent_orchestrator.py",
+                "src/dreamland/mcp_apps_bridge.py",
+                "src/dreamland/a2a_v101_protocol.py",
+                "src/dreamland/code_wizard.py",
+                "src/dreamland/autopoietic_upgrader.py",
+                "src/dreamland/epistemic_capsules.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/lean4_proof_kernel.py",
+                ".agents/hooks.json",
+                ".agents/scripts/dreamland_hook_gate.py",
+            ),
+            lambda: __import__("dreamland.subagent_orchestrator", fromlist=["_V242_AUDIT_CACHE"])._V242_AUDIT_CACHE,
+            lambda: __import__("dreamland.subagent_orchestrator", fromlist=["run_connectivity_v242_audit"]).run_connectivity_v242_audit(repo_root=REPO_ROOT, force_uncached=False),
         ),
     )
 

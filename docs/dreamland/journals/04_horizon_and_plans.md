@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `254` · **Merkle Head:** `33a8f4f517c63eaa`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `255` · **Merkle Head:** `2af2c518f4f26d6c`
 
 ---
 
@@ -2797,5 +2797,16 @@ Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG6278
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-110","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
 
 Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures. Future work tracks online Laplace usage-count decay across episodic sleep cycles alongside full-SBS daylight optical calibration.
+
+---
+
+### `JRN-0723` — PLAN-111 Next Horizon: Post-Fog WO-DRM-050 PIN-01 Batch-4 Capture & Live LiteRT-Adapter Embeddings
+
+- **Cycle:** `CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `723`
+- **Valid Time:** `2027-01-02T01:52:34Z` | **Tx Time:** `2027-01-02T01:52:34Z`
+- **Merkle Link:** `788a1d00c811` → `6ded0bb91c12`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-111","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
+
+Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-050`). Three-Flag Semantic Corpus Callosum accepts external embeddings while keeping core/scar orthogonality `< 1e-14`.
 
 ---

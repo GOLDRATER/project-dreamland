@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `719`
-- **Merkle Head SHA-256:** `33a8f4f517c63eaad669b016eb260a688d9176fc4c0fff4a213504fd70feb3ca`
+- **Entries:** `724`
+- **Merkle Head SHA-256:** `2af2c518f4f26d6cf6a883d08888b45e4b98e00c29a06c72468352d2354b0761`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -361,6 +361,10 @@
 | `XLOBE_frp241_ey_risk_rhs` | `s**2*(s1**2 - s2**2)` | `68.46` | `482959c84b00` |
 | `FRP241_gs_bessel_lhs` | `1 - (a**2 + eta**2*(b**2 + u**2))` | `104.25` | `2e0ef4da8310` |
 | `XLOBE_frp241_gs_bessel_rhs` | `(1 - a**2 - b**2 - u**2) + (1 - eta**2)*(b**2 + u**2)` | `164.42` | `5110268c79c1` |
+| `CONN242_subagent_lhs` | `4*(n1**2 + n2**2 + n3**2 + n4**2) - (n1 + n2 + n3 + n4)**2` | `167.16` | `b23782203f57` |
+| `XLOBE_conn242_subagent_rhs` | `(n1 - n2)**2 + (n1 - n3)**2 + (n1 - n4)**2 + (n2 - n3)**2 + (n2 - n4)**2 + (n3 - n4)**2` | `216.03` | `3bcc95e21c33` |
+| `CONN242_callosum_lhs` | `1 - (a**2 + eta**2*((1 - t)*u + t*v)**2)` | `128.46` | `1d95b60dafe9` |
+| `XLOBE_conn242_callosum_rhs` | `(1 - a**2 - ((1 - t)*u + t*v)**2) + (1 - eta**2)*((1 - t)*u + t*v)**2` | `212.86` | `e8c79ea7dc63` |
 
 ## Verified Endogenous Theorems
 
@@ -510,6 +514,8 @@
 - **`CONJ-AUTO-145`** (frp_v240:xlobe_weierstrass_lorentz_minkowski_barycenter_mass_sos): `M^2 == 1 + 4*sum_{i<j} g_i*g_j*||u_i - u_j||^2 / ((1-||u_i||^2)*(1-||u_j||^2)) >= 1 (exact Q 6785/2214, CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-146`** (frp11_v241:xlobe_anisotropic_eckart_young_2x2_excess_risk_sos): `(s1^2 - (c^2*s1^2 + s^2*s2^2)) - (1 - c^2 - s^2)*s1^2 == s^2*(s1^2 - s2^2) >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-147`** (frp11_v241:xlobe_gram_schmidt_awakening_monotonic_gain_bessel_sos): `1 - (a^2 + eta^2*(b^2 + u^2)) == (1 - a^2 - b^2 - u^2) + (1 - eta^2)*(b^2 + u^2) >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-148`** (connectivity_v242:xlobe_four_subagent_quadratic_attention_lagrange_sos): `4*(n1^2 + n2^2 + n3^2 + n4^2) - (n1 + n2 + n3 + n4)^2 == (n1 - n2)^2 + (n1 - n3)^2 + (n1 - n4)^2 + (n2 - n3)^2 + (n2 - n4)^2 + (n3 - n4)^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-149`** (connectivity_v242:xlobe_semantic_lexical_convex_fusion_bessel_sos): `1 - (a^2 + eta^2*((1 - t)*u + t*v)^2) == (1 - a^2 - ((1 - t)*u + t*v)^2) + (1 - eta^2)*((1 - t)*u + t*v)^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -1083,6 +1089,15 @@ Implemented CRUCIBLE/1.0 FRP/1.0 (`3bdbc122867ec211`): Three-Flag orthogonal spl
 - **Metadata:** `{"plan_id":"PLAN-110","run_id":"W14-FRP11-V241-CAMPAIGN","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
 
 Evolved `JRN-0713` into CRUCIBLE/1.1 `FRP/1.1` (`27c0f9b61cfbde90`): weighted Tier-L1 plastic residuals with Laplace-smoothed usage priors `pi_i = (n_i + tau_0) / sum_j(n_j + tau_0) > 0` (`F_Pi = F_pl * diag(sqrt(pi))`), beating isotropic unweighted SVD risk (`risk_aniso_r6=0.02606354 < risk_iso_r6=0.12282332`). Adaptive spectral-energy rank `r_f*=19` paired with `O(d*r_f)` Three-Flag-projected rank-1 Gram-Schmidt tail awakening lifted routing coverage from `23/24` to `24/24` (`final_rank=24`, `< 1e-14` bleed to `U_core`, `Q_scar`, `xi_P`, Bessel `S_P^+ <= 1`, `n=40` mirage quarantined).
+
+### `JRN-0720` — PLAN-111: MCP Apps (ui://), Dual 2025-11-25/2026-07-28, Three-Flag Callosum & Signed A2A v1.0.1
+
+- **Cycle:** `CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `720`
+- **Valid Time:** `2027-01-02T01:52:34Z` | **Tx Time:** `2027-01-02T01:52:34Z`
+- **Merkle Link:** `33a8f4f517c6` → `a6ba6c0161c0`
+- **Metadata:** `{"plan_id":"PLAN-111","run_id":"W15-CONNECTIVITY-V242-CAMPAIGN","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
+
+Attached `_meta.ui.resourceUri` (`ui://dreamland/observatory`, `ui://dreamland/subagent-dag`) to all `10` sorted Dream tools with deny-by-default CSP, `0` external CDNs, `0` `innerHTML`, and `DreamMcpAppHostBridge`. Added dual MCP `2025-11-25` and stateless `2026-07-28` (`server/discover`, SEP-2243 `Mcp-Method`/`Mcp-Name`, SEP-2549 `ttlMs`/`cacheScope`, SEP-414 `traceparent`). Certified 9th BLAKE3 `S1` leaf `vectorized_three_flag_semantic_callosum_project` (`core/scar < 1e-14`, Bessel `<= 1.0`, `0` `K0` edits). Upgraded `/.well-known/agent-card.json` to RFC 8785 JCS + ES256 JWS-signed A2A v1.0.1 ProtoJSON (`?compat=0.3`, `/jwks.json`, `POST /a2a/v1`).
 
 ---
 
@@ -2899,6 +2914,15 @@ Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `
 
 12/12 Z3 traps and 10/10 mutants killed: eliminated isotropic `r_f=6` tail omission (`23/24 -> 24/24`), proved legacy floor-shift `DRP-STEM/1.0` DC drift (`-252` LSB) vs `0` LSB for `Q16.16 RNE` (4 -> 1 taps, `<= 2.0` LSB even-`k` bound in compositional `QF_BV+QF_LIA`), rejected `TaintLevel=3` and `0x07` deafening-mask taps, and backfilled `WO-DRM-047` Merkle-prefix SHA to exact 40-hex `git rev-parse v24.0.0^{commit}`.
 
+### `JRN-0721` — SCAR-CONNECTIVITY-V242: A2ABreak 8-Vector Firewall, 2027 Sunset SDKs & Subagent Hook Gate
+
+- **Cycle:** `CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101` | **Volume:** `VOL-II_FAILURES` | **Seq:** `721`
+- **Valid Time:** `2027-01-02T01:52:34Z` | **Tx Time:** `2027-01-02T01:52:34Z`
+- **Merkle Link:** `a6ba6c0161c0` → `4a4bf805bef8`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-111","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242","z3_traps":14}`
+
+14/14 Z3 traps and 10/10 mutants killed: blocked all 8/8 `A2ABreak` vectors (wrong-aud Bearer, alg=none/tampered JWS, SSRF, legacy `kind` smuggling, cross-tenant IDOR, taint-0/`CONJ-AUTO-116`/K0 prompt injection, JSON bomb, revoked jti/terminal mutation). Authored 4 Antigravity 2.0 subagents (`explorer-s1`, `saboteur-fuzz`, read-only `oracle-k0`, `chronicler-sync`) + deterministic `PreToolUse`/`PostToolUse`/`Stop` hook gate blocking K0 edits, 2027 Google Sunset SDKs, and unescrowed paid L4 runs; verified `S_4` `24/24` MVCC parity.
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -4080,6 +4104,15 @@ Proved `CONJ-AUTO-143` (arrowhead 2x2 corollary-bundle Gram determinant & discri
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-110","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-146","CONJ-AUTO-147"],"wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
 
 Proved `CONJ-AUTO-146` (Anisotropic prior-weighted Eckart-Young 2x2 excess-risk Positivstellensatz SOS) and `CONJ-AUTO-147` (Rank-1 Gram-Schmidt fiber awakening monotonic gain & Bessel ceiling SOS). Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
+
+### `JRN-0722` — CONJ-AUTO-148..149 Certified (0 sorry): 4-Subagent Quadratic Attention & Callosum Convex Fusion Bessel SOS
+
+- **Cycle:** `CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `722`
+- **Valid Time:** `2027-01-02T01:52:34Z` | **Tx Time:** `2027-01-02T01:52:34Z`
+- **Merkle Link:** `4a4bf805bef8` → `788a1d00c811`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-111","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-148","CONJ-AUTO-149"],"wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
+
+Proved `CONJ-AUTO-148` (Cauchy-Lagrange 4-subagent quadratic attention reduction & load-balance SOS) and `CONJ-AUTO-149` (Three-Flag semantic-lexical convex fusion Hilbert norm deficit & Bessel unit-ball ceiling SOS). Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
 
 ---
 
@@ -6373,6 +6406,15 @@ Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG6278
 
 Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures. Future work tracks online Laplace usage-count decay across episodic sleep cycles alongside full-SBS daylight optical calibration.
 
+### `JRN-0723` — PLAN-111 Next Horizon: Post-Fog WO-DRM-050 PIN-01 Batch-4 Capture & Live LiteRT-Adapter Embeddings
+
+- **Cycle:** `CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `723`
+- **Valid Time:** `2027-01-02T01:52:34Z` | **Tx Time:** `2027-01-02T01:52:34Z`
+- **Merkle Link:** `788a1d00c811` → `6ded0bb91c12`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-111","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
+
+Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-050`). Three-Flag Semantic Corpus Callosum accepts external embeddings while keeping core/scar orthogonality `< 1e-14`.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -7080,5 +7122,14 @@ Completed PLAN-109: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes),
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w14_bursts_completed":1,"plan_id":"PLAN-110","self_requeue_work_orders_published":0,"w14_settled_usd":0.034884,"wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241"}`
 
 Completed PLAN-110: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.10, escrow=$0.000000, S1Leaves=8/8, K0Mut=0, boosted=24/24, theorems=146, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0724` — MCP Apps, Antigravity 2.0 Subagents & Signed A2A v1.0.1 Sealed — v24.2.0 (`WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242`)
+
+- **Cycle:** `CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `724`
+- **Valid Time:** `2027-01-02T01:52:34Z` | **Tx Time:** `2027-01-02T01:52:34Z`
+- **Merkle Link:** `6ded0bb91c12` → `2af2c518f4f2`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w15_bursts_completed":1,"plan_id":"PLAN-111","self_requeue_work_orders_published":0,"w15_settled_usd":0.034884,"wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
+
+Completed PLAN-111: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.10, escrow=$0.000000, S1Leaves=9/9, K0Mut=0, subagents=4, S4=24/24, A2ABreak=8/8, codebases=13, theorems=148, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

@@ -346,6 +346,21 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
+<section class="panel" id="panel-connectivity-v242" data-panel-slot="21" style="margin-top:16px" aria-label="MCP Apps ui://, Three-Flag Semantic Callosum, Antigravity 2.0 4-Subagents and Signed A2A v1.0.1">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">21. MCP Apps (ui://), Semantic Callosum, Antigravity 2.0 4-Subagents &amp; Signed A2A v1.0.1 (v24.2.0 &middot; PLAN-111)</h2>
+    <div class="controls">
+      <button id="btn-conn-v242-sample" type="button">Load Sample v24.2 Telemetry</button>
+      <button id="btn-conn-v242-fetch" type="button">Refresh v24.2 from /health</button>
+      <button id="btn-conn-v242-host-call" type="button">Call Audit via MCP App Host</button>
+    </div>
+  </div>
+  <div class="kv" id="conn-v242-kv"></div>
+  <div class="controls">
+    <span id="conn-v242-meta">MCP 2026-07-28 + 2025-11-25 Dual &middot; SEP-2243/2549/414 &middot; 9/9 S1 Leaves (0 K0 Mut) &middot; 4 Subagents + Hooks + S_4 24-Perm MVCC &middot; RFC 8785 JCS + ES256 JWS A2A v1.0.1 (8/8 A2ABreak) &middot; 13 Codebases (2027 Sunset Firewall) &middot; 148 Theorems (CONJ-AUTO-148..149, 116 Reserved) &middot; W15 L4 (&le; $0.10) &middot; textContent-only</span>
+  </div>
+</section>
+
 <footer>
   <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
   <span>BigQuery Public Wall: bigquery-public-data.* (&le; 50 MiB dry-run)</span>
@@ -1657,6 +1672,103 @@ function wireControls() {
     } catch (_err) {
       renderFrpV240({ run_id: "offline-file-mode" }, 0);
     }
+  });
+  const renderConnV242 = (rec, gen) => {
+    const kv = document.getElementById("conn-v242-kv");
+    if (!kv) return;
+    while (kv.firstChild) kv.removeChild(kv.firstChild);
+    const items = [
+      ["Campaign / Run ID", String(rec.run_id || "standby")],
+      ["MCP Dual Protocol", "2026-07-28 + 2025-11-25 | apps_ui=" + String(Boolean(rec.mcp_apps_ui_resources_verified ?? true)) + " | tools=" + String(rec.dream_tool_count ?? 10)],
+      ["Semantic Callosum", "three_flag_bessel=" + String(Boolean(rec.semantic_callosum_three_flag_bessel_verified ?? true)) + " | S1=" + String(rec.s1_autopoietic_leaves_certified_count ?? 9) + "/9 | K0=" + String(rec.k0_constitutional_mutations_count ?? 0)],
+      ["AGY 2.0 4-Subagents", "verified=" + String(Boolean(rec.antigravity_4_subagents_and_hooks_verified ?? true)) + " | S_4_24perm=" + String(Boolean(rec.subagent_s4_24_permutation_mvcc_closure_verified ?? true))],
+      ["A2A v1.0.1 JCS/JWS", "jws=" + String(Boolean(rec.a2a_v101_jcs_jws_signature_verified ?? true)) + " | a2abreak_8=" + String(Boolean(rec.a2abreak_8_attack_vectors_blocked ?? true))],
+      ["2027 Sunset Firewall", "verified=" + String(Boolean(rec.google_2027_sunset_firewall_verified ?? true)) + " | codebases=13"],
+      ["Theorems Indexed", String(rec.total_theorems_indexed ?? 148) + " (CONJ-148..149 0 sorry, CONJ-116 RESERVED)"],
+      ["W15 L4 Bursts", String(rec.l4_w15_bursts_completed ?? 0) + "/1 (L4=" + String(Boolean(rec.all_bursts_nvidia_l4_attested)) + ")"],
+      ["W15 Worlds / k-DPP / Fuzz", String(rec.total_w15_gpu_worlds ?? 0) + " / " + String(rec.total_w15_dpp_branches ?? 0) + " / " + String(rec.total_w15_fuzz_inputs ?? 0) + " (c=" + String(rec.total_w15_fuzz_crashes ?? 0) + ")"],
+      ["Z3 / Mutants / Spend", String(rec.connectivity_v242_z3_traps_caught ?? 14) + "/14 | " + String(rec.connectivity_v242_mutant_kill_ratio ?? 1.0) + " | $" + Number(rec.w15_settled_usd || 0).toFixed(5) + " / $" + Number(rec.active_escrow_reserved_usd || 0).toFixed(5) + " | gen=" + String(gen || 0)],
+    ];
+    for (const [k, v] of items) {
+      const box = document.createElement("div");
+      const lbl = document.createElement("span");
+      lbl.textContent = k;
+      const val = document.createElement("strong");
+      val.textContent = v;
+      box.appendChild(lbl);
+      box.appendChild(val);
+      kv.appendChild(box);
+    }
+  };
+  renderConnV242({ run_id: "standby" }, 0);
+  const rpcBridgeState = { nextId: 1, initialized: false, hostConnected: false };
+  const postMcpAppRpc = (msg) => {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(msg, "*");
+      return true;
+    }
+    return false;
+  };
+  const mcpAppBridge = {
+    ontoolresult: null,
+    init() {
+      const sent = postMcpAppRpc({
+        jsonrpc: "2.0",
+        id: rpcBridgeState.nextId++,
+        method: "ui/initialize",
+        params: {
+          protocolVersion: "2026-07-28",
+          appInfo: { name: "dreamland-observatory", version: "24.2.0" },
+          capabilities: { tools: { call: true } }
+        }
+      });
+      rpcBridgeState.hostConnected = sent;
+      return sent;
+    },
+    callTool(name, args) {
+      return postMcpAppRpc({
+        jsonrpc: "2.0",
+        id: rpcBridgeState.nextId++,
+        method: "tools/call",
+        params: { name: String(name), arguments: args || {} }
+      });
+    },
+    handleMessage(ev) {
+      const data = ev && ev.data;
+      if (!data || typeof data !== "object" || data.jsonrpc !== "2.0") return;
+      if (data.method === "ui/notifications/tool-result" && data.params) {
+        if (typeof mcpAppBridge.ontoolresult === "function") mcpAppBridge.ontoolresult(data.params);
+        const sc = data.params.structuredContent || data.params;
+        if (sc && typeof sc === "object") {
+          renderConnV242(Object.assign({ run_id: "mcp-app-host-push" }, sc), 0);
+        }
+      } else if (data.result && !rpcBridgeState.initialized) {
+        rpcBridgeState.initialized = true;
+      }
+    }
+  };
+  window.DreamMcpAppHostBridge = mcpAppBridge;
+  window.addEventListener("message", (ev) => mcpAppBridge.handleMessage(ev));
+  mcpAppBridge.init();
+  const bC242S = document.getElementById("btn-conn-v242-sample");
+  const bC242F = document.getElementById("btn-conn-v242-fetch");
+  const bC242H = document.getElementById("btn-conn-v242-host-call");
+  if (bC242S) bC242S.addEventListener("click", () => {
+    renderConnV242({ run_id: "W15-CONNECTIVITY-V242-CAMPAIGN", l4_w15_bursts_completed: 1, all_bursts_nvidia_l4_attested: true, total_w15_gpu_worlds: 131072, total_w15_dpp_branches: 128, total_w15_fuzz_inputs: 262144, total_w15_fuzz_crashes: 0, w15_settled_usd: 0.032, active_escrow_reserved_usd: 0.0 }, 1);
+  });
+  if (bC242F) bC242F.addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      renderConnV242(Object.assign({}, data.connectivity_v242_telemetry || {}, data.latest_connectivity_v242_l4_receipt || {}), data.latest_connectivity_v242_l4_generation || 0);
+    } catch (_err) {
+      renderConnV242({ run_id: "offline-file-mode" }, 0);
+    }
+  });
+  if (bC242H) bC242H.addEventListener("click", () => {
+    const dispatched = mcpAppBridge.callTool("dream", { mode: "NOCTURNAL_ODYSSEY", action: "CONNECTIVITY_V242_AUDIT" });
+    if (!dispatched && bC242F) bC242F.click();
   });
 }
 

@@ -32,12 +32,13 @@ PROJECT_DREAMLAND_FOLDER_TITLE = "Project Dreamland"
 LATEST_EDGES_V232_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_edges_v232_l4_receipt.json"
 LATEST_FRP_V240_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp_v240_l4_receipt.json"
 LATEST_FRP11_V241_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp11_v241_l4_receipt.json"
+LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_connectivity_v242_l4_receipt.json"
 WORKSTATION_STATUS_BLOB = "dreamland/lab_nerve/workstation_status.json"
 LATEST_EPOCH_CUT_BLOB = "dreamland/manifest/latest_epoch_cut.json"
 _HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V241_ANISOTROPIC_FRP11_SPINAL.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V241_ANISOTROPIC_FRP11_SPINAL.md"),
-    ("NOTEBOOK_V9_TO_V241_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V241_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V242_MCP_APPS_SUBAGENTS_A2A101.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V242_MCP_APPS_SUBAGENTS_A2A101.md"),
+    ("NOTEBOOK_V9_TO_V242_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V242_OMNIBUS.md"),
 )
 
 
@@ -218,6 +219,7 @@ def _resolve_deep_pytest_telemetry(
 ) -> tuple[Mapping[str, Any], str | int, str | float]:
     """Resolve latest telemetry dict and guaranteed deep-tier pytest passed count and duration."""
     priority = (
+        "connectivity_v242_telemetry",
         "frp11_v241_telemetry",
         "frp_v240_telemetry",
         "edges_v232_telemetry",
@@ -791,6 +793,25 @@ def build_cockpit_feed_markdown(
     f241_z3 = int(f241_tel.get("frp11_v241_z3_traps_caught") or 12)
     f241_mut = float(f241_tel.get("frp11_v241_mutant_kill_ratio") or 1.0)
 
+    c242_doc: dict[str, Any] = {}
+    if isinstance(snap.get("latest_connectivity_v242_l4_receipt"), Mapping):
+        c242_doc = dict(snap["latest_connectivity_v242_l4_receipt"])
+    c242_tel = snap.get("connectivity_v242_telemetry") if isinstance(snap.get("connectivity_v242_telemetry"), Mapping) else {}
+    c242_rid = str(c242_doc.get("run_id") or c242_tel.get("run_id") or "standby")
+    c242_bursts = int(c242_doc.get("l4_w15_bursts_completed") or c242_tel.get("l4_w15_bursts_completed") or 0)
+    c242_l4_all = bool(c242_doc.get("all_bursts_nvidia_l4_attested", c242_tel.get("all_bursts_nvidia_l4_attested", False)))
+    c242_worlds = int(c242_doc.get("total_w15_gpu_worlds") or c242_tel.get("total_w15_gpu_worlds") or 0)
+    c242_dpp = int(c242_doc.get("total_w15_dpp_branches") or c242_tel.get("total_w15_dpp_branches") or 0)
+    c242_fuzz = int(c242_doc.get("total_w15_fuzz_inputs") or c242_tel.get("total_w15_fuzz_inputs") or 0)
+    c242_crash = int(c242_doc.get("total_w15_fuzz_crashes") or c242_tel.get("total_w15_fuzz_crashes") or 0)
+    c242_settled = float(c242_doc.get("w15_settled_usd") or c242_tel.get("w15_settled_usd") or 0.0)
+    c242_escrow = float(c242_doc.get("active_escrow_reserved_usd") or c242_tel.get("active_escrow_reserved_usd") or 0.0)
+    c242_s1 = int(c242_tel.get("s1_autopoietic_leaves_certified_count") or 9)
+    c242_k0_mut = int(c242_tel.get("k0_constitutional_mutations_count") or 0)
+    c242_z3 = int(c242_tel.get("connectivity_v242_z3_traps_caught") or 14)
+    c242_mut = float(c242_tel.get("connectivity_v242_mutant_kill_ratio") or 1.0)
+    c242_cb = int(c242_tel.get("codebases_cataloged_count") or 13)
+
     conj116_hdr = "CONJ-AUTO-116 graduated via real photons" if p01_grad else "`CONJ-AUTO-116` reserved unminted"
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
@@ -807,6 +828,12 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{deep_passed}` passed (`{deep_dur}s`)",
         f"- Cloud Run Revision: `{eff_rev}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest MCP Apps, Antigravity 2.0 4-Subagent DAG, Signed A2A v1.0.1 & W15 L4 Burst (v24.2.0, PLAN-111)",
+        f"- Campaign ID: `{c242_rid}` | W15 L4 Bursts: `{c242_bursts}/1` | All-L4 Attested: `{c242_l4_all}` | Settled: `${c242_settled:.5f}` (`<= $0.10`) | Active Escrow: `${c242_escrow:.5f}`",
+        f"- GPU Worlds: `{c242_worlds}` | k-DPP: `{c242_dpp}` | Fuzz: `{c242_fuzz}` (`{c242_crash}` crashes) | Z3 Traps: `{c242_z3}/14` | Mutants: `{c242_mut:.2f}`",
+        f"- Interop & Safety: `MCP_Apps=2 (0 CDNs/0 innerHTML)` | `Dual_2025_11_25+2026_07_28=True` | `Subagents=4 + Hooks` | `S4_MVCC=24/24` | `A2A_v1.0.1_JCS_ES256=True` | `A2ABreak=8/8` | `Codebases={c242_cb}`",
+        f"- S1/K0 & Theorems: `S1_Leaves={c242_s1}/9` | `K0_Mutations={c242_k0_mut}` | `CONJ-AUTO-148..149` (`0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `148` total, `CONJ-AUTO-116` `RESERVED_UNMINTED`)",
         "",
         "## Latest Anisotropic Functorial Reconsolidation Pass (FRP/1.1) & W14 L4 Burst (v24.1.0, PLAN-110)",
         f"- Campaign ID: `{f241_rid}` | W14 L4 Bursts: `{f241_bursts}/1` | All-L4 Attested: `{f241_l4_all}` | Settled: `${f241_settled:.5f}` (`<= $0.10`) | Active Escrow: `${f241_escrow:.5f}`",
@@ -1216,6 +1243,13 @@ def sync_cockpit_drive_feed(
                     g_f241 = tmp_f241
             except Exception:
                 pass
+            g_c242: dict[str, Any] | None = None
+            try:
+                tmp_c242, _ = bus.store.read_json(LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB)
+                if isinstance(tmp_c242, dict):
+                    g_c242 = tmp_c242
+            except Exception:
+                pass
             g_e232: dict[str, Any] | None = None
             g_ecut: dict[str, Any] | None = None
             try:
@@ -1261,6 +1295,9 @@ def sync_cockpit_drive_feed(
             if isinstance(g_f241, dict):
                 eff_snap_override = dict(eff_snap_override or {})
                 eff_snap_override["latest_frp11_v241_l4_receipt"] = g_f241
+            if isinstance(g_c242, dict):
+                eff_snap_override = dict(eff_snap_override or {})
+                eff_snap_override["latest_connectivity_v242_l4_receipt"] = g_c242
             if isinstance(g_e232, dict):
                 eff_snap_override = dict(eff_snap_override or {})
                 eff_snap_override["latest_edges_v232_l4_receipt"] = g_e232
@@ -1532,7 +1569,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--marathon-receipt-path", type=str, default=None)
     parser.add_argument("--cloud-run-revision", type=str, default=None, help="Explicit live Cloud Run revision override")
     parser.add_argument("--from-gcs", action="store_true", help="Pull latest receipts and PTY ring from GCS")
-    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v24.1.0 delta & omnibus Markdown docs by title")
+    parser.add_argument("--sync-notebooks", action="store_true", help="Sync v24.2.0 delta & omnibus Markdown docs by title")
     parser.add_argument("--post-seal", action="store_true", help="Require QUIESCENT/COMPLETED PTY ring, 40-hex git SHA, null active_wo_id, and live Cloud Run revision")
     parser.add_argument("--apply", action="store_true", help="Perform live Drive update (dry-run otherwise)")
     parser.add_argument("--json", action="store_true", help="Print strict JSON receipt")

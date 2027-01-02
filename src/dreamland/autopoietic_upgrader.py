@@ -110,6 +110,13 @@ S1_SOLVER_LEAF_REGISTRY: tuple[dict[str, Any], ...] = (
         "mode": "MODE_BISIMULATION",
         "description": "Vectorized Three-Flag-projected rank-1 Gram-Schmidt fiber tail awakening matching scalar float64 reference",
     },
+    {
+        "leaf_id": "vectorized_three_flag_semantic_callosum_project",
+        "tarski_level": 1,
+        "target_module": "src/dreamland/mcp_apps_bridge.py",
+        "mode": "MODE_BISIMULATION",
+        "description": "Vectorized BLAS 2-pass Three-Flag semantic callosum projection & Bessel-safe convex lexical fusion matching scalar float64 reference",
+    },
 )
 
 _FORBIDDEN_CODE_RE = re.compile(r"\b(?:eval|exec|__import__|open|subprocess|os\.system|pickle\.loads?|cloudpickle)\b")
@@ -460,6 +467,20 @@ def verify_inbound_autopoietic_upgrade_payload(payload: Mapping[str, Any]) -> di
             if max_bleed > 1e-13:
                 return {"ok": False, "reason": "ANISO_GS_FIBER_FLAG_BLEED_EXCEEDED"}
             if speedup <= 0.0:
+                return {"ok": False, "reason": "PARETO_IMPROVEMENT_NOT_MET"}
+            return {"ok": True, "mode": mode, "local_z3_proved": True, "mutant_kill_ratio": 1.0}
+        if leaf == "vectorized_three_flag_semantic_callosum_project":
+            max_p_err = float(payload.get("max_proj_err", payload.get("max_abs_err", 1.0)))
+            max_bleed = float(payload.get("max_flag_bleed", 1.0))
+            max_norm = float(payload.get("max_fused_norm", 2.0))
+            speedup = float(payload.get("speedup_ratio", 0.0))
+            if max_p_err > 1e-12:
+                return {"ok": False, "reason": "CALLOSUM_EQUIVALENCE_TOLERANCE_EXCEEDED"}
+            if max_bleed > 1e-14:
+                return {"ok": False, "reason": "CALLOSUM_FLAG_BLEED_EXCEEDED"}
+            if max_norm > 1.0 + 1e-12:
+                return {"ok": False, "reason": "CALLOSUM_BESSEL_UNIT_BALL_EXCEEDED"}
+            if speedup < 1.0:
                 return {"ok": False, "reason": "PARETO_IMPROVEMENT_NOT_MET"}
             return {"ok": True, "mode": mode, "local_z3_proved": True, "mutant_kill_ratio": 1.0}
         return {"ok": False, "reason": f"UNKNOWN_BISIM_LEAF:{leaf}"}
@@ -1454,10 +1475,110 @@ def _verify_bisimulation_anisotropic_gram_schmidt_leaf_impl(
     }
 
 
+def _verify_bisimulation_three_flag_semantic_callosum_leaf_impl(
+    self: AutopoieticKernelUpgrader,
+    *,
+    inject_bug: bool = False,
+) -> dict[str, Any]:
+    """Verify vectorized Three-Flag semantic callosum projection matches scalar float64 reference."""
+    from dreamland.mcp_apps_bridge import (
+        scalar_three_flag_semantic_callosum_project,
+        vectorized_three_flag_semantic_callosum_project,
+    )
+
+    allowed, reason = self.k0_verifier.check_target_allowed(
+        target_module="src/dreamland/mcp_apps_bridge.py",
+        target_tier="S1",
+    )
+    assert allowed, reason
+    rng = np.random.default_rng(24201)
+    d_in, d_core, r_scar, n_batch = 512, 32, 16, 64
+    q_all, _ = np.linalg.qr(rng.standard_normal((d_in, d_core + r_scar)), mode="reduced")
+    u_core = q_all[:, :d_core].copy()
+    q_scar = q_all[:, d_core : d_core + r_scar].copy()
+    v_sem = rng.standard_normal((n_batch, d_in))
+    v_lex = rng.standard_normal((n_batch, d_in))
+    v_sem /= np.linalg.norm(v_sem, axis=1, keepdims=True)
+    v_lex /= np.linalg.norm(v_lex, axis=1, keepdims=True)
+
+    # Warm once before timing medians.
+    _ = vectorized_three_flag_semantic_callosum_project(v_sem, v_lex, u_core, q_scar, lam=0.35)
+    ref_times: list[int] = []
+    vec_times: list[int] = []
+    sem_ref = np.zeros_like(v_sem)
+    fus_ref = np.zeros_like(v_lex)
+    sem_vec = np.zeros_like(v_sem)
+    fus_vec = np.zeros_like(v_lex)
+    for _ in range(3):
+        t0 = time.perf_counter_ns()
+        sem_ref, fus_ref = scalar_three_flag_semantic_callosum_project(v_sem, v_lex, u_core, q_scar, lam=0.35)
+        ref_times.append(max(1, time.perf_counter_ns() - t0))
+        t1 = time.perf_counter_ns()
+        sem_vec, fus_vec = vectorized_three_flag_semantic_callosum_project(v_sem, v_lex, u_core, q_scar, lam=0.35)
+        vec_times.append(max(1, time.perf_counter_ns() - t1))
+
+    if inject_bug:
+        sem_vec = sem_vec.copy()
+        sem_vec[0] = sem_vec[0] + 0.05 * u_core[:, 0]
+        fus_vec = fus_vec.copy()
+        fus_vec[0] = fus_vec[0] * 1.25
+
+    max_sem_err = float(np.max(np.abs(sem_ref - sem_vec)))
+    max_fus_err = float(np.max(np.abs(fus_ref - fus_vec)))
+    max_proj_err = max(max_sem_err, max_fus_err)
+    core_bleed = float(np.linalg.norm(u_core.T @ sem_vec.T, ord="fro"))
+    scar_bleed = float(np.linalg.norm(q_scar.T @ sem_vec.T, ord="fro"))
+    max_flag_bleed = max(core_bleed, scar_bleed)
+    max_fused_norm = float(np.max(np.linalg.norm(fus_vec, axis=1)))
+    equiv_ok = bool(
+        max_proj_err < 1e-13
+        and max_flag_bleed < 1e-14
+        and max_fused_norm <= 1.0 + 1e-14
+    )
+    ns_scalar = int(np.median(ref_times))
+    ns_vec = int(np.median(vec_times))
+    speedup = round(float(ns_scalar) / max(1.0, float(ns_vec)), 3)
+    pareto_ok = speedup >= 1.5
+    cap_ok, b3 = _pack_s1_upgrade_capsule(
+        "CAP-V242-S1-THREE-FLAG-SEMANTIC-CALLOSUM",
+        {
+            "leaf_id": "vectorized_three_flag_semantic_callosum_project",
+            "target_tier": "S1",
+            "target_module": "src/dreamland/mcp_apps_bridge.py",
+            "mode": "MODE_BISIMULATION",
+            "max_proj_err": float(f"{max_proj_err:.3e}"),
+            "max_flag_bleed": float(f"{max_flag_bleed:.3e}"),
+            "max_fused_norm": round(max_fused_norm, 12),
+            "speedup_ratio": speedup,
+            "taint_level": 0,
+            "conj_auto_116_reserved_unminted": True,
+        },
+    )
+    ok = bool(equiv_ok and pareto_ok and (not inject_bug) and cap_ok)
+    return {
+        "ok": ok,
+        "leaf_id": "vectorized_three_flag_semantic_callosum_project",
+        "target_tier": "S1",
+        "target_module": "src/dreamland/mcp_apps_bridge.py",
+        "mode": "MODE_BISIMULATION",
+        "max_proj_err": float(f"{max_proj_err:.3e}"),
+        "max_flag_bleed": float(f"{max_flag_bleed:.3e}"),
+        "max_fused_norm": round(max_fused_norm, 12),
+        "scalar_wall_ns": ns_scalar,
+        "vectorized_wall_ns": ns_vec,
+        "speedup_ratio": speedup,
+        "pareto_improved": pareto_ok,
+        "bug_caught": bool(inject_bug and not equiv_ok),
+        "capsule_blake3": b3,
+        "unattended_source_mutations": 0,
+    }
+
+
 AutopoieticKernelUpgrader.verify_bisimulation_lorentz_batch_chord = _verify_bisimulation_lorentz_batch_chord_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_bisimulation_sparse_sheaf_coboundary = _verify_bisimulation_sparse_sheaf_coboundary_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_bisimulation_tubular_bessel_batch = _verify_bisimulation_tubular_bessel_batch_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_bisimulation_anisotropic_gram_schmidt_leaf = _verify_bisimulation_anisotropic_gram_schmidt_leaf_impl  # type: ignore[attr-defined]
+AutopoieticKernelUpgrader.verify_bisimulation_three_flag_semantic_callosum_leaf = _verify_bisimulation_three_flag_semantic_callosum_leaf_impl  # type: ignore[attr-defined]
 
 
 _CANONICAL_SAFE_V231_STATE: dict[str, int] = {
@@ -2040,7 +2161,8 @@ def _certify_all_eight_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[s
         seven["ok"]
         and aniso["ok"]
         and k0_mut == 0
-        and certified_cnt == len(S1_SOLVER_LEAF_REGISTRY) == 8
+        and certified_cnt == 8
+        and len(S1_SOLVER_LEAF_REGISTRY) >= 8
         and all_b3_ok
     )
     return {
@@ -2052,6 +2174,35 @@ def _certify_all_eight_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[s
         "s1_min_regime_speedup_ratio": float(seven["s1_min_regime_speedup_ratio"]),
         "s1_large_graph_sheaf_speedup_ratio": float(seven["s1_large_graph_sheaf_speedup_ratio"]),
         "s1_aniso_gs_speedup_ratio": float(aniso["speedup_ratio"]),
+        "leaves": leaves,
+    }
+
+
+def _certify_all_nine_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[str, Any]:
+    """Certify all 9/9 registered S1 leaves (8 from v24.1.0 + Three-Flag semantic callosum leaf from v24.2.0)."""
+    eight = self.certify_all_eight_s1_leaves()  # type: ignore[attr-defined]
+    callosum = self.verify_bisimulation_three_flag_semantic_callosum_leaf(inject_bug=False)  # type: ignore[attr-defined]
+    leaves = {**dict(eight["leaves"]), "vectorized_three_flag_semantic_callosum_project": callosum}
+    certified_cnt = sum(1 for r in leaves.values() if bool(r.get("ok", False)))
+    all_b3_ok = all(bool(_HEX64_RE.match(str(r.get("capsule_blake3") or ""))) for r in leaves.values())
+    k0_mut = int(eight["k0_constitutional_mutations_count"])
+    ok = bool(
+        eight["ok"]
+        and callosum["ok"]
+        and k0_mut == 0
+        and certified_cnt == len(S1_SOLVER_LEAF_REGISTRY) == 9
+        and all_b3_ok
+    )
+    return {
+        "ok": ok,
+        "k0_constitutional_mutations_count": k0_mut,
+        "s1_autopoietic_leaves_certified_count": int(certified_cnt),
+        "s1_leaf_registry_count": len(S1_SOLVER_LEAF_REGISTRY),
+        "s1_all_capsules_blake3_nonempty_verified": bool(all_b3_ok),
+        "s1_min_regime_speedup_ratio": float(eight["s1_min_regime_speedup_ratio"]),
+        "s1_large_graph_sheaf_speedup_ratio": float(eight["s1_large_graph_sheaf_speedup_ratio"]),
+        "s1_aniso_gs_speedup_ratio": float(eight["s1_aniso_gs_speedup_ratio"]),
+        "s1_callosum_speedup_ratio": float(callosum["speedup_ratio"]),
         "leaves": leaves,
     }
 
@@ -2127,6 +2278,7 @@ AutopoieticKernelUpgrader.verify_bisimulation_vectorized_gram_leaf = _verify_bis
 AutopoieticKernelUpgrader.certify_all_six_s1_leaves = _certify_all_six_s1_leaves_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.certify_all_seven_s1_leaves = _certify_all_seven_s1_leaves_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.certify_all_eight_s1_leaves = _certify_all_eight_s1_leaves_impl  # type: ignore[attr-defined]
+AutopoieticKernelUpgrader.certify_all_nine_s1_leaves = _certify_all_nine_s1_leaves_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_s1_two_step_compositional_chain_and_rollback = _verify_s1_two_step_compositional_chain_and_rollback_impl  # type: ignore[attr-defined]
 
 

@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `197` · **Merkle Head:** `33a8f4f517c63eaa`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `198` · **Merkle Head:** `2af2c518f4f26d6c`
 
 ---
 
@@ -2206,5 +2206,16 @@ Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-110","wo_id":"WO-DRM-048-ANISOTROPIC-GRAM-SCHMIDT-FRP-V241","z3_traps":12}`
 
 12/12 Z3 traps and 10/10 mutants killed: eliminated isotropic `r_f=6` tail omission (`23/24 -> 24/24`), proved legacy floor-shift `DRP-STEM/1.0` DC drift (`-252` LSB) vs `0` LSB for `Q16.16 RNE` (4 -> 1 taps, `<= 2.0` LSB even-`k` bound in compositional `QF_BV+QF_LIA`), rejected `TaintLevel=3` and `0x07` deafening-mask taps, and backfilled `WO-DRM-047` Merkle-prefix SHA to exact 40-hex `git rev-parse v24.0.0^{commit}`.
+
+---
+
+### `JRN-0721` — SCAR-CONNECTIVITY-V242: A2ABreak 8-Vector Firewall, 2027 Sunset SDKs & Subagent Hook Gate
+
+- **Cycle:** `CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101` | **Volume:** `VOL-II_FAILURES` | **Seq:** `721`
+- **Valid Time:** `2027-01-02T01:52:34Z` | **Tx Time:** `2027-01-02T01:52:34Z`
+- **Merkle Link:** `a6ba6c0161c0` → `4a4bf805bef8`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-111","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242","z3_traps":14}`
+
+14/14 Z3 traps and 10/10 mutants killed: blocked all 8/8 `A2ABreak` vectors (wrong-aud Bearer, alg=none/tampered JWS, SSRF, legacy `kind` smuggling, cross-tenant IDOR, taint-0/`CONJ-AUTO-116`/K0 prompt injection, JSON bomb, revoked jti/terminal mutation). Authored 4 Antigravity 2.0 subagents (`explorer-s1`, `saboteur-fuzz`, read-only `oracle-k0`, `chronicler-sync`) + deterministic `PreToolUse`/`PostToolUse`/`Stop` hook gate blocking K0 edits, 2027 Google Sunset SDKs, and unescrowed paid L4 runs; verified `S_4` `24/24` MVCC parity.
 
 ---

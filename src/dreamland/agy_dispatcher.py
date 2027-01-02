@@ -1622,6 +1622,52 @@ def main(argv: Sequence[str] | None = None) -> int:
     return run_cli_from_args(args)
 
 
+def emit_subagent_heartbeat_slot(
+    store: StateStore,
+    *,
+    wo_id: str,
+    subagent_id: str,
+    status: str = "RUNNING",
+    phase: str = "execute",
+    progress_pct: float = 0.0,
+    fencing_token: int = 1,
+) -> dict[str, Any]:
+    """Write a lock-free <=2 KiB per-subagent heartbeat slot without mutating <wo_id>.json."""
+    from dreamland.subagent_orchestrator import SubagentHeartbeatSlotManager
+
+    return SubagentHeartbeatSlotManager(store).emit_heartbeat(
+        wo_id=wo_id,
+        subagent_id=subagent_id,
+        status=status,
+        phase=phase,
+        progress_pct=progress_pct,
+        fencing_token=fencing_token,
+    )
+
+
+def build_agy_v2_parallel_subagent_plan(wo_id: str) -> dict[str, Any]:
+    """Build a Z3-verified pairwise-disjoint 4-subagent Antigravity 2.0 dispatch plan (0 daemons)."""
+    from dreamland.subagent_orchestrator import (
+        CANONICAL_4_SUBAGENTS,
+        EXPECTED_SUBAGENT_WRITE_SCOPES,
+        Z3SubagentScopePartitionVerifier,
+    )
+
+    z3_part = Z3SubagentScopePartitionVerifier().verify_partition(EXPECTED_SUBAGENT_WRITE_SCOPES)
+    plan = {
+        "ok": bool(z3_part["ok"]),
+        "schema": "dreamland.agy_v2_subagent_plan.v242",
+        "wo_id": str(wo_id),
+        "subagents": list(CANONICAL_4_SUBAGENTS),
+        "write_scopes": {k: list(v) for k, v in EXPECTED_SUBAGENT_WRITE_SCOPES.items()},
+        "z3_scope_partition": z3_part,
+        "idle_background_daemons": 0,
+    }
+    assert_no_nan_or_inf(plan)
+    scrub_payload(plan)
+    return plan
+
+
 __all__ = [
     "AgyWorkOrderDispatcher",
     "DEFAULT_DREAMLAND_GCS_BUCKET",
@@ -1640,9 +1686,11 @@ __all__ = [
     "WATCHED_INDEX_BLOBS",
     "WORKSTATION_STATUS_BLOB",
     "build_agy_headless_argv",
+    "build_agy_v2_parallel_subagent_plan",
     "build_midrun_heartbeat_payload",
     "build_workstation_status_payload",
     "configure_agy_dispatch_parser",
+    "emit_subagent_heartbeat_slot",
     "get_pause_status",
     "inspect_git_repo_state",
     "is_git_ancestor",

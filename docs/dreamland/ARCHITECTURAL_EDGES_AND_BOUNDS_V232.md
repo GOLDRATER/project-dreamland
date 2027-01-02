@@ -61,6 +61,16 @@ Clean-room specification of the **10 System Channels**, **7 Mathematical / Concu
 
 ---
 
+## `v24.2.0` Connectivity & Interop Extension (`PLAN-111` / `WO-DRM-049`)
+
+- **MCP Apps (`ui://`) & Dual Protocol (`src/dreamland/mcp_apps_bridge.py`):** Exact `10` sorted `Dream` tools retained with `_meta.ui.resourceUri` (`ui://dreamland/observatory`, `ui://dreamland/subagent-dag`), deny-by-default CSP (`defaultSrc='none'`, `connectSrc='none'`, `0` external CDNs, `0` `innerHTML`), `DreamMcpAppHostBridge` (`postMessage` JSON-RPC 2.0), dual MCP `2025-11-25` & stateless `2026-07-28` (`server/discover`, SEP-2243 `Mcp-Method`/`Mcp-Name`, SEP-2549 `ttlMs`/`cacheScope`, SEP-414 `traceparent`).
+- **Three-Flag Semantic Corpus Callosum & 9th `S1` Leaf:** Projects `TaintLevel = 3` queries orthogonal to `U_core` & `Q_scar` (`< 1e-14` Frobenius bleed, Bessel ceiling `<= 1.0`), certifying `vectorized_three_flag_semantic_callosum_project` (`9/9` non-empty BLAKE3 `S1` leaves, `0` `K0` edits).
+- **Antigravity 2.0 4-Subagent DAG & Lifecycle Hooks:** `.agents/agents/{explorer-s1,saboteur-fuzz,oracle-k0,chronicler-sync}.md` with Z3 pairwise-disjoint write scopes (`oracle-k0` read-only), `.agents/hooks.json` (`PreToolUse`/`PostToolUse`/`Stop` camelCase protojson gate blocking `K0` edits, 2027 sunset SDKs, and unescrowed paid L4 runs), and `S_4` `24/24` permutation bit-exact MVCC merge.
+- **Signed Linux Foundation A2A v1.0.1 & 2027 Sunset Firewall:** `RFC 8785 JCS + ES256 JWS` `AgentCard` (`?compat=0.3`, `GET /.well-known/jwks.json`, OAuth 2.1 `aud="Dream"` `POST /a2a/v1`, `0` legacy `kind`), `8/8` `A2ABreak` vectors blocked, and 13th `CodebaseStandard` `GOOGLE_AGENTIC_2027_INTEROP`.
+- **Constructive Proofs & `W15` Burst:** `CONJ-AUTO-148..149` (`0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `148` total theorems, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`), `14/14` Z3 traps, `10/10` mutants, and 2-shard `NVIDIA L4` `W15` burst (`<= $0.10`, `$0.00` active escrow).
+
+---
+
 ## 4. Cold-Start Reflex & Post-Seal Ordering
 
 - Persistent HTTPS `Keep-Alive` pooling (`HTTPAdapter(pool_connections=16, pool_maxsize=16)`) mounted on `GcsJsonStore`.
