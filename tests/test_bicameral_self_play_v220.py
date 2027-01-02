@@ -87,28 +87,28 @@ def _make_memory_service():
 
 
 def test_v220_version_metadata_docs_and_deploy_configs() -> None:
-    assert VERSION == "24.3.0"
-    assert importlib.metadata.version("project-dreamland") == "24.3.0"
+    assert VERSION == "25.0.0"
+    assert importlib.metadata.version("project-dreamland") == "25.0.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.3.0"' in pp
+    assert 'version = "25.0.0"' in pp
     gemini = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert len(gemini) <= 300
-    assert "v24.3.0" in gemini[0] and "PLAN-105" in gemini[2] and "PLAN-104" in gemini[2]
+    assert "v25.0.0" in gemini[0] and "PLAN-105" in gemini[2] and "PLAN-104" in gemini[2]
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v22.0.0" in readme and "PLAN-105" in readme and "v21.3.0" in readme
     yaml_t = (REPO_ROOT / "infra/cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v24.3.0" in yaml_t and "version: v24-3-0" in yaml_t
+    assert "dream-l4-sleep-job:v25.0.0" in yaml_t and "version: v25-0-0" in yaml_t
     for df_rel in ("Dockerfile", "Dockerfile.dream"):
         df_t = (REPO_ROOT / df_rel).read_text(encoding="utf-8")
-        assert "VERSION == '24.3.0'" in df_t
+        assert "VERSION == '25.0.0'" in df_t
     assert "Z3BicameralSelfPlaySaboteurGate" in (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
     dm = (REPO_ROOT / "scripts/deploy_dream_mcp.sh").read_text(encoding="utf-8")
-    assert "version=v24-3-0" in dm
+    assert "version=v25-0-0" in dm
     ds = (REPO_ROOT / "scripts/deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
-    assert "--w10-self-play" in ds and "run-w10-self-play-burst" in ds and "v24.3.0" in ds
-    assert "version=v24-3-0" in ds
+    assert "--w10-self-play" in ds and "run-w10-self-play-burst" in ds and "v25.0.0" in ds
+    assert "version=v25-0-0" in ds
     pr = (REPO_ROOT / "scripts/provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "v24.3.0" in pr
+    assert "v25.0.0" in pr
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
 
 
@@ -394,11 +394,11 @@ def test_v220_http_health_agent_card_console_and_auth_lock() -> None:
     assert h.status_code == 200
     hd = h.json()
     assert hd["ok"] is True
-    assert hd["version"] == "24.3.0"
+    assert hd["version"] == "25.0.0"
     assert hd["tool_count"] == 10
     assert hd["bicameral_self_play_v220_ready"] is True
     ac = client.get("/.well-known/agent-card.json")
-    assert ac.status_code == 200 and ac.json()["version"] == "24.3.0"
+    assert ac.status_code == 200 and ac.json()["version"] == "25.0.0"
     con = client.get("/console")
     assert con.status_code == 200 and "bicameral_self_play_v220_telemetry" in con.text
     mcp_unauth = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
@@ -427,8 +427,8 @@ def test_v220_notebook_renderers_and_cockpit_feed_sync_targets() -> None:
     assert DRIVE_ID_RE.search(o["markdown"]) is None
     mod = _load_script_module("scripts/sync_cockpit_drive_feed.py", "sync_cockpit_drive_feed_v220_t")
     titles = [t for t, _ in mod.NOTEBOOK_SYNC_TARGETS]
-    assert "NOTEBOOK_DELTA_V180_TO_V243_ANTIGRAVITY_SDK_LITERT_PLUGIN.md" in titles
-    assert "NOTEBOOK_V9_TO_V243_OMNIBUS.md" in titles
+    assert "NOTEBOOK_DELTA_V180_TO_V250_WAVE5_SOVEREIGN_FRONTIER.md" in titles
+    assert "NOTEBOOK_V9_TO_V250_OMNIBUS.md" in titles
     md = mod.build_cockpit_feed_markdown(
         REPO_ROOT,
         version="22.0.0",
@@ -462,7 +462,7 @@ def test_v220_cli_self_play_audit_and_smoke(
     assert data["ok"] is True and data["self_play_z3_traps_caught"] >= 10
     assert dream_main(["--smoke"]) == 0
     smoke_out = capsys.readouterr().out
-    assert "SMOKE_OK Dream 2025-11-25 10 version=24.3.0" in smoke_out
+    assert "SMOKE_OK Dream 2025-11-25 10 version=25.0.0" in smoke_out
 
 
 def test_v220_deploy_sleep_job_w10_dry_run_and_fiduciary_block() -> None:
@@ -485,8 +485,8 @@ def test_v220_deploy_sleep_job_w10_dry_run_and_fiduciary_block() -> None:
     )
     assert dry.returncode == 0, dry.stderr
     assert "run-w10-self-play-burst" in dry.stdout
-    assert "dream-l4-sleep-job:v24.3.0" in dry.stdout
-    assert "version=v24-3-0" in dry.stdout
+    assert "dream-l4-sleep-job:v25.0.0" in dry.stdout
+    assert "version=v25-0-0" in dry.stdout
     env = dict(os.environ)
     env.pop("DREAMLAND_ALLOW_PAID_L4_EXECUTION", None)
     blocked = subprocess.run(

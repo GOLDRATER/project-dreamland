@@ -1,10 +1,10 @@
-# Project Dreamland v24.3.0 Autonomy Scorecard (`CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN`)
+# Project Dreamland v25.0.0 Autonomy Scorecard (`CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER`)
 
-- **Merkle Head:** `7445bafcd02f6283ad3c089206203ac5ea965165743260ae18cd56d648380cf3` (`729` entries)
-- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=106`, `A_dreamland=0.9994`, `effective_svd_rank=94`, `min_5x5_bridge=0.4024`, `MOPs=25/25`
-- **Antigravity SDK v0.1.24 / LiteRT / Plugin (`PLAN-112`):** `3Layer=True`, `LiteRT_Gemma4=True`, `VilleTrigger=True`, `Orchestrator=True`, `Workflows=True`, `Plugin+HiddenSkill=True`, `SEP1865_CapsuleViewer=True`, `Statusline=True`, `S1Leaves=10/10`, `K0Mut=0`, `theorems=150`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `z3_traps=12/12`, `mutants=1.0`, `l4_spend=$0.00`, `escrow=$0.00`, `cloud_run_v243=False`, `rev=pending`
+- **Merkle Head:** `2a3ed27f5db064fad20e4ce196f3eff929b01249cd819145127d0f2d7ff3267a` (`736` entries)
+- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=107`, `A_dreamland=0.9994`, `effective_svd_rank=94`, `min_5x5_bridge=0.5306`, `MOPs=29` (`max_mop_id=93`)
+- **Wave V Sovereign Frontier (`PLAN-113`):** `ConceptTower_d4=True`, `Basis=300`, `Crucible<=6v/512n=True`, `se(3)*+MultiCCT=True`, `Fisher+Krawtchouk=True`, `ActiveScientist_J(u*)=5.25`, `S1Leaves=11/11`, `K0Mut=0`, `theorems=154`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `z3_traps=16/16`, `mutants=1.0`, `W16=4/4`, `worlds=524288`, `settled=$0.13954`, `escrow=$0.000000`, `cloud_run_v250=True`, `rev=pending-v25-0-0-deploy`
 
-<!-- DREAMLAND_V243_HEADER_END -->
+<!-- DREAMLAND_V250_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -323,6 +323,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

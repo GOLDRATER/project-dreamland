@@ -189,6 +189,30 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "tokens": ("conj-auto-151", "orchestrator", "planner-helium", "compactionconfig", "quadratic budget", "agy243_orch_"),
         "carrier": "ORCHESTRATOR_COMPACTION_BUDGET_SOS",
     },
+    {
+        "classical_id": "CLASSICAL_LAGRANGE_CAUCHY_BINET_SE3_HELICITY_CASIMIR",
+        "literature_name": "Lagrange (1773) 3-Square Cauchy-Binet Cross Identity & Kirchoff/Euler-Poisson Heavy-Top Helicity Casimir",
+        "tokens": ("conj-auto-152", "se(3)*", "heavy-top", "helicity", "cauchy-binet", "wave5_se3_"),
+        "carrier": "SE3_LIE_POISSON_CAUCHY_BINET_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_SEDRAKYAN_DATA_PROCESSING_FISHER_BINNING_LOSS",
+        "literature_name": "Sedrakyan (Engel) / Cauchy-Schwarz Data-Processing Fisher Information Quantization Loss Identity",
+        "tokens": ("conj-auto-153", "sedrakyan", "binning", "fisher-information", "krawtchouk", "wave5_dig_"),
+        "carrier": "DISCRETE_INFO_GEOM_FISHER_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_VON_KRIES_PROJECTIVE_CROSS_DET_AND_ANOVA_VARIANCE_SOS",
+        "literature_name": "von Kries Diagonal Chromatic Cross-Determinant Factorization & Lagrange 3-Stratum ANOVA Between-Group SOS",
+        "tokens": ("conj-auto-154", "von kries", "multi-cct", "3-stratum anova", "wave5_multicct_"),
+        "carrier": "MULTICCT_VON_KRIES_ANOVA_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_CAUCHY_SCHWARZ_2X2_GRAM_DETERMINANT_D_OPTIMALITY",
+        "literature_name": "Cauchy-Schwarz 2x2 Gram-Determinant Positivity & Kiefer-Wolfowitz D-Optimal Intervention Design",
+        "tokens": ("conj-auto-155", "active causal", "gram-determinant", "non-collinear", "wave5_acs_"),
+        "carrier": "ACTIVE_CAUSAL_GRAM_DET_SOS",
+    },
 )
 
 
@@ -1237,6 +1261,83 @@ def audit_antigravity_v243_theorems() -> dict[str, Any]:
     }
 
 
+def audit_wave5_v250_theorems() -> dict[str, Any]:
+    """Audit CONJ-AUTO-152..155 under the 3-gate PIN-04 humility classifier & OCI/BLAKE3 capsules."""
+    from dreamland.epistemic_capsules import bundle_and_verify_wave5_v250_capsules
+
+    clf = EpistemicHumilityClassifier()
+    specs = [
+        (
+            "CONJ-AUTO-152",
+            "(lx^2 + ly^2 + lz^2)*(gx^2 + gy^2 + gz^2) - (lx*gx + ly*gy + lz*gz)^2 - ((ly*gz - lz*gy)^2 + (lz*gx - lx*gz)^2 + (lx*gy - ly*gx)^2)",
+            "wave5_se3_v250: semidirect se(3)* heavy-top helicity casimir and 3-square cauchy-binet SOS",
+            "se3_heavy_top_cauchy_binet_sos",
+        ),
+        (
+            "CONJ-AUTO-153",
+            "(p1 + p2)*(p2*u1^2 + p1*u2^2) - p1*p2*(u1 + u2)^2 - (p2*u1 - p1*u2)^2",
+            "wave5_dig_v250: quantized 2x2 pixel-binning fisher-information loss sedrakyan SOS",
+            "binning_fisher_sedrakyan_sos",
+        ),
+        (
+            "CONJ-AUTO-154",
+            "3*(s1^2 + s2^2 + s3^2) - (s1 + s2 + s3)^2 - ((s1 - s2)^2 + (s1 - s3)^2 + (s2 - s3)^2)",
+            "wave5_multicct_v250: multi-cct von kries cross-ratio and 3-stratum anova fisher SOS",
+            "multicct_von_kries_anova_sos",
+        ),
+        (
+            "CONJ-AUTO-155",
+            "(x1^2 + x2^2)*(u1^2 + u2^2) - (x1*u1 + x2*u2)^2 - (x1*u2 - x2*u1)^2",
+            "wave5_acs_v250: active causal non-collinear intervention 2x2 gram-determinant SOS",
+            "active_causal_gram_det_sos",
+        ),
+    ]
+    existing_ids = [f"CONJ-AUTO-{i}" for i in range(1, 152) if i != 116]
+    g1_map: dict[str, Any] = {}
+    g2_map: dict[str, Any] = {}
+    cls_map: dict[str, str] = {}
+    honest_all = True
+    blocked_all = True
+    for tid, expr, title, sym_k in specs:
+        g1 = clf.normalize_structural_signature(expr, sort="RATIONAL_ALG", symmetry_kind=sym_k)
+        g2 = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=existing_ids,
+            claim_pin04_novelty=False,
+        )
+        g2_blk = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=[],
+            claim_pin04_novelty=True,
+        )
+        g1_map[tid] = g1
+        g2_map[tid] = g2
+        cls_map[tid] = str(g2["classification"])
+        if g2["classification"] != "CLASSICAL_STRUCTURAL_REDISCOVERY" or not g2["ok"]:
+            honest_all = False
+        if g2_blk["ok"]:
+            blocked_all = False
+
+    g3 = bundle_and_verify_wave5_v250_capsules()
+    ok = bool(honest_all and blocked_all and g3["ok"])
+    return {
+        "ok": ok,
+        "theorem_ids": ["CONJ-AUTO-152", "CONJ-AUTO-153", "CONJ-AUTO-154", "CONJ-AUTO-155"],
+        "theorem_classifications": cls_map,
+        "false_pin04_novelty_claims": 0,
+        "novelty_claims_properly_blocked": blocked_all,
+        "epistemic_humility_audit_verified": bool(honest_all and blocked_all),
+        "oci_iroh_blake3_v250_capsules_verified": bool(g3["ok"]),
+        "gate1_signatures": g1_map,
+        "gate2_checks": g2_map,
+        "gate3_capsules": g3,
+    }
+
+
 __all__ = [
     "BANNED_EXO_ENVELOPE_LEXEMES",
     "BANNED_PRESEEDED_INEQUALITY_LEXEMES",
@@ -1247,6 +1348,7 @@ __all__ = [
     "audit_cathedral_v230_theorems",
     "audit_frp11_v241_theorems",
     "audit_frp_v240_theorems",
+    "audit_wave5_v250_theorems",
     "audit_yearend_expedition_v213_theorems",
     "compute_lobe1_lobe2_chasm_lift",
     "compute_lobe2_lobe45_chasm_lift",

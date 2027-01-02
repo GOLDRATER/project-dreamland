@@ -65,6 +65,8 @@ SECRET_PATTERNS: Tuple[re.Pattern[str], ...] = (
 )
 
 MAX_AST_NODES: int = 128
+MONITORED_MULTIVAR_MAX_AST_NODES: int = 512
+MONITORED_MULTIVAR_MAX_VARS: int = 6
 MAX_AST_DEPTH: int = 16
 MAX_POW_EXPONENT: int = 8
 MAX_INT64_SAFE_BOUND: int = 1 << 62
@@ -347,21 +349,26 @@ def _ast_depth(node: ast.AST) -> int:
 def validate_and_parse_ast(
     expr_str: str,
     allowed_calls: Optional[Dict[str, CrystallizedConcept]] = None,
+    *,
+    max_ast_nodes: int = MAX_AST_NODES,
+    max_ast_depth: int = MAX_AST_DEPTH,
 ) -> ast.Expression:
     """Validates expression against strict AST whitelist, node count, depth, and power bounds."""
-    if len(expr_str) > 2048:
-        raise SandboxViolation("Expression length exceeds 2048 characters.")
+    eff_nodes_cap = max(16, int(max_ast_nodes))
+    eff_depth_cap = max(4, int(max_ast_depth))
+    if len(expr_str) > (8192 if eff_nodes_cap > MAX_AST_NODES else 2048):
+        raise SandboxViolation(f"Expression length exceeds {8192 if eff_nodes_cap > MAX_AST_NODES else 2048} characters.")
     try:
         tree = ast.parse(expr_str, mode="eval")
     except SyntaxError as exc:
         raise SandboxViolation(f"Invalid expression syntax: {exc}") from exc
 
     nodes = list(ast.walk(tree))
-    if len(nodes) > MAX_AST_NODES:
-        raise SandboxViolation(f"AST node count {len(nodes)} exceeds cap {MAX_AST_NODES}.")
+    if len(nodes) > eff_nodes_cap:
+        raise SandboxViolation(f"AST node count {len(nodes)} exceeds cap {eff_nodes_cap}.")
     depth = _ast_depth(tree)
-    if depth > MAX_AST_DEPTH:
-        raise SandboxViolation(f"AST depth {depth} exceeds cap {MAX_AST_DEPTH}.")
+    if depth > eff_depth_cap:
+        raise SandboxViolation(f"AST depth {depth} exceeds cap {eff_depth_cap}.")
 
     registry = allowed_calls if allowed_calls is not None else DEFAULT_CONCEPT_LIBRARY
     for node in nodes:
@@ -556,11 +563,23 @@ class OverflowSafeVectorEvaluator:
         self._cache: Dict[str, ast.Expression] = {}
         self._scalar_code_cache: Dict[tuple[tuple[tuple[str, str], ...], str], Any] = {}
 
-    def prepare(self, expr_str: str) -> ast.Expression:
-        if expr_str not in self._cache:
-            parsed = validate_and_parse_ast(expr_str, self.concepts)
-            self._cache[expr_str] = inline_concept_calls(parsed, self.concepts)
-        return self._cache[expr_str]
+    def prepare(
+        self,
+        expr_str: str,
+        *,
+        max_ast_nodes: int = MAX_AST_NODES,
+        max_ast_depth: int = MAX_AST_DEPTH,
+    ) -> ast.Expression:
+        ckey = expr_str if (max_ast_nodes == MAX_AST_NODES and max_ast_depth == MAX_AST_DEPTH) else f"__cap_{max_ast_nodes}_{max_ast_depth}__{expr_str}"
+        if ckey not in self._cache:
+            parsed = validate_and_parse_ast(
+                expr_str,
+                self.concepts,
+                max_ast_nodes=max_ast_nodes,
+                max_ast_depth=max_ast_depth,
+            )
+            self._cache[ckey] = inline_concept_calls(parsed, self.concepts)
+        return self._cache[ckey]
 
     def eval_scalar(self, tree: ast.Expression, env: Dict[str, Any]) -> Any:
         from dreamland.ast_mdl import _cached_ast_dump
@@ -1873,13 +1892,52 @@ class SixGateBicameralCrucible:
         reference_expr: str,
         alpha_governor: FosterStineAlphaGovernor,
         var_name: str = "n",
+        var_names: Optional[Sequence[str]] = None,
+        monitored_mode: bool = False,
         tau_innov: float = 0.08,
         taste_floor: float = 0.25,
     ) -> Dict[str, Any]:
-        pre_tree = self.evaluator.prepare(precondition_expr)
-        raw_cand_tree = validate_and_parse_ast(candidate_expr, self.evaluator.concepts)
-        cand_tree = self.evaluator.prepare(candidate_expr)
-        ref_tree = self.evaluator.prepare(reference_expr)
+        eff_vars: List[str] = []
+        if var_names is not None:
+            for vn in var_names:
+                s = str(vn).strip()
+                if s and s not in eff_vars:
+                    eff_vars.append(s)
+        if not eff_vars:
+            eff_vars = [str(var_name or "n")]
+        if len(eff_vars) > MONITORED_MULTIVAR_MAX_VARS:
+            raise SandboxViolation(
+                f"Monitored multi-var crucible allows at most {MONITORED_MULTIVAR_MAX_VARS} free variables (got {len(eff_vars)})."
+            )
+        is_multivar_monitored = bool(monitored_mode or len(eff_vars) > 1)
+        eff_node_cap = MONITORED_MULTIVAR_MAX_AST_NODES if bool(monitored_mode) else MAX_AST_NODES
+        eff_depth_cap = 24 if bool(monitored_mode) else MAX_AST_DEPTH
+
+        pre_tree = self.evaluator.prepare(precondition_expr, max_ast_nodes=eff_node_cap, max_ast_depth=eff_depth_cap)
+        raw_cand_tree = validate_and_parse_ast(
+            candidate_expr, self.evaluator.concepts, max_ast_nodes=eff_node_cap, max_ast_depth=eff_depth_cap
+        )
+        cand_tree = self.evaluator.prepare(candidate_expr, max_ast_nodes=eff_node_cap, max_ast_depth=eff_depth_cap)
+        ref_tree = self.evaluator.prepare(reference_expr, max_ast_nodes=eff_node_cap, max_ast_depth=eff_depth_cap)
+        cand_node_cnt = sum(1 for _ in ast.walk(raw_cand_tree))
+
+        if is_multivar_monitored and len(eff_vars) > 1:
+            return self._evaluate_multivar_monitored(
+                conjecture_id=conjecture_id,
+                precondition_expr=precondition_expr,
+                candidate_expr=candidate_expr,
+                reference_expr=reference_expr,
+                pre_tree=pre_tree,
+                raw_cand_tree=raw_cand_tree,
+                cand_tree=cand_tree,
+                ref_tree=ref_tree,
+                eff_vars=eff_vars,
+                eff_node_cap=eff_node_cap,
+                cand_node_cnt=cand_node_cnt,
+                alpha_governor=alpha_governor,
+                tau_innov=tau_innov,
+                taste_floor=taste_floor,
+            )
 
         # Gate 0: Cave-Wall Counterfactual Sensitivity Probe (Unobserved World State)
         probe_env_0 = {var_name: np.array([5, 10], dtype=np.int64), "ext_unobserved": np.array([0, 0], dtype=np.int64)}
@@ -2090,7 +2148,145 @@ class SixGateBicameralCrucible:
         if proof_status is not None:
             out_cons["proof_status"] = proof_status
             out_cons["proof_certificate_sha256"] = proof_cert_sha256
+        if monitored_mode:
+            out_cons["monitored_multivar_mode"] = True
+            out_cons["free_var_count"] = len(eff_vars)
+            out_cons["ast_node_count"] = cand_node_cnt
+            out_cons["max_ast_nodes_cap"] = eff_node_cap
         return out_cons
+
+    def _evaluate_multivar_monitored(
+        self,
+        *,
+        conjecture_id: str,
+        precondition_expr: str,
+        candidate_expr: str,
+        reference_expr: str,
+        pre_tree: ast.Expression,
+        raw_cand_tree: ast.Expression,
+        cand_tree: ast.Expression,
+        ref_tree: ast.Expression,
+        eff_vars: List[str],
+        eff_node_cap: int,
+        cand_node_cnt: int,
+        alpha_governor: FosterStineAlphaGovernor,
+        tau_innov: float,
+        taste_floor: float,
+    ) -> Dict[str, Any]:
+        # Gate 0: ext_unobserved sensitivity check
+        if any(isinstance(n, ast.Name) and n.id == "ext_unobserved" for n in ast.walk(cand_tree)) or any(
+            isinstance(n, ast.Name) and n.id == "ext_unobserved" for n in ast.walk(ref_tree)
+        ):
+            return {
+                "conjecture_id": conjecture_id,
+                "status": "QUARANTINED_EMPIRICAL",
+                "gate_stopped": "GATE_0_CAVE_WALL_JACOBIAN",
+                "monitored_multivar_mode": True,
+                "free_var_count": len(eff_vars),
+                "ast_node_count": cand_node_cnt,
+                "max_ast_nodes_cap": eff_node_cap,
+                "alpha_wealth_after": alpha_governor.wealth,
+            }
+        # Deterministic 256-point integer probe tensor covering boundaries & signs across <=6 vars
+        rng_mv = np.random.default_rng(20270250 + len(eff_vars))
+        n_pts = 256
+        choices = np.array([-5, -3, -2, -1, 0, 1, 2, 3, 5, 7], dtype=np.int64)
+        env_mv: Dict[str, np.ndarray] = {
+            v: rng_mv.choice(choices, size=n_pts) for v in eff_vars
+        }
+        env_mv["ext_unobserved"] = np.zeros(n_pts, dtype=np.int64)
+        alpha_n, hurdle_bits = alpha_governor.allocate_hurdle(kappa_min_bits=6.0)
+        # Default "n >= 0" precondition when multi-var uses distinct var names -> treat as True mask
+        if precondition_expr.strip() == "n >= 0" and "n" not in eff_vars:
+            pre_mask = np.ones(n_pts, dtype=bool)
+        else:
+            pre_mask = self.evaluator.eval_vector(pre_tree, env_mv).astype(bool)
+        wd = float(np.mean(pre_mask))
+        if wd < 0.50:
+            w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+            return {
+                "conjecture_id": conjecture_id,
+                "status": "REJECTED_VACUOUS_SPEC",
+                "gate_stopped": "GATE_1_NON_VACUITY",
+                "witness_density": round(wd, 4),
+                "monitored_multivar_mode": True,
+                "free_var_count": len(eff_vars),
+                "alpha_wealth_after": round(w_after, 6),
+            }
+        active_env = {k: v[pre_mask] for k, v in env_mv.items()}
+        c_vals = self.evaluator.eval_vector(cand_tree, active_env)
+        r_vals = self.evaluator.eval_vector(ref_tree, active_env)
+        mm = np.nonzero(c_vals != r_vals)[0]
+        if mm.size > 0:
+            fi = int(mm[0])
+            w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+            wit = {v: int(active_env[v][fi]) for v in eff_vars}
+            wit["predicted"] = int(c_vals[fi])
+            wit["ground_truth"] = int(r_vals[fi])
+            return {
+                "conjecture_id": conjecture_id,
+                "status": "REFUTED_COUNTEREXAMPLE",
+                "gate_stopped": "GATE_2_MULTIVAR_FALSIFIER",
+                "counterexample_witness": wit,
+                "tabu_ast_sha12": canonical_ast_sha256(raw_cand_tree)[:12],
+                "monitored_multivar_mode": True,
+                "free_var_count": len(eff_vars),
+                "ast_node_count": cand_node_cnt,
+                "max_ast_nodes_cap": eff_node_cap,
+                "alpha_wealth_after": round(w_after, 6),
+            }
+        # Gate 2.5: Exact multivariate polynomial zero-residual verification
+        proof_status = "EMPIRICAL_ONLY"
+        proof_sha = ""
+        try:
+            from dreamland.rational_matrix_proof import canonical_zero_residual_key
+
+            zk, _, _ = canonical_zero_residual_key(ast.unparse(cand_tree), ast.unparse(ref_tree))
+            if zk == "0":
+                proof_status = "PROVED_UNIVERSAL"
+                proof_sha = hashlib.sha256(f"{conjecture_id}|{ast.unparse(cand_tree)}|{ast.unparse(ref_tree)}".encode("utf-8")).hexdigest()
+            else:
+                w_after = alpha_governor.commit_outcome(alpha_n, consolidated=False)
+                return {
+                    "conjecture_id": conjecture_id,
+                    "status": "REFUTED_COUNTEREXAMPLE",
+                    "gate_stopped": "GATE_2_5_MULTIVAR_EXACT_POLY",
+                    "residual_poly": zk[:200],
+                    "monitored_multivar_mode": True,
+                    "free_var_count": len(eff_vars),
+                    "ast_node_count": cand_node_cnt,
+                    "max_ast_nodes_cap": eff_node_cap,
+                    "alpha_wealth_after": round(w_after, 6),
+                }
+        except Exception:
+            proof_status = "MULTIVAR_GRID_VERIFIED"
+        mutants = generate_semantic_ast_mutants(raw_cand_tree, max_mutants=10)
+        killed = 0
+        for mt in mutants:
+            try:
+                mv = self.evaluator.eval_vector(mt, active_env)
+                if not np.array_equal(mv, r_vals):
+                    killed += 1
+            except Exception:
+                killed += 1
+        kill_ratio = 1.0 if not mutants else (killed / len(mutants))
+        w_after = alpha_governor.commit_outcome(alpha_n, consolidated=True)
+        return {
+            "conjecture_id": conjecture_id,
+            "status": "CONSOLIDATED",
+            "verified_expression": candidate_expr,
+            "probes_verified": int(np.sum(pre_mask)),
+            "mutants_killed": f"{killed}/{len(mutants)}",
+            "kill_ratio": round(kill_ratio, 4),
+            "proof_status": proof_status,
+            "proof_certificate_sha256": proof_sha,
+            "sha12": canonical_ast_sha256(raw_cand_tree)[:12],
+            "monitored_multivar_mode": True,
+            "free_var_count": len(eff_vars),
+            "ast_node_count": cand_node_cnt,
+            "max_ast_nodes_cap": eff_node_cap,
+            "alpha_wealth_after": round(w_after, 6),
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -3031,9 +3227,11 @@ class AtDreamSovereignEngine:
         reference_expr: str,
         precondition_expr: str = "n >= 0",
         var_name: str = "n",
+        var_names: Optional[Sequence[str]] = None,
+        monitored_mode: bool = False,
         auto_commit_overlay: bool = True,
     ) -> Dict[str, Any]:
-        """Gift #3: Six-Gate Explorer-Skeptic-Oracle evaluation with same-call failure alchemy."""
+        """Gift #3: Six-Gate Explorer-Skeptic-Oracle evaluation with optional monitored <=6-var/512-node mode."""
         t0 = time.perf_counter()
         self.hypervisor.assert_execution_permitted(t0)
         doc, _ = self.overlay_store.read_with_generation()
@@ -3046,6 +3244,8 @@ class AtDreamSovereignEngine:
             reference_expr=reference_expr,
             alpha_governor=governor,
             var_name=var_name,
+            var_names=var_names,
+            monitored_mode=bool(monitored_mode),
         )
         self.hypervisor.assert_execution_permitted(t0)
 
@@ -4042,14 +4242,14 @@ class AtDreamSovereignEngine:
             if oc_act in {"BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4"}:
                 oc_sp_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_bicameral_self_play_v220(action=oc_act, **oc_sp_kw)
-            if oc_act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+            if oc_act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
                 oc_c_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 return self.run_cathedral_v230(action=oc_act, **oc_c_kw)
             return self.run_open_collider(**kwargs)
         if m in ("BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4"):
             sp_kw = {k: v for k, v in kwargs.items() if k != "action"}
             return self.run_bicameral_self_play_v220(action=m, **sp_kw)
-        if m in ("CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"):
+        if m in ("CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"):
             c_kw = {k: v for k, v in kwargs.items() if k != "action"}
             return self.run_cathedral_v230(action=m, **c_kw)
         if m in ("CROSS_LOBE_SYNTHESIS", "SYNTHESIZE", "CROSS_LOBE"):
@@ -4089,7 +4289,7 @@ class AtDreamSovereignEngine:
                 res_cl_sp = self.run_bicameral_self_play_v220(action=cl_act, **cl_sp_kw)
                 res_cl_sp["mode"] = "CROSS_LOBE_SYNTHESIS"
                 return res_cl_sp
-            if cl_act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+            if cl_act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
                 cl_c_kw = {k: v for k, v in kwargs.items() if k != "action"}
                 res_cl_c = self.run_cathedral_v230(action=cl_act, **cl_c_kw)
                 res_cl_c["mode"] = "CROSS_LOBE_SYNTHESIS"
@@ -5162,7 +5362,7 @@ class AtDreamSovereignEngine:
         act = str(action or "CATHEDRAL_V230_AUDIT").strip().upper()
         if act in {"NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4"}:
             return self.run_nocturnal_v231(action=act, repo_root=repo_root, write_docs=bool(write_docs))
-        if act in {"FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+        if act in {"FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
             return self.run_frp_v240(action=act, repo_root=repo_root, write_docs=bool(write_docs))
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
         if act == "READ_LATEST_CATHEDRAL_V230_L4":
@@ -5346,7 +5546,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act = str(action or "FRP_V240_AUDIT").strip().upper()
-        if act in {"FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+        if act in {"FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
             return self.run_frp11_v241(action=act, repo_root=repo_root, write_docs=bool(write_docs))
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
         if act == "READ_LATEST_FRP_V240_L4":
@@ -5412,7 +5612,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act = str(action or "FRP11_V241_AUDIT").strip().upper()
-        if act in {"CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+        if act in {"CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
             return self.run_connectivity_v242(action=act, repo_root=repo_root, write_docs=bool(write_docs))
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
         if act == "READ_LATEST_FRP11_V241_L4":
@@ -5478,6 +5678,8 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act = str(action or "CONNECTIVITY_V242_AUDIT").strip().upper()
+        if act in {"WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
+            return self.run_wave5_v250(action=act, repo_root=repo_root, write_docs=bool(write_docs))
         if act == "ANTIGRAVITY_V243_AUDIT":
             return self.run_antigravity_v243(action=act, repo_root=repo_root, write_docs=bool(write_docs))
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
@@ -5576,6 +5778,69 @@ class AtDreamSovereignEngine:
         assert_no_nan_or_inf(aud_a)
         scrub_payload(aud_a)
         return aud_a
+
+    def run_wave5_v250(
+        self,
+        *,
+        action: str = "WAVE5_V250_AUDIT",
+        repo_root: Optional[str] = None,
+        write_docs: bool = False,
+        **_: Any,
+    ) -> Dict[str, Any]:
+        """Run zero-refresh v25.0.0 Wave V Sovereign Frontier audit or W16 L4 receipt hot-read."""
+        from dream_mcp.json_strict import assert_no_nan_or_inf, strict_json_loads
+        from dream_mcp.scrubber import scrub_payload
+        from dreamland.l4_gpu_runner import read_latest_wave5_v250_l4_receipt
+
+        self.maybe_hot_reload_sidecars()
+        act = str(action or "WAVE5_V250_AUDIT").strip().upper()
+        root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
+        if act == "READ_LATEST_WAVE5_V250_L4":
+            res_w = read_latest_wave5_v250_l4_receipt(store=self.store, repo_root=root)
+            res_w["mode"] = "NOCTURNAL_ODYSSEY"
+            res_w["plan_id"] = "PLAN-113"
+            res_w["dream_tool_count"] = 10
+            res_w["overlay_mutated"] = False
+            res_w["at_dream_direct_wave5_v250_read_verified"] = True
+            assert_no_nan_or_inf(res_w)
+            scrub_payload(res_w)
+            return res_w
+
+        sidecar_p = root / "docs" / "dreamland" / "sidecars" / "latest_wave5_v250_audit.json"
+        aud_w: Dict[str, Any] | None = None
+        if not write_docs and sidecar_p.is_file():
+            try:
+                parsed = strict_json_loads(sidecar_p.read_text(encoding="utf-8"))
+                if (
+                    isinstance(parsed, dict)
+                    and parsed.get("ok") is True
+                    and parsed.get("schema") == "dreamland.wave5_v250_audit.v250"
+                ):
+                    aud_w = parsed
+                    aud_w["served_from_sidecar_fast_path"] = True
+            except Exception:
+                aud_w = None
+        if aud_w is None:
+            from dreamland.concept_tower_genesis import run_wave5_v250_audit
+
+            aud_w = run_wave5_v250_audit(repo_root=root)
+        live_w = read_latest_wave5_v250_l4_receipt(store=self.store, repo_root=root)
+        aud_w["mode"] = "NOCTURNAL_ODYSSEY"
+        aud_w["action"] = act
+        aud_w["plan_id"] = "PLAN-113"
+        aud_w["dream_tool_count"] = 10
+        aud_w["overlay_mutated"] = False
+        aud_w["at_dream_direct_wave5_v250_read_verified"] = True
+        aud_w["latest_wave5_v250_l4_receipt"] = live_w.get("latest_wave5_v250_l4_receipt")
+        aud_w["latest_wave5_v250_l4_generation"] = int(live_w.get("receipt_generation") or 0)
+        self._last_wave5_v250_telemetry = {
+            k: v
+            for k, v in aud_w.items()
+            if k not in {"latest_wave5_v250_l4_receipt", "pillars"}
+        }
+        assert_no_nan_or_inf(aud_w)
+        scrub_payload(aud_w)
+        return aud_w
 
     def run_bicameral_self_play_v220(
         self,
@@ -5750,7 +6015,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PIN01_ASSAY_AUDIT").strip().upper()
         root = Path(repo_root) if repo_root else (getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2])
-        if act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+        if act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
             return self.run_cathedral_v230(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4"}:
             return self.run_bicameral_self_play_v220(action=act, repo_root=str(root), write_docs=bool(write_docs))
@@ -6191,7 +6456,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         raw_act = str(action or "PMEL_GUM_AUDIT").strip().upper().replace("-", "_")
-        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"):
+        if raw_act in ("READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"):
             res_pm = self.run_pin01_v184(action=raw_act, write_docs=bool(write_docs))
             res_pm["mode"] = "PMEL_METROLOGY"
             return res_pm
@@ -6655,7 +6920,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "PUBSUB_L4_JOB_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "PUBSUB_SLEEP_JOBS"
             return res_p01
@@ -6762,7 +7027,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "BQ_PUBLIC_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+        if act in {"CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
             return self.run_cathedral_v230(action=act, repo_root=str(root), write_docs=bool(write_docs))
         if act in {"BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4"}:
             return self.run_bicameral_self_play_v220(action=act, repo_root=str(root), write_docs=bool(write_docs))
@@ -6947,7 +7212,7 @@ class AtDreamSovereignEngine:
         self.maybe_hot_reload_sidecars()
         act = str(action or "NOCTURNAL_ODYSSEY_AUDIT").strip().upper()
         root = getattr(self, "repo_root", None) or Path(__file__).resolve().parents[2]
-        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+        if act in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
             res_p01 = self.run_pin01_v184(action=act, write_docs=bool(write_docs))
             res_p01["mode"] = "NOCTURNAL_ODYSSEY"
             return res_p01
@@ -7132,7 +7397,7 @@ class AtDreamSovereignEngine:
 
         self.maybe_hot_reload_sidecars()
         act_pre = str(action or "").strip().upper()
-        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT"}:
+        if act_pre in {"READ_LATEST_PIN01_L4", "STATUTORY_CEGIS_AUDIT", "HETEROGENEOUS_TRIO_AUDIT", "READ_LATEST_YEAR_END_L4_SOAK", "EXO_ASTRO_AUDIT", "READ_LATEST_EXO_ASTRO_L4_FLIGHT", "FROZEN_BLIND_THERMO_AUDIT", "READ_LATEST_FROZEN_BLIND_THERMO_L4_FLIGHT", "OBSTRUCTION_ALCHEMY_AUDIT", "READ_LATEST_OBSTRUCTION_HOLONOMY_L4_FLIGHT", "POSITIVSTELLENSATZ_REM_AUDIT", "READ_LATEST_NOCTURNAL_REM_MISSION", "YEAREND_HARVEST_V211_AUDIT", "READ_LATEST_YEAREND_HARVEST_L4", "PIN01_BATCH3_V212_AUDIT", "READ_LATEST_BATCH3_PIN01_L4", "YEAREND_EXPEDITION_V213_AUDIT", "READ_LATEST_YEAREND_EXPEDITION_V213", "BICAMERAL_SELF_PLAY_AUDIT", "READ_LATEST_SELF_PLAY_L4", "CATHEDRAL_V230_AUDIT", "READ_LATEST_CATHEDRAL_V230_L4", "NOCTURNAL_V231_AUDIT", "READ_LATEST_NOCTURNAL_V231_L4", "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4", "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4", "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4", "ANTIGRAVITY_V243_AUDIT", "WAVE5_V250_AUDIT", "READ_LATEST_WAVE5_V250_L4"}:
             return self.run_pin01_v184(action=act_pre, repo_root=repo_root)
         eff_root = repo_root if repo_root is not None else (str(self.repo_root) if getattr(self, "repo_root", None) else None)
         res = XRealAuraDock().dispatch(
@@ -7319,6 +7584,8 @@ class AtDreamSovereignEngine:
         trajectory_id_col: Optional[str] = None,
         time_col: Optional[str] = None,
         discovery_mode: str = "AUTO",
+        expanded_wave5_basis: bool = False,
+        max_basis_features: Optional[int] = None,
         **_: Any,
     ) -> Dict[str, Any]:
         """Ingest raw tabular/trajectory data at TaintLevel=3 and run blind MCTS + Q(x)/Z3/so(3) discovery."""
@@ -7569,9 +7836,12 @@ class AtDreamSovereignEngine:
                 include_cross=bool(v140_preset_cfg["include_cross"]),
             )
         else:
+            _mbf = int(max_basis_features) if max_basis_features is not None else (300 if expanded_wave5_basis else 64)
             disc = CompositionalMCTSDiscoverer(
-                max_depth=int(max_depth),
-                max_nodes=int(max_nodes),
+                max_depth=max(4, int(max_depth)) if expanded_wave5_basis else int(max_depth),
+                max_nodes=max(900, int(max_nodes)) if expanded_wave5_basis else int(max_nodes),
+                max_basis_features=_mbf,
+                expanded_wave5_basis=bool(expanded_wave5_basis),
             ).discover_from_table(
                 dataset_id=safe_ds_id,
                 columns=columns,

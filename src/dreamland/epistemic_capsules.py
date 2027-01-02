@@ -2889,6 +2889,130 @@ def bundle_and_verify_antigravity_v243_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_wave5_v250_capsules() -> dict[str, Any]:
+    """Pack and zero-trust verify 5 TaintLevel=0 OCI v1.1 + Iroh BLAKE3 v25.0.0 capsules plus 2 adversarial blocks."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_wave5_v250_caps_") as td:
+        tmp = Path(td)
+        valid_s1_payload = {
+            "target_tier": "S1",
+            "target_module": "src/dreamland/lie_poisson_chromatic_frontier.py",
+            "mode": "MODE_BISIMULATION",
+            "leaf_id": "vectorized_se3_lie_poisson_helicity_step",
+            "max_proj_err": 1.0e-15,
+            "max_score_err": 1.0e-15,
+            "max_flag_bleed": 1.0e-15,
+            "speedup_ratio": 3.8,
+        }
+        valid_specs = [
+            ("AUTOPOIETIC_KERNEL_UPGRADE", "cap-w5-v250-s1-se3-helicity", valid_s1_payload),
+            (
+                "CONJECTURE_PROOF",
+                "cap-w5-v250-conj152-se3-cb",
+                {
+                    "lhs_expr": "(lx**2 + ly**2 + lz**2)*(gx**2 + gy**2 + gz**2) - (lx*gx + ly*gy + lz*gz)**2",
+                    "rhs_expr": "(ly*gz - lz*gy)**2 + (lz*gx - lx*gz)**2 + (lx*gy - ly*gx)**2",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-w5-v250-conj153-sedrakyan",
+                {
+                    "lhs_expr": "(p1 + p2)*(p2*u1**2 + p1*u2**2) - p1*p2*(u1 + u2)**2",
+                    "rhs_expr": "(p2*u1 - p1*u2)**2",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-w5-v250-conj154-anova",
+                {
+                    "lhs_expr": "3*(s1**2 + s2**2 + s3**2) - (s1 + s2 + s3)**2",
+                    "rhs_expr": "(s1 - s2)**2 + (s1 - s3)**2 + (s2 - s3)**2",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-w5-v250-conj155-gram-det",
+                {
+                    "lhs_expr": "(x1**2 + x2**2)*(u1**2 + u2**2) - (x1*u1 + x2*u2)**2",
+                    "rhs_expr": "(x1*u2 - x2*u1)**2",
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v250-wave5",
+                claimed_taint_level=0,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= int(TaintLevel.TRUSTED_USER)
+            )
+            all_ok = all_ok and ok_item
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+
+        bad_bleed_dir = tmp / "cap-w5-v250-bad-bleed"
+        bundler.pack_capsule_dir(
+            kind="AUTOPOIETIC_KERNEL_UPGRADE",
+            capsule_id="cap-w5-v250-bad-bleed",
+            payload={**valid_s1_payload, "max_flag_bleed": 1.0e-5},
+            out_dir=bad_bleed_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        bb_ing = falsifier.verify_and_ingest_capsule(bad_bleed_dir)
+        bleed_spoof_blocked = (not bb_ing["admitted"]) and bb_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+
+        bad_err_dir = tmp / "cap-w5-v250-bad-err"
+        bundler.pack_capsule_dir(
+            kind="AUTOPOIETIC_KERNEL_UPGRADE",
+            capsule_id="cap-w5-v250-bad-err",
+            payload={**valid_s1_payload, "max_score_err": 1.0e-4},
+            out_dir=bad_err_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        be_ing = falsifier.verify_and_ingest_capsule(bad_err_dir)
+        err_spoof_blocked = (not be_ing["admitted"]) and be_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        all_ok = all_ok and bleed_spoof_blocked and err_spoof_blocked
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_v250_capsules_verified": all_ok,
+        "flag_bleed_spoof_blocked": bleed_spoof_blocked,
+        "score_err_spoof_blocked": err_spoof_blocked,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "adversarial_blocked_count": int(bleed_spoof_blocked) + int(err_spoof_blocked),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
@@ -2904,6 +3028,7 @@ __all__ = [
     "bundle_and_verify_graph_laplacian_v213_capsules",
     "bundle_and_verify_obstruction_cohomology_capsules",
     "bundle_and_verify_positivstellensatz_capsules",
+    "bundle_and_verify_wave5_v250_capsules",
     "iroh_blake3_256",
     "run_a2a_bidirectional_torture_capsule_duel",
     "run_capsule_webgpu_v171_audit",

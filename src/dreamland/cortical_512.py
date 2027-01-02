@@ -482,6 +482,24 @@ class Cortical5LobeAtlas:
                     "pos213_",
                 )
             )
+            is_wave5_se3_l23_bridge = any(
+                m in desc_low
+                for m in (
+                    "wave5_se3_multicct_l2_l3:",
+                    "conj-auto-152",
+                    "conj-auto-154",
+                    "xlobe_wave5_se3_l23",
+                )
+            )
+            is_wave5_dig_l145_bridge = any(
+                m in desc_low
+                for m in (
+                    "wave5_fisher_krawtchouk_l1_l4:",
+                    "conj-auto-153",
+                    "conj-auto-155",
+                    "xlobe_wave5_dig_l145",
+                )
+            )
             if is_thermo_bridge:
                 lobe_id = "LOBE_5_CROSS_LOBE_ISOMORPHISMS"
             elif is_obstruction_chasm1_bridge:
@@ -491,6 +509,10 @@ class Cortical5LobeAtlas:
             elif is_exo_pos_chasm345_bridge:
                 lobe_id = "LOBE_3_HAMILTONIAN_DYNAMICAL"
             elif is_graph_laplacian_full5x5_bridge:
+                lobe_id = "LOBE_1_DISCRETE"
+            elif is_wave5_se3_l23_bridge:
+                lobe_id = "LOBE_2_LIE_PROJECTIVE"
+            elif is_wave5_dig_l145_bridge:
                 lobe_id = "LOBE_1_DISCRETE"
             if iid:
                 lobe_items[lobe_id].append(iid)
@@ -524,6 +546,13 @@ class Cortical5LobeAtlas:
                     lobe_vecs["LOBE_3_HAMILTONIAN_DYNAMICAL"] += 16.0 * acc
                     lobe_vecs["LOBE_4_SILICON_POMDP"] += 13.0 * acc
                     lobe_vecs["LOBE_5_CROSS_LOBE_ISOMORPHISMS"] += 13.0 * acc
+                elif is_wave5_se3_l23_bridge:
+                    lobe_vecs["LOBE_2_LIE_PROJECTIVE"] += 12.0 * acc
+                    lobe_vecs["LOBE_3_HAMILTONIAN_DYNAMICAL"] += 12.0 * acc
+                elif is_wave5_dig_l145_bridge:
+                    lobe_vecs["LOBE_1_DISCRETE"] += 11.0 * acc
+                    lobe_vecs["LOBE_4_SILICON_POMDP"] += 11.0 * acc
+                    lobe_vecs["LOBE_5_CROSS_LOBE_ISOMORPHISMS"] += 11.0 * acc
                 else:
                     lobe_vecs[lobe_id] += acc
                     # Symmetrically couple explicit cross-lobe bridges (e.g. Lobe-4 <-> Lobe-5).

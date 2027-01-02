@@ -111,6 +111,11 @@ def _install_server_smoke_subprocess_memoizer(cache_dir: pathlib.Path) -> None:
         "src/dreamland/a2a_v101_protocol.py",
         "src/dreamland/antigravity_sdk_bridge.py",
         "scripts/agy_dreamland_statusline.py",
+        "src/dreamland/concept_tower_genesis.py",
+        "src/dreamland/lie_poisson_chromatic_frontier.py",
+        "src/dreamland/discrete_information_geometry.py",
+        "src/dreamland/active_causal_scientist.py",
+        "scripts/precheck_multicct_led_cohort.py",
         "docs/dreamland/sidecars/latest_capsule.json",
     )
 
@@ -643,6 +648,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
         "edges_v232": ("dreamland.autopoietic_upgrader", "_V232_AUDIT_CACHE"),
         "connectivity_v242": ("dreamland.subagent_orchestrator", "_V242_AUDIT_CACHE"),
         "antigravity_v243": ("dreamland.antigravity_sdk_bridge", "_V243_AUDIT_CACHE"),
+        "wave5_v250": ("dreamland.concept_tower_genesis", "_V250_AUDIT_CACHE"),
     }
 
     specs = (
@@ -1055,6 +1061,23 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: __import__("dreamland.antigravity_sdk_bridge", fromlist=["_V243_AUDIT_CACHE"])._V243_AUDIT_CACHE,
             lambda: __import__("dreamland.antigravity_sdk_bridge", fromlist=["run_antigravity_v243_audit"]).run_antigravity_v243_audit(repo_root=REPO_ROOT, force_uncached=False),
+        ),
+        (
+            "wave5_v250",
+            (
+                "src/dreamland/concept_tower_genesis.py",
+                "src/dreamland/lie_poisson_chromatic_frontier.py",
+                "src/dreamland/discrete_information_geometry.py",
+                "src/dreamland/active_causal_scientist.py",
+                "src/dreamland/autopoietic_upgrader.py",
+                "src/dreamland/epistemic_capsules.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/lean4_proof_kernel.py",
+                "scripts/precheck_multicct_led_cohort.py",
+                "docs/dreamland/pmel/SATURDAY_MULTICCT_AND_TRIO_EXPERIMENT_CARD_V250.md",
+            ),
+            lambda: __import__("dreamland.concept_tower_genesis", fromlist=["_V250_AUDIT_CACHE"])._V250_AUDIT_CACHE,
+            lambda: __import__("dreamland.concept_tower_genesis", fromlist=["run_wave5_v250_audit"]).run_wave5_v250_audit(repo_root=REPO_ROOT, force_refresh=False),
         ),
     )
 

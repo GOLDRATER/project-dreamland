@@ -53,6 +53,7 @@ _V2_SUBCOMMANDS = frozenset(
         "frp-v240",
         "frp11-v241",
         "antigravity-v243",
+        "wave5-v250",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2075,7 +2076,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     )
     p_sj.add_argument(
         "--action",
-        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4", "run-w11-cathedral-burst", "read-latest-cathedral-v230-l4", "run-w12-nocturnal-burst", "read-latest-nocturnal-v231-l4", "run-w13-edges-burst", "read-latest-edges-v232-l4", "run-w13-frp-burst", "read-latest-frp-v240-l4", "run-w14-frp11-burst", "read-latest-frp11-v241-l4", "run-w15-connectivity-burst", "read-latest-connectivity-v242-l4"],
+        choices=["audit", "dry-run-plan", "run-batch", "tier2-audit", "run-tier2-burst", "read-latest-l4-job", "budget-audit", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4", "run-w11-cathedral-burst", "read-latest-cathedral-v230-l4", "run-w12-nocturnal-burst", "read-latest-nocturnal-v231-l4", "run-w13-edges-burst", "read-latest-edges-v232-l4", "run-w13-frp-burst", "read-latest-frp-v240-l4", "run-w14-frp11-burst", "read-latest-frp11-v241-l4", "run-w15-connectivity-burst", "read-latest-connectivity-v242-l4", "run-w16-wave5-burst", "read-latest-wave5-v250-l4"],
         default="audit",
         help="Sleep job action to execute",
     )
@@ -2395,6 +2396,15 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_f241.add_argument("--repo-root", type=str, default=None)
     p_f241.add_argument("--out", type=str, default=None)
     p_f241.add_argument("--json", action="store_true")
+
+    p_w5 = subs.add_parser(
+        "wave5-v250",
+        help="Wave V Sovereign Frontier v25.0.0 CLI (MOP_90..93, 300-basis collider, se(3)*, Multi-CCT, DIG, ActiveCausalScientist)",
+    )
+    p_w5.add_argument("--action", choices=["audit", "z3-gate", "mutant-kill", "w16-local-sim"], default="audit")
+    p_w5.add_argument("--repo-root", type=str, default=None)
+    p_w5.add_argument("--out", type=str, default=None)
+    p_w5.add_argument("--json", action="store_true")
 
     p_a243 = subs.add_parser(
         "antigravity-v243",
@@ -4423,7 +4433,7 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
             res_sj = run_tier2_l4_v190_audit(repo_root=root, write_docs=bool(args.write_docs))
             res_sj["action"] = "tier2-audit"
             res_sj["profile"] = profile
-        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4", "run-w11-cathedral-burst", "read-latest-cathedral-v230-l4", "run-w12-nocturnal-burst", "read-latest-nocturnal-v231-l4", "run-w13-edges-burst", "read-latest-edges-v232-l4", "run-w13-frp-burst", "read-latest-frp-v240-l4", "run-w14-frp11-burst", "read-latest-frp11-v241-l4", "run-w15-connectivity-burst", "read-latest-connectivity-v242-l4"}:
+        elif sj_act in {"budget-audit", "read-latest-l4-job", "run-tier2-burst", "run-year-end-soak", "read-latest-year-end-soak", "run-exo-astro-flight", "read-latest-exo-astro-flight", "run-blind-thermo-flight", "read-latest-blind-thermo-flight", "run-obstruction-flight", "read-latest-obstruction-flight", "run-rem-burst", "read-latest-rem-mission", "run-w9-harvest-burst", "read-latest-yearend-harvest", "run-w10-self-play-burst", "read-latest-self-play-l4", "run-w11-cathedral-burst", "read-latest-cathedral-v230-l4", "run-w12-nocturnal-burst", "read-latest-nocturnal-v231-l4", "run-w13-edges-burst", "read-latest-edges-v232-l4", "run-w13-frp-burst", "read-latest-frp-v240-l4", "run-w14-frp11-burst", "read-latest-frp11-v241-l4", "run-w15-connectivity-burst", "read-latest-connectivity-v242-l4", "run-w16-wave5-burst", "read-latest-wave5-v250-l4"}:
             import shutil
 
             def _resolve_tier2_store(persist_gcs: bool) -> Any:
@@ -4450,6 +4460,38 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
                 eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
                 res_sj = Tier2L4BudgetGovernor(store=eff_store).summarize_month()
                 res_sj["action"] = "budget-audit"
+            elif sj_act == "read-latest-wave5-v250-l4":
+                from dreamland.l4_gpu_runner import read_latest_wave5_v250_l4_receipt
+
+                eff_store = _resolve_tier2_store(True) if args.persist_gcs else None
+                res_sj = read_latest_wave5_v250_l4_receipt(store=eff_store, repo_root=root)
+                res_sj["action"] = "read-latest-wave5-v250-l4"
+            elif sj_act == "run-w16-wave5-burst":
+                from dreamland.l4_gpu_runner import L4ServerlessSleepRunner
+                from dreamland.l4_tier2_governor import Tier2L4BudgetGovernor
+
+                allow_l4 = os.environ.get("DREAMLAND_ALLOW_PAID_L4_EXECUTION", "").strip() == "1"
+                eff_shape = str(args.shape or ("l4-4c16g" if profile == "gpu-l4" else "cpu-free"))
+                eff_store = _resolve_tier2_store(bool(args.persist_gcs))
+                gov = Tier2L4BudgetGovernor(store=eff_store)
+                runner = L4ServerlessSleepRunner(repo_root=root, store=eff_store, governor=gov)
+                res_sj = runner.run_wave5_v250_sharded_l4_burst(
+                    run_id=args.run_id,
+                    shape=eff_shape,
+                    scale=str(args.scale or "smoke"),
+                    timeout_s=float(args.timeout_s),
+                    task_count=int(args.task_count) if args.task_count else None,
+                    simulate_all_shards_locally=not bool(args.persist_gcs),
+                    human_fiduciary_signoff=bool(
+                        allow_l4
+                        or os.environ.get("DREAMLAND_HUMAN_FIDUCIARY_SIGNOFF", "").lower() in {"1", "true"}
+                    ),
+                    use_jax_mjx=bool(args.use_jax_mjx or profile == "gpu-l4"),
+                    persist_gcs=bool(args.persist_gcs),
+                    is_self_check=not bool(args.persist_gcs),
+                    seed=int(args.seed),
+                )
+                res_sj["action"] = "run-w16-wave5-burst"
             elif sj_act == "read-latest-connectivity-v242-l4":
                 from dreamland.l4_gpu_runner import read_latest_connectivity_v242_l4_receipt
 
@@ -5677,6 +5719,35 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print(f"DREAMLAND FRP/1.1 v24.1 | action={f_act} | ok={res_f.get('ok')}")
         return 0 if res_f.get("ok") else 1
+
+    if args.command == "wave5-v250":
+        from dreamland.concept_tower_genesis import (
+            Z3Wave5FrontierV250SaboteurGate,
+            run_wave5_v250_audit,
+            run_wave5_v250_mutant_kill_audit,
+        )
+        from dreamland.l4_gpu_runner import execute_live_wave5_v250_w16_campaign
+
+        root_w = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        w_act = str(args.action or "audit").strip().lower()
+        if w_act == "z3-gate":
+            res_w = Z3Wave5FrontierV250SaboteurGate().run_all_traps()
+        elif w_act == "mutant-kill":
+            res_w = run_wave5_v250_mutant_kill_audit(repo_root=root_w)
+        elif w_act == "w16-local-sim":
+            res_w = execute_live_wave5_v250_w16_campaign(repo_root=root_w, bursts=1, l4_burst_mode="local-sim", is_self_check=True)
+        else:
+            res_w = run_wave5_v250_audit(repo_root=root_w)
+        res_w["action"] = w_act
+        rendered_w = json.dumps(res_w, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_w, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_w)
+        else:
+            print(f"DREAMLAND WAVE-V v25.0 | action={w_act} | ok={res_w.get('ok')}")
+        return 0 if res_w.get("ok") else 1
 
     if args.command == "antigravity-v243":
         from dreamland.antigravity_sdk_bridge import (

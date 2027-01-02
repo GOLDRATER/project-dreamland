@@ -1,4 +1,4 @@
-# Project Dreamland Constitutional Workspace Rule (`v24.3.0`, `PLAN-112`)
+# Project Dreamland Constitutional Workspace Rule (`v25.0.0`, `PLAN-113`)
 
 - **Immutable `K0` Tier (`k0_constitutional_mutations_count == 0`):** Never modify `K0_CONSTITUTIONAL_MODULES` (`lean4_proof_kernel.py`, `rational_matrix_proof.py`, `epistemic_humility.py`, `dream_bus.py`, `scrubber.py`, `l4_gpu_runner.py`, `l4_tier2_governor.py`, `autopoietic_upgrader.py`) without explicit custodian authorization (`DREAMLAND_CUSTODIAN_K0_OVERRIDE=1`).
 - **Anti-Sycophant Theorem Reservation:** `CONJ-AUTO-116` remains strictly `RESERVED_UNMINTED` during all synthetic and CI executions until real physical-photon-attested captures pass all seven `Z3DropzoneGraduationGate` checks.

@@ -1,4 +1,4 @@
-"""Project Dreamland v24.3.0 — MCP Apps (ui://), Antigravity 2.0 4-Subagent Dispatch & Hooks, and Signed A2A v1.0.1 Tests (PLAN-111)."""
+"""Project Dreamland v25.0.0 — MCP Apps (ui://), Antigravity 2.0 4-Subagent Dispatch & Hooks, and Signed A2A v1.0.1 Tests (PLAN-111)."""
 
 from __future__ import annotations
 
@@ -138,35 +138,35 @@ def _mint_dream_bearer(app, *, sub: str = "owner-principal-a", aud: str = "Dream
 
 
 def test_v242_version_metadata_docs_and_deploy_configs() -> None:
-    assert VERSION == "24.3.0"
-    assert importlib.metadata.version("project-dreamland") == "24.3.0"
+    assert VERSION == "25.0.0"
+    assert importlib.metadata.version("project-dreamland") == "25.0.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.3.0"' in pp and "PLAN-111" in pp
+    assert 'version = "25.0.0"' in pp and "PLAN-111" in pp
     gemini = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert len(gemini) <= 300
-    assert "v24.3.0" in gemini[0]
+    assert "v25.0.0" in gemini[0]
     for plan in ("PLAN-111", "PLAN-110", "PLAN-109", "PLAN-108", "PLAN-107"):
         assert plan in gemini[2], f"Missing {plan} in GEMINI.md line 3"
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "v24.3.0" in readme and "PLAN-111" in readme and "v24.1.0" in readme
+    assert "v25.0.0" in readme and "PLAN-111" in readme and "v24.1.0" in readme
     yaml_t = (REPO_ROOT / "infra/cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v24.3.0" in yaml_t and "version: v24-3-0" in yaml_t
+    assert "dream-l4-sleep-job:v25.0.0" in yaml_t and "version: v25-0-0" in yaml_t
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     dfd = (REPO_ROOT / "Dockerfile.dream").read_text(encoding="utf-8")
     assert df == dfd
     assert "COPY .agents/ /app/.agents/" in df
-    assert "VERSION == '24.3.0'" in df and "Z3ConnectivityV242SaboteurGate" in df and "CONNECTIVITY_V242_AUDIT" in df
+    assert "VERSION == '25.0.0'" in df and "Z3ConnectivityV242SaboteurGate" in df and "CONNECTIVITY_V242_AUDIT" in df
     df_l4 = (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
     assert "COPY .agents/ /app/.agents/" in df_l4
-    assert "Z3ConnectivityV242SaboteurGate" in df_l4 and "VERSION == '24.3.0'" in df_l4
+    assert "Z3ConnectivityV242SaboteurGate" in df_l4 and "VERSION == '25.0.0'" in df_l4
     dm = (REPO_ROOT / "scripts/deploy_dream_mcp.sh").read_text(encoding="utf-8")
-    assert "version=v24-3-0" in dm and "ALLOW_UNAUTH_ARGS" in dm
+    assert "version=v25-0-0" in dm and "ALLOW_UNAUTH_ARGS" in dm
     ds = (REPO_ROOT / "scripts/deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
-    assert "--w15-connectivity" in ds and "run-w15-connectivity-burst" in ds and "v24.3.0" in ds and "version=v24-3-0" in ds
+    assert "--w15-connectivity" in ds and "run-w15-connectivity-burst" in ds and "v25.0.0" in ds and "version=v25-0-0" in ds
     pr = (REPO_ROOT / "scripts/provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "v24.3.0" in pr and "PLAN-95..112" in pr
+    assert "v25.0.0" in pr and "PLAN-95..113" in pr
     edges = (REPO_ROOT / "docs/dreamland/ARCHITECTURAL_EDGES_AND_BOUNDS_V232.md").read_text(encoding="utf-8")
-    assert "v24.3.0" in edges and "PLAN-111" in edges and "CONJ-AUTO-116" in edges
+    assert "v25.0.0" in edges and "PLAN-111" in edges and "CONJ-AUTO-116" in edges
     manifest = build_repo_api_manifest(REPO_ROOT / "src/dreamland")
     assert len(json.dumps(manifest, sort_keys=True, allow_nan=False).encode("utf-8")) <= 8192
     assert len(DREAM_TOOL_NAMES) == 10 and list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
@@ -306,7 +306,7 @@ def test_v242_three_flag_semantic_callosum_orthogonality_and_bessel() -> None:
 
 
 def test_v242_nine_s1_leaves_certified_and_zero_k0_mutations() -> None:
-    assert len(S1_SOLVER_LEAF_REGISTRY) == 10
+    assert len(S1_SOLVER_LEAF_REGISTRY) == 11
     assert any(
         entry.get("leaf_id") == "vectorized_three_flag_semantic_callosum_project"
         for entry in S1_SOLVER_LEAF_REGISTRY
@@ -417,7 +417,7 @@ def test_v242_rfc8785_jcs_es256_agent_card_jwks_and_compat_shim(v242_client_bund
     card_r = client.get("/.well-known/agent-card.json")
     assert card_r.status_code == 200
     card = card_r.json()
-    assert card["version"] == "24.3.0"
+    assert card["version"] == "25.0.0"
     assert len(card["supportedInterfaces"]) >= 2
     assert card["capabilities"]["extendedAgentCard"] is True
     assert card["signatures"]
@@ -556,7 +556,7 @@ def test_v242_routing_health_console_sse_cli_and_deploy_dry_run(
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "24.3.0"
+    assert hd["version"] == "25.0.0"
     assert hd["tool_count"] == 10
     assert hd["connectivity_v242_ready"] is True
 
@@ -591,8 +591,8 @@ def test_v242_routing_health_console_sse_cli_and_deploy_dry_run(
         check=False,
     )
     assert dry.returncode == 0, dry.stderr
-    assert "dream-l4-sleep-job:v24.3.0" in dry.stdout
-    assert "version=v24-3-0" in dry.stdout
+    assert "dream-l4-sleep-job:v25.0.0" in dry.stdout
+    assert "version=v25-0-0" in dry.stdout
     assert "run-w15-connectivity-burst" in dry.stdout
 
 
@@ -714,7 +714,7 @@ def test_v242_server_smoke_subprocess() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr + proc.stdout
-    assert "SMOKE_OK Dream 2025-11-25 10 version=24.3.0" in proc.stdout
+    assert "SMOKE_OK Dream 2025-11-25 10 version=25.0.0" in proc.stdout
     assert "c242_traps=14" in proc.stdout
 
 

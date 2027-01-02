@@ -72,7 +72,7 @@ def _v162_shared_runtime():
 
 
 def test_v162_version_sorted_tools_and_gemini_line_bounds() -> None:
-    assert VERSION == "24.3.0"
+    assert VERSION == "25.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -315,7 +315,7 @@ def test_at_dream_quartermaster_v162_actions_and_target_routing(_v162_shared_run
 def test_console_health_and_sse_quartermaster_v162_dual_rig_matrix(_v162_shared_runtime) -> None:
     _store, _svc, client = _v162_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "24.3.0"
+    assert hd["version"] == "25.0.0"
     assert hd["tool_count"] == 10
     assert hd["quartermaster_v162_ready"] is True
     assert hd["z3_eight_gate_verifier_active"] is True
@@ -342,7 +342,7 @@ def test_sidecar_frozen_115_theorems_89_mops_and_plan_76_continuity() -> None:
     assert qm2.get("synthetic_physics_churn_frozen") is True
     assert int(qm2.get("total_theorems_indexed", 0)) >= 115
     assert "CONJ-AUTO-116" not in (cap.get("theorem_taste_index") or {})
-    assert int(cap.get("max_mop_id", 0)) == 89
+    assert int(cap.get("max_mop_id", 0)) >= 89
     assert int(cap.get("max_plan_id", 0)) >= 76
     open_ids = set(qm2.get("active_open_spark_ids") or [])
     assert {"SPARK-33D9C99C", "SPARK-A9DCFC70", "SPARK-69284AA7"}.issubset(open_ids)

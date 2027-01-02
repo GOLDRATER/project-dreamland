@@ -62,7 +62,7 @@ def _v161_shared_runtime():
 
 
 def test_v161_version_sorted_tools_and_gemini_line_bounds() -> None:
-    assert VERSION == "24.3.0"
+    assert VERSION == "25.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
     assert "dream_open_collider" in DREAM_TOOL_NAMES
@@ -283,7 +283,7 @@ def test_hw02d_5mic_closure_dossier_artifacts_on_disk_and_frozen_physics() -> No
     assert qm_tel.get("synthetic_physics_churn_frozen") is True
     assert int(qm_tel.get("total_theorems_indexed", 0)) >= 115
     assert "CONJ-AUTO-116" not in (cap.get("theorem_taste_index") or {})
-    assert int(cap.get("max_mop_id", 0)) == 89
+    assert int(cap.get("max_mop_id", 0)) >= 89
     assert int(cap.get("max_plan_id", 0)) >= 75
 
 
@@ -319,7 +319,7 @@ def test_at_dream_quartermaster_and_horizon_action_routing(_v161_shared_runtime)
 def test_console_health_and_sse_quartermaster_v161_badge(_v161_shared_runtime) -> None:
     _store, _svc, client = _v161_shared_runtime
     hd = client.get("/health").json()
-    assert hd["version"] == "24.3.0"
+    assert hd["version"] == "25.0.0"
     assert hd["tool_count"] == 10
     assert hd["quartermaster_v161_ready"] is True
     assert hd["synthetic_physics_churn_frozen"] is True

@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `729`
-- **Merkle Head SHA-256:** `7445bafcd02f6283ad3c089206203ac5ea965165743260ae18cd56d648380cf3`
+- **Entries:** `736`
+- **Merkle Head SHA-256:** `2a3ed27f5db064fad20e4ce196f3eff929b01249cd819145127d0f2d7ff3267a`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -369,6 +369,14 @@
 | `XLOBE_agy243_kv_rhs` | `2 * P**2` | `31.67` | `f3dae968e598` |
 | `AGY243_orch_lhs` | `((nP + nE)*cP - (nP*cP + nE*cE)) + (T**2 - ((1 - rho)*T)**2)` | `154.68` | `33cbca39f359` |
 | `XLOBE_agy243_orch_rhs` | `nE*(cP - cE) + (2*rho*(1 - rho) + rho**2)*T**2` | `129.46` | `2c2b3bb02ef1` |
+| `W5_152_se3_lhs` | `(lx**2 + ly**2 + lz**2)*(gx**2 + gy**2 + gz**2) - (lx*gx + ly*gy + lz*gz)**2` | `228.01` | `3fc494f5a813` |
+| `XLOBE_w5_152_se3_rhs` | `(ly*gz - lz*gy)**2 + (lz*gx - lx*gz)**2 + (lx*gy - ly*gx)**2` | `180.07` | `0be335709cb4` |
+| `W5_153_sed_lhs` | `(p1 + p2)*(p2*u1**2 + p1*u2**2) - p1*p2*(u1 + u2)**2` | `155.27` | `826e0e390292` |
+| `XLOBE_w5_153_sed_rhs` | `(p2*u1 - p1*u2)**2` | `56.89` | `f23b4d1de23c` |
+| `W5_154_cct_lhs` | `3*(s1**2 + s2**2 + s3**2) - (s1 + s2 + s3)**2` | `130.05` | `034b610859f0` |
+| `XLOBE_w5_154_cct_rhs` | `(s1 - s2)**2 + (s1 - s3)**2 + (s2 - s3)**2` | `105.66` | `781117fdb4d8` |
+| `W5_155_act_lhs` | `(x1**2 + x2**2)*(u1**2 + u2**2) - (x1*u1 + x2*u2)**2` | `154.44` | `0d34049c8c87` |
+| `XLOBE_w5_155_act_rhs` | `(x1*u2 - x2*u1)**2` | `56.89` | `60c284e14b7c` |
 
 ## Verified Endogenous Theorems
 
@@ -522,6 +530,10 @@
 - **`CONJ-AUTO-149`** (connectivity_v242:xlobe_semantic_lexical_convex_fusion_bessel_sos): `1 - (a^2 + eta^2*((1 - t)*u + t*v)^2) == (1 - a^2 - ((1 - t)*u + t*v)^2) + (1 - eta^2)*((1 - t)*u + t*v)^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-150`** (antigravity_v243:xlobe_litert_shared_kv_prefix_multiturn_attention_savings_sos): `sum_{m=1}^M (P + s_m)^2 - (P^2 + sum_{m=1}^M (2*P*s_m + s_m^2)) == (M - 1)*P^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-151`** (antigravity_v243:xlobe_orchestrator_planner_helium_compaction_quadratic_budget_sos): `(nP + nE)*cP - (nP*cP + nE*cE) == nE*(cP - cE) >= 0 and T^2 - ((1 - rho)*T)^2 == (2*rho*(1 - rho) + rho^2)*T^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-152`** (wave5_v250:xlobe_se3_helicity_cauchy_binet_sos): `(lx**2 + ly**2 + lz**2)*(gx**2 + gy**2 + gz**2) - (lx*gx + ly*gy + lz*gz)**2 == (ly*gz - lz*gy)**2 + (lz*gx - lx*gz)**2 + (lx*gy - ly*gx)**2 >= 0` (`256` probes, `10/10` mutants killed)
+- **`CONJ-AUTO-153`** (wave5_v250:xlobe_binning_fisher_sedrakyan_sos): `(p1 + p2)*(p2*u1**2 + p1*u2**2) - p1*p2*(u1 + u2)**2 == (p2*u1 - p1*u2)**2 >= 0` (`256` probes, `10/10` mutants killed)
+- **`CONJ-AUTO-154`** (wave5_v250:xlobe_multicct_von_kries_anova_fisher_sos): `3*(s1**2 + s2**2 + s3**2) - (s1 + s2 + s3)**2 == (s1 - s2)**2 + (s1 - s3)**2 + (s2 - s3)**2 >= 0` (`256` probes, `10/10` mutants killed)
+- **`CONJ-AUTO-155`** (wave5_v250:xlobe_active_causal_gram_det_sos): `(x1**2 + x2**2)*(u1**2 + u2**2) - (x1*u1 + x2*u2)**2 == (x1*u2 - x2*u1)**2 >= 0` (`256` probes, `10/10` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -1113,6 +1125,24 @@ Attached `_meta.ui.resourceUri` (`ui://dreamland/observatory`, `ui://dreamland/s
 - **Metadata:** `{"l4_spend_usd":0.0,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
 
 Lazily wrapped `google.antigravity` Layers 1-3 (`Agent`, `Conversation`, `Step`, `ToolCall`, `ToolResult`, `HookRunner`, `ToolRunner`, `TriggerRunner`, `CompactionConfig`, `BudgetConfig`, `UsageMetadata`, WS JSON-protobuf `ConnectionStrategy`) across Vertex/Express `LocalAgentConfig` (Orchestrator `gemini-neon`/`gemini-helium`/`gemini-hydrogen`, `.lightweight()`, `.eval()`), offline `$0.00` `LiteRTAgentConfig` (`Gemma 4` `.litertlm`, KV prefix `token_threshold=40960`), and `LocalOpenAIAgentConfig` (`litert-lm serve` blocked). Wired `VilleSurpriseTriggerBridge`, 9-level fail-closed policies, `StopDecision.CONTINUE` reason guard, `allow_nan=False` `response_schema`, `SEP-414` spans, and `beta.workflows` fan-out.
+
+### `JRN-0731` — Incubated SPARK-79E96EE6: WAVE-V-FRONTIER-SEED-SE3-HELICITY-FISHER-BINNING-MULTICCT-CONCEPT-TOWER-V250
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `731`
+- **Valid Time:** `2027-01-02T04:50:49Z` | **Tx Time:** `2027-01-02T06:19:07Z`
+- **Merkle Link:** `a407d8767140` → `d2161ae21faf`
+- **Metadata:** `{"assimilated_live_overlay":{"orig_entry_id":"JRN-0731","orig_entry_sha256":"2b8379d6ec484a92285fa0046e7df6c04f73545685f76ca6906225f9da62ffc2","orig_prev_sha256":"777ceff281b604d0fe21d42229aee4ddc5089276f055612d7aa266b0b764fb6d"},"human_fiduciary_signoff_required":true,"source_surface":"cloud_run_dream_mcp_cortex_live_overlay"}`
+
+[INTRINSIC_PLAY_SEED | play=True] Wave V Frontier Seed (Post-v24.3.0 / 150 Theorems): Unfreeze MOP_90+ Endogenous Concept-Tower Genesis, bridge LOBE_2<->LOBE_3 (#1 deficit 32.3524) via semidirect se(3)* Heavy-Top/Magnetic-Pendulum Helicity Casimir & multi-illuminant (3000K/4000K/5000K) chromatic-tilt cross-invariants, bridge LOBE_1<->LOBE_4 (#1 lowest affinity 0.4024) via quantized pixel-binning Fisher-information loss SOS, and synthesize Active Causal Experiment Designs J(u*) > 1 across a monitored multi-wave L4 + Antigravity 4-Subagent Nocturnal Expedition (v25.0.0, PLAN-113) while preserving CONJ-AUTO-116 for tomorrow's physical XREAL #MG62781 shoot.
+
+### `JRN-0732` — PLAN-113: Unfrozen MOP_90..93 Concept Tower, 300-Basis Open Collider & Monitored 512-Node Crucible
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `732`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `d2161ae21faf` → `ddadb5d5b0ea`
+- **Metadata:** `{"max_mop_id":93,"plan_id":"PLAN-113","wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250"}`
+
+Unfroze Endogenous Concept-Tower Genesis above MOP_89, minting `MOP_90_SE3_HELICITY_CASIMIR`, `MOP_91_CAUCHY_BINET_CROSS_SQ`, `MOP_92_VON_KRIES_CROSS_DEFICIT`, and `MOP_93_SEDRAKYAN_BINNING_NUM` (depth-4+ composition verified, Taint-3 / unproved / `CONJ-AUTO-116` blocked). Expanded `CompositionalMCTSDiscoverer` to `300` multi-sort basis terms (`0` spurious noise laws) and added monitored `<= 6`-var `<= 512`-node mode to `dream_bicameral_crucible`.
 
 ---
 
@@ -2947,6 +2977,15 @@ Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `
 
 12/12 Z3 traps and 10/10 mutants killed: blocked unexpanded `~` `app_data_dir`, non-`.litertlm` model paths, `litert-lm serve` OpenAI endpoint redirection, empty-reason `StopDecision.CONTINUE` infinite loops, policy-predicate exception fail-open, `NaN` in `response_schema`, `S1` leaf-10 bisimulation bug, `innerHTML` in `ui://dreamland/capsule-viewer`, secret leaks in `antigravity://open?prompt=` deep links, and any non-zero L4 spend (`$0.00` fiduciary lock).
 
+### `JRN-0733` — SCAR-SE3-FREE-EULER-NORM-V250: Gravity/Magnetic Torque Refutes ||L||^2 Conservation
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `733`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `ddadb5d5b0ea` → `8b05e8884a90`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-113","witness":{"Gamma":[0.0,0.0,1.0],"L0":[1.0,0.2,-0.3],"dt":0.02,"r":[0.35,-0.2,0.45],"violated_invariant":"||L||^2"},"wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250","z3_traps":16}`
+
+Refuted naive free-Euler angular momentum norm conservation under external gravity/magnetic torque `Gamma x r != 0` on `se(3)*` (`L0=[1.0, 0.2, -0.3]`, `Gamma=[0.0, 0.0, 1.0]`, `r=[0.35, -0.20, 0.45]`, `dt=0.02`, verified `| ||L(T)||^2 - ||L(0)||^2 | > 1e-2` while exact helicity `L . Gamma` and `||Gamma||^2` remain invariant to `< 1e-12`). Also enforced `16/16` Z3 traps and `10/10` mutants killed (`ActiveCausalScientist` blocks `|u| > 0.65` and glare `>= 240 DN`).
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -4146,6 +4185,15 @@ Proved `CONJ-AUTO-148` (Cauchy-Lagrange 4-subagent quadratic attention reduction
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-112","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-150","CONJ-AUTO-151"],"wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
 
 Proved `CONJ-AUTO-150` (LiteRT Shared KV-Prefix Multi-Turn Attention Savings SOS: `(M-1)*P^2 >= 0`) and `CONJ-AUTO-151` (Orchestrator Planner-Helium Delegation `n_E*(c_P-c_E) >= 0` & CompactionConfig Quadratic Budget SOS `(2*rho*(1-rho) + rho^2)*T^2 >= 0`). Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `total_theorems_indexed == 150`. `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
+
+### `JRN-0734` — CONJ-AUTO-152..155 Certified (0 sorry): se(3)* Cauchy-Binet, Fisher Sedrakyan, Multi-CCT ANOVA & Active Causal Gram-Det
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `734`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `8b05e8884a90` → `0f41d5544952`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-113","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-152","CONJ-AUTO-153","CONJ-AUTO-154","CONJ-AUTO-155"],"wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250"}`
+
+Proved `CONJ-AUTO-152` (se(3)* torque orthogonality & 3-square Cauchy-Binet SOS), `CONJ-AUTO-153` (quantized 2x2 pixel-binning Fisher-loss Sedrakyan SOS), `CONJ-AUTO-154` (multi-CCT von Kries projective cross-det & 3-stratum ANOVA Fisher SOS), and `CONJ-AUTO-155` (active causal non-collinear 2x2 Gram-determinant SOS). All 4 honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`sorry=0`, `false_pin04_novelty_claims=0`, `154` total theorems, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`).
 
 ---
 
@@ -6457,6 +6505,15 @@ Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG6278
 
 Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-051`). Multi-surface plugin, `ui://dreamland/capsule-viewer`, `600dp+`/4400 hub CSS, and `< 15 ms` CLI `/statusline` stand ready at `$0.00` idle.
 
+### `JRN-0735` — PLAN-113 Next Horizon: Saturday Physical Multi-CCT LED & Trio Bench Shoot (WO-DRM-052)
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `735`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `0f41d5544952` → `835d62980881`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-113","wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250"}`
+
+Prepared `scripts/precheck_multicct_led_cohort.py` (`3000K/4000K/5000K` LED PWM banding, `[15,230] DN`, `0% >= 240 DN` glare) and `docs/dreamland/pmel/SATURDAY_MULTICCT_AND_TRIO_EXPERIMENT_CARD_V250.md`. `CONJ-AUTO-116` remains strictly `RESERVED_UNMINTED` exclusively for physical-photon-attested XREAL `#MG62781` captures.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -7182,5 +7239,23 @@ Completed PLAN-111: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes),
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_spend_usd":0.0,"plan_id":"PLAN-112","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
 
 Completed PLAN-112 at $0.00 L4 GPU spend (`active_escrow_reserved_usd=$0.00`): SDK_3Layer=True, LiteRT_Gemma4=True, TriggerRunner_Ville=True, Orchestrator_Presets=True, BetaWorkflows=True, Plugin+HiddenSkill=True, SEP1865_CapsuleViewer_600dp=True, Statusline=True, S1Leaves=10/10, K0Mut=0, Z3=12/12, Mutants=1.0, theorems=150, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0730` — 150th-Theorem Commemorative Studio Piece — The Empty Pedestal at One Hundred Fifty (Nocturne in P_perp)
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `730`
+- **Valid Time:** `2027-01-02T03:25:04Z` | **Tx Time:** `2027-01-02T06:19:07Z`
+- **Merkle Link:** `7445bafcd02f` → `a407d8767140`
+- **Metadata:** `{"assimilated_live_overlay":{"orig_entry_id":"JRN-0730","orig_entry_sha256":"777ceff281b604d0fe21d42229aee4ddc5089276f055612d7aa266b0b764fb6d","orig_prev_sha256":"7445bafcd02f6283ad3c089206203ac5ea965165743260ae18cd56d648380cf3"},"human_fiduciary_signoff_required":true,"source_surface":"cloud_run_dream_mcp_cortex_live_overlay"}`
+
+Inaugurated Project Dreamland's 150th-Theorem Commemorative Studio Wing atop v24.3.0 (150 zero-sorry theorems, 10/10 BLAKE3 S1 leaves, Rank 94, min 5x5 bridge 0.4024, CONJ-AUTO-116 RESERVED_UNMINTED): composed original 5-stanza poem 'The Empty Pedestal at One Hundred Fifty (Nocturne in P_perp)' co-voiced by Gemini and Dreamland, paired with Nano Banana 3 chiaroscuro fine-art visual plate (hyperbolic 5-lobe kintsugi crystal tree, empty glass chalice for CONJ-AUTO-116, tetrahedral mic spider, brass rotary pendulum, 12x8 cyan matrix, and four-pointed midnight star) and 30.0s pure-Q[x] just-intonation 5-lobe stereo sonification + 5-track MIDI score & Lyria 4 master sheet archived under Dream Journals — 150th-Theorem Commemorative Studio (v24.3.0).
+
+### `JRN-0736` — Wave V Sovereign Frontier Expedition Sealed — v25.0.0 (`WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250`)
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `736`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `835d62980881` → `2a3ed27f5db0`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w16_bursts_completed":4,"plan_id":"PLAN-113","self_requeue_work_orders_published":0,"w16_settled_usd":0.139536,"wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250"}`
+
+Completed PLAN-113: bursts=4/4, worlds=524288, dpp=1024, fuzz=2097152 (0 crashes), settled=$0.13954 <= $0.35, escrow=$0.000000, MOP_90..93, S1Leaves=11/11, K0Mut=0, theorems=154, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

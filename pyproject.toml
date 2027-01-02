@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "24.3.0"
-description = "Project Dreamland v24.3.0 — PLAN-112: Native google-antigravity v0.1.24 3-Layer Harness, LiteRT Gemma 4 Brainstem, Multi-Surface Plugin/Workflows/Skills, SEP-1865 Capsule Viewer, 10/10 S1 Leaves & 150th Theorem Milestone CONJ-AUTO-150..151 (atop PLAN-111 v24.2.0, PLAN-110 v24.1.0, PLAN-109 v24.0.0, PLAN-108 v23.2.0, PLAN-107 v23.1.0)"
+version = "25.0.0"
+description = "Project Dreamland v25.0.0 — PLAN-113 Wave V Sovereign Frontier (MOP_90..93, 300-Basis Collider, se(3)* / Multi-CCT / 2x2 Binning, ActiveCausalScientist, 11/11 S1 Leaves, 154 Theorems CONJ-AUTO-152..155 & W16 L4) atop PLAN-112: Native google-antigravity v0.1.24 3-Layer Harness, LiteRT Gemma 4 Brainstem, Multi-Surface Plugin/Workflows/Skills, SEP-1865 Capsule Viewer, 10/10 S1 Leaves & 150th Theorem Milestone CONJ-AUTO-150..151 (atop PLAN-111 v24.2.0, PLAN-110 v24.1.0, PLAN-109 v24.0.0, PLAN-108 v23.2.0, PLAN-107 v23.1.0)"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

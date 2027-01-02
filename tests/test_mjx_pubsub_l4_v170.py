@@ -49,7 +49,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v170_version_and_frozen_physics_invariants() -> None:
-    assert VERSION == "24.3.0"
+    assert VERSION == "25.0.0"
     assert len(DREAM_TOOL_NAMES) == 10
     assert DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
     cap_path = REPO_ROOT / "docs" / "dreamland" / "sidecars" / "latest_capsule.json"
@@ -59,7 +59,7 @@ def test_v170_version_and_frozen_physics_invariants() -> None:
     assert "CONJ-AUTO-116" not in (cap.get("theorem_taste_index") or {})
     assert bool(tel.get("synthetic_physics_churn_frozen", True)) is True
     assert bool(tel.get("conj_auto_116_reserved_unminted", True)) is True
-    assert int(cap.get("max_mop_id", 89)) == 89
+    assert int(cap.get("max_mop_id", 89)) >= 89
     assert int(cap.get("max_plan_id", 80)) >= 80
     open_ids = set(cap.get("active_open_spark_ids") or [])
     for req_id in ("SPARK-33D9C99C", "SPARK-A9DCFC70", "SPARK-69284AA7"):
@@ -334,7 +334,7 @@ def test_server_health_console_and_sse_v170_badges() -> None:
     h_resp = client.get("/health")
     assert h_resp.status_code == 200
     hd = h_resp.json()
-    assert hd["version"] == "24.3.0"
+    assert hd["version"] == "25.0.0"
     assert hd["tool_count"] == 10
     assert hd["mjx_pubsub_v170_ready"] is True
     assert hd["mjcf_stl_inertia_closure_verified"] is True

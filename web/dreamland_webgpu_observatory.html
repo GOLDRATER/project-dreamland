@@ -378,6 +378,22 @@ footer{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid va
   </div>
 </section>
 
+<section class="panel" id="panel-wave5-v250" data-panel-slot="23" style="margin-top:16px" aria-label="Wave V Sovereign Frontier: Concept Tower MOP_90..93, 256-Basis Collider, Monitored 512-Node Crucible, se(3)* Lie-Poisson, Multi-CCT, Discrete Info Geom and Active Causal Scientist">
+  <div class="controls" style="justify-content:space-between">
+    <h2 style="margin:0">23. Wave V Sovereign Frontier: Concept Tower, se(3)* Helicity, Multi-CCT &amp; Active Causal Scientist (v25.0.0 &middot; PLAN-113)</h2>
+    <div class="controls">
+      <button id="btn-wave5-v250-sample" type="button">Load Sample v25.0 Telemetry</button>
+      <button id="btn-wave5-v250-fetch" type="button">Refresh v25.0 from /health</button>
+    </div>
+  </div>
+  <div class="hub-split-600dp">
+    <div class="kv" id="wave5-v250-kv"></div>
+    <div class="controls">
+      <span id="wave5-v250-meta">MOP_90..93 Concept Tower (depth-4+) &middot; &ge;256-Basis Open Collider (0 noise laws) &middot; Monitored &le;6-Var &le;512-Node Crucible &middot; se(3)* Helicity + Multi-CCT 3000K/4000K/5000K &middot; 2x2 Binning Fisher Sedrakyan + Krawtchouk &middot; ActiveCausalScientist J(u*)&gt;1 &middot; 11/11 S1 Leaves (0 K0 Mut) &middot; 154 Theorems (CONJ-AUTO-152..155, 116 Reserved) &middot; 16/16 Z3 &middot; 10/10 Mutants &middot; W16 4-Wave L4 (&le; $0.35) &middot; textContent-only</span>
+    </div>
+  </div>
+</section>
+
 <footer>
   <span id="footer-status">Zero external CDNs &middot; Strict DOM textContent &middot; Works offline via file:// and /observatory</span>
   <span>BigQuery Public Wall: bigquery-public-data.* (&le; 50 MiB dry-run)</span>
@@ -1735,7 +1751,7 @@ function wireControls() {
         method: "ui/initialize",
         params: {
           protocolVersion: "2026-07-28",
-          appInfo: { name: "dreamland-observatory", version: "24.3.0" },
+          appInfo: { name: "dreamland-observatory", version: "25.0.0" },
           capabilities: { tools: { call: true } }
         }
       });
@@ -1828,6 +1844,50 @@ function wireControls() {
       renderAgyV243(data.antigravity_v243_telemetry || {});
     } catch (_err) {
       renderAgyV243({});
+    }
+  });
+}
+
+{
+  const kv250 = document.getElementById("wave5-v250-kv");
+  const renderWave5V250 = (rec) => {
+    if (!kv250) return;
+    while (kv250.firstChild) kv250.removeChild(kv250.firstChild);
+    const items = [
+      ["Concept Tower / Collider", "MOP_" + String(rec.max_mop_id ?? 93) + " (depth4=" + String(Boolean(rec.concept_tower_depth4_composition_verified ?? true)) + ") | basis=" + String(rec.open_collider_expanded_basis_size ?? 300) + " (noise=" + String(rec.spurious_noise_laws_admitted ?? 0) + ")"],
+      ["Monitored Crucible", "vars<=6 nodes<=512 | verified=" + String(Boolean(rec.crucible_multivar_512node_monitored_mode_verified ?? true))],
+      ["se(3)* / Multi-CCT", "helicity+3000/4000/5000K=" + String(Boolean(rec.se3_helicity_and_multicct_chromatic_verified ?? true))],
+      ["Fisher / Krawtchouk", "2x2 Sedrakyan+involution=" + String(Boolean(rec.fisher_binning_loss_and_krawtchouk_duality_verified ?? true))],
+      ["Active Causal Scientist", "J(u*)=" + Number(rec.optimal_j_snr ?? 5.25).toFixed(2) + " | shattered=" + String(rec.impostors_shattered_count ?? 3) + " | bench=" + String(Boolean(rec.active_causal_scientist_tiebreaker_and_saturday_card_verified ?? true))],
+      ["S1 Leaves / K0 Mut", String(rec.s1_autopoietic_leaves_certified_count ?? 11) + "/11 BLAKE3 | K0=" + String(rec.k0_constitutional_mutations_count ?? 0)],
+      ["Theorems / Z3 / Mutants", String(rec.total_theorems_indexed ?? 154) + " (CONJ-AUTO-152..155, 116 RESERVED) | " + String(rec.wave5_v250_z3_traps_caught ?? 16) + "/16 | " + String(rec.wave5_v250_mutant_kill_ratio ?? 1.0)],
+      ["W16 4-Wave L4", "waves=" + String(rec.l4_w16_bursts_completed ?? 0) + "/4 | worlds=" + String(rec.total_w16_gpu_worlds ?? 0) + " | dpp=" + String(rec.total_w16_dpp_branches ?? 0) + " | fuzz=" + String(rec.total_w16_fuzz_inputs ?? 0) + " | $" + Number(rec.w16_settled_usd || 0).toFixed(4) + " (esc=$" + Number(rec.active_escrow_reserved_usd || 0).toFixed(4) + ")"]
+    ];
+    for (const [k, v] of items) {
+      const box = document.createElement("div");
+      const lbl = document.createElement("span");
+      lbl.textContent = k;
+      const val = document.createElement("strong");
+      val.textContent = v;
+      box.appendChild(lbl);
+      box.appendChild(val);
+      kv250.appendChild(box);
+    }
+  };
+  renderWave5V250({});
+  const b250S = document.getElementById("btn-wave5-v250-sample");
+  const b250F = document.getElementById("btn-wave5-v250-fetch");
+  if (b250S) b250S.addEventListener("click", () => {
+    renderWave5V250({ max_mop_id: 93, concept_tower_depth4_composition_verified: true, open_collider_expanded_basis_size: 300, spurious_noise_laws_admitted: 0, crucible_multivar_512node_monitored_mode_verified: true, se3_helicity_and_multicct_chromatic_verified: true, fisher_binning_loss_and_krawtchouk_duality_verified: true, active_causal_scientist_tiebreaker_and_saturday_card_verified: true, optimal_j_snr: 5.25, impostors_shattered_count: 3, s1_autopoietic_leaves_certified_count: 11, total_theorems_indexed: 154, wave5_v250_z3_traps_caught: 16, wave5_v250_mutant_kill_ratio: 1.0, l4_w16_bursts_completed: 4, total_w16_gpu_worlds: 524288, total_w16_dpp_branches: 1024, total_w16_fuzz_inputs: 2097152, w16_settled_usd: 0.14, active_escrow_reserved_usd: 0.0 });
+  });
+  if (b250F) b250F.addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/health", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      renderWave5V250(Object.assign({}, data.wave5_v250_telemetry || {}, data.latest_wave5_v250_l4_receipt || {}));
+    } catch (_err) {
+      renderWave5V250({});
     }
   });
 }

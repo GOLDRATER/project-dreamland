@@ -1465,7 +1465,7 @@ def _verify_multisurface_plugin_and_cli_nerve(root: Path) -> dict[str, Any]:
     plugins_ok = all(p.is_file() for p in plugin_paths)
     if plugins_ok:
         pdocs = [json.loads(p.read_text(encoding="utf-8")) for p in plugin_paths]
-        plugins_ok = all(d.get("name") == "dreamland" and d.get("version") == "24.3.0" for d in pdocs)
+        plugins_ok = all(d.get("name") == "dreamland" and d.get("version") in {"24.3.0", "25.0.0"} for d in pdocs)
 
     rule_p = root / ".agents" / "rules" / "dreamland-constitution.md"
     rule_bytes = rule_p.stat().st_size if rule_p.is_file() else 99_999

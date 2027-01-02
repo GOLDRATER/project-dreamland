@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `256` · **Merkle Head:** `7445bafcd02f6283`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `257` · **Merkle Head:** `2a3ed27f5db064fa`
 
 ---
 
@@ -2819,5 +2819,16 @@ Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG6278
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
 
 Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-051`). Multi-surface plugin, `ui://dreamland/capsule-viewer`, `600dp+`/4400 hub CSS, and `< 15 ms` CLI `/statusline` stand ready at `$0.00` idle.
+
+---
+
+### `JRN-0735` — PLAN-113 Next Horizon: Saturday Physical Multi-CCT LED & Trio Bench Shoot (WO-DRM-052)
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `735`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `0f41d5544952` → `835d62980881`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-113","wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250"}`
+
+Prepared `scripts/precheck_multicct_led_cohort.py` (`3000K/4000K/5000K` LED PWM banding, `[15,230] DN`, `0% >= 240 DN` glare) and `docs/dreamland/pmel/SATURDAY_MULTICCT_AND_TRIO_EXPERIMENT_CARD_V250.md`. `CONJ-AUTO-116` remains strictly `RESERVED_UNMINTED` exclusively for physical-photon-attested XREAL `#MG62781` captures.
 
 ---

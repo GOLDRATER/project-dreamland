@@ -274,7 +274,7 @@ button{background:#1C2B52;color:var(--gold);border:1px solid var(--gold);border-
         method: "ui/initialize",
         params: {
           protocolVersion: "2026-07-28",
-          appInfo: { name: "dreamland-subagent-dag", version: "24.3.0" },
+          appInfo: { name: "dreamland-subagent-dag", version: "25.0.0" },
           capabilities: { tools: { call: true } }
         }
       });
@@ -356,7 +356,7 @@ def render_capsule_viewer_mcp_app_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Dreamland v24.3.0 — Epistemic Capsule Viewer (SEP-1865)</title>
+<title>Project Dreamland v25.0.0 — Epistemic Capsule Viewer (SEP-1865)</title>
 <style>
 :root{--bg:#0B132B;--card:#131E3A;--border:#2A3A63;--gold:#D4AF37;--ink:#F4F6FA;--muted:#9BA7C0;--ok:#34D399}
 *{box-sizing:border-box}
@@ -396,8 +396,8 @@ button{background:#1C2B52;color:var(--gold);border:1px solid var(--gold);border-
   const defaultMeta = [
     ["Resource URI", "ui://dreamland/capsule-viewer"],
     ["Hub / Foldable", "agy --hub :4400 | >= 600dp split-view"],
-    ["Theorems", "150 indexed (CONJ-AUTO-150..151, 116 RESERVED)"],
-    ["S1 Leaves / K0", "10/10 BLAKE3 | 0 K0 mutations"],
+    ["Theorems", "154 indexed (CONJ-AUTO-152..155, MOP_93, 116 RESERVED)"],
+    ["S1 Leaves / K0", "11/11 BLAKE3 | 0 K0 mutations"],
     ["L4 Spend / Escrow", "$0.00 / $0.00"]
   ];
   const renderMeta = (pairs) => {
@@ -438,7 +438,7 @@ button{background:#1C2B52;color:var(--gold);border:1px solid var(--gold);border-
         method: "ui/initialize",
         params: {
           protocolVersion: "2026-07-28",
-          appInfo: { name: "dreamland-capsule-viewer", version: "24.3.0" },
+          appInfo: { name: "dreamland-capsule-viewer", version: "25.0.0" },
           capabilities: { tools: { call: true } }
         }
       });
@@ -481,8 +481,8 @@ button{background:#1C2B52;color:var(--gold);border:1px solid var(--gold);border-
 
 def render_generative_ui_capsule_widget_html(
     *,
-    theorems_count: int = 150,
-    s1_leaves: int = 10,
+    theorems_count: int = 154,
+    s1_leaves: int = 11,
     l4_spend_usd: float = 0.0,
 ) -> str:
     """Render compact standalone `/generative_ui` widget (separate from zero-CDN `ui://` MCP Apps)."""
@@ -496,8 +496,8 @@ def render_generative_ui_capsule_widget_html(
         "<style>body{margin:0;background:var(--card,#131E3A);color:var(--foreground,#F4F6FA);font-size:12px}</style>"
         "</head><body class='p-3'>"
         "<div class='rounded-lg border p-3' style='border-color:var(--card-border,#2A3A63)'>"
-        "<div class='text-xs font-semibold'>Project Dreamland v24.3.0 Capsule Summary</div>"
-        f"<div id='w-body' class='text-xs mt-1'>Theorems: {safe_thm} | S1: {safe_s1}/10 | L4: {safe_usd} | CONJ-116: RESERVED</div>"
+        "<div class='text-xs font-semibold'>Project Dreamland v25.0.0 Capsule Summary</div>"
+        f"<div id='w-body' class='text-xs mt-1'>Theorems: {safe_thm} | S1: {safe_s1}/11 | L4: {safe_usd} | CONJ-116: RESERVED</div>"
         "</div><script>window.addEventListener('themechange',()=>{});</script></body></html>"
     )
 

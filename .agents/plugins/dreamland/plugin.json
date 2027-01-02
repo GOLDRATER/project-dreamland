@@ -1,7 +1,7 @@
 {
   "name": "dreamland",
   "namespace": "dreamland",
-  "version": "24.3.0",
+  "version": "25.0.0",
   "description": "Project Dreamland sovereign cognitive engine plugin: work-order orchestration, crucible verification, SEP-1865 MCP Apps, and K0 constitutional governance.",
   "author": {
     "name": "Project Dreamland"

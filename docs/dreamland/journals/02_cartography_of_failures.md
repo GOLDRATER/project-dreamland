@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `199` · **Merkle Head:** `7445bafcd02f6283`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `200` · **Merkle Head:** `2a3ed27f5db064fa`
 
 ---
 
@@ -2228,5 +2228,16 @@ Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243","z3_traps":12}`
 
 12/12 Z3 traps and 10/10 mutants killed: blocked unexpanded `~` `app_data_dir`, non-`.litertlm` model paths, `litert-lm serve` OpenAI endpoint redirection, empty-reason `StopDecision.CONTINUE` infinite loops, policy-predicate exception fail-open, `NaN` in `response_schema`, `S1` leaf-10 bisimulation bug, `innerHTML` in `ui://dreamland/capsule-viewer`, secret leaks in `antigravity://open?prompt=` deep links, and any non-zero L4 spend (`$0.00` fiduciary lock).
+
+---
+
+### `JRN-0733` — SCAR-SE3-FREE-EULER-NORM-V250: Gravity/Magnetic Torque Refutes ||L||^2 Conservation
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-II_FAILURES` | **Seq:** `733`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `ddadb5d5b0ea` → `8b05e8884a90`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-113","witness":{"Gamma":[0.0,0.0,1.0],"L0":[1.0,0.2,-0.3],"dt":0.02,"r":[0.35,-0.2,0.45],"violated_invariant":"||L||^2"},"wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250","z3_traps":16}`
+
+Refuted naive free-Euler angular momentum norm conservation under external gravity/magnetic torque `Gamma x r != 0` on `se(3)*` (`L0=[1.0, 0.2, -0.3]`, `Gamma=[0.0, 0.0, 1.0]`, `r=[0.35, -0.20, 0.45]`, `dt=0.02`, verified `| ||L(T)||^2 - ||L(0)||^2 | > 1e-2` while exact helicity `L . Gamma` and `||Gamma||^2` remain invariant to `< 1e-12`). Also enforced `16/16` Z3 traps and `10/10` mutants killed (`ActiveCausalScientist` blocks `|u| > 0.65` and glare `>= 240 DN`).
 
 ---

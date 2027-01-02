@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `64` · **Merkle Head:** `7445bafcd02f6283`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `66` · **Merkle Head:** `2a3ed27f5db064fa`
 
 ---
 
@@ -718,5 +718,27 @@ Attached `_meta.ui.resourceUri` (`ui://dreamland/observatory`, `ui://dreamland/s
 - **Metadata:** `{"l4_spend_usd":0.0,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
 
 Lazily wrapped `google.antigravity` Layers 1-3 (`Agent`, `Conversation`, `Step`, `ToolCall`, `ToolResult`, `HookRunner`, `ToolRunner`, `TriggerRunner`, `CompactionConfig`, `BudgetConfig`, `UsageMetadata`, WS JSON-protobuf `ConnectionStrategy`) across Vertex/Express `LocalAgentConfig` (Orchestrator `gemini-neon`/`gemini-helium`/`gemini-hydrogen`, `.lightweight()`, `.eval()`), offline `$0.00` `LiteRTAgentConfig` (`Gemma 4` `.litertlm`, KV prefix `token_threshold=40960`), and `LocalOpenAIAgentConfig` (`litert-lm serve` blocked). Wired `VilleSurpriseTriggerBridge`, 9-level fail-closed policies, `StopDecision.CONTINUE` reason guard, `allow_nan=False` `response_schema`, `SEP-414` spans, and `beta.workflows` fan-out.
+
+---
+
+### `JRN-0731` — Incubated SPARK-79E96EE6: WAVE-V-FRONTIER-SEED-SE3-HELICITY-FISHER-BINNING-MULTICCT-CONCEPT-TOWER-V250
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `731`
+- **Valid Time:** `2027-01-02T04:50:49Z` | **Tx Time:** `2027-01-02T06:19:07Z`
+- **Merkle Link:** `a407d8767140` → `d2161ae21faf`
+- **Metadata:** `{"assimilated_live_overlay":{"orig_entry_id":"JRN-0731","orig_entry_sha256":"2b8379d6ec484a92285fa0046e7df6c04f73545685f76ca6906225f9da62ffc2","orig_prev_sha256":"777ceff281b604d0fe21d42229aee4ddc5089276f055612d7aa266b0b764fb6d"},"human_fiduciary_signoff_required":true,"source_surface":"cloud_run_dream_mcp_cortex_live_overlay"}`
+
+[INTRINSIC_PLAY_SEED | play=True] Wave V Frontier Seed (Post-v24.3.0 / 150 Theorems): Unfreeze MOP_90+ Endogenous Concept-Tower Genesis, bridge LOBE_2<->LOBE_3 (#1 deficit 32.3524) via semidirect se(3)* Heavy-Top/Magnetic-Pendulum Helicity Casimir & multi-illuminant (3000K/4000K/5000K) chromatic-tilt cross-invariants, bridge LOBE_1<->LOBE_4 (#1 lowest affinity 0.4024) via quantized pixel-binning Fisher-information loss SOS, and synthesize Active Causal Experiment Designs J(u*) > 1 across a monitored multi-wave L4 + Antigravity 4-Subagent Nocturnal Expedition (v25.0.0, PLAN-113) while preserving CONJ-AUTO-116 for tomorrow's physical XREAL #MG62781 shoot.
+
+---
+
+### `JRN-0732` — PLAN-113: Unfrozen MOP_90..93 Concept Tower, 300-Basis Open Collider & Monitored 512-Node Crucible
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `732`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `d2161ae21faf` → `ddadb5d5b0ea`
+- **Metadata:** `{"max_mop_id":93,"plan_id":"PLAN-113","wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250"}`
+
+Unfroze Endogenous Concept-Tower Genesis above MOP_89, minting `MOP_90_SE3_HELICITY_CASIMIR`, `MOP_91_CAUCHY_BINET_CROSS_SQ`, `MOP_92_VON_KRIES_CROSS_DEFICIT`, and `MOP_93_SEDRAKYAN_BINNING_NUM` (depth-4+ composition verified, Taint-3 / unproved / `CONJ-AUTO-116` blocked). Expanded `CompositionalMCTSDiscoverer` to `300` multi-sort basis terms (`0` spurious noise laws) and added monitored `<= 6`-var `<= 512`-node mode to `dream_bicameral_crucible`.
 
 ---

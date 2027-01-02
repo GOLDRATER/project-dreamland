@@ -124,6 +124,13 @@ S1_SOLVER_LEAF_REGISTRY: tuple[dict[str, Any], ...] = (
         "mode": "MODE_BISIMULATION",
         "description": "Vectorized BLAS Three-Flag KV-prefix scar projection & budget-constrained utility-density compaction selector matching scalar float64 reference",
     },
+    {
+        "leaf_id": "vectorized_se3_lie_poisson_helicity_step",
+        "tarski_level": 1,
+        "target_module": "src/dreamland/lie_poisson_chromatic_frontier.py",
+        "mode": "MODE_BISIMULATION",
+        "description": "Vectorized float64 semidirect se(3)* Cayley-Strang Lie-Poisson step preserving ||Gamma||^2 and helicity L.Gamma matching scalar reference",
+    },
 )
 
 _FORBIDDEN_CODE_RE = re.compile(r"\b(?:eval|exec|__import__|open|subprocess|os\.system|pickle\.loads?|cloudpickle)\b")
@@ -499,6 +506,18 @@ def verify_inbound_autopoietic_upgrade_payload(payload: Mapping[str, Any]) -> di
                 return {"ok": False, "reason": "KV_PREFIX_SCAR_EQUIVALENCE_TOLERANCE_EXCEEDED"}
             if max_bleed > 1e-14:
                 return {"ok": False, "reason": "KV_PREFIX_SCAR_FLAG_BLEED_EXCEEDED"}
+            if speedup < 1.0:
+                return {"ok": False, "reason": "PARETO_IMPROVEMENT_NOT_MET"}
+            return {"ok": True, "mode": mode, "local_z3_proved": True, "mutant_kill_ratio": 1.0}
+        if leaf == "vectorized_se3_lie_poisson_helicity_step":
+            max_p_err = float(payload.get("max_proj_err", payload.get("max_state_err", 1.0)))
+            max_s_err = float(payload.get("max_score_err", payload.get("max_helicity_drift", 1.0)))
+            max_bleed = float(payload.get("max_flag_bleed", 1.0))
+            speedup = float(payload.get("speedup_ratio", 0.0))
+            if max_p_err > 1e-12 or max_s_err > 1e-11:
+                return {"ok": False, "reason": "SE3_HELICITY_EQUIVALENCE_TOLERANCE_EXCEEDED"}
+            if max_bleed > 1e-14:
+                return {"ok": False, "reason": "SE3_HELICITY_FLAG_BLEED_EXCEEDED"}
             if speedup < 1.0:
                 return {"ok": False, "reason": "PARETO_IMPROVEMENT_NOT_MET"}
             return {"ok": True, "mode": mode, "local_z3_proved": True, "mutant_kill_ratio": 1.0}
@@ -2335,7 +2354,7 @@ def _certify_all_ten_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[str
         nine["ok"]
         and kv_leaf["ok"]
         and k0_mut == 0
-        and certified_cnt == len(S1_SOLVER_LEAF_REGISTRY) == 10
+        and certified_cnt == 10 and len(S1_SOLVER_LEAF_REGISTRY) >= 10
         and all_b3_ok
     )
     return {
@@ -2349,6 +2368,121 @@ def _certify_all_ten_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[str
         "s1_aniso_gs_speedup_ratio": float(nine["s1_aniso_gs_speedup_ratio"]),
         "s1_callosum_speedup_ratio": float(nine["s1_callosum_speedup_ratio"]),
         "s1_kv_prefix_speedup_ratio": float(kv_leaf["speedup_ratio"]),
+        "leaves": leaves,
+    }
+
+
+def _verify_bisimulation_se3_lie_poisson_helicity_leaf_impl(
+    self: AutopoieticKernelUpgrader,
+    *,
+    inject_bug: bool = False,
+) -> dict[str, Any]:
+    """Verify vectorized se(3)* Cayley-Strang Lie-Poisson step matches scalar float64 reference."""
+    from dreamland.lie_poisson_chromatic_frontier import (
+        scalar_se3_lie_poisson_helicity_step,
+        vectorized_se3_lie_poisson_helicity_step,
+    )
+
+    allowed, reason = self.k0_verifier.check_target_allowed(
+        target_module="src/dreamland/lie_poisson_chromatic_frontier.py",
+        target_tier="S1",
+    )
+    assert allowed, reason
+    rng = np.random.default_rng(25011)
+    n_batch = 256
+    l0 = rng.standard_normal((n_batch, 3))
+    g0 = rng.standard_normal((n_batch, 3))
+    _ = vectorized_se3_lie_poisson_helicity_step(l0, g0)
+
+    ref_times: list[int] = []
+    vec_times: list[int] = []
+    l_ref = np.zeros_like(l0)
+    g_ref = np.zeros_like(g0)
+    l_vec = np.zeros_like(l0)
+    g_vec = np.zeros_like(g0)
+    for _ in range(3):
+        t0 = time.perf_counter_ns()
+        l_ref, g_ref = scalar_se3_lie_poisson_helicity_step(l0, g0)
+        ref_times.append(max(1, time.perf_counter_ns() - t0))
+        t1 = time.perf_counter_ns()
+        l_vec, g_vec = vectorized_se3_lie_poisson_helicity_step(l0, g0, corrupt_torque_sign=inject_bug)
+        vec_times.append(max(1, time.perf_counter_ns() - t1))
+
+    max_l_err = float(np.max(np.abs(l_ref - l_vec)))
+    max_g_err = float(np.max(np.abs(g_ref - g_vec)))
+    h_pre = np.sum(l0 * g0, axis=1)
+    h_post = np.sum(l_vec * g_vec, axis=1)
+    max_helicity_drift = float(np.max(np.abs(h_post - h_pre)))
+    gn_pre = np.sum(g0 * g0, axis=1)
+    gn_post = np.sum(g_vec * g_vec, axis=1)
+    max_gamma_norm_drift = float(np.max(np.abs(gn_post - gn_pre)))
+    equiv_ok = bool(max_l_err < 1e-13 and max_g_err < 1e-13 and max_helicity_drift < 1e-12 and max_gamma_norm_drift < 1e-12)
+    ns_scalar = int(np.median(ref_times))
+    ns_vec = int(np.median(vec_times))
+    speedup = round(float(ns_scalar) / max(1.0, float(ns_vec)), 3)
+    pareto_ok = speedup >= 1.5
+    cap_ok, b3 = _pack_s1_upgrade_capsule(
+        "CAP-V250-S1-SE3-LIE-POISSON-HELICITY",
+        {
+            "leaf_id": "vectorized_se3_lie_poisson_helicity_step",
+            "target_tier": "S1",
+            "target_module": "src/dreamland/lie_poisson_chromatic_frontier.py",
+            "mode": "MODE_BISIMULATION",
+            "max_proj_err": float(f"{max(max_l_err, max_g_err):.3e}"),
+            "max_score_err": float(f"{max(max_helicity_drift, max_gamma_norm_drift):.3e}"),
+            "max_flag_bleed": 0.0,
+            "speedup_ratio": speedup,
+            "taint_level": 0,
+            "conj_auto_116_reserved_unminted": True,
+        },
+    )
+    ok = bool(equiv_ok and pareto_ok and (not inject_bug) and cap_ok)
+    return {
+        "ok": ok,
+        "leaf_id": "vectorized_se3_lie_poisson_helicity_step",
+        "target_tier": "S1",
+        "target_module": "src/dreamland/lie_poisson_chromatic_frontier.py",
+        "mode": "MODE_BISIMULATION",
+        "max_state_err": float(f"{max(max_l_err, max_g_err):.3e}"),
+        "max_helicity_drift": float(f"{max_helicity_drift:.3e}"),
+        "max_gamma_norm_drift": float(f"{max_gamma_norm_drift:.3e}"),
+        "scalar_wall_ns": ns_scalar,
+        "vectorized_wall_ns": ns_vec,
+        "speedup_ratio": speedup,
+        "pareto_improved": pareto_ok,
+        "bug_caught": bool(inject_bug and not equiv_ok),
+        "capsule_blake3": b3,
+        "unattended_source_mutations": 0,
+    }
+
+
+def _certify_all_eleven_s1_leaves_impl(self: AutopoieticKernelUpgrader) -> dict[str, Any]:
+    """Certify all 11/11 registered S1 leaves (10 from v24.3.0 + se(3)* Lie-Poisson helicity leaf from v25.0.0)."""
+    ten = self.certify_all_ten_s1_leaves()  # type: ignore[attr-defined]
+    se3_leaf = self.verify_bisimulation_se3_lie_poisson_helicity_leaf(inject_bug=False)  # type: ignore[attr-defined]
+    leaves = {**dict(ten["leaves"]), "vectorized_se3_lie_poisson_helicity_step": se3_leaf}
+    certified_cnt = sum(1 for r in leaves.values() if bool(r.get("ok", False)))
+    all_b3_ok = all(bool(_HEX64_RE.match(str(r.get("capsule_blake3") or ""))) for r in leaves.values())
+    k0_mut = int(ten["k0_constitutional_mutations_count"])
+    ok = bool(
+        ten["ok"]
+        and se3_leaf["ok"]
+        and k0_mut == 0
+        and certified_cnt == len(S1_SOLVER_LEAF_REGISTRY) == 11
+        and all_b3_ok
+    )
+    return {
+        "ok": ok,
+        "k0_constitutional_mutations_count": k0_mut,
+        "s1_autopoietic_leaves_certified_count": int(certified_cnt),
+        "s1_leaf_registry_count": len(S1_SOLVER_LEAF_REGISTRY),
+        "s1_all_capsules_blake3_nonempty_verified": bool(all_b3_ok),
+        "s1_min_regime_speedup_ratio": float(ten["s1_min_regime_speedup_ratio"]),
+        "s1_large_graph_sheaf_speedup_ratio": float(ten["s1_large_graph_sheaf_speedup_ratio"]),
+        "s1_aniso_gs_speedup_ratio": float(ten["s1_aniso_gs_speedup_ratio"]),
+        "s1_callosum_speedup_ratio": float(ten["s1_callosum_speedup_ratio"]),
+        "s1_kv_prefix_speedup_ratio": float(ten["s1_kv_prefix_speedup_ratio"]),
+        "s1_se3_helicity_speedup_ratio": float(se3_leaf["speedup_ratio"]),
         "leaves": leaves,
     }
 
@@ -2427,6 +2561,8 @@ AutopoieticKernelUpgrader.certify_all_eight_s1_leaves = _certify_all_eight_s1_le
 AutopoieticKernelUpgrader.certify_all_nine_s1_leaves = _certify_all_nine_s1_leaves_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_bisimulation_kv_prefix_scar_compact_leaf = _verify_bisimulation_kv_prefix_scar_compact_leaf_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.certify_all_ten_s1_leaves = _certify_all_ten_s1_leaves_impl  # type: ignore[attr-defined]
+AutopoieticKernelUpgrader.verify_bisimulation_se3_lie_poisson_helicity_leaf = _verify_bisimulation_se3_lie_poisson_helicity_leaf_impl  # type: ignore[attr-defined]
+AutopoieticKernelUpgrader.certify_all_eleven_s1_leaves = _certify_all_eleven_s1_leaves_impl  # type: ignore[attr-defined]
 AutopoieticKernelUpgrader.verify_s1_two_step_compositional_chain_and_rollback = _verify_s1_two_step_compositional_chain_and_rollback_impl  # type: ignore[attr-defined]
 
 

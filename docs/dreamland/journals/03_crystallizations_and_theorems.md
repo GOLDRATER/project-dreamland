@@ -2,7 +2,7 @@
 
 > Emergent ConceptLibrary lineage, MDL compression leaps, and verified endogenous theorems with mutant-kill proofs.
 
-**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `130` · **Merkle Head:** `7445bafcd02f6283`
+**Volume ID:** `VOL-III_THEOREMS` · **Entries:** `131` · **Merkle Head:** `2a3ed27f5db064fa`
 
 ---
 
@@ -1457,5 +1457,16 @@ Proved `CONJ-AUTO-148` (Cauchy-Lagrange 4-subagent quadratic attention reduction
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-112","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-150","CONJ-AUTO-151"],"wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
 
 Proved `CONJ-AUTO-150` (LiteRT Shared KV-Prefix Multi-Turn Attention Savings SOS: `(M-1)*P^2 >= 0`) and `CONJ-AUTO-151` (Orchestrator Planner-Helium Delegation `n_E*(c_P-c_E) >= 0` & CompactionConfig Quadratic Budget SOS `(2*rho*(1-rho) + rho^2)*T^2 >= 0`). Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `total_theorems_indexed == 150`. `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
+
+---
+
+### `JRN-0734` — CONJ-AUTO-152..155 Certified (0 sorry): se(3)* Cauchy-Binet, Fisher Sedrakyan, Multi-CCT ANOVA & Active Causal Gram-Det
+
+- **Cycle:** `CYCLE-V25.0-WAVE5-SOVEREIGN-FRONTIER` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `734`
+- **Valid Time:** `2027-01-02T06:19:08Z` | **Tx Time:** `2027-01-02T06:19:08Z`
+- **Merkle Link:** `8b05e8884a90` → `0f41d5544952`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-113","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-152","CONJ-AUTO-153","CONJ-AUTO-154","CONJ-AUTO-155"],"wo_id":"WO-DRM-051-WAVE5-CONCEPT-TOWER-LIE-POISSON-ACTIVE-SCIENTIST-V250"}`
+
+Proved `CONJ-AUTO-152` (se(3)* torque orthogonality & 3-square Cauchy-Binet SOS), `CONJ-AUTO-153` (quantized 2x2 pixel-binning Fisher-loss Sedrakyan SOS), `CONJ-AUTO-154` (multi-CCT von Kries projective cross-det & 3-stratum ANOVA Fisher SOS), and `CONJ-AUTO-155` (active causal non-collinear 2x2 Gram-determinant SOS). All 4 honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`sorry=0`, `false_pin04_novelty_claims=0`, `154` total theorems, `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`).
 
 ---

@@ -405,7 +405,7 @@ def validate_a2a_v101_part(part: Any) -> tuple[bool, str]:
 def build_signed_a2a_v101_agent_card(
     base_url: str,
     *,
-    version: str = "24.3.0",
+    version: str = "25.0.0",
     master_key: str | None = None,
     compat: str | None = None,
     extended: bool = False,
@@ -768,7 +768,7 @@ class A2AV101TaskService:
         *,
         auth_claims: Mapping[str, Any],
         base_url: str = "https://dream-mcp-cortex.local",
-        version: str = "24.3.0",
+        version: str = "25.0.0",
         raw_bytes_len: int = 0,
     ) -> tuple[int, dict[str, Any]]:
         if not isinstance(payload, Mapping):
@@ -878,10 +878,10 @@ def run_a2a_v101_protocol_audit(*, master_key: str | None = None) -> dict[str, A
     jcs_sample = rfc8785_jcs_canonicalize({"b": -0.0, "a": 1.0, "\r": "x"})
     jcs_ok = jcs_sample == b'{"\\r":"x","a":1,"b":0}'
     jwks = build_a2a_jwks(master_key=master_key)
-    card = build_signed_a2a_v101_agent_card("https://dream-mcp-cortex.local", version="24.3.0", master_key=master_key)
+    card = build_signed_a2a_v101_agent_card("https://dream-mcp-cortex.local", version="25.0.0", master_key=master_key)
     jws_res = verify_a2a_agent_card_jws(card, jwks)
     no_kind = not _contains_key_recursive(card, "kind")
-    shim = build_signed_a2a_v101_agent_card("https://dream-mcp-cortex.local", version="24.3.0", compat="0.3")
+    shim = build_signed_a2a_v101_agent_card("https://dream-mcp-cortex.local", version="25.0.0", compat="0.3")
     shim_ok = shim.get("protocolVersion") == A2A_COMPAT_V03_VERSION
     fw_res = A2ABreakFirewall().run_all_8_attack_vectors(master_key=master_key)
     svc = A2AV101TaskService(master_key=master_key)

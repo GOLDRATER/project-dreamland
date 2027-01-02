@@ -1928,7 +1928,7 @@ def run_code_wizard_mutant_kill_audit() -> dict[str, Any]:
 def build_a2a_agent_card(
     base_url: str,
     *,
-    version: str = "24.3.0",
+    version: str = "25.0.0",
     compat: str | None = None,
     master_key: str | None = None,
     extended: bool = False,

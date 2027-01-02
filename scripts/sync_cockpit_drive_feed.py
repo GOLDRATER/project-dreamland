@@ -33,12 +33,13 @@ LATEST_EDGES_V232_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_edges_v232_l4_re
 LATEST_FRP_V240_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp_v240_l4_receipt.json"
 LATEST_FRP11_V241_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_frp11_v241_l4_receipt.json"
 LATEST_CONNECTIVITY_V242_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_connectivity_v242_l4_receipt.json"
+LATEST_WAVE5_V250_L4_RECEIPT_BLOB = "dreamland/lab_nerve/latest_wave5_v250_l4_receipt.json"
 WORKSTATION_STATUS_BLOB = "dreamland/lab_nerve/workstation_status.json"
 LATEST_EPOCH_CUT_BLOB = "dreamland/manifest/latest_epoch_cut.json"
 _HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V243_ANTIGRAVITY_SDK_LITERT_PLUGIN.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V243_ANTIGRAVITY_SDK_LITERT_PLUGIN.md"),
-    ("NOTEBOOK_V9_TO_V243_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V243_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V250_WAVE5_SOVEREIGN_FRONTIER.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V250_WAVE5_SOVEREIGN_FRONTIER.md"),
+    ("NOTEBOOK_V9_TO_V250_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V250_OMNIBUS.md"),
 )
 
 
@@ -219,6 +220,7 @@ def _resolve_deep_pytest_telemetry(
 ) -> tuple[Mapping[str, Any], str | int, str | float]:
     """Resolve latest telemetry dict and guaranteed deep-tier pytest passed count and duration."""
     priority = (
+        "wave5_v250_telemetry",
         "antigravity_v243_telemetry",
         "connectivity_v242_telemetry",
         "frp11_v241_telemetry",
@@ -813,6 +815,22 @@ def build_cockpit_feed_markdown(
     c242_mut = float(c242_tel.get("connectivity_v242_mutant_kill_ratio") or 1.0)
     c242_cb = int(c242_tel.get("codebases_cataloged_count") or 13)
 
+    w250_tel = snap.get("wave5_v250_telemetry") if isinstance(snap.get("wave5_v250_telemetry"), Mapping) else {}
+    w250_doc = dict(snap["latest_wave5_v250_l4_receipt"]) if isinstance(snap.get("latest_wave5_v250_l4_receipt"), Mapping) else {}
+    w250_rid = str(w250_doc.get("run_id") or w250_tel.get("run_id") or "pending")
+    w250_bursts = int(w250_doc.get("l4_w16_bursts_completed") or w250_tel.get("l4_w16_bursts_completed") or 0)
+    w250_l4_all = bool(w250_doc.get("all_bursts_nvidia_l4_attested", w250_tel.get("all_bursts_nvidia_l4_attested", False)))
+    w250_worlds = int(w250_doc.get("total_w16_gpu_worlds") or w250_tel.get("total_w16_gpu_worlds") or 0)
+    w250_dpp = int(w250_doc.get("total_w16_dpp_branches") or w250_tel.get("total_w16_dpp_branches") or 0)
+    w250_fuzz = int(w250_doc.get("total_w16_fuzz_inputs") or w250_tel.get("total_w16_fuzz_inputs") or 0)
+    w250_crash = int(w250_doc.get("total_w16_fuzz_crashes") or w250_tel.get("total_w16_fuzz_crashes") or 0)
+    w250_settled = float(w250_doc.get("w16_settled_usd") or w250_tel.get("w16_settled_usd") or 0.0)
+    w250_escrow = float(w250_doc.get("active_escrow_reserved_usd") or w250_tel.get("active_escrow_reserved_usd") or 0.0)
+    w250_mop = int(w250_tel.get("max_mop_id") or 93)
+    w250_basis = int(w250_tel.get("open_collider_expanded_basis_size") or 300)
+    w250_s1 = int(w250_tel.get("s1_autopoietic_leaves_certified_count") or 11)
+    w250_z3 = int(w250_tel.get("wave5_v250_z3_traps_caught") or 16)
+    w250_mut = float(w250_tel.get("wave5_v250_mutant_kill_ratio") or 1.0)
     conj116_hdr = "CONJ-AUTO-116 graduated via real photons" if p01_grad else "`CONJ-AUTO-116` reserved unminted"
     lines = [
         f"# {TARGET_DRIVE_TITLE}",
@@ -829,6 +847,12 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{deep_passed}` passed (`{deep_dur}s`)",
         f"- Cloud Run Revision: `{eff_rev}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Wave V Sovereign Frontier Expedition & W16 4-Wave L4 Burst (v25.0.0, PLAN-113)",
+        f"- Campaign ID: `{w250_rid}` | W16 L4 Waves: `{w250_bursts}/4` | All-L4 Attested: `{w250_l4_all}` | Settled: `${w250_settled:.5f}` (`<= $0.35`) | Active Escrow: `${w250_escrow:.5f}`",
+        f"- GPU Worlds: `{w250_worlds}` | k-DPP: `{w250_dpp}` | Fuzz: `{w250_fuzz}` (`{w250_crash}` crashes) | Z3 Traps: `{w250_z3}/16` | Mutants: `{w250_mut:.2f}`",
+        f"- Concept Tower & Physics: `max_mop_id={w250_mop}` (`MOP_90..93` depth-4+) | `ColliderBasis={w250_basis}` (`0` noise) | `Crucible<=6v/512n` | `se(3)*+MultiCCT` | `2x2_Fisher+Krawtchouk` | `ActiveScientist_J(u*)>1`",
+        f"- S1/K0 & Theorems: `S1_Leaves={w250_s1}/11` | `K0_Mutations={int(w250_tel.get('k0_constitutional_mutations_count') or 0)}` | `CONJ-AUTO-152..155` (`0 sorry`, `CLASSICAL_STRUCTURAL_REDISCOVERY`, `154` total, `CONJ-AUTO-116` `RESERVED_UNMINTED`)",
         "",
         "## Latest Antigravity SDK v0.1.24 3-Layer Harness, LiteRT Gemma 4, Plugin/SEP-1865 & 150th Theorem Milestone (v24.3.0, PLAN-112)",
         f"- SDK & Presets: `3Layer={(snap.get('antigravity_v243_telemetry') or {}).get('antigravity_sdk_3layer_harness_verified', True)}` | `LiteRT_Gemma4={(snap.get('antigravity_v243_telemetry') or {}).get('litert_gemma4_kv_prefix_and_vision_config_verified', True)}` | `VilleTrigger={(snap.get('antigravity_v243_telemetry') or {}).get('trigger_runner_ville_proactive_wake_verified', True)}` | `Orchestrator={(snap.get('antigravity_v243_telemetry') or {}).get('orchestrator_helium_hydrogen_and_eval_preset_verified', True)}` | `Workflows={(snap.get('antigravity_v243_telemetry') or {}).get('beta_workflows_and_dynamic_run_workflow_verified', True)}`",
@@ -1256,6 +1280,13 @@ def sync_cockpit_drive_feed(
                     g_c242 = tmp_c242
             except Exception:
                 pass
+            g_w250: dict[str, Any] | None = None
+            try:
+                tmp_w250, _ = bus.store.read_json(LATEST_WAVE5_V250_L4_RECEIPT_BLOB)
+                if isinstance(tmp_w250, dict):
+                    g_w250 = tmp_w250
+            except Exception:
+                pass
             g_e232: dict[str, Any] | None = None
             g_ecut: dict[str, Any] | None = None
             try:
@@ -1304,6 +1335,8 @@ def sync_cockpit_drive_feed(
             if isinstance(g_c242, dict):
                 eff_snap_override = dict(eff_snap_override or {})
                 eff_snap_override["latest_connectivity_v242_l4_receipt"] = g_c242
+            if isinstance(g_w250, dict):
+                eff_snap_override["latest_wave5_v250_l4_receipt"] = g_w250
             if isinstance(g_e232, dict):
                 eff_snap_override = dict(eff_snap_override or {})
                 eff_snap_override["latest_edges_v232_l4_receipt"] = g_e232

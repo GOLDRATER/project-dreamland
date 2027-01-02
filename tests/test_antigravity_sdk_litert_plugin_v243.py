@@ -1,4 +1,4 @@
-"""Comprehensive test suite for Project Dreamland v24.3.0 (PLAN-112 / WO-DRM-050).
+"""Comprehensive test suite for Project Dreamland v25.0.0 (PLAN-112 / WO-DRM-050).
 
 Covers all 4 Pillars at $0.00 L4 GPU spend:
   1. Native google-antigravity (v0.1.24) 3-layer harness & offline LiteRT Gemma 4 brainstem
@@ -170,35 +170,35 @@ def _load_statusline_mod():
 
 
 def test_v243_version_metadata_docs_configs_and_manifest_budget() -> None:
-    assert VERSION == "24.3.0"
-    assert importlib.metadata.version("project-dreamland") == "24.3.0"
+    assert VERSION == "25.0.0"
+    assert importlib.metadata.version("project-dreamland") == "25.0.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.3.0"' in pp and "PLAN-112" in pp and "PLAN-111" in pp
+    assert 'version = "25.0.0"' in pp and "PLAN-112" in pp and "PLAN-111" in pp
     gemini = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert 180 <= len(gemini) <= 300
-    assert "v24.3.0" in gemini[0]
+    assert "v25.0.0" in gemini[0]
     for plan in ("PLAN-112", "PLAN-111", "PLAN-110", "PLAN-109", "PLAN-108", "PLAN-107"):
         assert plan in gemini[2], f"Missing {plan} in GEMINI.md line 3"
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "v24.3.0" in readme and "PLAN-112" in readme and "v24.2.0" in readme
+    assert "v25.0.0" in readme and "PLAN-112" in readme and "v24.2.0" in readme
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     dfd = (REPO_ROOT / "Dockerfile.dream").read_text(encoding="utf-8")
     assert df == dfd
     assert "COPY scripts/agy_dreamland_statusline.py /app/scripts/agy_dreamland_statusline.py" in df
-    assert "Z3AntigravitySdkV243SaboteurGate" in df and "ANTIGRAVITY_V243_AUDIT" in df and "VERSION == '24.3.0'" in df
+    assert "Z3AntigravitySdkV243SaboteurGate" in df and "ANTIGRAVITY_V243_AUDIT" in df and "VERSION == '25.0.0'" in df
     df_l4 = (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
     assert "COPY scripts/agy_dreamland_statusline.py /app/scripts/agy_dreamland_statusline.py" in df_l4
-    assert "Z3AntigravitySdkV243SaboteurGate" in df_l4 and "VERSION == '24.3.0'" in df_l4
+    assert "Z3AntigravitySdkV243SaboteurGate" in df_l4 and "VERSION == '25.0.0'" in df_l4
     yaml_t = (REPO_ROOT / "infra/cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v24.3.0" in yaml_t and "version: v24-3-0" in yaml_t and "PLAN-95..112" in yaml_t
+    assert "dream-l4-sleep-job:v25.0.0" in yaml_t and "version: v25-0-0" in yaml_t and "PLAN-95..113" in yaml_t
     dm = (REPO_ROOT / "scripts/deploy_dream_mcp.sh").read_text(encoding="utf-8")
-    assert "version=v24-3-0" in dm
+    assert "version=v25-0-0" in dm
     ds = (REPO_ROOT / "scripts/deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
-    assert "v24.3.0" in ds and "version=v24-3-0" in ds
+    assert "v25.0.0" in ds and "version=v25-0-0" in ds
     pr = (REPO_ROOT / "scripts/provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "v24.3.0" in pr and "PLAN-95..112" in pr
+    assert "v25.0.0" in pr and "PLAN-95..113" in pr
     edges = (REPO_ROOT / "docs/dreamland/ARCHITECTURAL_EDGES_AND_BOUNDS_V232.md").read_text(encoding="utf-8")
-    assert "v24.3.0" in edges and "PLAN-112" in edges and "CONJ-AUTO-150" in edges
+    assert "v25.0.0" in edges and "PLAN-112" in edges and "CONJ-AUTO-150" in edges
     manifest = build_repo_api_manifest(REPO_ROOT / "src/dreamland")
     assert len(json.dumps(manifest, sort_keys=True, allow_nan=False).encode("utf-8")) <= 8192
     assert len(DREAM_TOOL_NAMES) == 10 and list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
@@ -308,7 +308,7 @@ def test_v243_ville_surprise_trigger_bridge_and_dreamstem_callback() -> None:
 def test_v243_multisurface_plugin_rules_and_hidden_skill() -> None:
     for rel in (".agents/plugin.json", ".agents/plugins/dreamland/plugin.json"):
         doc = json.loads((REPO_ROOT / rel).read_text(encoding="utf-8"))
-        assert doc["name"] == "dreamland" and doc["version"] == "24.3.0"
+        assert doc["name"] == "dreamland" and doc["version"] == "25.0.0"
         assert "goldrater" not in json.dumps(doc).lower()
     rule_p = REPO_ROOT / ".agents/rules/dreamland-constitution.md"
     assert rule_p.is_file() and rule_p.stat().st_size <= 24_000
@@ -384,7 +384,7 @@ def test_v243_cli_statusline_under_15ms_and_scrubbed_deeplink() -> None:
 
 
 def test_v243_tenth_s1_leaf_bisimulation_and_zero_k0_mutations() -> None:
-    assert len(S1_SOLVER_LEAF_REGISTRY) == 10
+    assert len(S1_SOLVER_LEAF_REGISTRY) == 11
     assert any(
         entry.get("leaf_id") == "vectorized_kv_prefix_scar_compact_select"
         for entry in S1_SOLVER_LEAF_REGISTRY
@@ -459,7 +459,7 @@ def test_v243_code_wizard_interop_hint_and_agent_card_version() -> None:
     reg = CodebaseStandardsRegistry().audit_registry()
     assert reg["ok"] is True and reg["codebases_cataloged_count"] == 13
     card = build_a2a_agent_card("https://dream-mcp-cortex.local")
-    assert card["version"] == "24.3.0"
+    assert card["version"] == "25.0.0"
 
 
 def test_v243_dream_bus_and_at_dream_routing_zero_overlay_mutation() -> None:
@@ -482,7 +482,7 @@ def test_v243_health_console_sse_and_mcp_resources_list(v243_client_bundle) -> N
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "24.3.0"
+    assert hd["version"] == "25.0.0"
     assert hd["tool_count"] == 10
     assert hd["antigravity_v243_ready"] is True
     assert float(hd["antigravity_v243_telemetry"]["l4_spend_usd"]) == 0.0
@@ -528,8 +528,8 @@ def test_v243_sync_cockpit_drive_feed_targets_and_zero_corporate_tokens() -> Non
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     titles = [t for t, _ in mod.NOTEBOOK_SYNC_TARGETS]
-    assert "NOTEBOOK_DELTA_V180_TO_V243_ANTIGRAVITY_SDK_LITERT_PLUGIN.md" in titles
-    assert "NOTEBOOK_V9_TO_V243_OMNIBUS.md" in titles
+    assert "NOTEBOOK_DELTA_V180_TO_V250_WAVE5_SOVEREIGN_FRONTIER.md" in titles
+    assert "NOTEBOOK_V9_TO_V250_OMNIBUS.md" in titles
 
 
 # ==============================================================================
@@ -619,7 +619,7 @@ def test_v243_server_smoke_subprocess() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr + proc.stdout
-    assert "SMOKE_OK Dream 2025-11-25 10 version=24.3.0" in proc.stdout
+    assert "SMOKE_OK Dream 2025-11-25 10 version=25.0.0" in proc.stdout
     assert "a243_traps=12" in proc.stdout
 
 

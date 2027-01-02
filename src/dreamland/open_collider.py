@@ -564,13 +564,15 @@ class CompositionalMCTSDiscoverer:
         max_basis_features: int = 64,
         max_support_size: int = 8,
         min_compression_gain_bits: float = 6.0,
+        expanded_wave5_basis: bool = False,
     ) -> None:
         self.max_depth = max(1, int(max_depth))
-        self.max_nodes = max(24, int(max_nodes))
+        self.expanded_wave5_basis = bool(expanded_wave5_basis or int(max_basis_features) >= 256)
+        self.max_nodes = max(640 if self.expanded_wave5_basis else 24, int(max_nodes))
         self.c_puct = float(c_puct)
         self.seed = int(seed)
         self.train_fraction = max(0.4, min(0.8, float(train_fraction)))
-        self.max_basis_features = max(8, int(max_basis_features))
+        self.max_basis_features = max(288 if self.expanded_wave5_basis else 8, int(max_basis_features))
         self.max_support_size = max(2, int(max_support_size))
         self.min_compression_gain_bits = float(min_compression_gain_bits)
 
@@ -628,6 +630,8 @@ class CompositionalMCTSDiscoverer:
     ) -> tuple[list[tuple[TypedExpr, list[Fraction]]], dict[str, Any]]:
         """Run PUCT-guided typed expansion with exact equivalence-class pruning."""
         op_tags = ["VAR", "SQUARE", "PRODUCT", "VEC3_NORM_SQ", "VEC3_DOT", "DIFF_SQ"]
+        if self.expanded_wave5_basis:
+            op_tags.extend(["VEC3_CROSS", "DOUBLE_RATIO", "MOP_90_MACRO", "CUBE", "QUAD_PROD"])
         if allow_matrix:
             op_tags.extend(["MAT3_TRACE", "MAT3_DET"])
         if allow_rational:
@@ -683,6 +687,11 @@ class CompositionalMCTSDiscoverer:
 
         # Build typed candidate queue grouped by operator family
         vec_groups = self._default_vec3_groups(col_names)
+        if self.expanded_wave5_basis and len(col_names) >= 5:
+            sliding_groups = [(col_names[i], col_names[i + 1], col_names[i + 2]) for i in range(len(col_names) - 2)]
+            for sg in sliding_groups:
+                if sg not in vec_groups:
+                    vec_groups.append(sg)
         pool: dict[str, collections.deque[tuple[TypedExpr, Callable[[], list[Fraction] | None]]]] = {
             t: collections.deque() for t in op_tags
         }
@@ -746,9 +755,97 @@ class CompositionalMCTSDiscoverer:
                 )
             )
 
-        # 4. MAT3 invariants (skew trace / diagonal determinant) over generic 3-tuples
+        # 3b. Wave-V Expanded Multi-Sort Pool (VEC3_CROSS, DOUBLE_RATIO, MOP_90_MACRO, CUBE, QUAD_PROD)
+        if self.expanded_wave5_basis:
+            for g1, g2 in list(itertools.combinations(vec_groups[:6], 2))[:12]:
+                a1, b1, c1 = g1
+                a2, b2, c2 = g2
+                va1, vb1, vc1 = frac_cols[a1], frac_cols[b1], frac_cols[c1]
+                va2, vb2, vc2 = frac_cols[a2], frac_cols[b2], frac_cols[c2]
+                pool["VEC3_CROSS"].append(
+                    (
+                        TypedExpr(ExprType.VEC3, f"({b1} * {c2} - {c1} * {b2})", "VEC3_CROSS", (b1, c2, c1, b2), 2, 9.2),
+                        lambda y1=vb1, z2=vc2, z1=vc1, y2=vb2: [p * q - r * s for p, q, r, s in zip(y1, z2, z1, y2)],
+                    )
+                )
+                pool["VEC3_CROSS"].append(
+                    (
+                        TypedExpr(ExprType.VEC3, f"({c1} * {a2} - {a1} * {c2})", "VEC3_CROSS", (c1, a2, a1, c2), 2, 9.2),
+                        lambda z1=vc1, x2=va2, x1=va1, z2=vc2: [p * q - r * s for p, q, r, s in zip(z1, x2, x1, z2)],
+                    )
+                )
+                pool["VEC3_CROSS"].append(
+                    (
+                        TypedExpr(ExprType.VEC3, f"({a1} * {b2} - {b1} * {a2})", "VEC3_CROSS", (a1, b2, b1, a2), 2, 9.2),
+                        lambda x1=va1, y2=vb2, y1=vb1, x2=va2: [p * q - r * s for p, q, r, s in zip(x1, y2, y1, x2)],
+                    )
+                )
+                pool["VEC3_CROSS"].append(
+                    (
+                        TypedExpr(
+                            ExprType.VEC3,
+                            f"(({b1} * {c2} - {c1} * {b2}) ** 2 + ({c1} * {a2} - {a1} * {c2}) ** 2 + ({a1} * {b2} - {b1} * {a2}) ** 2)",
+                            "VEC3_CROSS",
+                            (*g1, *g2),
+                            3,
+                            11.5,
+                        ),
+                        lambda p1=va1, q1=vb1, r1=vc1, p2=va2, q2=vb2, r2=vc2: [
+                            (y1 * z2 - z1 * y2) ** 2 + (z1 * x2 - x1 * z2) ** 2 + (x1 * y2 - y1 * x2) ** 2
+                            for x1, y1, z1, x2, y2, z2 in zip(p1, q1, r1, p2, q2, r2)
+                        ],
+                    )
+                )
+            for c_a, c_b, c_c, c_d in list(itertools.combinations(col_names[:9], 4))[:48]:
+                va, vb, vc, vd = frac_cols[c_a], frac_cols[c_b], frac_cols[c_c], frac_cols[c_d]
+                pool["DOUBLE_RATIO"].append(
+                    (
+                        TypedExpr(ExprType.SCALAR, f"({c_a} * {c_d} - {c_b} * {c_c})", "DOUBLE_RATIO", (c_a, c_b, c_c, c_d), 2, 9.5),
+                        lambda pa=va, pb=vb, pc=vc, pd=vd: [a * d - b * c for a, b, c, d in zip(pa, pb, pc, pd)],
+                    )
+                )
+                if all(v != 0 for v in vb) and all(v != 0 for v in vc):
+                    pool["DOUBLE_RATIO"].append(
+                        (
+                            TypedExpr(ExprType.SCALAR, f"(({c_a} * {c_d}) / ({c_b} * {c_c}))", "DOUBLE_RATIO", (c_a, c_b, c_c, c_d), 2, 10.2),
+                            lambda pa=va, pb=vb, pc=vc, pd=vd: [(a * d) / (b * c) for a, b, c, d in zip(pa, pb, pc, pd)],
+                        )
+                    )
+            for c1, c2 in itertools.combinations(col_names[:9], 2):
+                v1, v2 = frac_cols[c1], frac_cols[c2]
+                pool["MOP_90_MACRO"].append(
+                    (
+                        TypedExpr(ExprType.SCALAR, f"({c1} ** 2 + {c2} ** 2)", "MOP_90_MACRO", (c1, c2), 2, 7.6),
+                        lambda a=v1, b=v2: [x * x + y * y for x, y in zip(a, b)],
+                    )
+                )
+                pool["QUAD_PROD"].append(
+                    (
+                        TypedExpr(ExprType.SCALAR, f"(({c1} ** 2) * ({c2} ** 2))", "QUAD_PROD", (c1, c2), 2, 8.9),
+                        lambda a=v1, b=v2: [(x * x) * (y * y) for x, y in zip(a, b)],
+                    )
+                )
+            for cname in col_names[:9]:
+                cv = frac_cols[cname]
+                pool["CUBE"].append(
+                    (
+                        TypedExpr(ExprType.SCALAR, f"({cname} ** 3)", "CUBE", (cname,), 2, 6.8),
+                        lambda v=cv: [x * x * x for x in v],
+                    )
+                )
+            for c_a, c_b, c_c, c_d in list(itertools.combinations(col_names[:8], 4))[:24]:
+                va, vb, vc, vd = frac_cols[c_a], frac_cols[c_b], frac_cols[c_c], frac_cols[c_d]
+                pool["MOP_90_MACRO"].append(
+                    (
+                        TypedExpr(ExprType.SCALAR, f"(({c_b} * {c_c} - {c_a} * {c_d}) ** 2)", "MOP_90_MACRO", (c_a, c_b, c_c, c_d), 3, 10.6),
+                        lambda pa=va, pb=vb, pc=vc, pd=vd: [(b * c - a * d) ** 2 for a, b, c, d in zip(pa, pb, pc, pd)],
+                    )
+                )
+
+        # 4. MAT3 invariants (skew trace / diagonal determinant / full 3x3 Sarrus det)
         if allow_matrix and len(vec_groups) >= 2:
-            for g in vec_groups[:2]:
+            mat_groups = vec_groups if self.expanded_wave5_basis else vec_groups[:2]
+            for g in mat_groups:
                 a, b, c = g
                 va, vb, vc = frac_cols[a], frac_cols[b], frac_cols[c]
                 pool["MAT3_TRACE"].append(
@@ -777,12 +874,41 @@ class CompositionalMCTSDiscoverer:
                         lambda x=va, y=vb, z=vc: [p * q * r for p, q, r in zip(x, y, z)],
                     )
                 )
+            if self.expanded_wave5_basis and len(col_names) >= 9:
+                m = [frac_cols[col_names[i]] for i in range(9)]
+                cn = col_names[:9]
+                pool["MAT3_TRACE"].append(
+                    (
+                        TypedExpr(ExprType.MAT3, f"({cn[0]} + {cn[4]} + {cn[8]})", "MAT3_TRACE", (cn[0], cn[4], cn[8]), 2, 7.1),
+                        lambda x=m[0], y=m[4], z=m[8]: [a + b + c for a, b, c in zip(x, y, z)],
+                    )
+                )
+                pool["MAT3_DET"].append(
+                    (
+                        TypedExpr(
+                            ExprType.MAT3,
+                            f"({cn[0]}*({cn[4]}*{cn[8]} - {cn[5]}*{cn[7]}) - {cn[1]}*({cn[3]}*{cn[8]} - {cn[5]}*{cn[6]}) + {cn[2]}*({cn[3]}*{cn[7]} - {cn[4]}*{cn[6]}))",
+                            "MAT3_DET",
+                            tuple(cn),
+                            3,
+                            12.4,
+                        ),
+                        lambda mm=m: [
+                            mm[0][i] * (mm[4][i] * mm[8][i] - mm[5][i] * mm[7][i])
+                            - mm[1][i] * (mm[3][i] * mm[8][i] - mm[5][i] * mm[6][i])
+                            + mm[2][i] * (mm[3][i] * mm[7][i] - mm[4][i] * mm[6][i])
+                            for i in range(len(mm[0]))
+                        ],
+                    )
+                )
 
         # 5. RATIO: col_i / col_j where col_j != 0 everywhere
         if allow_rational:
             nonzero_cols = [c for c in col_names if all(v != 0 for v in frac_cols[c])]
-            for num_c in col_names[:6]:
-                for den_c in nonzero_cols[:4]:
+            r_lim_n = 9 if self.expanded_wave5_basis else 6
+            r_lim_d = 6 if self.expanded_wave5_basis else 4
+            for num_c in col_names[:r_lim_n]:
+                for den_c in nonzero_cols[:r_lim_d]:
                     if num_c == den_c:
                         continue
                     vn, vd = frac_cols[num_c], frac_cols[den_c]
@@ -794,7 +920,8 @@ class CompositionalMCTSDiscoverer:
                     )
 
         # 6. DIFF_SQ: (col_i - col_j)**2 over limited pairs (kept compact)
-        for c1, c2 in itertools.combinations(col_names[:6], 2):
+        d_lim = 9 if self.expanded_wave5_basis else 6
+        for c1, c2 in itertools.combinations(col_names[:d_lim], 2):
             v1, v2 = frac_cols[c1], frac_cols[c2]
             pool["DIFF_SQ"].append(
                 (
@@ -807,10 +934,13 @@ class CompositionalMCTSDiscoverer:
         total_visits = max(1, sum(visits.values()))
         # Prioritize SQUARE and PRODUCT first in a deterministic warm sweep so
         # physical quadratic/bilinear invariants are always evaluated within budget.
-        for warm_tag in ("SQUARE", "VEC3_NORM_SQ", "VEC3_DOT", "PRODUCT"):
+        warm_tags = ("SQUARE", "VEC3_NORM_SQ", "VEC3_DOT", "PRODUCT")
+        if self.expanded_wave5_basis:
+            warm_tags = ("SQUARE", "VEC3_NORM_SQ", "VEC3_DOT", "VEC3_CROSS", "MAT3_TRACE", "MAT3_DET", "DOUBLE_RATIO", "MOP_90_MACRO", "PRODUCT")
+        for warm_tag in warm_tags:
             if warm_tag not in pool:
                 continue
-            warm_cap = 28 if warm_tag == "PRODUCT" else 12
+            warm_cap = 36 if (self.expanded_wave5_basis and warm_tag in {"PRODUCT", "DOUBLE_RATIO", "MOP_90_MACRO", "VEC3_CROSS"}) else (28 if warm_tag == "PRODUCT" else 12)
             for _ in range(min(warm_cap, len(pool[warm_tag]))):
                 if nodes_explored >= self.max_nodes or len(accepted) >= self.max_basis_features:
                     break
@@ -853,6 +983,7 @@ class CompositionalMCTSDiscoverer:
             "basis_size": len(accepted),
             "op_visits": dict(visits),
             "svd_priors": {k: round(v, 4) for k, v in priors.items()},
+            "expanded_wave5_basis": bool(self.expanded_wave5_basis),
         }
         return accepted, stats
 
@@ -1047,13 +1178,18 @@ class CompositionalMCTSDiscoverer:
 
         # Strategy A: Exact RREF on composite nonlinear basis (with & without constant term)
         if non_var:
+            max_block_w = max(2, min(36, len(train_idx) - 4)) if self.expanded_wave5_basis else 36
             # Prefer pure operator-family sub-blocks first (cleanest sparse physical laws!)
             blocks: list[list[tuple[TypedExpr, list[Fraction]]]] = []
+            if self.expanded_wave5_basis:
+                var_items = [(ex, vals) for ex, vals in all_feats if ex.op_tag == "VAR"]
+                if 2 <= len(var_items) <= max_block_w:
+                    blocks.append(var_items)
             by_tag: dict[str, list[tuple[TypedExpr, list[Fraction]]]] = collections.defaultdict(list)
             for item in non_var:
                 by_tag[item[0].op_tag].append(item)
             for tag_items in by_tag.values():
-                if 2 <= len(tag_items) <= 24:
+                if 2 <= len(tag_items) <= min(24, max_block_w):
                     blocks.append(tag_items)
             # Paired blocks: (SQUARE + PRODUCT), (VEC3_NORM_SQ + PRODUCT), (VEC3_NORM_SQ + VEC3_DOT)
             for t1, t2 in (
@@ -1064,17 +1200,19 @@ class CompositionalMCTSDiscoverer:
                 ("VEC3_NORM_SQ", "RATIO"),
             ):
                 if t1 in by_tag and t2 in by_tag:
-                    merged = (by_tag[t1] + by_tag[t2])[:32]
+                    merged = (by_tag[t1] + by_tag[t2])[: min(32, max_block_w)]
                     if len(merged) >= 2:
                         blocks.append(merged)
             # Full nonlinear basis capped
-            blocks.append(non_var[:36])
+            blocks.append(non_var[:max_block_w])
             # Full basis including raw variables (for e.g. x*vy - y*vx == const or a*b + c == const)
-            blocks.append(all_feats[:36])
+            blocks.append(all_feats[:max_block_w])
 
             for block in blocks:
                 if len(candidates) >= max_results:
                     break
+                if len(block) > max_block_w:
+                    block = block[:max_block_w]
                 for include_const in (False, True):
                     mat = []
                     for ri in train_idx:
