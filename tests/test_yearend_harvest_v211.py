@@ -30,11 +30,11 @@ def _make_memory_app():
 def test_v211_version_metadata_and_docs() -> None:
     from dream_mcp import VERSION
 
-    assert VERSION == "24.2.0"
+    assert VERSION == "24.3.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.2.0"' in pp
+    assert 'version = "24.3.0"' in pp
     gemini_lines = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
-    assert "v24.2.0" in gemini_lines[0]
+    assert "v24.3.0" in gemini_lines[0]
     assert 180 <= len(gemini_lines) <= 300
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "v21.1.0" in readme and "PLAN-102" in readme and "v21.0.0" in readme and "v20.0.0" in readme
@@ -260,12 +260,12 @@ def test_v211_health_and_console_expose_panel_14_telemetry() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "24.2.0"
+    assert hd["version"] == "24.3.0"
     assert hd["tools"] == 10
     assert hd["yearend_harvest_v211_ready"] is True
     assert hd["yearend_harvest_v211_telemetry"]["seed_gym_problem_count"] == 2048
     ac = client.get("/.well-known/agent-card.json")
-    assert ac.status_code == 200 and ac.json()["version"] == "24.2.0"
+    assert ac.status_code == 200 and ac.json()["version"] == "24.3.0"
     con = client.get("/console")
     assert con.status_code == 200
     assert "yearend-harvest-v211-badge" in con.text
@@ -331,7 +331,7 @@ def test_v211_sync_cockpit_drive_feed_dry_run_v211() -> None:
     res = mod.sync_cockpit_drive_feed(REPO_ROOT, token_override="", apply_update=False)
     assert res["ok"] is True
     assert res["cockpit_feed_post_deploy_revision_synced"] is True
-    assert any("NOTEBOOK_DELTA_V180_TO_V242" in t for t, _ in mod.NOTEBOOK_SYNC_TARGETS)
+    assert any("NOTEBOOK_DELTA_V180_TO_V243" in t for t, _ in mod.NOTEBOOK_SYNC_TARGETS)
 
 
 def test_v211_ensure_work_order_published_idempotent() -> None:
@@ -349,20 +349,20 @@ def test_v211_ensure_work_order_published_idempotent() -> None:
 
 def test_v211_infra_manifests_and_dockerfiles_bumped() -> None:
     yaml_t = (REPO_ROOT / "infra" / "cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v24.2.0" in yaml_t and "version: v24-2-0" in yaml_t
+    assert "dream-l4-sleep-job:v24.3.0" in yaml_t and "version: v24-3-0" in yaml_t
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     dfd = (REPO_ROOT / "Dockerfile.dream").read_text(encoding="utf-8")
-    assert "VERSION == '24.2.0'" in df and "Z3YearEndHarvestSaboteurGate" in df
-    assert "VERSION == '24.2.0'" in dfd and "Z3YearEndHarvestSaboteurGate" in dfd
+    assert "VERSION == '24.3.0'" in df and "Z3YearEndHarvestSaboteurGate" in df
+    assert "VERSION == '24.3.0'" in dfd and "Z3YearEndHarvestSaboteurGate" in dfd
 
 
 def test_v211_deploy_scripts_bumped_and_no_secrets() -> None:
     dm = (REPO_ROOT / "scripts" / "deploy_dream_mcp.sh").read_text(encoding="utf-8")
     ds = (REPO_ROOT / "scripts" / "deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
     pr = (REPO_ROOT / "scripts" / "provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "version=v24-2-0" in dm
-    assert "--w9-harvest" in ds and "v24.2.0" in ds
-    assert "v24.2.0" in pr
+    assert "version=v24-3-0" in dm
+    assert "--w9-harvest" in ds and "v24.3.0" in ds
+    assert "v24.3.0" in pr
 
 
 def test_v211_zero_sleep_padding_in_new_modules() -> None:

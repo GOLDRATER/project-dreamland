@@ -109,6 +109,8 @@ def _install_server_smoke_subprocess_memoizer(cache_dir: pathlib.Path) -> None:
         "src/dreamland/subagent_orchestrator.py",
         "src/dreamland/mcp_apps_bridge.py",
         "src/dreamland/a2a_v101_protocol.py",
+        "src/dreamland/antigravity_sdk_bridge.py",
+        "scripts/agy_dreamland_statusline.py",
         "docs/dreamland/sidecars/latest_capsule.json",
     )
 
@@ -337,6 +339,7 @@ def _patch_readonly_memoizers_for_mod(mod_name: str, mod: object, cache_dir: pat
             "bundle_and_verify_frp_v240_capsules",
             "bundle_and_verify_frp11_v241_capsules",
             "bundle_and_verify_connectivity_v242_capsules",
+            "bundle_and_verify_antigravity_v243_capsules",
         ):
             _orig = getattr(mod, _attr, None)
             if _orig is None or getattr(_orig, "_conftest_memoized", False):
@@ -639,6 +642,7 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
         "nocturnal_v231": ("dreamland.autopoietic_upgrader", "_V231_AUDIT_CACHE"),
         "edges_v232": ("dreamland.autopoietic_upgrader", "_V232_AUDIT_CACHE"),
         "connectivity_v242": ("dreamland.subagent_orchestrator", "_V242_AUDIT_CACHE"),
+        "antigravity_v243": ("dreamland.antigravity_sdk_bridge", "_V243_AUDIT_CACHE"),
     }
 
     specs = (
@@ -1032,6 +1036,25 @@ def _prewarm_immutable_audit_caches(cache_dir: pathlib.Path) -> None:
             ),
             lambda: __import__("dreamland.subagent_orchestrator", fromlist=["_V242_AUDIT_CACHE"])._V242_AUDIT_CACHE,
             lambda: __import__("dreamland.subagent_orchestrator", fromlist=["run_connectivity_v242_audit"]).run_connectivity_v242_audit(repo_root=REPO_ROOT, force_uncached=False),
+        ),
+        (
+            "antigravity_v243",
+            (
+                "src/dreamland/antigravity_sdk_bridge.py",
+                "src/dreamland/dreamstem.py",
+                "src/dreamland/mcp_apps_bridge.py",
+                "src/dreamland/autopoietic_upgrader.py",
+                "src/dreamland/epistemic_capsules.py",
+                "src/dreamland/epistemic_humility.py",
+                "src/dreamland/lean4_proof_kernel.py",
+                "scripts/agy_dreamland_statusline.py",
+                ".agents/plugin.json",
+                ".agents/rules/dreamland-constitution.md",
+                ".agents/workflows/dreamland_work_order_swarm.py",
+                "web/dreamland_webgpu_observatory.html",
+            ),
+            lambda: __import__("dreamland.antigravity_sdk_bridge", fromlist=["_V243_AUDIT_CACHE"])._V243_AUDIT_CACHE,
+            lambda: __import__("dreamland.antigravity_sdk_bridge", fromlist=["run_antigravity_v243_audit"]).run_antigravity_v243_audit(repo_root=REPO_ROOT, force_uncached=False),
         ),
     )
 

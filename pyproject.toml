@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-dreamland"
-version = "24.2.0"
-description = "Project Dreamland v24.2.0 — PLAN-111: MCP Apps ui://, Dual 2025-11-25/2026-07-28, Three-Flag Semantic Callosum, 9/9 S1 Leaves, Antigravity 2.0 4-Subagent DAG & Hooks, Signed A2A v1.0.1 JCS/ES256 JWS, CONJ-AUTO-148..149 & W15 L4 Arena (atop PLAN-110 v24.1.0, PLAN-109 v24.0.0, PLAN-108 v23.2.0, PLAN-107 v23.1.0)"
+version = "24.3.0"
+description = "Project Dreamland v24.3.0 — PLAN-112: Native google-antigravity v0.1.24 3-Layer Harness, LiteRT Gemma 4 Brainstem, Multi-Surface Plugin/Workflows/Skills, SEP-1865 Capsule Viewer, 10/10 S1 Leaves & 150th Theorem Milestone CONJ-AUTO-150..151 (atop PLAN-111 v24.2.0, PLAN-110 v24.1.0, PLAN-109 v24.0.0, PLAN-108 v23.2.0, PLAN-107 v23.1.0)"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=44.0.0,<52.0.0",

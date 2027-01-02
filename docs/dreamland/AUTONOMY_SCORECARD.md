@@ -1,10 +1,10 @@
-# Project Dreamland v24.2.0 Autonomy Scorecard (`CYCLE-V24.2-MCP-APPS-SUBAGENTS-A2A101`)
+# Project Dreamland v24.3.0 Autonomy Scorecard (`CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN`)
 
-- **Merkle Head:** `2af2c518f4f26d6cf6a883d08888b45e4b98e00c29a06c72468352d2354b0761` (`724` entries)
-- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=105`, `A_dreamland=0.9994`, `effective_svd_rank=90`, `min_5x5_bridge=0.3986`, `MOPs=25/25`
-- **Connectivity (`PLAN-111`):** `MCP_Apps=2`, `Dual_2026_07_28=True`, `S1Leaves=9/9`, `K0Mut=0`, `Subagents=4`, `S4_MVCC=24/24`, `A2A_v101_JWS=True`, `A2ABreak=8/8`, `Codebases=13`, `theorems=148`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `z3_traps=14/14`, `mutants=1.0`, `w15_bursts=1/1`, `worlds=131072`, `settled=$0.03488`, `escrow=$0.000000`, `cloud_run_v242=True`, `rev=pending`
+- **Merkle Head:** `7445bafcd02f6283ad3c089206203ac5ea965165743260ae18cd56d648380cf3` (`729` entries)
+- **Autonomy Metrics:** `ENR=1.0000`, `H_free_epochs=106`, `A_dreamland=0.9994`, `effective_svd_rank=94`, `min_5x5_bridge=0.4024`, `MOPs=25/25`
+- **Antigravity SDK v0.1.24 / LiteRT / Plugin (`PLAN-112`):** `3Layer=True`, `LiteRT_Gemma4=True`, `VilleTrigger=True`, `Orchestrator=True`, `Workflows=True`, `Plugin+HiddenSkill=True`, `SEP1865_CapsuleViewer=True`, `Statusline=True`, `S1Leaves=10/10`, `K0Mut=0`, `theorems=150`, `CONJ-AUTO-116=RESERVED_UNMINTED`, `z3_traps=12/12`, `mutants=1.0`, `l4_spend=$0.00`, `escrow=$0.00`, `cloud_run_v243=False`, `rev=pending`
 
-<!-- DREAMLAND_V242_HEADER_END -->
+<!-- DREAMLAND_V243_HEADER_END -->
 
 # Project Dreamland v16.5.0 Autonomy Scorecard (`CYCLE-V16.5.0-FRACTAL-CLS-MEMORY-AND-RENORMALIZATION`)
 
@@ -323,6 +323,7 @@
 - **`CONJ-AUTO-83`**: `U_galilean_symp_action(r, q, p) == 4 * (C_pyr(r)) - 2 * (C_tet(r)) + DYN_hamiltonian(q, p) - r` (probes=`109`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-84`**: `U_pyr_cross_shell(u, v) == u * v + (u ** 2) * v + u * (v ** 2)` (probes=`133`, mutants=`7/7`, `ENR=1.0000`)
 - **`CONJ-AUTO-85`**: `U_worpitzky_cross_cube(u, v) == 3 * ((u ** 2) * v) + 3 * (u * (v ** 2))` (probes=`133`, mutants=`9/9`, `ENR=1.0000`)
+
 
 
 

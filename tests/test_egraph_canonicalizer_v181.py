@@ -52,7 +52,7 @@ def _v181_client_bundle():
 
 
 def test_version_and_10_sorted_tools_v181() -> None:
-    assert VERSION == "24.2.0"
+    assert VERSION == "24.3.0"
     assert len(DREAM_TOOL_NAMES) == 10 and list(DREAM_TOOL_NAMES) == sorted(DREAM_TOOL_NAMES)
 
 
@@ -120,7 +120,7 @@ def test_zero_refresh_egraph_routing_health_console_sse(_v181_client_bundle) -> 
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "24.2.0" and hd["egraph_v181_ready"] is True
+    assert hd["version"] == "24.3.0" and hd["egraph_v181_ready"] is True
     assert hd["egraph_four_sort_saturation_verified"] is True
     assert hd["egraph_to_lean4_calc_bridge_verified"] is True
     assert hd["egraph_mutant_kill_ratio"] == 1.0

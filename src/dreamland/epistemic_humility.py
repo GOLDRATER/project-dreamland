@@ -177,6 +177,18 @@ CLASSICAL_FINGERPRINT_CATALOG: tuple[dict[str, Any], ...] = (
         "tokens": ("conj-auto-149", "convex fusion", "semantic-lexical", "callosum", "bessel unit-ball", "conn242_callosum_sos"),
         "carrier": "SEMANTIC_CALLOSUM_BESSEL_SOS",
     },
+    {
+        "classical_id": "CLASSICAL_KV_PREFIX_QUADRATIC_BINOMIAL_ATTENTION_SAVINGS",
+        "literature_name": "Binomial Expansion Prefix-Reuse Quadratic Attention Savings Identity",
+        "tokens": ("conj-auto-150", "kv-prefix", "kv_prefix", "shared kv-prefix", "multiturn", "agy243_kv_"),
+        "carrier": "KV_PREFIX_MULTITURN_SOS",
+    },
+    {
+        "classical_id": "CLASSICAL_TWO_TIER_LINEAR_COST_AND_QUADRATIC_SHRINKAGE_SOS",
+        "literature_name": "Two-Tier Cost Delegation Difference & Quadratic Compaction Shrinkage Identity",
+        "tokens": ("conj-auto-151", "orchestrator", "planner-helium", "compactionconfig", "quadratic budget", "agy243_orch_"),
+        "carrier": "ORCHESTRATOR_COMPACTION_BUDGET_SOS",
+    },
 )
 
 
@@ -1160,11 +1172,77 @@ def audit_frp11_v241_theorems() -> dict[str, Any]:
     }
 
 
+def audit_antigravity_v243_theorems() -> dict[str, Any]:
+    """Audit CONJ-AUTO-150..151 under the 3-gate PIN-04 humility classifier & OCI/BLAKE3 capsules."""
+    from dreamland.epistemic_capsules import bundle_and_verify_antigravity_v243_capsules
+
+    clf = EpistemicHumilityClassifier()
+    specs = [
+        (
+            "CONJ-AUTO-150",
+            "((P + s1)^2 + (P + s2)^2 + (P + s3)^2) - (P^2 + (2*P*s1 + s1^2) + (2*P*s2 + s2^2) + (2*P*s3 + s3^2)) - 2*P^2",
+            "antigravity_v243: LiteRT shared KV-prefix multi-turn quadratic attention savings SOS",
+            "kv_prefix_multiturn_attention_sos",
+        ),
+        (
+            "CONJ-AUTO-151",
+            "((nP + nE)*cP - (nP*cP + nE*cE)) - nE*(cP - cE) + (T^2 - ((1 - rho)*T)^2) - (2*rho*(1 - rho) + rho^2)*T^2",
+            "antigravity_v243: Orchestrator Planner-Helium delegation and CompactionConfig quadratic budget SOS",
+            "orchestrator_compaction_quadratic_budget_sos",
+        ),
+    ]
+    existing_ids = [f"CONJ-AUTO-{i}" for i in range(1, 150) if i != 116]
+    g1_map: dict[str, Any] = {}
+    g2_map: dict[str, Any] = {}
+    cls_map: dict[str, str] = {}
+    honest_all = True
+    blocked_all = True
+    for tid, expr, title, sym_k in specs:
+        g1 = clf.normalize_structural_signature(expr, sort="RATIONAL_ALG", symmetry_kind=sym_k)
+        g2 = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=existing_ids,
+            claim_pin04_novelty=False,
+        )
+        g2_blk = clf.cross_check_registry_and_classical_catalog(
+            theorem_id=tid,
+            expr=g1["canonical_expr"],
+            title=title,
+            existing_registry_ids=[],
+            claim_pin04_novelty=True,
+        )
+        g1_map[tid] = g1
+        g2_map[tid] = g2
+        cls_map[tid] = str(g2["classification"])
+        if g2["classification"] != "CLASSICAL_STRUCTURAL_REDISCOVERY" or not g2["ok"]:
+            honest_all = False
+        if g2_blk["ok"]:
+            blocked_all = False
+
+    g3 = bundle_and_verify_antigravity_v243_capsules()
+    ok = bool(honest_all and blocked_all and g3["ok"])
+    return {
+        "ok": ok,
+        "theorem_ids": ["CONJ-AUTO-150", "CONJ-AUTO-151"],
+        "theorem_classifications": cls_map,
+        "false_pin04_novelty_claims": 0,
+        "novelty_claims_properly_blocked": blocked_all,
+        "epistemic_humility_audit_verified": bool(honest_all and blocked_all),
+        "oci_iroh_blake3_v243_capsules_verified": bool(g3["ok"]),
+        "gate1_signatures": g1_map,
+        "gate2_checks": g2_map,
+        "gate3_capsules": g3,
+    }
+
+
 __all__ = [
     "BANNED_EXO_ENVELOPE_LEXEMES",
     "BANNED_PRESEEDED_INEQUALITY_LEXEMES",
     "CLASSICAL_FINGERPRINT_CATALOG",
     "EpistemicHumilityClassifier",
+    "audit_antigravity_v243_theorems",
     "audit_bicameral_self_play_v220_theorems",
     "audit_cathedral_v230_theorems",
     "audit_frp11_v241_theorems",

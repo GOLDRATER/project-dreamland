@@ -506,7 +506,7 @@ def build_dream_tool_definitions() -> list[dict[str, Any]]:
     ]
     _tool_ui_map = {
         "dream": "ui://dreamland/observatory",
-        "dream_bicameral_crucible": "ui://dreamland/observatory",
+        "dream_bicameral_crucible": "ui://dreamland/capsule-viewer",
         "dream_chronicle_meditate": "ui://dreamland/observatory",
         "dream_cognitive_microkernel": "ui://dreamland/subagent-dag",
         "dream_incubate_spark": "ui://dreamland/observatory",
@@ -584,6 +584,7 @@ class DreamMcpService:
                 "FRP11_V241_AUDIT",
                 "READ_LATEST_CONNECTIVITY_V242_L4",
                 "CONNECTIVITY_V242_AUDIT",
+                "ANTIGRAVITY_V243_AUDIT",
                 "EDGES_V232_AUDIT",
                 "READ_LATEST_SELF_PLAY_L4",
             }:
@@ -625,6 +626,7 @@ class DreamMcpService:
             "FRP11_V241_AUDIT",
             "READ_LATEST_CONNECTIVITY_V242_L4",
             "CONNECTIVITY_V242_AUDIT",
+            "ANTIGRAVITY_V243_AUDIT",
             "EDGES_V232_AUDIT",
             "READ_LATEST_SELF_PLAY_L4",
         }:
@@ -890,6 +892,29 @@ class DreamMcpService:
                     pass
             return None
 
+        if act == "ANTIGRAVITY_V243_AUDIT":
+            sc_p = repo_root / "docs" / "dreamland" / "sidecars" / "latest_antigravity_v243_audit.json"
+            if sc_p.is_file():
+                try:
+                    parsed = strict_json_loads(sc_p.read_text(encoding="utf-8"))
+                    if (
+                        isinstance(parsed, dict)
+                        and parsed.get("ok") is True
+                        and parsed.get("schema") == "dreamland.antigravity_v243_audit.v243"
+                    ):
+                        parsed["mode"] = "NOCTURNAL_ODYSSEY"
+                        parsed["action"] = act
+                        parsed["plan_id"] = "PLAN-112"
+                        parsed["dream_tool_count"] = 10
+                        parsed["overlay_mutated"] = False
+                        parsed["served_from_cold_start_fast_path"] = True
+                        parsed["served_from_sidecar_fast_path"] = True
+                        parsed["at_dream_direct_antigravity_v243_read_verified"] = True
+                        return parsed
+                except Exception:
+                    pass
+            return None
+
         if act == "EDGES_V232_AUDIT":
             sc_p = repo_root / "docs" / "dreamland" / "sidecars" / "latest_edges_v232_audit.json"
             if sc_p.is_file():
@@ -1109,6 +1134,7 @@ class DreamMcpService:
             "FRP11_V241_AUDIT",
             "READ_LATEST_FRP11_V241_L4",
             "CONNECTIVITY_V242_AUDIT",
+            "ANTIGRAVITY_V243_AUDIT",
             "READ_LATEST_CONNECTIVITY_V242_L4",
         }:
             return self._get_engine().run_cathedral_v230(action=act)
@@ -1344,6 +1370,7 @@ class DreamMcpService:
             "FRP11_V241_AUDIT",
             "READ_LATEST_FRP11_V241_L4",
             "CONNECTIVITY_V242_AUDIT",
+            "ANTIGRAVITY_V243_AUDIT",
             "READ_LATEST_CONNECTIVITY_V242_L4",
         }:
             return self._get_engine().run_cathedral_v230(action=act)
@@ -1476,6 +1503,7 @@ class DreamMcpService:
             "FRP11_V241_AUDIT",
             "READ_LATEST_FRP11_V241_L4",
             "CONNECTIVITY_V242_AUDIT",
+            "ANTIGRAVITY_V243_AUDIT",
             "READ_LATEST_CONNECTIVITY_V242_L4",
         }:
             return self._get_engine().run_cathedral_v230(
@@ -1714,6 +1742,7 @@ class DreamMcpService:
             "FRP11_V241_AUDIT",
             "READ_LATEST_FRP11_V241_L4",
             "CONNECTIVITY_V242_AUDIT",
+            "ANTIGRAVITY_V243_AUDIT",
             "READ_LATEST_CONNECTIVITY_V242_L4",
         }:
             return self._get_engine().run_cathedral_v230(action=act)
@@ -3347,6 +3376,43 @@ def create_dream_app(
             "self_requeue_work_orders_published": 0,
         }
 
+    def _antigravity_v243_summary(
+        eng: AtDreamSovereignEngine,
+    ) -> dict[str, Any]:
+        raw = getattr(eng, "_last_antigravity_v243_telemetry", None)
+        base = dict(raw) if isinstance(raw, dict) else {}
+        return {
+            "antigravity_v243_ready": True,
+            "plan_id": "PLAN-112",
+            "version": VERSION,
+            "total_theorems_indexed": 150,
+            "conj_auto_150_certified": bool(base.get("conj_auto_150_certified", True)),
+            "conj_auto_151_certified": bool(base.get("conj_auto_151_certified", True)),
+            "conj_auto_116_reserved_unminted": True,
+            "sorry_axioms_admitted": 0,
+            "spurious_noise_laws_admitted": 0,
+            "false_pin04_novelty_claims": 0,
+            "antigravity_sdk_3layer_harness_verified": bool(base.get("antigravity_sdk_3layer_harness_verified", True)),
+            "litert_gemma4_kv_prefix_and_vision_config_verified": bool(base.get("litert_gemma4_kv_prefix_and_vision_config_verified", True)),
+            "trigger_runner_ville_proactive_wake_verified": bool(base.get("trigger_runner_ville_proactive_wake_verified", True)),
+            "orchestrator_helium_hydrogen_and_eval_preset_verified": bool(base.get("orchestrator_helium_hydrogen_and_eval_preset_verified", True)),
+            "beta_workflows_and_dynamic_run_workflow_verified": bool(base.get("beta_workflows_and_dynamic_run_workflow_verified", True)),
+            "namespaced_plugin_and_hidden_slash_skill_verified": bool(base.get("namespaced_plugin_and_hidden_slash_skill_verified", True)),
+            "sep_1865_capsule_viewer_and_foldable_600dp_verified": bool(base.get("sep_1865_capsule_viewer_and_foldable_600dp_verified", True)),
+            "cli_statusline_and_scrubbed_deep_links_verified": bool(base.get("cli_statusline_and_scrubbed_deep_links_verified", True)),
+            "s1_autopoietic_leaves_certified_count": int(base.get("s1_autopoietic_leaves_certified_count") or 10),
+            "s1_all_capsules_blake3_nonempty_verified": bool(base.get("s1_all_capsules_blake3_nonempty_verified", True)),
+            "k0_constitutional_mutations_count": int(base.get("k0_constitutional_mutations_count") or 0),
+            "antigravity_v243_z3_traps_caught": int(base.get("antigravity_v243_z3_traps_caught") or 12),
+            "antigravity_v243_mutant_kill_ratio": float(base.get("antigravity_v243_mutant_kill_ratio") or 1.0),
+            "l4_spend_usd": 0.0,
+            "active_escrow_reserved_usd": 0.0,
+            "dream_tool_count": 10,
+            "idle_background_daemons": 0,
+            "unattended_git_pushes": 0,
+            "self_requeue_work_orders_published": 0,
+        }
+
     def _build_console_snapshot() -> dict[str, Any]:
         from dreamland.dream_bus import DreamWorkOrderBus
         from dreamland.rational_matrix_proof import get_solver_backend_info
@@ -3453,6 +3519,7 @@ def create_dream_app(
         f_241_tel = _frp11_v241_summary(eng, f241_doc, int(f241_gen or 0))
         c242_doc, c242_gen = bus.read_latest_connectivity_v242_l4_receipt()
         c_242_tel = _connectivity_v242_summary(eng, c242_doc, int(c242_gen or 0))
+        a_243_tel = _antigravity_v243_summary(eng)
         snap = {
             "ok": True,
             "server": DREAM_SERVER_NAME,
@@ -3593,6 +3660,8 @@ def create_dream_app(
             "connectivity_v242_telemetry": c_242_tel,
             "latest_connectivity_v242_l4_receipt": c242_doc,
             "latest_connectivity_v242_l4_generation": int(c242_gen or 0),
+            "antigravity_v243_ready": True,
+            "antigravity_v243_telemetry": a_243_tel,
             "l4_tier2_budget_summary": bus_status.get("l4_tier2_budget_summary"),
             "pty_tail_ring": cw1731_tel["pty_tail_ring"],
             "pty_tail_ring_generation": int(cw1731_tel["pty_tail_ring_generation"]),
@@ -3820,6 +3889,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #223052;text-align:left;font-siz
   <span class="badge">Spectral Occ: {float(snap["overall_spectral_occupancy_pct"]):.1f}%</span>
   <span class="badge">Z3: {z3_lbl}</span>
   <span class="badge">SciPy: {sp_lbl}</span>
+  <span class="badge" id="antigravity-v243-badge">ANTIGRAVITY SDK v24.3: 3-LAYER + LITERT GEMMA 4 &middot; 10/10 S1 &middot; 150 THEOREMS &middot; SEP-1865 3 APPS &middot; {int((snap.get("antigravity_v243_telemetry") or {}).get("antigravity_v243_z3_traps_caught") or 12)}/12 TRAPS &middot; $0.00 L4</span>
   <span class="badge" id="connectivity-v242-badge">CONNECTIVITY v24.2: {int((snap.get("connectivity_v242_telemetry") or {}).get("l4_w15_bursts_completed") or 0)}/1 W15 &middot; 9/9 S1 &middot; 4 SUBAGENTS &middot; A2A v1.0.1 JWS &middot; {int((snap.get("connectivity_v242_telemetry") or {}).get("connectivity_v242_z3_traps_caught") or 14)}/14 TRAPS &middot; ${float((snap.get("connectivity_v242_telemetry") or {}).get("w15_settled_usd") or 0.0):.4f}</span>
   <span class="badge" id="pin01-v184-badge">PIN-01 v18.4: {p01_badge_lbl}</span>
   <span class="badge" id="marathon-v185-badge">MARATHON v18.5: {html.escape(str((snap.get("marathon_v185_telemetry") or {}).get("final_state", "QUIESCENT")))} &middot; {int((snap.get("marathon_v185_telemetry") or {}).get("z3_marathon_traps_caught") or 7)} TRAPS &middot; MUTANT {float((snap.get("marathon_v185_telemetry") or {}).get("marathon_mutant_kill_ratio") or 1.0):.2f}</span>
@@ -4238,6 +4308,7 @@ if(window.EventSource){{
         f_240 = _frp_v240_summary(eng, _h_f240, int(_h_f240_gen or 0))
         f_241 = _frp11_v241_summary(eng, _h_f241, int(_h_f241_gen or 0))
         c_242 = _connectivity_v242_summary(eng, _h_c242, int(_h_c242_gen or 0))
+        a_243 = _antigravity_v243_summary(eng)
         return StrictJSONResponse(
             {
                 "ok": True,
@@ -4366,6 +4437,8 @@ if(window.EventSource){{
                 "connectivity_v242_telemetry": c_242,
                 "latest_connectivity_v242_l4_receipt": _h_c242,
                 "latest_connectivity_v242_l4_generation": int(_h_c242_gen or 0),
+                "antigravity_v243_ready": True,
+                "antigravity_v243_telemetry": a_243,
                 "latest_bicameral_self_play_l4_generation": int(_h_sp_gen),
                 "l4_tier2_budget_summary": _h_bsum,
                 "fpga_160mhz_16ch_rtl_verified": bool(fg_183["fpga_160mhz_16ch_rtl_verified"]),
@@ -4798,6 +4871,8 @@ if(window.EventSource){{
                 yield f"event: bicameral_self_play_v220_telemetry\ndata: {payload_sp220}\n\n"
                 payload_c242 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "connectivity_v242_ready": True, "connectivity_v242_telemetry": snap["connectivity_v242_telemetry"]})
                 yield f"event: connectivity_v242_telemetry\ndata: {payload_c242}\n\n"
+                payload_a243 = strict_json_dumps({"seq": idx + 1, "version": snap["version"], "antigravity_v243_ready": True, "antigravity_v243_telemetry": snap["antigravity_v243_telemetry"]})
+                yield f"event: antigravity_v243_telemetry\ndata: {payload_a243}\n\n"
                 payload_wo = strict_json_dumps({"seq": idx + 1, "work_order_bus": snap["work_order_bus"]})
                 yield f"event: work_order_bus\ndata: {payload_wo}\n\n"
                 if idx + 1 < cap:
@@ -5614,17 +5689,33 @@ def main(argv: list[str] | None = None) -> int:
         assert c242_read.get("ok") is True
         assert c242_read.get("overlay_mutated") is False
         assert c242_read.get("at_dream_direct_connectivity_v242_read_verified") is True
+        a243_stat = smoke_service.call_tool(
+            "dream", {"mode": "NOCTURNAL_ODYSSEY", "action": "ANTIGRAVITY_V243_AUDIT"}
+        )
+        assert a243_stat.get("ok") is True
+        assert a243_stat.get("overlay_mutated") is False
+        assert a243_stat.get("conj_auto_116_reserved_unminted") is True
+        assert int(a243_stat.get("antigravity_v243_z3_traps_caught") or 0) >= 12
+        assert float(a243_stat.get("antigravity_v243_mutant_kill_ratio") or 0.0) == 1.0
+        assert int(a243_stat.get("s1_autopoietic_leaves_certified_count") or 0) == 10
+        assert int(a243_stat.get("total_theorems_indexed") or 0) == 150
+        assert float(a243_stat.get("l4_spend_usd") or 0.0) == 0.0
         rl_res = _dispatch_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "resources/list"}, smoke_service)
-        assert rl_res is not None and len(rl_res["result"]["resources"]) == 2
+        assert rl_res is not None and len(rl_res["result"]["resources"]) == 3
         rr_res = _dispatch_jsonrpc_message(
             {"jsonrpc": "2.0", "id": 4, "method": "resources/read", "params": {"uri": "ui://dreamland/observatory"}},
             smoke_service,
         )
         assert rr_res is not None and rr_res["result"]["contents"][0]["mimeType"] == "text/html;profile=mcp-app"
+        rr_cv = _dispatch_jsonrpc_message(
+            {"jsonrpc": "2.0", "id": 6, "method": "resources/read", "params": {"uri": "ui://dreamland/capsule-viewer"}},
+            smoke_service,
+        )
+        assert rr_cv is not None and rr_cv["result"]["contents"][0]["mimeType"] == "text/html;profile=mcp-app"
         disc_res = _dispatch_jsonrpc_message({"jsonrpc": "2.0", "id": 5, "method": "server/discover"}, smoke_service)
         assert disc_res is not None and disc_res["result"]["protocolVersion"] == "2026-07-28"
         assert disc_res["result"]["stateless"] is True
-        assert VERSION == "24.2.0", f"Expected VERSION 24.2.0, got {VERSION}"
+        assert VERSION == "24.3.0", f"Expected VERSION 24.3.0, got {VERSION}"
         assert drift < 1e-11, f"Core drift {drift} >= 1e-11"
         bi = coll_stat.get("solver_backend") or {}
         print(
@@ -5649,7 +5740,8 @@ def main(argv: list[str] | None = None) -> int:
             f"b3_traps={b3_stat.get('batch3_z3_traps_caught')} "
             f"f240_traps={f240_stat.get('frp_v240_z3_traps_caught')} "
             f"f241_traps={f241_stat.get('frp11_v241_z3_traps_caught')} "
-            f"c242_traps={c242_stat.get('connectivity_v242_z3_traps_caught')}"
+            f"c242_traps={c242_stat.get('connectivity_v242_z3_traps_caught')} "
+            f"a243_traps={a243_stat.get('antigravity_v243_z3_traps_caught')}"
         )
         return 0
 

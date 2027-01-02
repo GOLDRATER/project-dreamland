@@ -1378,6 +1378,36 @@ class Order2TelescopingVilleGate:
             "o1_state_scalars": 2,
         }
 
+    def step_with_wake_callback(
+        self,
+        *,
+        residual: float,
+        u_c: float,
+        timestamp_ns: int,
+        on_wake: Callable[[Mapping[str, Any]], Any] | None = None,
+        cooldown_steps: int = 8,
+    ) -> dict[str, Any]:
+        """Advance Order-2 Ville gate, firing `on_wake` once on breach, resetting martingale, and honoring cooldown."""
+        res = self.step(residual=residual, u_c=u_c, timestamp_ns=timestamp_ns)
+        fired = False
+        if res["wake_triggered"]:
+            cd_map: dict[int, int] = getattr(Order2TelescopingVilleGate, "_wake_cooldown_until", {})
+            until_ts = cd_map.get(id(self), 0)
+            if int(timestamp_ns) >= int(until_ts):
+                fired = True
+                # Set cooldown window strictly ahead of current timestamp (100ms nominal step if caller uses ns ticks).
+                cd_map[id(self)] = int(timestamp_ns) + max(1, int(cooldown_steps)) * 100_000_000
+                setattr(Order2TelescopingVilleGate, "_wake_cooldown_until", cd_map)
+                snap = dict(res)
+                self.reset()
+                if on_wake is not None:
+                    on_wake(snap)
+            else:
+                # Suppress duplicate firing during active cooldown window.
+                self.reset()
+        res["callback_fired"] = fired
+        return res
+
 
 def verify_order2_ville_and_watermark_corroboration() -> dict[str, Any]:
     """Verify Order-2 telescoping conservation, O(1) wake behavior, and 2-frame jump guard."""

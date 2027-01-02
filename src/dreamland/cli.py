@@ -52,6 +52,7 @@ _V2_SUBCOMMANDS = frozenset(
         "edges-v232",
         "frp-v240",
         "frp11-v241",
+        "antigravity-v243",
         "bq-observatory",
         "capsule",
         "nocturnal-odyssey",
@@ -2394,6 +2395,19 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_f241.add_argument("--repo-root", type=str, default=None)
     p_f241.add_argument("--out", type=str, default=None)
     p_f241.add_argument("--json", action="store_true")
+
+    p_a243 = subs.add_parser(
+        "antigravity-v243",
+        help="Native google-antigravity v0.1.24 3-layer harness, LiteRT Gemma 4, Plugin/SEP-1865 & 150th Theorem v24.3.0 CLI ($0.00 L4)",
+    )
+    p_a243.add_argument(
+        "--action",
+        choices=["audit", "z3-gate", "mutant-kill", "ville-trigger"],
+        default="audit",
+    )
+    p_a243.add_argument("--repo-root", type=str, default=None)
+    p_a243.add_argument("--out", type=str, default=None)
+    p_a243.add_argument("--json", action="store_true")
 
     p_bq = subs.add_parser(
         "bq-observatory",
@@ -5663,6 +5677,35 @@ def _run_v2_subcommand(argv: Sequence[str]) -> int:
         else:
             print(f"DREAMLAND FRP/1.1 v24.1 | action={f_act} | ok={res_f.get('ok')}")
         return 0 if res_f.get("ok") else 1
+
+    if args.command == "antigravity-v243":
+        from dreamland.antigravity_sdk_bridge import (
+            VilleSurpriseTriggerBridge,
+            Z3AntigravitySdkV243SaboteurGate,
+            run_antigravity_v243_audit,
+            run_antigravity_v243_mutant_kill_audit,
+        )
+
+        root_a = Path(args.repo_root) if args.repo_root else Path(__file__).resolve().parents[2]
+        a_act = str(args.action or "audit").strip().lower()
+        if a_act == "z3-gate":
+            res_a = Z3AntigravitySdkV243SaboteurGate().run_all_traps()
+        elif a_act == "mutant-kill":
+            res_a = run_antigravity_v243_mutant_kill_audit(repo_root=root_a)
+        elif a_act == "ville-trigger":
+            res_a = VilleSurpriseTriggerBridge().run_verification_trace()
+        else:
+            res_a = run_antigravity_v243_audit(repo_root=root_a)
+        res_a["action"] = a_act
+        rendered_a = json.dumps(res_a, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(rendered_a, encoding="utf-8")
+        if args.json:
+            sys.stdout.write(rendered_a)
+        else:
+            print(f"DREAMLAND ANTIGRAVITY v24.3 | action={a_act} | ok={res_a.get('ok')}")
+        return 0 if res_a.get("ok") else 1
 
     if args.command == "self-play":
         import os

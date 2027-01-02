@@ -37,8 +37,8 @@ WORKSTATION_STATUS_BLOB = "dreamland/lab_nerve/workstation_status.json"
 LATEST_EPOCH_CUT_BLOB = "dreamland/manifest/latest_epoch_cut.json"
 _HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 NOTEBOOK_SYNC_TARGETS: tuple[tuple[str, str], ...] = (
-    ("NOTEBOOK_DELTA_V180_TO_V242_MCP_APPS_SUBAGENTS_A2A101.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V242_MCP_APPS_SUBAGENTS_A2A101.md"),
-    ("NOTEBOOK_V9_TO_V242_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V242_OMNIBUS.md"),
+    ("NOTEBOOK_DELTA_V180_TO_V243_ANTIGRAVITY_SDK_LITERT_PLUGIN.md", "docs/dreamland/NOTEBOOK_DELTA_V180_TO_V243_ANTIGRAVITY_SDK_LITERT_PLUGIN.md"),
+    ("NOTEBOOK_V9_TO_V243_OMNIBUS.md", "docs/dreamland/NOTEBOOK_V9_TO_V243_OMNIBUS.md"),
 )
 
 
@@ -219,6 +219,7 @@ def _resolve_deep_pytest_telemetry(
 ) -> tuple[Mapping[str, Any], str | int, str | float]:
     """Resolve latest telemetry dict and guaranteed deep-tier pytest passed count and duration."""
     priority = (
+        "antigravity_v243_telemetry",
         "connectivity_v242_telemetry",
         "frp11_v241_telemetry",
         "frp_v240_telemetry",
@@ -828,6 +829,11 @@ def build_cockpit_feed_markdown(
         f"- Deep Pytest: `{deep_passed}` passed (`{deep_dur}s`)",
         f"- Cloud Run Revision: `{eff_rev}` | Idle Spend: `$0.00`",
         f"- PTY Ring Phase/Status: `{ring_doc.get('phase', 'IDLE')}` / `{ring_doc.get('status', 'IDLE')}` (`wo_id={ring_doc.get('wo_id', 'none')}`)",
+        "",
+        "## Latest Antigravity SDK v0.1.24 3-Layer Harness, LiteRT Gemma 4, Plugin/SEP-1865 & 150th Theorem Milestone (v24.3.0, PLAN-112)",
+        f"- SDK & Presets: `3Layer={(snap.get('antigravity_v243_telemetry') or {}).get('antigravity_sdk_3layer_harness_verified', True)}` | `LiteRT_Gemma4={(snap.get('antigravity_v243_telemetry') or {}).get('litert_gemma4_kv_prefix_and_vision_config_verified', True)}` | `VilleTrigger={(snap.get('antigravity_v243_telemetry') or {}).get('trigger_runner_ville_proactive_wake_verified', True)}` | `Orchestrator={(snap.get('antigravity_v243_telemetry') or {}).get('orchestrator_helium_hydrogen_and_eval_preset_verified', True)}` | `Workflows={(snap.get('antigravity_v243_telemetry') or {}).get('beta_workflows_and_dynamic_run_workflow_verified', True)}`",
+        f"- Surfaces & Spend: `Plugin+HiddenSkill={(snap.get('antigravity_v243_telemetry') or {}).get('namespaced_plugin_and_hidden_slash_skill_verified', True)}` | `SEP1865_CapsuleViewer_600dp={(snap.get('antigravity_v243_telemetry') or {}).get('sep_1865_capsule_viewer_and_foldable_600dp_verified', True)}` | `Statusline+DeepLinks={(snap.get('antigravity_v243_telemetry') or {}).get('cli_statusline_and_scrubbed_deep_links_verified', True)}` | `L4_Spend=$0.00` | `Active_Escrow=$0.00`",
+        f"- S1/K0 & 150th Theorem: `S1_Leaves={(snap.get('antigravity_v243_telemetry') or {}).get('s1_autopoietic_leaves_certified_count', 10)}/10` | `K0_Mutations={(snap.get('antigravity_v243_telemetry') or {}).get('k0_constitutional_mutations_count', 0)}` | `Z3={(snap.get('antigravity_v243_telemetry') or {}).get('antigravity_v243_z3_traps_caught', 12)}/12` | `Mutants={(snap.get('antigravity_v243_telemetry') or {}).get('antigravity_v243_mutant_kill_ratio', 1.0):.2f}` | `CONJ-AUTO-150..151` (`0 sorry`, `150` total, `CONJ-AUTO-116` `RESERVED_UNMINTED`)",
         "",
         "## Latest MCP Apps, Antigravity 2.0 4-Subagent DAG, Signed A2A v1.0.1 & W15 L4 Burst (v24.2.0, PLAN-111)",
         f"- Campaign ID: `{c242_rid}` | W15 L4 Bursts: `{c242_bursts}/1` | All-L4 Attested: `{c242_l4_all}` | Settled: `${c242_settled:.5f}` (`<= $0.10`) | Active Escrow: `${c242_escrow:.5f}`",

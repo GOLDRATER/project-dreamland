@@ -78,32 +78,32 @@ def _make_memory_service() -> DreamMcpService:
 
 
 def test_v241_version_metadata_docs_and_deploy_configs() -> None:
-    assert VERSION == "24.2.0"
-    assert importlib.metadata.version("project-dreamland") == "24.2.0"
+    assert VERSION == "24.3.0"
+    assert importlib.metadata.version("project-dreamland") == "24.3.0"
     pp = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "24.2.0"' in pp and "PLAN-110" in pp
+    assert 'version = "24.3.0"' in pp and "PLAN-110" in pp
     gemini = (REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()
     assert len(gemini) <= 300
-    assert "v24.2.0" in gemini[0]
+    assert "v24.3.0" in gemini[0]
     for plan in ("PLAN-110", "PLAN-109", "PLAN-108", "PLAN-107", "PLAN-106", "PLAN-105", "PLAN-104"):
         assert plan in gemini[2], f"Missing {plan} in GEMINI.md line 3"
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "v24.2.0" in readme and "PLAN-110" in readme and "v24.0.0" in readme and "v23.2.0" in readme
+    assert "v24.3.0" in readme and "PLAN-110" in readme and "v24.0.0" in readme and "v23.2.0" in readme
     yaml_t = (REPO_ROOT / "infra/cloud_run_job_l4.yaml").read_text(encoding="utf-8")
-    assert "dream-l4-sleep-job:v24.2.0" in yaml_t and "version: v24-2-0" in yaml_t
+    assert "dream-l4-sleep-job:v24.3.0" in yaml_t and "version: v24-3-0" in yaml_t
     df = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
     dfd = (REPO_ROOT / "Dockerfile.dream").read_text(encoding="utf-8")
     assert df == dfd
-    assert "VERSION == '24.2.0'" in df and "Z3Frp11SpinalSaboteurGate" in df and "FRP11_V241_AUDIT" in df
+    assert "VERSION == '24.3.0'" in df and "Z3Frp11SpinalSaboteurGate" in df and "FRP11_V241_AUDIT" in df
     assert "Z3Frp11SpinalSaboteurGate" in (REPO_ROOT / "Dockerfile.dream_job_l4").read_text(encoding="utf-8")
     dm = (REPO_ROOT / "scripts/deploy_dream_mcp.sh").read_text(encoding="utf-8")
-    assert "version=v24-2-0" in dm and "ALLOW_UNAUTH_ARGS" in dm
+    assert "version=v24-3-0" in dm and "ALLOW_UNAUTH_ARGS" in dm
     ds = (REPO_ROOT / "scripts/deploy_dream_sleep_job.sh").read_text(encoding="utf-8")
-    assert "--w14-frp11" in ds and "run-w14-frp11-burst" in ds and "v24.2.0" in ds and "version=v24-2-0" in ds
+    assert "--w14-frp11" in ds and "run-w14-frp11-burst" in ds and "v24.3.0" in ds and "version=v24-3-0" in ds
     pr = (REPO_ROOT / "scripts/provision_tier2_l4_job.sh").read_text(encoding="utf-8")
-    assert "v24.2.0" in pr and ("PLAN-95..111" in pr or "PLAN-110" in pr)
+    assert "v24.3.0" in pr and ("PLAN-95..112" in pr or "PLAN-110" in pr)
     edges = (REPO_ROOT / "docs/dreamland/ARCHITECTURAL_EDGES_AND_BOUNDS_V232.md").read_text(encoding="utf-8")
-    assert "KDMX" in edges and "141" in edges and "CONJ-AUTO-116" in edges and "v24.2.0" in edges
+    assert "KDMX" in edges and "141" in edges and "CONJ-AUTO-116" in edges and "v24.3.0" in edges
     assert len(DREAM_TOOL_NAMES) == 10 and DREAM_TOOL_NAMES == sorted(DREAM_TOOL_NAMES)
 
 
@@ -265,7 +265,7 @@ def test_v241_z3_traps_mutants_and_crucible11_verifier() -> None:
 
 
 def test_v241_s1_eight_leaves_and_oci_iroh_blake3_capsules() -> None:
-    assert len(S1_SOLVER_LEAF_REGISTRY) == 9
+    assert len(S1_SOLVER_LEAF_REGISTRY) == 10
     assert any(
         entry.get("leaf_id") == "vectorized_anisotropic_gram_schmidt_fiber_update"
         for entry in S1_SOLVER_LEAF_REGISTRY
@@ -334,8 +334,8 @@ def test_v241_cockpit_sync_post_seal_40hex_sha_and_zero_goldrater(tmp_path: Path
     assert "goldrater" not in script_txt.lower()
     smod = _load_script_module("scripts/sync_cockpit_drive_feed.py", "sync_v241_test")
     titles = [t for t, _ in smod.NOTEBOOK_SYNC_TARGETS]
-    assert "NOTEBOOK_DELTA_V180_TO_V242_MCP_APPS_SUBAGENTS_A2A101.md" in titles
-    assert "NOTEBOOK_V9_TO_V242_OMNIBUS.md" in titles
+    assert "NOTEBOOK_DELTA_V180_TO_V243_ANTIGRAVITY_SDK_LITERT_PLUGIN.md" in titles
+    assert "NOTEBOOK_V9_TO_V243_OMNIBUS.md" in titles
 
     exact_sha = resolve_verified_git_commit_sha(REPO_ROOT, rev="HEAD")
     sealed_ring = tmp_path / "ring_ok.json"
@@ -421,13 +421,13 @@ def test_v241_mcp_fast_paths_health_agent_card_and_panel20() -> None:
     h = client.get("/health")
     assert h.status_code == 200
     hd = h.json()
-    assert hd["version"] == "24.2.0"
+    assert hd["version"] == "24.3.0"
     assert hd["frp11_v241_ready"] is True
     assert hd["frp_v240_ready"] is True
     assert hd["tool_count"] == 10
     assert "frp11_v241_telemetry" in hd
     ac = client.get("/.well-known/agent-card.json")
-    assert ac.status_code == 200 and ac.json()["version"] == "24.2.0"
+    assert ac.status_code == 200 and ac.json()["version"] == "24.3.0"
 
     html = (REPO_ROOT / "web/dreamland_webgpu_observatory.html").read_text(encoding="utf-8")
     assert "panel-frp-v240-reconsolidation" in html
@@ -460,8 +460,8 @@ def test_v241_cli_and_deploy_w14_dry_run(capsys: pytest.CaptureFixture[str]) -> 
         check=False,
     )
     assert dry.returncode == 0, dry.stderr
-    assert "dream-l4-sleep-job:v24.2.0" in dry.stdout
-    assert "version=v24-2-0" in dry.stdout
+    assert "dream-l4-sleep-job:v24.3.0" in dry.stdout
+    assert "version=v24-3-0" in dry.stdout
     assert "run-w14-frp11-burst" in dry.stdout
 
 
@@ -576,7 +576,7 @@ def test_v241_server_smoke_subprocess() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr + proc.stdout
-    assert "SMOKE_OK Dream 2025-11-25 10 version=24.2.0" in proc.stdout
+    assert "SMOKE_OK Dream 2025-11-25 10 version=24.3.0" in proc.stdout
     assert "f240_traps=12" in proc.stdout
     assert "f241_traps=12" in proc.stdout
 

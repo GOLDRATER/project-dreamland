@@ -2,7 +2,7 @@
 
 > Half-formed hunches, structural rhymes, and parked degree/basis tensions awaiting new vocabulary.
 
-**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `63` · **Merkle Head:** `2af2c518f4f26d6c`
+**Volume ID:** `VOL-I_NOTIONS` · **Entries:** `64` · **Merkle Head:** `7445bafcd02f6283`
 
 ---
 
@@ -707,5 +707,16 @@ Evolved `JRN-0713` into CRUCIBLE/1.1 `FRP/1.1` (`27c0f9b61cfbde90`): weighted Ti
 - **Metadata:** `{"plan_id":"PLAN-111","run_id":"W15-CONNECTIVITY-V242-CAMPAIGN","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
 
 Attached `_meta.ui.resourceUri` (`ui://dreamland/observatory`, `ui://dreamland/subagent-dag`) to all `10` sorted Dream tools with deny-by-default CSP, `0` external CDNs, `0` `innerHTML`, and `DreamMcpAppHostBridge`. Added dual MCP `2025-11-25` and stateless `2026-07-28` (`server/discover`, SEP-2243 `Mcp-Method`/`Mcp-Name`, SEP-2549 `ttlMs`/`cacheScope`, SEP-414 `traceparent`). Certified 9th BLAKE3 `S1` leaf `vectorized_three_flag_semantic_callosum_project` (`core/scar < 1e-14`, Bessel `<= 1.0`, `0` `K0` edits). Upgraded `/.well-known/agent-card.json` to RFC 8785 JCS + ES256 JWS-signed A2A v1.0.1 ProtoJSON (`?compat=0.3`, `/jwks.json`, `POST /a2a/v1`).
+
+---
+
+### `JRN-0725` — PLAN-112: Native google-antigravity v0.1.24 3-Layer Harness & Offline LiteRT Gemma 4 Brainstem
+
+- **Cycle:** `CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `725`
+- **Valid Time:** `2027-01-02T02:47:22Z` | **Tx Time:** `2027-01-02T02:47:22Z`
+- **Merkle Link:** `2af2c518f4f2` → `b628d3f0a0dd`
+- **Metadata:** `{"l4_spend_usd":0.0,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
+
+Lazily wrapped `google.antigravity` Layers 1-3 (`Agent`, `Conversation`, `Step`, `ToolCall`, `ToolResult`, `HookRunner`, `ToolRunner`, `TriggerRunner`, `CompactionConfig`, `BudgetConfig`, `UsageMetadata`, WS JSON-protobuf `ConnectionStrategy`) across Vertex/Express `LocalAgentConfig` (Orchestrator `gemini-neon`/`gemini-helium`/`gemini-hydrogen`, `.lightweight()`, `.eval()`), offline `$0.00` `LiteRTAgentConfig` (`Gemma 4` `.litertlm`, KV prefix `token_threshold=40960`), and `LocalOpenAIAgentConfig` (`litert-lm serve` blocked). Wired `VilleSurpriseTriggerBridge`, 9-level fail-closed policies, `StopDecision.CONTINUE` reason guard, `allow_nan=False` `response_schema`, `SEP-414` spans, and `beta.workflows` fan-out.
 
 ---

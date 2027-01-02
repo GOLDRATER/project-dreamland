@@ -2,7 +2,7 @@
 
 > Executable prospective memory: self-authored research agenda read on daemon wake-up and updated before QUIESCENT standby.
 
-**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `255` · **Merkle Head:** `2af2c518f4f26d6c`
+**Volume ID:** `VOL-IV_HORIZON` · **Entries:** `256` · **Merkle Head:** `7445bafcd02f6283`
 
 ---
 
@@ -2808,5 +2808,16 @@ Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG6278
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-111","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
 
 Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-050`). Three-Flag Semantic Corpus Callosum accepts external embeddings while keeping core/scar orthogonality `< 1e-14`.
+
+---
+
+### `JRN-0728` — PLAN-112 Next Horizon: Post-Fog WO-DRM-051 PIN-01 Batch-4 Capture & Native Gemma 4 LiteRT Device Binding
+
+- **Cycle:** `CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `728`
+- **Valid Time:** `2027-01-02T02:47:22Z` | **Tx Time:** `2027-01-02T02:47:22Z`
+- **Merkle Link:** `f24f6a778d02` → `e0ef38849beb`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
+
+Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-051`). Multi-surface plugin, `ui://dreamland/capsule-viewer`, `600dp+`/4400 hub CSS, and `< 15 ms` CLI `/statusline` stand ready at `$0.00` idle.
 
 ---

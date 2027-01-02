@@ -346,7 +346,7 @@ _CANONICAL_12_CODEBASES: tuple[CodebaseStandardSpec, ...] = (
             "gemini-cli",
             "firebase-studio-idx",
         ),
-        repo_integration_hint="src/dreamland/a2a_v101_protocol.py + src/dreamland/mcp_apps_bridge.py + src/dreamland/subagent_orchestrator.py",
+        repo_integration_hint="src/dreamland/a2a_v101_protocol.py + src/dreamland/mcp_apps_bridge.py + src/dreamland/subagent_orchestrator.py + src/dreamland/antigravity_sdk_bridge.py",
     ),
 )
 _CANONICAL_13_CODEBASES = _CANONICAL_12_CODEBASES
@@ -1928,7 +1928,7 @@ def run_code_wizard_mutant_kill_audit() -> dict[str, Any]:
 def build_a2a_agent_card(
     base_url: str,
     *,
-    version: str = "24.2.0",
+    version: str = "24.3.0",
     compat: str | None = None,
     master_key: str | None = None,
     extended: bool = False,

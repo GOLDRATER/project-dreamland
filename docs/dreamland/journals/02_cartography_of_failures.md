@@ -2,7 +2,7 @@
 
 > Seductive illusions, exact counterexample post-mortems, and error-residual sequences mined for hidden structure.
 
-**Volume ID:** `VOL-II_FAILURES` · **Entries:** `198` · **Merkle Head:** `2af2c518f4f26d6c`
+**Volume ID:** `VOL-II_FAILURES` · **Entries:** `199` · **Merkle Head:** `7445bafcd02f6283`
 
 ---
 
@@ -2217,5 +2217,16 @@ Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `
 - **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-111","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242","z3_traps":14}`
 
 14/14 Z3 traps and 10/10 mutants killed: blocked all 8/8 `A2ABreak` vectors (wrong-aud Bearer, alg=none/tampered JWS, SSRF, legacy `kind` smuggling, cross-tenant IDOR, taint-0/`CONJ-AUTO-116`/K0 prompt injection, JSON bomb, revoked jti/terminal mutation). Authored 4 Antigravity 2.0 subagents (`explorer-s1`, `saboteur-fuzz`, read-only `oracle-k0`, `chronicler-sync`) + deterministic `PreToolUse`/`PostToolUse`/`Stop` hook gate blocking K0 edits, 2027 Google Sunset SDKs, and unescrowed paid L4 runs; verified `S_4` `24/24` MVCC parity.
+
+---
+
+### `JRN-0726` — SCAR-ANTIGRAVITY-V243: Fail-Closed 9-Level Policy, Unexpanded Tilde, litert-lm Serve & $0.00 L4 Lock
+
+- **Cycle:** `CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN` | **Volume:** `VOL-II_FAILURES` | **Seq:** `726`
+- **Valid Time:** `2027-01-02T02:47:22Z` | **Tx Time:** `2027-01-02T02:47:22Z`
+- **Merkle Link:** `b628d3f0a0dd` → `15faf8f34fb4`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243","z3_traps":12}`
+
+12/12 Z3 traps and 10/10 mutants killed: blocked unexpanded `~` `app_data_dir`, non-`.litertlm` model paths, `litert-lm serve` OpenAI endpoint redirection, empty-reason `StopDecision.CONTINUE` infinite loops, policy-predicate exception fail-open, `NaN` in `response_schema`, `S1` leaf-10 bisimulation bug, `innerHTML` in `ui://dreamland/capsule-viewer`, secret leaks in `antigravity://open?prompt=` deep links, and any non-zero L4 spend (`$0.00` fiduciary lock).
 
 ---

@@ -122,6 +122,7 @@ _VALID_BUS_ACTIONS = (
     "FRP_V240_AUDIT", "READ_LATEST_FRP_V240_L4",
     "FRP11_V241_AUDIT", "READ_LATEST_FRP11_V241_L4",
     "CONNECTIVITY_V242_AUDIT", "READ_LATEST_CONNECTIVITY_V242_L4",
+    "ANTIGRAVITY_V243_AUDIT",
     "EDGES_V232_AUDIT", "READ_LATEST_EDGES_V232_L4",
 )
 _ALLOWED_PREDICATE_OPS = frozenset({"==", "!=", "<", "<=", ">", ">="})
@@ -1126,7 +1127,7 @@ def _effective_runtime_status(wo_status: str, heartbeat: Mapping[str, Any] | Non
 def build_synced_workstation_status_payload(
     payload: Mapping[str, Any],
     *,
-    default_version: str = "24.2.0",
+    default_version: str = "24.3.0",
     repo_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Normalize workstation_status.json so git_tag, wo_id, 40-hex git_head_sha, active_wo_id=None, and theorem count stay synced."""
@@ -3567,6 +3568,15 @@ class DreamWorkOrderBus:
             assert_no_nan_or_inf(aud_c242)
             scrub_payload(aud_c242)
             return aud_c242
+        if act == "ANTIGRAVITY_V243_AUDIT":
+            from dreamland.antigravity_sdk_bridge import run_antigravity_v243_audit
+
+            aud_a243 = run_antigravity_v243_audit(repo_root=kwargs.get("repo_root") or ".")
+            aud_a243["action"] = "ANTIGRAVITY_V243_AUDIT"
+            aud_a243["overlay_mutated"] = False
+            assert_no_nan_or_inf(aud_a243)
+            scrub_payload(aud_a243)
+            return aud_a243
         if act == "READ_LATEST_YEAREND_EXPEDITION_V213":
             rem_doc, rem_gen = self.read_latest_nocturnal_rem_mission_receipt()
             budget_sum = self.read_l4_tier2_budget_summary()

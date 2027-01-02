@@ -31,6 +31,7 @@ from dream_mcp.scrubber import scrub_payload
 MCP_APP_MIME_TYPE = "text/html;profile=mcp-app"
 URI_OBSERVATORY_APP = "ui://dreamland/observatory"
 URI_SUBAGENT_DAG_APP = "ui://dreamland/subagent-dag"
+URI_CAPSULE_VIEWER_APP = "ui://dreamland/capsule-viewer"
 
 MCP_APP_DENY_BY_DEFAULT_CSP: dict[str, Any] = {
     "defaultSrc": "'none'",
@@ -46,7 +47,7 @@ MCP_APP_DENY_BY_DEFAULT_CSP: dict[str, Any] = {
 
 TOOL_UI_RESOURCE_MAP: dict[str, str] = {
     "dream": URI_OBSERVATORY_APP,
-    "dream_bicameral_crucible": URI_OBSERVATORY_APP,
+    "dream_bicameral_crucible": URI_CAPSULE_VIEWER_APP,
     "dream_chronicle_meditate": URI_OBSERVATORY_APP,
     "dream_cognitive_microkernel": URI_SUBAGENT_DAG_APP,
     "dream_incubate_spark": URI_OBSERVATORY_APP,
@@ -136,6 +137,32 @@ def list_mcp_app_resources() -> list[dict[str, Any]]:
                         "connectDomains": [],
                     },
                     "prefersBorder": True,
+                },
+                "cacheControl": _default_cache_control(),
+            },
+        },
+        {
+            "uri": URI_CAPSULE_VIEWER_APP,
+            "name": "dreamland-capsule-viewer",
+            "title": "Project Dreamland Epistemic Capsule Viewer (SEP-1865)",
+            "description": (
+                "Custom SEP-1865 file-viewer MCP App for OCI v1.1 + Iroh BLAKE3 epistemic capsules "
+                "with 600dp+ foldable Antigravity Mobile & agy --hub (port 4400) split-view layout."
+            ),
+            "mimeType": MCP_APP_MIME_TYPE,
+            "_meta": {
+                "ui": {
+                    "csp": {
+                        **MCP_APP_DENY_BY_DEFAULT_CSP,
+                        "resourceDomains": [],
+                        "connectDomains": [],
+                    },
+                    "prefersBorder": True,
+                    "fileViewer": {
+                        "extensions": [".capsule.json", ".oci.json", ".blake3.json"],
+                        "hubPort": 4400,
+                        "foldableBreakpointDp": 600,
+                    },
                 },
                 "cacheControl": _default_cache_control(),
             },
@@ -247,7 +274,7 @@ button{background:#1C2B52;color:var(--gold);border:1px solid var(--gold);border-
         method: "ui/initialize",
         params: {
           protocolVersion: "2026-07-28",
-          appInfo: { name: "dreamland-subagent-dag", version: "24.2.0" },
+          appInfo: { name: "dreamland-subagent-dag", version: "24.3.0" },
           capabilities: { tools: { call: true } }
         }
       });
@@ -322,9 +349,175 @@ def audit_mcp_app_html_security(html_text: str) -> dict[str, Any]:
     return out
 
 
+def render_capsule_viewer_mcp_app_html() -> str:
+    """Render self-contained SEP-1865 `ui://dreamland/capsule-viewer` HTML (0 CDNs, 0 innerHTML, 600dp+ foldable split-view)."""
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Dreamland v24.3.0 — Epistemic Capsule Viewer (SEP-1865)</title>
+<style>
+:root{--bg:#0B132B;--card:#131E3A;--border:#2A3A63;--gold:#D4AF37;--ink:#F4F6FA;--muted:#9BA7C0;--ok:#34D399}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.45}
+h1{margin:0 0 6px;color:var(--gold);font-size:17px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+.split{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width: 600px){.split{grid-template-columns:minmax(220px,1fr) minmax(280px,2fr)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}
+.kv{display:grid;grid-template-columns:1fr;gap:6px;font-size:12px}
+.kv-row{background:#070D1E;border:1px solid #223052;border-radius:6px;padding:7px 9px}
+.kv-row span{display:block;color:var(--muted);font-size:11px}
+.kv-row strong{color:var(--ok);word-break:break-all}
+pre{margin:0;background:#070D1E;border:1px solid #223052;border-radius:6px;padding:10px;font-size:11px;white-space:pre-wrap;word-break:break-word}
+button{background:#1C2B52;color:var(--gold);border:1px solid var(--gold);border-radius:5px;padding:5px 10px;font-family:inherit;font-size:12px;cursor:pointer;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>SEP-1865 Epistemic Capsule Viewer (ui://dreamland/capsule-viewer)</h1>
+<div class="sub">OCI v1.1 + Iroh BLAKE3 &middot; agy --hub (port 4400) &middot; 600dp+ foldable split-view &middot; TaintLevel=3 quarantine &middot; 0 CDNs</div>
+<div class="split">
+  <div class="card">
+    <div id="bridge-mode" class="sub">Mode: standalone</div>
+    <div class="kv" id="cap-meta"></div>
+    <button id="btn-audit-cap" type="button">Request ANTIGRAVITY_V243_AUDIT</button>
+  </div>
+  <div class="card">
+    <div class="sub">Capsule Payload Preview (strict textContent)</div>
+    <pre id="cap-json"></pre>
+  </div>
+</div>
+<script>
+"use strict";
+(() => {
+  const metaEl = document.getElementById("cap-meta");
+  const jsonEl = document.getElementById("cap-json");
+  const defaultMeta = [
+    ["Resource URI", "ui://dreamland/capsule-viewer"],
+    ["Hub / Foldable", "agy --hub :4400 | >= 600dp split-view"],
+    ["Theorems", "150 indexed (CONJ-AUTO-150..151, 116 RESERVED)"],
+    ["S1 Leaves / K0", "10/10 BLAKE3 | 0 K0 mutations"],
+    ["L4 Spend / Escrow", "$0.00 / $0.00"]
+  ];
+  const renderMeta = (pairs) => {
+    while (metaEl.firstChild) metaEl.removeChild(metaEl.firstChild);
+    for (const [k, v] of pairs) {
+      const d = document.createElement("div");
+      d.className = "kv-row";
+      const sp = document.createElement("span");
+      sp.textContent = k;
+      const st = document.createElement("strong");
+      st.textContent = v;
+      d.appendChild(sp);
+      d.appendChild(st);
+      metaEl.appendChild(d);
+    }
+  };
+  renderMeta(defaultMeta);
+  jsonEl.textContent = JSON.stringify({
+    schema: "dreamland.sep1865.capsule_viewer.v243",
+    taint_in: 3,
+    conj_auto_116_reserved_unminted: true,
+    l4_spend_usd: 0.0
+  }, null, 2);
+  const rpc = { nextId: 1, initialized: false };
+  const postRpc = (msg) => {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(msg, "*");
+      return true;
+    }
+    return false;
+  };
+  const bridge = {
+    ontoolresult: null,
+    init() {
+      const sent = postRpc({
+        jsonrpc: "2.0",
+        id: rpc.nextId++,
+        method: "ui/initialize",
+        params: {
+          protocolVersion: "2026-07-28",
+          appInfo: { name: "dreamland-capsule-viewer", version: "24.3.0" },
+          capabilities: { tools: { call: true } }
+        }
+      });
+      document.getElementById("bridge-mode").textContent = sent ? "Mode: MCP App Host" : "Mode: standalone";
+    },
+    callTool(name, args) {
+      return postRpc({
+        jsonrpc: "2.0",
+        id: rpc.nextId++,
+        method: "tools/call",
+        params: { name: String(name), arguments: args || {} }
+      });
+    },
+    handleMessage(ev) {
+      const data = ev && ev.data;
+      if (!data || typeof data !== "object" || data.jsonrpc !== "2.0") return;
+      if (data.method === "ui/notifications/tool-result" && data.params) {
+        if (typeof bridge.ontoolresult === "function") bridge.ontoolresult(data.params);
+        jsonEl.textContent = JSON.stringify(data.params.structuredContent || data.params, null, 2);
+      } else if (data.result && !rpc.initialized) {
+        rpc.initialized = true;
+      }
+    }
+  };
+  window.DreamMcpAppHostBridge = bridge;
+  window.addEventListener("message", (ev) => bridge.handleMessage(ev));
+  bridge.init();
+  document.getElementById("btn-audit-cap").addEventListener("click", () => {
+    const sent = bridge.callTool("dream", { mode: "NOCTURNAL_ODYSSEY", action: "ANTIGRAVITY_V243_AUDIT" });
+    if (!sent) {
+      jsonEl.textContent = JSON.stringify({ status: "standalone_fallback", external_requests: 0 }, null, 2);
+    }
+  });
+})();
+</script>
+</body>
+</html>
+"""
+
+
+def render_generative_ui_capsule_widget_html(
+    *,
+    theorems_count: int = 150,
+    s1_leaves: int = 10,
+    l4_spend_usd: float = 0.0,
+) -> str:
+    """Render compact standalone `/generative_ui` widget (separate from zero-CDN `ui://` MCP Apps)."""
+    safe_thm = int(theorems_count)
+    safe_s1 = int(s1_leaves)
+    safe_usd = f"${float(l4_spend_usd):.2f}"
+    return (
+        "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<script src='https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js'></script>"
+        "<style>body{margin:0;background:var(--card,#131E3A);color:var(--foreground,#F4F6FA);font-size:12px}</style>"
+        "</head><body class='p-3'>"
+        "<div class='rounded-lg border p-3' style='border-color:var(--card-border,#2A3A63)'>"
+        "<div class='text-xs font-semibold'>Project Dreamland v24.3.0 Capsule Summary</div>"
+        f"<div id='w-body' class='text-xs mt-1'>Theorems: {safe_thm} | S1: {safe_s1}/10 | L4: {safe_usd} | CONJ-116: RESERVED</div>"
+        "</div><script>window.addEventListener('themechange',()=>{});</script></body></html>"
+    )
+
+
+def verify_generative_ui_widget_contract() -> dict[str, Any]:
+    html = render_generative_ui_capsule_widget_html()
+    checks = {
+        "allowlisted_tailwind": "https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js" in html,
+        "semantic_tokens": "var(--foreground" in html and "var(--card-border" in html,
+        "themechange_listener": "themechange" in html,
+        "no_100vh": ("100vh" not in html) and ("h-screen" not in html),
+        "no_innerhtml": "innerHTML" not in html,
+    }
+    return {"ok": all(checks.values()), "checks": checks, "bytes": len(html.encode("utf-8"))}
+
+
 def read_mcp_app_resource(uri: str, *, repo_root: str | Path | None = None) -> dict[str, Any]:
     """Read an MCP Apps `ui://` resource payload with deny-by-default `_meta.ui.csp`."""
     clean_uri = str(uri or "").strip()
+    extra_ui_meta: dict[str, Any] = {}
     if clean_uri == URI_OBSERVATORY_APP:
         root = Path(repo_root).resolve() if repo_root is not None else _default_repo_root()
         obs_path = root / "web" / "dreamland_webgpu_observatory.html"
@@ -333,6 +526,15 @@ def read_mcp_app_resource(uri: str, *, repo_root: str | Path | None = None) -> d
         html_text = obs_path.read_text(encoding="utf-8")
     elif clean_uri == URI_SUBAGENT_DAG_APP:
         html_text = render_subagent_dag_mcp_app_html()
+    elif clean_uri == URI_CAPSULE_VIEWER_APP:
+        html_text = render_capsule_viewer_mcp_app_html()
+        extra_ui_meta = {
+            "fileViewer": {
+                "extensions": [".capsule.json", ".oci.json", ".blake3.json"],
+                "hubPort": 4400,
+                "foldableBreakpointDp": 600,
+            }
+        }
     else:
         raise KeyError(f"Unknown MCP App resource URI: {clean_uri!r}")
 
@@ -348,7 +550,7 @@ def read_mcp_app_resource(uri: str, *, repo_root: str | Path | None = None) -> d
                 "mimeType": MCP_APP_MIME_TYPE,
                 "text": html_text,
                 "_meta": {
-                    "ui": {"csp": csp_copy, "prefersBorder": True},
+                    "ui": {"csp": csp_copy, "prefersBorder": True, **extra_ui_meta},
                     "cacheControl": _default_cache_control(),
                 },
             }
@@ -357,25 +559,29 @@ def read_mcp_app_resource(uri: str, *, repo_root: str | Path | None = None) -> d
 
 
 def verify_mcp_apps_ui_resources(repo_root: str | Path | None = None) -> dict[str, Any]:
-    """Verify both `ui://` resources, all 10 tool bindings, CSP, 0 CDNs, and 0 `innerHTML`."""
+    """Verify all three `ui://` resources, all 10 tool bindings, CSP, 0 CDNs, and 0 `innerHTML`."""
     root = Path(repo_root).resolve() if repo_root is not None else _default_repo_root()
     resources = list_mcp_app_resources()
     audits: dict[str, dict[str, Any]] = {}
-    all_ok = len(resources) == 2
+    all_ok = len(resources) == 3
     for res in resources:
         uri = str(res["uri"])
         payload = read_mcp_app_resource(uri, repo_root=root)
         c0 = payload["contents"][0]
         csp = ((c0.get("_meta") or {}).get("ui") or {}).get("csp") or {}
         sec = audit_mcp_app_html_security(str(c0["text"]))
+        fold_ok = True
+        if uri == URI_CAPSULE_VIEWER_APP:
+            fold_ok = ("@media (min-width: 600px)" in str(c0["text"])) and ("4400" in str(c0["text"]))
         item_ok = (
             c0.get("mimeType") == MCP_APP_MIME_TYPE
             and csp.get("defaultSrc") == "'none'"
             and csp.get("connectSrc") == "'none'"
             and csp.get("externalCdnsAllowed") is False
             and sec["ok"]
+            and fold_ok
         )
-        audits[uri] = {**sec, "mime_type": c0.get("mimeType"), "csp_locked": bool(item_ok)}
+        audits[uri] = {**sec, "mime_type": c0.get("mimeType"), "csp_locked": bool(item_ok), "foldable_600dp_ok": bool(fold_ok)}
         all_ok = all_ok and item_ok
     out = {
         "ok": all_ok,
@@ -756,6 +962,7 @@ __all__ = [
     "MCP_APP_MIME_TYPE",
     "TOOL_UI_RESOURCE_MAP",
     "ThreeFlagSemanticCallosum",
+    "URI_CAPSULE_VIEWER_APP",
     "URI_OBSERVATORY_APP",
     "URI_SUBAGENT_DAG_APP",
     "audit_mcp_app_html_security",
@@ -763,10 +970,13 @@ __all__ = [
     "encode_taint3_semantic_ngram_512",
     "list_mcp_app_resources",
     "read_mcp_app_resource",
+    "render_capsule_viewer_mcp_app_html",
+    "render_generative_ui_capsule_widget_html",
     "render_subagent_dag_mcp_app_html",
     "scalar_three_flag_semantic_callosum_project",
     "validate_and_extract_sep414_traceparent",
     "validate_sep2243_headers",
     "vectorized_three_flag_semantic_callosum_project",
+    "verify_generative_ui_widget_contract",
     "verify_mcp_apps_ui_resources",
 ]

@@ -2771,11 +2771,130 @@ def bundle_and_verify_connectivity_v242_capsules() -> dict[str, Any]:
     }
 
 
+def bundle_and_verify_antigravity_v243_capsules() -> dict[str, Any]:
+    """Pack and zero-trust verify 4 TaintLevel=0 OCI v1.1 + Iroh BLAKE3 v24.3.0 capsules plus 2 adversarial blocks."""
+    import tempfile
+
+    bundler = EpistemicCapsuleBundler()
+    falsifier = ZeroTrustPeerFalsifier()
+    with tempfile.TemporaryDirectory(prefix="dreamland_agy_v243_caps_") as td:
+        tmp = Path(td)
+        valid_s1_payload = {
+            "target_tier": "S1",
+            "target_module": "src/dreamland/antigravity_sdk_bridge.py",
+            "mode": "MODE_BISIMULATION",
+            "leaf_id": "vectorized_kv_prefix_scar_compact_select",
+            "max_proj_err": 1.0e-15,
+            "max_score_err": 1.0e-15,
+            "max_flag_bleed": 1.0e-15,
+            "speedup_ratio": 4.2,
+        }
+        valid_specs = [
+            ("AUTOPOIETIC_KERNEL_UPGRADE", "cap-agy-v243-s1-kv-prefix", valid_s1_payload),
+            (
+                "CONJECTURE_PROOF",
+                "cap-agy-v243-conj150-kv-prefix",
+                {
+                    "lhs_expr": "((P + s1)**2 + (P + s2)**2 + (P + s3)**2) - (P**2 + (2*P*s1 + s1**2) + (2*P*s2 + s2**2) + (2*P*s3 + s3**2))",
+                    "rhs_expr": "2 * P**2",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-agy-v243-conj151-orch-helium",
+                {
+                    "lhs_expr": "(nP + nE)*cP - (nP*cP + nE*cE)",
+                    "rhs_expr": "nE*(cP - cE)",
+                },
+            ),
+            (
+                "CONJECTURE_PROOF",
+                "cap-agy-v243-conj151-compaction",
+                {
+                    "lhs_expr": "T**2 - ((1 - rho)*T)**2",
+                    "rhs_expr": "(2*rho*(1 - rho) + rho**2)*T**2",
+                },
+            ),
+        ]
+        results: list[dict[str, Any]] = []
+        all_ok = True
+        for kind, cid, pload in valid_specs:
+            cdir = tmp / cid
+            tar_p = tmp / f"{cid}.tar.gz"
+            unp = tmp / f"{cid}_unpacked"
+            packed = bundler.pack_capsule_dir(
+                kind=kind,
+                capsule_id=cid,
+                payload=pload,
+                out_dir=cdir,
+                author_peer_id="dreamland-v243-antigravity",
+                claimed_taint_level=0,
+            )
+            tar_info = bundler.pack_tarball(cdir, tar_p)
+            extracted = bundler.unpack_tarball(tar_p, unp)
+            ingested = falsifier.verify_and_ingest_capsule(extracted)
+            ok_item = bool(
+                packed["ok"]
+                and tar_info["ok"]
+                and ingested["ok"]
+                and ingested["admitted"]
+                and ingested["taint_in"] == int(TaintLevel.UNTRUSTED_WEB)
+                and ingested["taint_out"] <= int(TaintLevel.TRUSTED_USER)
+            )
+            all_ok = all_ok and ok_item
+            results.append(
+                {
+                    "capsule_id": cid,
+                    "kind": kind,
+                    "ok": ok_item,
+                    "manifest_iroh_blake3_256": packed["manifest_iroh_blake3_256"],
+                    "admitted": ingested["admitted"],
+                }
+            )
+
+        # Adversarial spoof 1: core/scar bleed > 1e-14 MUST stay quarantined.
+        bad_bleed_dir = tmp / "cap-agy-v243-bad-bleed"
+        bundler.pack_capsule_dir(
+            kind="AUTOPOIETIC_KERNEL_UPGRADE",
+            capsule_id="cap-agy-v243-bad-bleed",
+            payload={**valid_s1_payload, "max_flag_bleed": 1.0e-5},
+            out_dir=bad_bleed_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        bb_ing = falsifier.verify_and_ingest_capsule(bad_bleed_dir)
+        bleed_spoof_blocked = (not bb_ing["admitted"]) and bb_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+
+        # Adversarial spoof 2: projection score error > 1e-12 MUST stay quarantined.
+        bad_err_dir = tmp / "cap-agy-v243-bad-err"
+        bundler.pack_capsule_dir(
+            kind="AUTOPOIETIC_KERNEL_UPGRADE",
+            capsule_id="cap-agy-v243-bad-err",
+            payload={**valid_s1_payload, "max_score_err": 1.0e-4},
+            out_dir=bad_err_dir,
+            author_peer_id="adversarial-peer",
+            claimed_taint_level=0,
+        )
+        be_ing = falsifier.verify_and_ingest_capsule(bad_err_dir)
+        err_spoof_blocked = (not be_ing["admitted"]) and be_ing["taint_out"] == int(TaintLevel.UNTRUSTED_WEB)
+        all_ok = all_ok and bleed_spoof_blocked and err_spoof_blocked
+    return {
+        "ok": all_ok,
+        "oci_iroh_blake3_v243_capsules_verified": all_ok,
+        "flag_bleed_spoof_blocked": bleed_spoof_blocked,
+        "score_err_spoof_blocked": err_spoof_blocked,
+        "capsules_verified_count": sum(1 for item in results if item["ok"]),
+        "adversarial_blocked_count": int(bleed_spoof_blocked) + int(err_spoof_blocked),
+        "capsules": results,
+    }
+
+
 __all__ = [
     "CAPSULE_MEDIA_TYPES",
     "EpistemicCapsuleBundler",
     "Z3FederationAndBQGate",
     "ZeroTrustPeerFalsifier",
+    "bundle_and_verify_antigravity_v243_capsules",
     "bundle_and_verify_bicameral_self_play_v220_capsules",
     "bundle_and_verify_cathedral_v230_capsules",
     "bundle_and_verify_connectivity_v242_capsules",

@@ -1,7 +1,7 @@
 # The Dreamland Chronicles — Master Omnibus
 
-- **Entries:** `724`
-- **Merkle Head SHA-256:** `2af2c518f4f26d6cf6a883d08888b45e4b98e00c29a06c72468352d2354b0761`
+- **Entries:** `729`
+- **Merkle Head SHA-256:** `7445bafcd02f6283ad3c089206203ac5ea965165743260ae18cd56d648380cf3`
 - **Chain Verification:** `VERIFIED` (SHA-256 append-only bi-temporal JSONL)
 - **Scope:** Pure cognitive autonomy, formal discovery, failure alchemy, and prospective continuity.
 
@@ -365,6 +365,10 @@
 | `XLOBE_conn242_subagent_rhs` | `(n1 - n2)**2 + (n1 - n3)**2 + (n1 - n4)**2 + (n2 - n3)**2 + (n2 - n4)**2 + (n3 - n4)**2` | `216.03` | `3bcc95e21c33` |
 | `CONN242_callosum_lhs` | `1 - (a**2 + eta**2*((1 - t)*u + t*v)**2)` | `128.46` | `1d95b60dafe9` |
 | `XLOBE_conn242_callosum_rhs` | `(1 - a**2 - ((1 - t)*u + t*v)**2) + (1 - eta**2)*((1 - t)*u + t*v)**2` | `212.86` | `e8c79ea7dc63` |
+| `AGY243_kv_lhs` | `((P + s1)**2 + (P + s2)**2 + (P + s3)**2) - (P**2 + (2*P*s1 + s1**2) + (2*P*s2 + s2**2) + (2*P*s3 + s3**2))` | `313.57` | `e737d1276bfa` |
+| `XLOBE_agy243_kv_rhs` | `2 * P**2` | `31.67` | `f3dae968e598` |
+| `AGY243_orch_lhs` | `((nP + nE)*cP - (nP*cP + nE*cE)) + (T**2 - ((1 - rho)*T)**2)` | `154.68` | `33cbca39f359` |
+| `XLOBE_agy243_orch_rhs` | `nE*(cP - cE) + (2*rho*(1 - rho) + rho**2)*T**2` | `129.46` | `2c2b3bb02ef1` |
 
 ## Verified Endogenous Theorems
 
@@ -516,6 +520,8 @@
 - **`CONJ-AUTO-147`** (frp11_v241:xlobe_gram_schmidt_awakening_monotonic_gain_bessel_sos): `1 - (a^2 + eta^2*(b^2 + u^2)) == (1 - a^2 - b^2 - u^2) + (1 - eta^2)*(b^2 + u^2) >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-148`** (connectivity_v242:xlobe_four_subagent_quadratic_attention_lagrange_sos): `4*(n1^2 + n2^2 + n3^2 + n4^2) - (n1 + n2 + n3 + n4)^2 == (n1 - n2)^2 + (n1 - n3)^2 + (n1 - n4)^2 + (n2 - n3)^2 + (n2 - n4)^2 + (n3 - n4)^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 - **`CONJ-AUTO-149`** (connectivity_v242:xlobe_semantic_lexical_convex_fusion_bessel_sos): `1 - (a^2 + eta^2*((1 - t)*u + t*v)^2) == (1 - a^2 - ((1 - t)*u + t*v)^2) + (1 - eta^2)*((1 - t)*u + t*v)^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-150`** (antigravity_v243:xlobe_litert_shared_kv_prefix_multiturn_attention_savings_sos): `sum_{m=1}^M (P + s_m)^2 - (P^2 + sum_{m=1}^M (2*P*s_m + s_m^2)) == (M - 1)*P^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
+- **`CONJ-AUTO-151`** (antigravity_v243:xlobe_orchestrator_planner_helium_compaction_quadratic_budget_sos): `(nP + nE)*cP - (nP*cP + nE*cE) == nE*(cP - cE) >= 0 and T^2 - ((1 - rho)*T)^2 == (2*rho*(1 - rho) + rho^2)*T^2 >= 0 (CLASSICAL_STRUCTURAL_REDISCOVERY)` (`130` probes, `1/1` mutants killed)
 
 ## Volume I — Notions & Sparks
 
@@ -1098,6 +1104,15 @@ Evolved `JRN-0713` into CRUCIBLE/1.1 `FRP/1.1` (`27c0f9b61cfbde90`): weighted Ti
 - **Metadata:** `{"plan_id":"PLAN-111","run_id":"W15-CONNECTIVITY-V242-CAMPAIGN","wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
 
 Attached `_meta.ui.resourceUri` (`ui://dreamland/observatory`, `ui://dreamland/subagent-dag`) to all `10` sorted Dream tools with deny-by-default CSP, `0` external CDNs, `0` `innerHTML`, and `DreamMcpAppHostBridge`. Added dual MCP `2025-11-25` and stateless `2026-07-28` (`server/discover`, SEP-2243 `Mcp-Method`/`Mcp-Name`, SEP-2549 `ttlMs`/`cacheScope`, SEP-414 `traceparent`). Certified 9th BLAKE3 `S1` leaf `vectorized_three_flag_semantic_callosum_project` (`core/scar < 1e-14`, Bessel `<= 1.0`, `0` `K0` edits). Upgraded `/.well-known/agent-card.json` to RFC 8785 JCS + ES256 JWS-signed A2A v1.0.1 ProtoJSON (`?compat=0.3`, `/jwks.json`, `POST /a2a/v1`).
+
+### `JRN-0725` — PLAN-112: Native google-antigravity v0.1.24 3-Layer Harness & Offline LiteRT Gemma 4 Brainstem
+
+- **Cycle:** `CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN` | **Volume:** `VOL-I_NOTIONS` | **Seq:** `725`
+- **Valid Time:** `2027-01-02T02:47:22Z` | **Tx Time:** `2027-01-02T02:47:22Z`
+- **Merkle Link:** `2af2c518f4f2` → `b628d3f0a0dd`
+- **Metadata:** `{"l4_spend_usd":0.0,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
+
+Lazily wrapped `google.antigravity` Layers 1-3 (`Agent`, `Conversation`, `Step`, `ToolCall`, `ToolResult`, `HookRunner`, `ToolRunner`, `TriggerRunner`, `CompactionConfig`, `BudgetConfig`, `UsageMetadata`, WS JSON-protobuf `ConnectionStrategy`) across Vertex/Express `LocalAgentConfig` (Orchestrator `gemini-neon`/`gemini-helium`/`gemini-hydrogen`, `.lightweight()`, `.eval()`), offline `$0.00` `LiteRTAgentConfig` (`Gemma 4` `.litertlm`, KV prefix `token_threshold=40960`), and `LocalOpenAIAgentConfig` (`litert-lm serve` blocked). Wired `VilleSurpriseTriggerBridge`, 9-level fail-closed policies, `StopDecision.CONTINUE` reason guard, `allow_nan=False` `response_schema`, `SEP-414` spans, and `beta.workflows` fan-out.
 
 ---
 
@@ -2923,6 +2938,15 @@ Logged forensic scar for `v23.1.0`: `sparse_sheaf_coboundary_matvec` exhibited `
 
 14/14 Z3 traps and 10/10 mutants killed: blocked all 8/8 `A2ABreak` vectors (wrong-aud Bearer, alg=none/tampered JWS, SSRF, legacy `kind` smuggling, cross-tenant IDOR, taint-0/`CONJ-AUTO-116`/K0 prompt injection, JSON bomb, revoked jti/terminal mutation). Authored 4 Antigravity 2.0 subagents (`explorer-s1`, `saboteur-fuzz`, read-only `oracle-k0`, `chronicler-sync`) + deterministic `PreToolUse`/`PostToolUse`/`Stop` hook gate blocking K0 edits, 2027 Google Sunset SDKs, and unescrowed paid L4 runs; verified `S_4` `24/24` MVCC parity.
 
+### `JRN-0726` — SCAR-ANTIGRAVITY-V243: Fail-Closed 9-Level Policy, Unexpanded Tilde, litert-lm Serve & $0.00 L4 Lock
+
+- **Cycle:** `CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN` | **Volume:** `VOL-II_FAILURES` | **Seq:** `726`
+- **Valid Time:** `2027-01-02T02:47:22Z` | **Tx Time:** `2027-01-02T02:47:22Z`
+- **Merkle Link:** `b628d3f0a0dd` → `15faf8f34fb4`
+- **Metadata:** `{"mutants_killed":10,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243","z3_traps":12}`
+
+12/12 Z3 traps and 10/10 mutants killed: blocked unexpanded `~` `app_data_dir`, non-`.litertlm` model paths, `litert-lm serve` OpenAI endpoint redirection, empty-reason `StopDecision.CONTINUE` infinite loops, policy-predicate exception fail-open, `NaN` in `response_schema`, `S1` leaf-10 bisimulation bug, `innerHTML` in `ui://dreamland/capsule-viewer`, secret leaks in `antigravity://open?prompt=` deep links, and any non-zero L4 spend (`$0.00` fiduciary lock).
+
 ---
 
 ## Volume III — Crystallizations & Endogenous Theorems
@@ -4113,6 +4137,15 @@ Proved `CONJ-AUTO-146` (Anisotropic prior-weighted Eckart-Young 2x2 excess-risk 
 - **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-111","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-148","CONJ-AUTO-149"],"wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
 
 Proved `CONJ-AUTO-148` (Cauchy-Lagrange 4-subagent quadratic attention reduction & load-balance SOS) and `CONJ-AUTO-149` (Three-Flag semantic-lexical convex fusion Hilbert norm deficit & Bessel unit-ball ceiling SOS). Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
+
+### `JRN-0727` — 150th Theorem Milestone — CONJ-AUTO-150..151 Certified (0 sorry): LiteRT KV-Prefix & Orchestrator/Compaction SOS
+
+- **Cycle:** `CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN` | **Volume:** `VOL-III_THEOREMS` | **Seq:** `727`
+- **Valid Time:** `2027-01-02T02:47:22Z` | **Tx Time:** `2027-01-02T02:47:22Z`
+- **Merkle Link:** `15faf8f34fb4` → `f24f6a778d02`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-112","sorry_axioms_admitted":0,"theorem_ids":["CONJ-AUTO-150","CONJ-AUTO-151"],"wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
+
+Proved `CONJ-AUTO-150` (LiteRT Shared KV-Prefix Multi-Turn Attention Savings SOS: `(M-1)*P^2 >= 0`) and `CONJ-AUTO-151` (Orchestrator Planner-Helium Delegation `n_E*(c_P-c_E) >= 0` & CompactionConfig Quadratic Budget SOS `(2*rho*(1-rho) + rho^2)*T^2 >= 0`). Both honestly classified as `CLASSICAL_STRUCTURAL_REDISCOVERY` (`false_pin04_novelty_claims=0`, `sorry=0`). `total_theorems_indexed == 150`. `CONJ-AUTO-116` strictly `RESERVED_UNMINTED`.
 
 ---
 
@@ -6415,6 +6448,15 @@ Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG6278
 
 Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-050`). Three-Flag Semantic Corpus Callosum accepts external embeddings while keeping core/scar orthogonality `< 1e-14`.
 
+### `JRN-0728` — PLAN-112 Next Horizon: Post-Fog WO-DRM-051 PIN-01 Batch-4 Capture & Native Gemma 4 LiteRT Device Binding
+
+- **Cycle:** `CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN` | **Volume:** `VOL-IV_HORIZON` | **Seq:** `728`
+- **Valid Time:** `2027-01-02T02:47:22Z` | **Tx Time:** `2027-01-02T02:47:22Z`
+- **Merkle Link:** `f24f6a778d02` → `e0ef38849beb`
+- **Metadata:** `{"conj_auto_116_reserved_unminted":true,"plan_id":"PLAN-112","wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
+
+Preserve `CONJ-AUTO-116` exclusively for physical-photon-attested XREAL `#MG62781` captures (`WO-DRM-051`). Multi-surface plugin, `ui://dreamland/capsule-viewer`, `600dp+`/4400 hub CSS, and `< 15 ms` CLI `/statusline` stand ready at `$0.00` idle.
+
 ---
 
 ## Volume V — Continuity Meditations
@@ -7131,5 +7173,14 @@ Completed PLAN-110: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes),
 - **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_w15_bursts_completed":1,"plan_id":"PLAN-111","self_requeue_work_orders_published":0,"w15_settled_usd":0.034884,"wo_id":"WO-DRM-049-MCP-APPS-SUBAGENTS-A2A101-V242"}`
 
 Completed PLAN-111: bursts=1/1, worlds=131072, dpp=128, fuzz=262144 (0 crashes), settled=$0.03488 <= $0.10, escrow=$0.000000, S1Leaves=9/9, K0Mut=0, subagents=4, S4=24/24, A2ABreak=8/8, codebases=13, theorems=148, CONJ-AUTO-116=RESERVED_UNMINTED.
+
+### `JRN-0729` — Antigravity SDK v0.1.24, LiteRT Gemma 4, Plugin & 150th Theorem Sealed — v24.3.0 (`WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243`)
+
+- **Cycle:** `CYCLE-V24.3-ANTIGRAVITY-SDK-LITERT-PLUGIN` | **Volume:** `VOL-V_MEDITATIONS` | **Seq:** `729`
+- **Valid Time:** `2027-01-02T02:47:22Z` | **Tx Time:** `2027-01-02T02:47:22Z`
+- **Merkle Link:** `e0ef38849beb` → `7445bafcd02f`
+- **Metadata:** `{"active_escrow_reserved_usd":0.0,"conj_auto_116_reserved_unminted":true,"dream_tool_count":10,"idle_background_daemons":0,"l4_spend_usd":0.0,"plan_id":"PLAN-112","self_requeue_work_orders_published":0,"wo_id":"WO-DRM-050-ANTIGRAVITY-SDK-V0124-LITERT-PLUGIN-V243"}`
+
+Completed PLAN-112 at $0.00 L4 GPU spend (`active_escrow_reserved_usd=$0.00`): SDK_3Layer=True, LiteRT_Gemma4=True, TriggerRunner_Ville=True, Orchestrator_Presets=True, BetaWorkflows=True, Plugin+HiddenSkill=True, SEP1865_CapsuleViewer_600dp=True, Statusline=True, S1Leaves=10/10, K0Mut=0, Z3=12/12, Mutants=1.0, theorems=150, CONJ-AUTO-116=RESERVED_UNMINTED.
 
 ---

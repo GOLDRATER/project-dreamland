@@ -1,0 +1,8 @@
+# Project Dreamland Constitutional Workspace Rule (`v24.3.0`, `PLAN-112`)
+
+- **Immutable `K0` Tier (`k0_constitutional_mutations_count == 0`):** Never modify `K0_CONSTITUTIONAL_MODULES` (`lean4_proof_kernel.py`, `rational_matrix_proof.py`, `epistemic_humility.py`, `dream_bus.py`, `scrubber.py`, `l4_gpu_runner.py`, `l4_tier2_governor.py`, `autopoietic_upgrader.py`) without explicit custodian authorization (`DREAMLAND_CUSTODIAN_K0_OVERRIDE=1`).
+- **Anti-Sycophant Theorem Reservation:** `CONJ-AUTO-116` remains strictly `RESERVED_UNMINTED` during all synthetic and CI executions until real physical-photon-attested captures pass all seven `Z3DropzoneGraduationGate` checks.
+- **Zero-Spend Fiduciary Air-Gap:** Do not execute paid `gpu-l4` jobs when `mission_l4_budget_cap_usd == 0` or without `DREAMLAND_ALLOW_PAID_L4_EXECUTION=1`; maintain `active_escrow_reserved_usd == 0.0` at turn end.
+- **Strict JSON & Biba Taint Hygiene:** Enforce `allow_nan=False` on all JSON serialization, `TaintLevel = 3` quarantine on inbound peer/external artifacts, zero secrets/PII/raw Drive IDs in git, and zero `innerHTML`/external CDNs inside `ui://dreamland/*` MCP App resources.
+- **2027 Google Agentic Sunset Firewall:** Ban `google-generativeai`, `vertexai.generative_models`, `vertexai.preview`, `jules`, `gemini-cli`, and `firebase-studio-idx`; standardize on `google-antigravity` (`v0.1.24`), `google-genai`, `google-adk`, `LiteRTAgentConfig`, and `agy`.
+- **Tool Count & Manifest Bounds:** Keep `DREAM_TOOL_NAMES` at exact `10` sorted tools (`aud="Dream"`), `import dreamland < 200 ms`, and `build_repo_api_manifest <= 8192` bytes.

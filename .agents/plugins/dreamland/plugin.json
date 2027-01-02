@@ -1,0 +1,27 @@
+{
+  "name": "dreamland",
+  "namespace": "dreamland",
+  "version": "24.3.0",
+  "description": "Project Dreamland sovereign cognitive engine plugin: work-order orchestration, crucible verification, SEP-1865 MCP Apps, and K0 constitutional governance.",
+  "author": {
+    "name": "Project Dreamland"
+  },
+  "repository": "https://github.com/project-dreamland/project-dreamland",
+  "rules": [
+    ".agents/rules/dreamland-constitution.md"
+  ],
+  "skills": [
+    ".agents/skills/dreamland-work-order/SKILL.md",
+    ".agents/skills/dreamland-crucible-boost/SKILL.md",
+    ".agents/skills/dreamland-k0-internal-helper/SKILL.md"
+  ],
+  "workflows": [
+    ".agents/workflows/dreamland_work_order_swarm.py"
+  ],
+  "hooks": ".agents/hooks.json",
+  "mcpApps": [
+    "ui://dreamland/observatory",
+    "ui://dreamland/subagent-dag",
+    "ui://dreamland/capsule-viewer"
+  ]
+}
